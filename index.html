@@ -180,42 +180,33 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
   c.save(); c.translate(x, y);
   const flap = Math.sin(wingAngle) * 4;
 
-  if (id === 'cacucu') {
-    // Розово-белый хвостик сзади
+   if (id === 'cacucu') {
     c.fillStyle = '#f06292';
     c.beginPath(); c.moveTo(-r + 5, 6); c.lineTo(-r - 12, 13); c.lineTo(-r - 8, 17); c.closePath(); c.fill();
     c.fillStyle = '#fff';
     c.beginPath(); c.arc(-r - 10, 14, 3, 0, Math.PI * 2); c.fill();
-    // Кожаный рюкзачок сзади с длинным ремнём
     c.fillStyle = '#5d4037';
     c.beginPath(); c.roundRect(-r - 8, -9, 11, 16, 3); c.fill();
     c.strokeStyle = '#3e2723'; c.lineWidth = 1.4; c.stroke();
     c.beginPath(); c.moveTo(-r - 5, 6); c.lineTo(-r - 10, 19); c.stroke();
-    // Лапки с коготками и белое пузико снизу
     c.strokeStyle = '#e6b88a'; c.lineWidth = 2.2;
     c.beginPath(); c.moveTo(-2, r - 1); c.lineTo(-2, r + 5); c.moveTo(4, r - 1); c.lineTo(4, r + 5); c.stroke();
-    // Изогнутый крючком красно-жёлтый хохолок
     c.fillStyle = '#e53935';
     c.beginPath(); c.moveTo(2, -r + 2); c.quadraticCurveTo(-5, -r - 13, 3, -r - 19);
     c.quadraticCurveTo(10, -r - 20, 11, -r - 13); c.quadraticCurveTo(5, -r - 15, 2, -r + 2); c.fill();
     c.fillStyle = '#ffb74d';
     c.beginPath(); c.moveTo(7, -r - 18); c.quadraticCurveTo(13, -r - 15, 11, -r - 8); c.quadraticCurveTo(9, -r - 13, 7, -r - 18); c.fill();
-    // Розовое круглое тело и хохолок на лбу
     c.fillStyle = '#f48fb1';
     c.beginPath(); c.arc(0, 1, r, 0, Math.PI * 2);
     c.moveTo(3, -r + 1); c.lineTo(6, -r - 4); c.lineTo(9, -r + 2);
     c.fill();
     c.strokeStyle = '#ad1457'; c.lineWidth = 1.4;
     c.beginPath(); c.arc(0, 1, r, 0, Math.PI * 2); c.stroke();
-    // Лямка рюкзака с пряжкой и красная бирка спереди
     c.strokeStyle = '#4e342e'; c.lineWidth = 3;
     c.beginPath(); c.arc(-2, 1, r - 2, Math.PI * 0.65, Math.PI * 1.45); c.stroke();
-    c.fillStyle = '#c62828'; c.fillRect(5, r - 3, 4.5, 8);
-    // Крылышко
     c.fillStyle = '#f06292';
     c.beginPath(); c.ellipse(-4, 2 + flap, 8.5, 4.5, -0.25, 0, Math.PI * 2); c.fill();
     c.strokeStyle = '#ad1457'; c.lineWidth = 1; c.stroke();
-    // Серьёзный оранжевый глаз с веком и клювик
     c.fillStyle = '#3e2723'; c.beginPath(); c.arc(8, -2, 3.6, 0, Math.PI * 2); c.fill();
     c.fillStyle = '#ff9800'; c.beginPath(); c.arc(8.5, -1.5, 2.1, 0, Math.PI * 2); c.fill();
     c.fillStyle = '#f48fb1'; c.fillRect(4, -6, 8, 3);
@@ -223,37 +214,29 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.beginPath(); c.moveTo(r - 1, 0); c.lineTo(r + 6, 2); c.lineTo(r - 1, 5); c.closePath(); c.fill();
   } else if (id === 'ajaw') {
     const p = 2.4;
-    // Закрученный полосатый хвост сзади (слева)
     c.fillStyle = '#9e9d24'; c.fillRect(-9.5 * p, -1.5 * p, 5.5 * p, 5.5 * p);
     c.fillStyle = '#ffee58'; c.fillRect(-9 * p, -1 * p, 4.5 * p, 4.5 * p);
     c.fillStyle = '#00a152';
     c.fillRect(-9 * p, -1 * p, 4.5 * p, 1.5 * p);
     c.fillRect(-9 * p, 2 * p, 2.5 * p, 1.5 * p);
     c.fillRect(-6.5 * p, 0.5 * p, 1.5 * p, 2 * p);
-    // Жёлтое тело и вытянутая вперёд голова (вправо)
     c.fillStyle = '#9e9d24'; c.fillRect(-4.5 * p, -4.5 * p, 8.5 * p, 9 * p); c.fillRect(-1 * p, -4.5 * p, 8 * p, 6 * p);
     c.fillStyle = '#ffee58'; c.fillRect(-4 * p, -4 * p, 7.5 * p, 7.5 * p); c.fillRect(-0.5 * p, -4 * p, 7 * p, 5 * p);
-    // Белое пузико с квадратным узором и две ножки
     c.fillStyle = '#f5f5f5'; c.fillRect(-2.5 * p, 0, 5.5 * p, 3.5 * p);
-    c.fillStyle = '#9e9d24'; c.fillRect(-2 * p, 0.5 * p, 2.5 * p, 2.5 * p);
-    c.fillStyle = '#ffee58'; c.fillRect(-1.5 * p, 1 * p, 1.5 * p, 1.5 * p);
     c.fillStyle = '#f5f5f5'; c.fillRect(-2.5 * p, 3.5 * p, 1.5 * p, 2.2 * p); c.fillRect(1.5 * p, 3.5 * p, 1.5 * p, 2.2 * p);
-    // Зелёный ирокез на макушке и шипы на спине
     c.fillStyle = '#00a152';
     c.fillRect(-3.5 * p, -6 * p, 10.5 * p, 2 * p); c.fillRect(-2 * p, -7.2 * p, 7 * p, 1.4 * p);
     c.fillRect(-6 * p, -3.5 * p, 1.8 * p, 1.4 * p); c.fillRect(-6 * p, -1.2 * p, 1.8 * p, 1.4 * p);
-    // Чёрные очки с зелёными глазами и оранжевый крестик на щеке
     c.fillStyle = '#111';
     c.fillRect(0.5 * p, -3 * p, 3 * p, 2 * p); c.fillRect(4.5 * p, -3 * p, 3 * p, 2 * p); c.fillRect(3.5 * p, -2.5 * p, p, p);
     c.fillStyle = '#00e676'; c.fillRect(2 * p, -2.5 * p, p, p); c.fillRect(6 * p, -2.5 * p, p, p);
     c.fillStyle = '#ff6d00';
     c.fillRect(-0.5 * p, -0.5 * p, 0.8 * p, 0.8 * p); c.fillRect(0.8 * p, -0.5 * p, 0.8 * p, 0.8 * p);
     c.fillRect(0.15 * p, 0.15 * p, 0.8 * p, 0.8 * p);
-    // Два одинаковых парящих пиксельных кулачка
     const fistY = 1.5 * p + flap * 0.4;
-    [5.5 * p, 8.8 * p].forEach(fx => {
-      c.fillStyle = '#9e9d24'; c.fillRect(fx, fistY, 2.3 * p, 2.3 * p);
-      c.fillStyle = '#ffee58'; c.fillRect(fx + 0.4 * p, fistY + 0.4 * p, 1.5 * p, 1.5 * p);
+    [2.5 * p, 6.2 * p].forEach(fx => {
+      c.fillStyle = '#9e9d24'; c.fillRect(fx, fistY, 2.2 * p, 2.2 * p);
+      c.fillStyle = '#ffee58'; c.fillRect(fx + 0.4 * p, fistY + 0.4 * p, 1.4 * p, 1.4 * p);
     });
   }
 
@@ -301,40 +284,39 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     else if (id === 'dodoco') {
     if (dodocoTail.length === 0) {
       c.fillStyle = '#fff3d6';
-      c.beginPath(); c.moveTo(-r + 3, -4); c.quadraticCurveTo(-r - 14, -8, -r - 23, 0);
-      c.quadraticCurveTo(-r - 13, 10, -r + 3, 6); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(-r + 4, -4); c.quadraticCurveTo(-r - 12, -8, -r - 20, 0);
+      c.quadraticCurveTo(-r - 11, 9, -r + 4, 6); c.closePath(); c.fill();
       c.fillStyle = '#9c5221';
-      c.beginPath(); c.arc(-r - 18, 0, 5.5, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(-r - 16, 0, 5, 0, Math.PI * 2); c.fill();
     }
-    // Пушистая кремовая голова с мягкими вихрами шерсти сзади и по бокам
+    const rx = r - 2.5;
     c.fillStyle = '#fff3d6';
     c.strokeStyle = '#c48b5a';
     c.lineWidth = 1.5;
     c.beginPath();
     c.moveTo(0, -r);
-    c.quadraticCurveTo(r + 2, -r, r + 3, -3);
-    c.lineTo(r + 5, 0); c.lineTo(r + 2, 3);
-    c.lineTo(r + 4, 7); c.lineTo(r - 1, 10);
-    c.quadraticCurveTo(0, r + 3, -r + 2, 10);
-    c.lineTo(-r - 4, 7); c.lineTo(-r - 1, 3);
-    c.lineTo(-r - 5, -1); c.lineTo(-r - 2, -5);
-    c.quadraticCurveTo(-r - 1, -r, 0, -r);
+    c.quadraticCurveTo(rx + 1, -r, rx + 1.5, -3);
+    c.lineTo(rx + 3.5, 0); c.lineTo(rx + 1, 3);
+    c.lineTo(rx + 2.5, 7); c.lineTo(rx - 1, 10);
+    c.quadraticCurveTo(0, r + 2.5, -rx + 1, 10);
+    c.lineTo(-rx - 2.5, 7); c.lineTo(-rx - 1, 3);
+    c.lineTo(-rx - 3.5, -1); c.lineTo(-rx - 1.5, -5);
+    c.quadraticCurveTo(-rx - 1, -r, 0, -r);
     c.closePath();
     c.fill();
     c.stroke();
 
-    // Острые ушки с коричневым кончиком
     c.fillStyle = '#fff3d6';
-    c.beginPath(); c.moveTo(-8, -r + 2); c.lineTo(-15, -r - 10); c.lineTo(-1, -r + 1); c.closePath(); c.fill(); c.stroke();
-    c.beginPath(); c.moveTo(3, -r + 1); c.lineTo(14, -r - 10); c.lineTo(10, -r + 2); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(-6, -r + 2); c.lineTo(-12, -r - 10); c.lineTo(0, -r + 1); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(2, -r + 1); c.lineTo(12, -r - 10); c.lineTo(8, -r + 2); c.closePath(); c.fill(); c.stroke();
 
-    // Мягкие коричневые глазки и носик-галочка
     c.fillStyle = '#a65e26';
-    c.beginPath(); c.ellipse(2, -3, 2.5, 1.6, 0, 0, Math.PI * 2); c.fill();
-    c.beginPath(); c.ellipse(10, -3, 2.5, 1.6, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(1.5, -3, 2.3, 1.6, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(8.5, -3, 2.3, 1.6, 0, 0, Math.PI * 2); c.fill();
     c.strokeStyle = '#a65e26'; c.lineWidth = 2;
-    c.beginPath(); c.moveTo(4.5, 1); c.lineTo(6.5, -1.2); c.lineTo(8.5, 1); c.stroke();
+    c.beginPath(); c.moveTo(3.5, 1); c.lineTo(5.2, -1.2); c.lineTo(7, 1); c.stroke();
   }
+
 
   if (hasShield) {
     c.strokeStyle = '#00e5ff'; c.lineWidth = 3; c.fillStyle = 'rgba(0, 229, 255, 0.18)';
