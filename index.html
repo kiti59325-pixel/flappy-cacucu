@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ff6b35" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Какуку: Полёт над Тейватом</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1a1225;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      touch-action: manipulation;
+    }
+    #game-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: 540px;
+      background: #ffb36b;
+      box-shadow: 0 0 40px rgba(0,0,0,0.6);
+    }
+
+    /* Верхняя панель в игре */
+    .hud {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 540px;
+      padding: 0 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .pill {
+      background: rgba(24, 18, 36, 0.72);
+      border: 2px solid rgba(255, 215, 130, 0.45);
+      color: #fff;
+      padding: 6px 13px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(4px);
+    }
+    .hud-right {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .icon-btn {
+      background: rgba(24, 18, 36, 0.78);
+      border: 2px solid rgba(255, 215, 130, 0.5);
+      color: #ffd97d;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 17px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+
+    /* Оверлеи (Меню, Проигрыш, Магазин) */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      max-width: 540px;
+      margin: 0 auto;
+      background: rgba(18, 13, 28, 0.76);
+      backdrop-filter: blur(5px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 10;
+      color: #fff;
+    }
+    .hidden { display: none !important; }
+
+    .title {
+      font-size: 30px;
+      font-weight: 900;
+      text-align: center;
+      color: #ffd97d;
+      text-shadow: 0 3px 0 #8a3b12;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #e6d8c5;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .diff-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      width: 100%;
+      max-width: 340px;
+    }
+    .diff-btn {
+      flex: 1;
+      padding: 10px 6px;
+      border-radius: 12px;
+      border: 2px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08);
+      color: #ddd;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .diff-btn.active {
+      background: linear-gradient(135deg, #ff7b39, #e84a27);
+      border-color: #ffe08a;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(232, 74, 39, 0.45);
+    }
+
+    .main-btn {
+      width: 100%;
+      max-width: 280px;
+      padding: 14px 20px;
+      border-radius: 16px;
+      border: none;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 12px;
+      transition: transform 0.1s;
+    }
+    .main-btn:active { transform: scale(0.96); }
+    .btn-play {
+      background: linear-gradient(180deg, #4cd97b, #28a755);
+      color: #fff;
+      box-shadow: 0 5px 0 #196e36;
+    }
+    .btn-shop {
+      background: linear-gradient(180deg, #ffd15c, #e59819);
+      color: #2b1800;
+      box-shadow: 0 5px 0 #9c6105;
+    }
+    .btn-menu {
+      background: rgba(255,255,255,0.16);
+      border: 2px solid rgba(255,255,255,0.3);
+      color: #fff;
+      box-shadow: none;
+    }
+
+    .stats-box {
+      background: rgba(255,255,255,0.09);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 16px;
+      padding: 14px 22px;
+      margin-bottom: 18px;
+      text-align: center;
+      width: 100%;
+      max-width: 280px;
+    }
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 6px 0;
+      font-size: 16px;
+    }
+
+    /* Магазин */
+    #shop-screen {
+      justify-content: flex-start;
+      padding-top: 14px;
+    }
+    .shop-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .back-top-btn {
+      background: #ff6b35;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .shop-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      overflow-y: auto;
+      padding-bottom: 20px;
+    }
+    .char-card {
+      background: rgba(38, 29, 56, 0.92);
+      border: 2px solid rgba(255,255,255,0.15);
+      border-radius: 16px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .char-card.selected {
+      border-color: #4cd97b;
+      box-shadow: 0 0 14px rgba(76, 217, 123, 0.35);
+    }
+    .char-preview {
+      width: 68px;
+      height: 68px;
+      margin-bottom: 4px;
+    }
+    .char-name {
+      font-weight: 800;
+      font-size: 15px;
+      color: #ffd97d;
+    }
+    .char-desc {
+      font-size: 11px;
+      color: #cbbdd9;
+      margin: 3px 0 8px;
+      min-height: 28px;
+    }
+    .card-btn {
+      width: 90%;
+      padding: 7px 6px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .card-btn.buy { background: #ffd15c; color: #2b1800; }
+    .card-btn.select { background: #4f8ef7; color: #fff; }
+    .card-btn.equipped { background: #28a755; color: #fff; }
+  </style>
+</head>
+<body>
+<div id="game-wrap">
+  <canvas id="canvas"></canvas>
+
+  <!-- Верхний HUD -->
+  <div class="hud">
+    <div class="pill">🏆 <span id="score-val">0</span></div>
+    <div class="pill" id="region-pill">🌋 Натлан</div>
+    <div class="hud-right">
+      <div class="pill">🪶 <span id="feathers-val">0</span></div>
+      <button class="icon-btn" id="sound-btn" title="Звук">🔊</button>
+    </div>
+  </div>
+
+  <!-- Главное меню -->
+  <div class="overlay" id="menu-screen">
+    <div class="title">КАКУКУ: ПОЛЁТ</div>
+    <div class="subtitle">Нажимай на экран или Пробел, чтобы взлететь</div>
+
+    <div class="diff-group">
+      <button class="diff-btn active" data-diff="easy">Лёгкий</button>
+      <button class="diff-btn" data-diff="normal">Средний</button>
+      <button class="diff-btn" data-diff="hard">Сложный</button>
+    </div>
+
+    <button class="main-btn btn-play" id="start-btn">ИГРАТЬ</button>
+    <button class="main-btn btn-shop" id="open-shop-btn">МАГАЗИН СКИНОВ</button>
+    <div style="font-size:13px; color:#cbbdd9; margin-top:6px;">
+      Рекорд: <b id="best-menu">0</b> | Перья: <b id="feathers-menu">0</b> 🪶
+    </div>
+  </div>
+
+  <!-- Экран проигрыша -->
+  <div class="overlay hidden" id="gameover-screen">
+    <div class="title" style="color:#ff7676;">ОЙ, ВРЕЗАЛСЯ!</div>
+    <div class="subtitle" id="death-quote">«Кент! Осторожнее!»</div>
+
+    <div class="stats-box">
+      <div class="stats-row"><span>Счёт:</span><b id="final-score">0</b></div>
+      <div class="stats-row"><span>Рекорд:</span><b id="final-best">0</b></div>
+      <div class="stats-row"><span>Всего перьев:</span><b id="final-feathers">0 🪶</b></div>
+    </div>
+
+    <button class="main-btn btn-play" id="restart-btn">ЗАНОВО</button>
+    <button class="main-btn btn-menu" id="to-menu-btn">В МЕНЮ</button>
+  </div>
+
+  <!-- Магазин -->
+  <div class="overlay hidden" id="shop-screen">
+    <div class="shop-header">
+      <button class="back-top-btn" id="close-shop-btn">← Назад</button>
+      <div style="font-weight:900; font-size:18px; color:#ffd97d;">МАГАЗИН</div>
+      <div class="pill">🪶 <span id="shop-feathers">0</span></div>
+    </div>
+    <div class="shop-grid" id="shop-grid"></div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+// Адаптация размеров
+let W = 400, H = 700;
+function resize() {
+  const wrap = document.getElementById('game-wrap');
+  W = Math.min(wrap.clientWidth, 540);
+  H = wrap.clientHeight;
+  canvas.width = W;
+  canvas.height = H;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// --- СОХРАНЕНИЯ ---
+let saveData = JSON.parse(localStorage.getItem('cacucu_flappy_v1')) || {
+  feathers: 0,
+  best: { easy: 0, normal: 0, hard: 0 },
+  unlocked: ['cacucu'],
+  selected: 'cacucu'
+};
+function save() {
+  localStorage.setItem('cacucu_flappy_v1', JSON.stringify(saveData));
+  updateCounters();
+}
+
+// --- ЗВУКИ (Web Audio API, без внешних файлов) ---
+let soundOn = true;
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playTone(freq, type, duration, vol = 0.08, slideTo = null) {
+  if (!soundOn) return;
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + duration);
+  gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.connect(gain);
+gain.connect(audioCtx.destination);
+osc.start();
+osc.stop(audioCtx.currentTime + duration);
+}
+// --- ПЕРСОНАЖИ ---
+const CHARACTERS = [
+{
+id: 'cacucu',
+name: 'Какуку',
+price: 0,
+desc: 'Кукузавр из Натлана. Шлейф из огненных искр.',
+trailColor: '#ff7b39',
+trailShape: 'spark',
+quotes: {
+feather: ['Кент! Блестяшка!', 'Опа, перо!'],
+shield: ['Кент под защитой!', 'Броня есть!'],
+portal: ['Ого, куда летим, кент?!', 'Новый мир!'],
+hit: ['Кент! Больно же!', 'Ай-ай, крылышки!']
+}
+},
+{
+id: 'ajaw',
+name: 'Ахав',
+price: 15,
+desc: 'Пиксельный Владыка Драконов. Зелёные 8-бит квадраты.',
+trailColor: '#6bff3b',
+trailShape: 'pixel',
+quotes: {
+feather: ['Ничтожные перья — мои!', 'Дань Великому Ахаву!'],
+shield: ['Жалкий щит, но сойдёт!', 'Неуязвимый дракон!'],
+portal: ['Покоряем новое измерение!', 'Склонитесь перед Ахавом!'],
+hit: ['КТО ПОСТАВИЛ ЭТОТ СТОЛБ?!', 'ЭТО НЕ СЧИТАЕТСЯ!']
+}
+},
+{
+id: 'paimon',
+name: 'Паймон',
+price: 30,
+desc: 'Лучший компаньон! Оставляет звёздную пыль.',
+trailColor: '#ffe875',
+trailShape: 'star',
+quotes: {
+feather: ['Ого! Сокровище!', 'Это можно обменять на еду?!'],
+shield: ['Паймон теперь в безопасности!', 'Ура, защитный пузырь!'],
+portal: ['Эй! У Паймон голова кружится!', 'Куда нас занесло?!'],
+hit: ['Паймон не консерва!', 'Ой-ой-ой, шишка!']
+}
+},
+{
+id: 'dodoco',
+name: 'Додоко',
+price: 45,
+desc: 'Пушистый друг Кли. Искры и клеверы.',
+trailColor: '#ff5252',
+trailShape: 'spark',
+quotes: {
+feather: ['Додоко нашёл подарок для Кли!', 'Прыг-скок!'],
+shield: ['Бум-бум защита!', 'Додоко не боится!'],
+portal: ['Полетели в новое приключение!', 'Уииии!'],
+hit: ['Ой, пушистый бочок!', 'Додоко упал!']
+}
+},
+{
+id: 'aranara',
+name: 'Аранара',
+price: 60,
+desc: 'Лесной дух Сумеру. Шлейф из зелёных листочков.',
+trailColor: '#52e37d',
+trailShape: 'leaf',
+quotes: {
+feather: ['Золотой лепесток для Нары!', 'Хорошая находка!'],
+shield: ['Лес защищает Аранару!', 'Крепкий орешек!'],
+portal: ['Сон меняет краски...', 'Новая тропинка леса!'],
+hit: ['Ой, злая деревяшка!', 'Аранара ударился...']
+}
+}
+];
+// --- ЛОКАЦИИ (ИЗМЕРЕНИЯ) ---
+const REGIONS = [
+{ name: '🌋 Натлан', skyTop: '#ff6e40', skyBot: '#ffd180', hill: '#a8381b', colTop: '#d9532f', colBot: '#8c2d14', cap: '#ffd54f' },
+{ name: '🍃 Мондштадт', skyTop: '#4fc3f7', skyBot: '#e1f5fe', hill: '#66bb6a', colTop: '#eceff1', colBot: '#b0bec5', cap: '#4dd0e1' },
+{ name: '🪨 Ли Юэ', skyTop: '#ffa726', skyBot: '#fff3e0', hill: '#8d6e63', colTop: '#d4a017', colBot: '#8c6200', cap: '#ffe082' },
+{ name: '⚙️ Нод-Край', skyTop: '#263248', skyBot: '#4a6b82', hill: '#1c2536', colTop: '#546e7a', colBot: '#37474f', cap: '#64ffda' },
+{ name: '❄️ Снежная', skyTop: '#7986cb', skyBot: '#e8eaf6', hill: '#90caf9', colTop: '#b3e5fc', colBot: '#81d4fa', cap: '#ffffff' }
+];
+// --- НАСТРОЙКИ СЛОЖНОСТИ ---
+const DIFFS = {
+easy:   { speed: 2.3, maxSpeed: 4.0, gap: 175, spacing: 265, grav: 0.34, jump: -6.4 },
+normal: { speed: 2.8, maxSpeed: 4.8, gap: 152, spacing: 230, grav: 0.38, jump: -6.8 },
+hard:   { speed: 3.4, maxSpeed: 5.6, gap: 136, spacing: 205, grav: 0.42, jump: -7.1 }
+};
+let currentDiff = 'easy';
+let state = 'menu'; // menu | playing | dying | gameover
+let regionIdx = 0;
+// Объекты игры
+let player = { x: 95, y: 250, vy: 0, r: 17, rot: 0, shield: false, wingAngle: 0 };
+let columns = [];
+let bonuses = [];
+let portals = [];
+let particles = [];
+let quoteBubble = { text: '', timer: 0 };
+let score = 0;
+let speed = 2.3;
+let columnsSpawned = 0;
+let nextPortalAt = 11; // Редкие порталы
+function showQuote(type) {
+const char = CHARACTERS.find(c => c.id === saveData.selected) || CHARACTERS[0];
+const list = char.quotes[type];
+quoteBubble.text = list[Math.floor(Math.random() * list.length)];
+quoteBubble.timer = 115;
+}
+// --- ОТРИСОВКА ПЕРСОНАЖЕЙ ---
+function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
+c.save();
+c.translate(x, y);
+if (id === 'cacucu') {
+// Тело
+c.fillStyle = '#ff6b35';
+c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill();
+// Пузико
+c.fillStyle = '#ffe5b4';
+c.beginPath(); c.arc(3, 4, r * 0.65, 0, Math.PI * 2); c.fill();
+// Хохолок
+c.fillStyle = '#ff3d00';
+c.beginPath(); c.moveTo(-4, -r); c.lineTo(0, -r - 10); c.lineTo(6, -r + 1); c.fill();
+c.fillStyle = '#00e5ff';
+c.beginPath(); c.moveTo(-9, -r + 2); c.lineTo(-8, -r - 7); c.lineTo(-2, -r); c.fill();
+// Рюкзачок
+c.fillStyle = '#26a69a';
+c.fillRect(-r - 4, -4, 7, 12);
+// Крылышко
+c.fillStyle = '#e64a19';
+c.beginPath();
+c.ellipse(-4, 2 + Math.sin(wingAngle) * 4, 8, 5, -0.3, 0, Math.PI * 2);
+c.fill();
+// Глаз и клюв
+c.fillStyle = '#111';
+c.beginPath(); c.arc(7, -4, 3.2, 0, Math.PI * 2); c.fill();
+c.fillStyle = '#fff';
+c.beginPath(); c.arc(8, -5, 1.2, 0, Math.PI * 2); c.fill();
+c.fillStyle = '#ffca28';
+c.beginPath(); c.moveTo(r - 2, -3); c.lineTo(r + 8, 0); c.lineTo(r - 2, 4); c.fill();
+}
+else if (id === 'ajaw') {
+// Пиксельный Ахав
+const p = 4;
+c.fillStyle = '#76ff03';
+c.fillRect(-14, -12, 28, 22);
+c.fillStyle = '#ffea00';
+c.fillRect(-10, 2, 20, 8);
+// Корона
+c.fillStyle = '#ffd600';
+c.fillRect(-8, -18, 4, 6); c.fillRect(-2, -20, 4, 8); c.fillRect(4, -18, 4, 6);
+// Очки
+c.fillStyle = '#111';
+c.fillRect(0, -8, 14, 6);
+c.fillStyle = '#ff5252';
+c.fillRect(2, -6, 4, 3); c.fillRect(8, -6, 4, 3);
+// Хвост-крыло
+c.fillStyle = '#64dd17';
+c.fillRect(-20, -4 + Math.sin(wingAngle) * 3, 6, 8);
+}
+else if (id === 'paimon') {
+// Волосы и лицо
+c.fillStyle = '#fff8e7';
+c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill();
+c.fillStyle = '#ffe0bd';
+c.beginPath(); c.arc(3, 1, r * 0.72, 0, Math.PI * 2); c.fill();
+// Корона-нимб
+c.strokeStyle = '#ffd54f'; c.lineWidth = 2.5;
+c.beginPath(); c.ellipse(0, -r - 5, 10, 3.5, 0, 0, Math.PI * 2); c.stroke();
+// Заколка
+c.fillStyle = '#29b6f6';
+c.beginPath(); c.arc(-6, -9, 4, 0, Math.PI * 2); c.fill();
+// Шарф-плащ
+c.fillStyle = '#3949ab';
+c.beginPath(); c.ellipse(-5, 11, 12, 5, 0.2, 0, Math.PI * 2); c.fill();
+// Глаз
+c.fillStyle = '#1a237e';
+c.beginPath(); c.arc(7, -1, 3.3, 0, Math.PI * 2); c.fill();
+c.fillStyle = '#fff';
+c.beginPath(); c.arc(8, -2, 1.3, 0, Math.PI * 2); c.fill();
+}
+else if (id === 'dodoco') {
+// Пушистый шарик
+c.fillStyle = '#fff';
+c.beginPath(); c.arc(0, 1, r, 0, Math.PI * 2); c.fill();
+// Ушки
+c.fillStyle = '#ff5252';
+c.beginPath(); c.ellipse(-6, -r + 1, 4, 9, -0.3, 0, Math.PI * 2); c.fill();
+c.beginPath(); c.ellipse(4, -r + 1, 4, 9, 0.2, 0, Math.PI * 2); c.fill();
+// Хвостик-клевер
+c.fillStyle = '#d32f2f';
+c.beginPath(); c.arc(-r - 2, 3 + Math.sin(wingAngle) * 3, 5, 0, Math.PI * 2); c.fill();
+// Мордочка
+c.fillStyle = '#3e2723';
+c.beginPath(); c.arc(6, -2, 2.5, 0, Math.PI * 2); c.fill();
+c.fillStyle = '#ff8a80';
+c.beginPath(); c.arc(9, 2, 2.5, 0, Math.PI * 2); c.fill();
+}
+else if (id === 'aranara') {
+// Тело-семечко
+c.fillStyle = '#a5d6a7';
+c.beginPath(); c.arc(0, 2, r, 0, Math.PI * 2); c.fill();
+// Шапочка-лист
+c.fillStyle = '#2e7d32';
+c.beginPath(); c.arc(0, -4, r, Math.PI, 0); c.fill();
+// Стебелёк на макушке
+c.fillStyle = '#7cb342';
+c.beginPath(); c.ellipse(2, -r - 3, 7, 3.5, -0.4, 0, Math.PI * 2); c.fill();
+// Ручка-листик
+c.fillStyle = '#43a047';
+c.beginPath(); c.ellipse(-3, 4 + Math.sin(wingAngle) * 4, 7, 4, 0, 0, Math.PI * 2); c.fill();
+// Глазки-бусинки
+c.fillStyle = '#1b5e20';
+c.beginPath(); c.arc(7, 0, 2.8, 0, Math.PI * 2); c.fill();
+}
+// Щит вокруг персонажа
+if (hasShield) {
+c.strokeStyle = '#00e5ff';
+c.lineWidth = 3;
+c.fillStyle = 'rgba(0, 229, 255, 0.18)';
+c.beginPath();
+c.arc(0, 0, r + 8, 0, Math.PI * 2);
+c.fill();
+c.stroke();
+}
+c.restore();
+}
+// --- ЗАПОЛНЕНИЕ МАГАЗИНА ---
+function renderShop() {
+const grid = document.getElementById('shop-grid');
+grid.innerHTML = '';
+document.getElementById('shop-feathers').textContent = saveData.feathers;
+CHARACTERS.forEach(ch => {
+const owned = saveData.unlocked.includes(ch.id);
+const equipped = saveData.selected === ch.id;
+const card = document.createElement('div');
+card.className = 'char-card' + (equipped ? ' selected' : '');
+const prevCanvas = document.createElement('canvas');
+prevCanvas.width = 68; prevCanvas.height = 68;
+prevCanvas.className = 'char-preview';
+drawCharacter(prevCanvas.getContext('2d'), ch.id, 34, 38, 17, 0, false);
+const name = document.createElement('div');
+name.className = 'char-name';
+name.textContent = ch.name;
+const desc = document.createElement('div');
+desc.className = 'char-desc';
+desc.textContent = ch.desc;
+const btn = document.createElement('button');
+btn.className = 'card-btn ' + (equipped ? 'equipped' : owned ? 'select' : 'buy');
+if (equipped) btn.textContent = 'Выбран ✓';
+else if (owned) btn.textContent = 'Выбрать';
+else btn.textContent = Купить: ${ch.price} 🪶;
+btn.onclick = () => {
+if (equipped) return;
+if (owned) {
+saveData.selected = ch.id;
+playTone(520, 'sine', 0.12);
+} else if (saveData.feathers >= ch.price) {
+saveData.feathers -= ch.price;
+saveData.unlocked.push(ch.id);
+saveData.selected = ch.id;
+playTone(660, 'triangle', 0.25, 0.1, 880);
+} else {
+playTone(180, 'sawtooth', 0.18);
+return;
+}
+save();
+renderShop();
+};
+card.append(prevCanvas, name, desc, btn);
+grid.appendChild(card);
+});
+}
+// --- СПАВН ОБЪЕКТОВ ---
+function spawnColumn(xPos) {
+const cfg = DIFFS[currentDiff];
+const minTop = 75;
+const maxTop = H - cfg.gap - 95;
+const topH = Math.floor(Math.random() * (maxTop - minTop + 1)) + minTop;
+const gapCenter = topH + cfg.gap / 2;
+columns.push({
+x: xPos,
+w: 56,
+topH: topH,
+gap: cfg.gap,
+passed: false,
+broken: false
+});
+columnsSpawned++;
+// Редкий портал смены измерения (раз в 10–14 колонн)
+if (columnsSpawned >= nextPortalAt) {
+portals.push({ x: xPos + cfg.spacing * 0.5, y: gapCenter, r: 26, used: false });
+nextPortalAt = columnsSpawned + 10 + Math.floor(Math.random() * 5);
+return;
+}
+// Случайные бонусы (не каждую колонну!)
+const roll = Math.random();
+if (roll < 0.34) {
+bonuses.push({ x: xPos + cfg.spacing * 0.5, y: gapCenter + (Math.random() * 40 - 20), type: 'feather' });
+} else if (roll > 0.86 && !player.shield) {
+bonuses.push({ x: xPos + cfg.spacing * 0.5, y: gapCenter, type: 'shield' });
+}
+}
+function addParticles(x, y, color, count, shape = 'spark') {
+for (let i = 0; i < count; i++) {
+particles.push({
+x, y,
+vx: (Math.random() - 0.5) * 6,
+vy: (Math.random() - 0.5) * 6,
+life: 28 + Math.random() * 14,
+color,
+shape
+});
+}
+}
+// --- СТАРТ / СБРОС ---
+function startGame() {
+const cfg = DIFFS[currentDiff];
+state = 'playing';
+score = 0;
+speed = cfg.speed;
+regionIdx = 0;
+columns = [];
+bonuses = [];
+portals = [];
+particles = [];
+columnsSpawned = 0;
+nextPortalAt = 10 + Math.floor(Math.random() * 4);
+player.x = Math.round(W * 0.25);
+player.y = Math.round(H * 0.45);
+player.vy = 0;
+player.rot = 0;
+player.shield = false;
+document.getElementById('menu-screen').classList.add('hidden');
+document.getElementById('gameover-screen').classList.add('hidden');
+document.getElementById('shop-screen').classList.add('hidden');
+updateCounters();
+for (let i = 0; i < 3; i++) {
+spawnColumn(W + 140 + i * cfg.spacing);
+}
+flap();
+}
+function flap() {
+if (state !== 'playing') return;
+const cfg = DIFFS[currentDiff];
+player.vy = cfg.jump;
+player.wingAngle += 2.2;
+playTone(340, 'sine', 0.11, 0.07, 520);
+}
+function triggerDeath() {
+if (state !== 'playing') return;
+state = 'dying';
+player.vy = -5.5;
+showQuote('hit');
+playTone(220, 'sawtooth', 0.32, 0.1, 75);
+addParticles(player.x, player.y, '#ff5252', 16);
+}
+function finishGameOver() {
+state = 'gameover';
+if (score > saveData.best[currentDiff]) {
+saveData.best[currentDiff] = score;
+}
+save();
+document.getElementById('death-quote').textContent = «${quoteBubble.text || 'Попробуем ещё раз!'}»;
+document.getElementById('final-score').textContent = score;
+document.getElementById('final-best').textContent = saveData.best[currentDiff];
+document.getElementById('final-feathers').textContent = saveData.feathers + ' 🪶';
+document.getElementById('gameover-screen').classList.remove('hidden');
+}
+// --- ИГРОВОЙ ЦИКЛ ---
+function update() {
+const cfg = DIFFS[currentDiff];
+const char = CHARACTERS.find(c => c.id === saveData.selected) || CHARACTERS[0];
+if (state === 'playing') {
+// Плавное ускорение
+if (speed < cfg.maxSpeed) speed += 0.00045;
+player.vy += cfg.grav;
+player.y += player.vy;
+player.rot = Math.max(-0.45, Math.min(0.65, player.vy * 0.07));
+player.wingAngle += 0.25;
+// Уникальный шлейф персонажа
+if (Math.random() < 0.45) {
+particles.push({
+x: player.x - 14,
+y: player.y + (Math.random() * 10 - 5),
+vx: -speed * 0.6,
+vy: (Math.random() - 0.5) * 1.2,
+life: 20,
+color: char.trailColor,
+shape: char.trailShape
+});
+}
+// Проверка верхней и нижней границ
+if (player.y - player.r < 0) {
+if (player.shield) {
+player.shield = false;
+player.y = player.r + 4;
+player.vy = 3.5; // Мягкий отскок на месте без телепортации
+addParticles(player.x, player.y, '#00e5ff', 14);
+playTone(400, 'triangle', 0.2);
+} else {
+triggerDeath();
+}
+}
+if (player.y + player.r > H - 24) {
+if (player.shield) {
+player.shield = false;
+player.y = H - 24 - player.r - 4;
+player.vy = -6.0; // Мягкий отскок от земли
+addParticles(player.x, player.y, '#00e5ff', 14);
+playTone(400, 'triangle', 0.2);
+} else {
+triggerDeath();
+}
+}
+// Колонны
+columns.forEach(col => {
+col.x -= speed;
+// Начисление очка
+if (!col.passed && col.x + col.w < player.x) {
+col.passed = true;
+score++;
+updateCounters();
+playTone(580, 'sine', 0.08, 0.05);
+}
+// Столкновение с колонной (честный уменьшенный хитбокс)
+if (!col.broken) {
+const hitR = player.r - 4;
+const inX = player.x + hitR > col.x + 3 && player.x - hitR < col.x + col.w - 3;
+const hitTop = player.y - hitR < col.topH;
+const hitBot = player.y + hitR > col.topH + col.gap;
+if (inX && (hitTop || hitBot)) {
+if (player.shield) {
+// Щит разрушает колонну и персонаж летит дальше!
+player.shield = false;
+col.broken = true;
+addParticles(col.x + col.w / 2, player.y, '#00e5ff', 22);
+addParticles(col.x + col.w / 2, player.y, REGIONS[regionIdx].colTop, 16);
+playTone(300, 'square', 0.22, 0.1, 140);
+} else {
+triggerDeath();
+}
+}
+}
+});
+if (columns.length && columns[0].x + columns[0].w < -40) columns.shift();
+if (columns.length && columns[columns.length - 1].x < W - cfg.spacing + 60) {
+spawnColumn(columns[columns.length - 1].x + cfg.spacing);
+}
+// Бонусы
+for (let i = bonuses.length - 1; i >= 0; i--) {
+const b = bonuses[i];
+b.x -= speed;
+const dist = Math.hypot(player.x - b.x, player.y - b.y);
+if (dist < player.r + 16) {
+if (b.type === 'feather') {
+saveData.feathers++;
+save();
+showQuote('feather');
+addParticles(b.x, b.y, '#ffd54f', 12);
+playTone(740, 'sine', 0.14, 0.08, 980);
+} else if (b.type === 'shield') {
+player.shield = true;
+showQuote('shield');
+addParticles(b.x, b.y, '#00e5ff', 14);
+playTone(480, 'triangle', 0.2, 0.09, 760);
+}
+bonuses.splice(i, 1);
+} else if (b.x < -30) {
+bonuses.splice(i, 1);
+}
+}
+// Порталы измерений
+for (let i = portals.length - 1; i >= 0; i--) {
+const p = portals[i];
+p.x -= speed;
+const dist = Math.hypot(player.x - p.x, player.y - p.y);
+if (!p.used && dist < player.r + p.r) {
+p.used = true;
+regionIdx = (regionIdx + 1) % REGIONS.length;
+updateCounters();
+showQuote('portal');
+addParticles(p.x, p.y, '#e040fb', 24);
+playTone(420, 'sine', 0.35, 0.1, 900);
+}
+if (p.x < -50) portals.splice(i, 1);
+}
+}
+else if (state === 'dying') {
+// Анимация падения после столкновения
+player.vy += 0.45;
+player.y += player.vy;
+player.rot += 0.18;
+if (player.y > H + 40) {
+finishGameOver();
+}
+}
+// Частицы
+for (let i = particles.length - 1; i >= 0; i--) {
+const pt = particles[i];
+pt.x += pt.vx;
+pt.y += pt.vy;
+pt.life--;
+if (pt.life <= 0) particles.splice(i, 1);
+}
+if (quoteBubble.timer > 0) quoteBubble.timer--;
+}
+function draw() {
+const reg = REGIONS[regionIdx];
+// Фон неба
+const grad = ctx.createLinearGradient(0, 0, 0, H);
+grad.addColorStop(0, reg.skyTop);
+grad.addColorStop(1, reg.skyBot);
+ctx.fillStyle = grad;
+ctx.fillRect(0, 0, W, H);
+// Силуэты гор на фоне
+ctx.fillStyle = reg.hill;
+ctx.globalAlpha = 0.35;
+ctx.beginPath();
+ctx.moveTo(0, H);
+ctx.lineTo(0, H - 180);
+ctx.lineTo(W * 0.35, H - 270);
+ctx.lineTo(W * 0.7, H - 160);
+ctx.lineTo(W, H - 240);
+ctx.lineTo(W, H);
+ctx.fill();
+ctx.globalAlpha = 1;
+// Порталы
+portals.forEach(p => {
+ctx.save();
+ctx.translate(p.x, p.y);
+ctx.rotate(Date.now() * 0.004);
+ctx.strokeStyle = '#e040fb';
+ctx.lineWidth = 5;
+ctx.beginPath(); ctx.ellipse(0, 0, 14, p.r, 0, 0, Math.PI * 2); ctx.stroke();
+ctx.fillStyle = 'rgba(124, 77, 255, 0.35)';
+ctx.fill();
+ctx.restore();
+});
+// Колонны
+columns.forEach(col => {
+if (col.broken) return;
+const cGrad = ctx.createLinearGradient(col.x, 0, col.x + col.w, 0);
+cGrad.addColorStop(0, reg.colTop);
+cGrad.addColorStop(1, reg.colBot);
+ctx.fillStyle = cGrad;
+// Верхняя
+ctx.fillRect(col.x, 0, col.w, col.topH);
+ctx.fillStyle = reg.cap;
+ctx.fillRect(col.x - 4, col.topH - 14, col.w + 8, 14);
+// Нижняя
+const botY = col.topH + col.gap;
+ctx.fillStyle = cGrad;
+ctx.fillRect(col.x, botY, col.w, H - botY);
+ctx.fillStyle = reg.cap;
+ctx.fillRect(col.x - 4, botY, col.w + 8, 14);
+});
+// Земля
+ctx.fillStyle = reg.colBot;
+ctx.fillRect(0, H - 24, W, 24);
+ctx.fillStyle = reg.cap;
+ctx.fillRect(0, H - 24, W, 5);
+// Бонусы
+bonuses.forEach(b => {
+ctx.font = '24px sans-serif';
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+ctx.fillText(b.type === 'feather' ? '🪶' : '🛡️', b.x, b.y + Math.sin(Date.now() * 0.006) * 4);
+});
+// Частицы
+particles.forEach(pt => {
+ctx.globalAlpha = Math.max(0, pt.life / 30);
+ctx.fillStyle = pt.color;
+if (pt.shape === 'pixel') {
+ctx.fillRect(pt.x - 3, pt.y - 3, 6, 6);
+} else {
+ctx.beginPath();
+ctx.arc(pt.x, pt.y, pt.shape === 'leaf' ? 4.5 : 3.5, 0, Math.PI * 2);
+ctx.fill();
+}
+});
+ctx.globalAlpha = 1;
+// Персонаж
+ctx.save();
+ctx.translate(player.x, player.y);
+ctx.rotate(player.rot);
+drawCharacter(ctx, saveData.selected, 0, 0, player.r, player.wingAngle, player.shield);
+ctx.restore();
+// Компактная реплика над персонажем
+if (quoteBubble.timer > 0 && state !== 'menu') {
+ctx.font = 'bold 13px sans-serif';
+const tw = ctx.measureText(quoteBubble.text).width + 16;
+const bx = Math.min(Math.max(player.x - tw / 2, 10), W - tw - 10);
+const by = Math.max(player.y - 48, 56);
+ctx.fillStyle = 'rgba(20, 15, 32, 0.82)';
+ctx.beginPath();
+ctx.roundRect(bx, by, tw, 24, 10);
+ctx.fill();
+ctx.fillStyle = '#ffd97d';
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+ctx.fillText(quoteBubble.text, bx + tw / 2, by + 12);
+}
+}
+function loop() {
+update();
+draw();
+requestAnimationFrame(loop);
+}
+// --- УПРАВЛЕНИЕ И КНОПКИ ---
+function updateCounters() {
+document.getElementById('score-val').textContent = score;
+document.getElementById('feathers-val').textContent = saveData.feathers;
+document.getElementById('feathers-menu').textContent = saveData.feathers;
+document.getElementById('best-menu').textContent = saveData.best[currentDiff];
+document.getElementById('region-pill').textContent = REGIONS[regionIdx].name;
+}
+canvas.addEventListener('pointerdown', (e) => {
+e.preventDefault();
+if (state === 'playing') flap();
+});
+window.addEventListener('keydown', (e) => {
+if (e.code === 'Space' || e.code === 'ArrowUp') {
+e.preventDefault();
+if (state === 'playing') flap();
+}
+});
+document.querySelectorAll('.diff-btn').forEach(btn => {
+btn.onclick = () => {
+document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+btn.classList.add('active');
+currentDiff = btn.dataset.diff;
+updateCounters();
+};
+});
+document.getElementById('start-btn').onclick = startGame;
+document.getElementById('restart-btn').onclick = startGame;
+document.getElementById('to-menu-btn').onclick = () => {
+state = 'menu';
+document.getElementById('gameover-screen').classList.add('hidden');
+document.getElementById('menu-screen').classList.remove('hidden');
+updateCounters();
+};
+document.getElementById('open-shop-btn').onclick = () => {
+document.getElementById('menu-screen').classList.add('hidden');
+document.getElementById('shop-screen').classList.remove('hidden');
+renderShop();
+};
+document.getElementById('close-shop-btn').onclick = () => {
+document.getElementById('shop-screen').classList.add('hidden');
+document.getElementById('menu-screen').classList.remove('hidden');
+};
+document.getElementById('sound-btn').onclick = (e) => {
+soundOn = !soundOn;
+e.target.textContent = soundOn ? '🔊' : '🔇';
+};
+updateCounters();
+loop();
