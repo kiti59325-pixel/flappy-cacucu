@@ -199,7 +199,7 @@ const DIFFS = {
   hard:   { speed: 3.3, maxSpeed: 5.5, gap: 142, spacing: 240, maxStep: 165, grav: 0.41, jump: -7.0 }
 };
 
-let currentDiff = 'easy', state = 'menu', regionIdx = 0;
+let currentDiff = 'easy', state = 'menu', regionIdx = Number(localStorage.getItem('cacucu_region')) || 0;
 let player = { x: 95, y: 250, vy: 0, r: 17, rot: 0, shield: false, wingAngle: 0 };
 let columns = new Array(), bonuses = new Array(), portals = new Array(), particles = new Array();
 let clouds = new Array({ x: 60, y: 90, s: 1 }, { x: 240, y: 150, s: 0.8 }, { x: 420, y: 75, s: 1.15 });
@@ -410,7 +410,7 @@ function addParticles(x, y, color, count, shape = 'spark') {
 
 function startGame() {
   const cfg = DIFFS[currentDiff];
-  state = 'playing'; score = 0; speed = cfg.speed; regionIdx = 0;
+  state = 'playing'; score = 0; speed = cfg.speed;
   columns = new Array(); bonuses = new Array(); portals = new Array(); particles = new Array();
   columnsSpawned = 0; nextPortalAt = 10 + Math.floor(Math.random() * 4);
   lastTopH = Math.round((H - cfg.gap) * 0.45);
@@ -503,7 +503,7 @@ function update() {
     for (let i = portals.length - 1; i >= 0; i--) {
       const p = portals.at(i); p.x -= speed;
       if (!p.used && Math.hypot(player.x - p.x, player.y - p.y) < player.r + p.r) {
-        p.used = true; regionIdx = (regionIdx + 1) % REGIONS.length; updateCounters(); showQuote('portal');
+               p.used = true; regionIdx = (regionIdx + 1) % REGIONS.length; localStorage.setItem('cacucu_region', regionIdx); updateCounters(); showQuote('portal');
         addParticles(p.x, p.y, '#e040fb', 24); playTone(420, 'sine', 0.35, 0.1, 900);
       }
       if (p.x < -50) portals.splice(i, 1);
