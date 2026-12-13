@@ -221,3 +221,249 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
   }
   c.restore();
 }
+function renderShop() {
+  const grid = document.getElementById('shop-grid');
+  grid.innerHTML = '';
+  document.getElementById('shop-feathers').textContent = saveData.feathers;
+  CHARACTERS.forEach(ch => {
+    const owned = saveData.unlocked.includes(ch.id);
+    const equipped = saveData.selected === ch.id;
+    const card = document.createElement('div');
+    card.className = 'char-card' + (equipped ? ' selected' : '');
+    const prevCanvas = document.createElement('canvas');
+    prevCanvas.width = 68; prevCanvas.height = 68; prevCanvas.className = 'char-preview';
+    drawCharacter(prevCanvas.getContext('2d'), ch.id, 34, 38, 17, 0, false);
+    const name = document.createElement('div'); name.className = 'char-name'; name.textContent = ch.name;
+    const desc = document.createElement('div'); desc.className = 'char-desc'; desc.textContent = ch.desc;
+    const btn = document.createElement('button');
+    btn.className = 'card-btn ' + (equipped ? 'equipped' : owned ? 'select' : 'buy');
+    btn.textContent = equipped ? 'Выбран ✓' : owned ? 'Выбрать' : `Купить: ${ch.price} 🪶`;
+    btn.onclick = () => {
+      if (equipped) return;
+      if (owned) { saveData.selected = ch.id; playTone(520, 'sine', 0.12); }
+      else if (saveData.feathers >= ch.price) {
+        saveData.feathers -= ch.price; saveData.unlocked.push(ch.id); saveData.selected = ch.id;
+        playTone(660, 'triangle', 0.25, 0.1, 880);
+      } else { playTone(180, 'sawtooth', 0.18); return; }
+      save(); renderShop();
+    };
+    card.append(prevCanvas, name, desc, btn);
+    grid.appendChild(card);
+  });
+}
+
+function spawnColumn(xPos) {
+  const cfg = DIFFS[currentDiff];
+  const minTop = 75, maxTop = H - cfg.gap - 95;
+  const topH = Math.floor(Math.random() * (maxTop - minTop + 1)) + minTop;
+  const gapCenter = topH + cfg.gap / 2;
+  columns.push({ x: xPos, w: 56, topH: topH, gap: cfg.gap, passed: false, broken: false });
+  columnsSpawned++;
+  if (columnsSpawned >= nextPortalAt) {
+    portals.push({ x: xPos + cfg.spacing * 0.5, y: gapCenter, r: 26, used: false });
+    nextPortalAt = columnsSpawned + 10 + Math.floor(Math.random() * 5);
+    return;
+  }
+  const roll = Math.random();
+  if (roll < 0.34) bonuses.push({ x: xPos + cfg.spacing * 0.5, y: gapCenter + (Math.random() * 40 - 20), type: 'feather' });
+  else if (roll > 0.86 && !player.shield) bonuses.push({ x: xPos + cfg.spacing * 0.5, y: gapCenter, type: 'shield' });
+}
+
+function addParticles(x, y, color, count, shape = 'spark') {
+  for (let i = 0; i < count; i++) {
+    particles.push({ x, y, vx: (Math.random() - 0.5) * 6, vy: (Math.random() - 0.5) * 6, life: 28 + Math.random() * 14, color, shape });
+  }
+}
+function startGame() {
+  const cfg = DIFFS[currentDiff];
+  state = 'playing'; score = 0; speed = cfg.speed; regionIdx = 0;
+  columns = new Array(); bonuses = new Array(); portals = new Array(); particles = new Array();
+  columnsSpawned = 0; nextPortalAt = 10 + Math.floor(Math.random() * 4);
+  player.x = Math.round(W * 0.25); player.y = Math.round(H * 0.45);
+  player.vy = 0; player.rot = 0; player.shield = false;
+  document.getElementById('menu-screen').classList.add('hidden');
+  document.getElementById('gameover-screen').classList.add('hidden');
+  document.getElementById('shop-screen').classList.add('hidden');
+  updateCounters();
+  for (let i = 0; i < 3; i++) spawnColumn(W + 140 + i * cfg.spacing);
+  flap();
+}
+
+function flap() {
+  if (state !== 'playing') return;
+  player.vy = DIFFS[currentDiff].jump;
+  player.wingAngle += 2.2;
+  playTone(340, 'sine', 0.11, 0.07, 520);
+}
+
+function triggerDeath() {
+  if (state !== 'playing') return;
+  state = 'dying'; player.vy = -5.5; showQuote('hit');
+  playTone(220, 'sawtooth', 0.32, 0.1, 75);
+  addParticles(player.x, player.y, '#ff5252', 16);
+}
+
+function finishGameOver() {
+  state = 'gameover';
+  if (score > saveData.best[currentDiff]) saveData.best[currentDiff] = score;
+  save();
+  document.getElementById('death-quote').textContent = `«${quoteBubble.text || 'Попробуем ещё раз!'}»`;
+  document.getElementById('final-score').textContent = score;
+  document.getElementById('final-best').textContent = saveData.best[currentDiff];
+  document.getElementById('final-feathers').textContent = saveData.feathers + ' 🪶';
+  document.getElementById('gameover-screen').classList.remove('hidden');
+}
+
+function update() {
+  const cfg = DIFFS[currentDiff];
+  const char = CHARACTERS.find(c => c.id === saveData.selected) || CHARACTERS.at(0);
+  if (state === 'playing') {
+    if (speed < cfg.maxSpeed) speed += 0.00045;
+    player.vy += cfg.grav; player.y += player.vy;
+    player.rot = Math.max(-0.45, Math.min(0.65, player.vy * 0.07));
+    player.wingAngle += 0.25;
+    if (Math.random() < 0.45) {
+      particles.push({ x: player.x - 14, y: player.y + (Math.random() * 10 - 5), vx: -speed * 0.6, vy: (Math.random() - 0.5) * 1.2, life: 20, color: char.trailColor, shape: char.trailShape });
+    }
+    if (player.y - player.r < 0) {
+      if (player.shield) { player.shield = false; player.y = player.r + 4; player.vy = 3.5; addParticles(player.x, player.y, '#00e5ff', 14); playTone(400, 'triangle', 0.2); }
+      else triggerDeath();
+    }
+    if (player.y + player.r > H - 24) {
+      if (player.shield) { player.shield = false; player.y = H - 24 - player.r - 4; player.vy = -6.0; addParticles(player.x, player.y, '#00e5ff', 14); playTone(400, 'triangle', 0.2); }
+      else triggerDeath();
+    }
+    columns.forEach(col => {
+      col.x -= speed;
+      if (!col.passed && col.x + col.w < player.x) { col.passed = true; score++; updateCounters(); playTone(580, 'sine', 0.08, 0.05); }
+      if (!col.broken) {
+        const hitR = player.r - 4;
+        const inX = player.x + hitR > col.x + 3 && player.x - hitR < col.x + col.w - 3;
+        if (inX && (player.y - hitR < col.topH || player.y + hitR > col.topH + col.gap)) {
+          if (player.shield) {
+            player.shield = false; col.broken = true;
+            addParticles(col.x + col.w / 2, player.y, '#00e5ff', 22);
+            addParticles(col.x + col.w / 2, player.y, REGIONS.at(regionIdx).colTop, 16);
+            playTone(300, 'square', 0.22, 0.1, 140);
+          } else triggerDeath();
+        }
+      }
+    });
+    if (columns.length && columns.at(0).x + columns.at(0).w < -40) columns.shift();
+    if (columns.length && columns.at(-1).x < W - cfg.spacing + 60) spawnColumn(columns.at(-1).x + cfg.spacing);
+    for (let i = bonuses.length - 1; i >= 0; i--) {
+      const b = bonuses.at(i); b.x -= speed;
+      if (Math.hypot(player.x - b.x, player.y - b.y) < player.r + 16) {
+        if (b.type === 'feather') { saveData.feathers++; save(); showQuote('feather'); addParticles(b.x, b.y, '#ffd54f', 12); playTone(740, 'sine', 0.14, 0.08, 980); }
+        else { player.shield = true; showQuote('shield'); addParticles(b.x, b.y, '#00e5ff', 14); playTone(480, 'triangle', 0.2, 0.09, 760); }
+        bonuses.splice(i, 1);
+      } else if (b.x < -30) bonuses.splice(i, 1);
+    }
+    for (let i = portals.length - 1; i >= 0; i--) {
+      const p = portals.at(i); p.x -= speed;
+      if (!p.used && Math.hypot(player.x - p.x, player.y - p.y) < player.r + p.r) {
+        p.used = true; regionIdx = (regionIdx + 1) % REGIONS.length; updateCounters(); showQuote('portal');
+        addParticles(p.x, p.y, '#e040fb', 24); playTone(420, 'sine', 0.35, 0.1, 900);
+      }
+      if (p.x < -50) portals.splice(i, 1);
+    }
+  } else if (state === 'dying') {
+    player.vy += 0.45; player.y += player.vy; player.rot += 0.18;
+    if (player.y > H + 40) finishGameOver();
+  }
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const pt = particles.at(i); pt.x += pt.vx; pt.y += pt.vy; pt.life--;
+    if (pt.life <= 0) particles.splice(i, 1);
+  }
+  if (quoteBubble.timer > 0) quoteBubble.timer--;
+}
+function draw() {
+  const reg = REGIONS.at(regionIdx);
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, reg.skyTop); grad.addColorStop(1, reg.skyBot);
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = reg.hill; ctx.globalAlpha = 0.35;
+  ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, H - 180); ctx.lineTo(W * 0.35, H - 270);
+  ctx.lineTo(W * 0.7, H - 160); ctx.lineTo(W, H - 240); ctx.lineTo(W, H); ctx.fill();
+  ctx.globalAlpha = 1;
+  portals.forEach(p => {
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Date.now() * 0.004);
+    ctx.strokeStyle = '#e040fb'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.ellipse(0, 0, 14, p.r, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(124, 77, 255, 0.35)'; ctx.fill(); ctx.restore();
+  });
+  columns.forEach(col => {
+    if (col.broken) return;
+    const cGrad = ctx.createLinearGradient(col.x, 0, col.x + col.w, 0);
+    cGrad.addColorStop(0, reg.colTop); cGrad.addColorStop(1, reg.colBot);
+    ctx.fillStyle = cGrad; ctx.fillRect(col.x, 0, col.w, col.topH);
+    ctx.fillStyle = reg.cap; ctx.fillRect(col.x - 4, col.topH - 14, col.w + 8, 14);
+    const botY = col.topH + col.gap;
+    ctx.fillStyle = cGrad; ctx.fillRect(col.x, botY, col.w, H - botY);
+    ctx.fillStyle = reg.cap; ctx.fillRect(col.x - 4, botY, col.w + 8, 14);
+  });
+  ctx.fillStyle = reg.colBot; ctx.fillRect(0, H - 24, W, 24);
+  ctx.fillStyle = reg.cap; ctx.fillRect(0, H - 24, W, 5);
+  bonuses.forEach(b => {
+    ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(b.type === 'feather' ? '🪶' : '🛡️', b.x, b.y + Math.sin(Date.now() * 0.006) * 4);
+  });
+  particles.forEach(pt => {
+    ctx.globalAlpha = Math.max(0, pt.life / 30); ctx.fillStyle = pt.color;
+    if (pt.shape === 'pixel') ctx.fillRect(pt.x - 3, pt.y - 3, 6, 6);
+    else { ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.shape === 'leaf' ? 4.5 : 3.5, 0, Math.PI * 2); ctx.fill(); }
+  });
+  ctx.globalAlpha = 1;
+  ctx.save(); ctx.translate(player.x, player.y); ctx.rotate(player.rot);
+  drawCharacter(ctx, saveData.selected, 0, 0, player.r, player.wingAngle, player.shield);
+  ctx.restore();
+  if (quoteBubble.timer > 0 && state !== 'menu') {
+    ctx.font = 'bold 13px sans-serif';
+    const tw = ctx.measureText(quoteBubble.text).width + 16;
+    const bx = Math.min(Math.max(player.x - tw / 2, 10), W - tw - 10);
+    const by = Math.max(player.y - 48, 56);
+    ctx.fillStyle = 'rgba(20, 15, 32, 0.82)'; ctx.beginPath(); ctx.roundRect(bx, by, tw, 24, 10); ctx.fill();
+    ctx.fillStyle = '#ffd97d'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(quoteBubble.text, bx + tw / 2, by + 12);
+  }
+}
+
+function loop() { update(); draw(); requestAnimationFrame(loop); }
+
+function updateCounters() {
+  document.getElementById('score-val').textContent = score;
+  document.getElementById('feathers-val').textContent = saveData.feathers;
+  document.getElementById('feathers-menu').textContent = saveData.feathers;
+  document.getElementById('best-menu').textContent = saveData.best[currentDiff];
+  document.getElementById('region-pill').textContent = REGIONS.at(regionIdx).name;
+}
+
+canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (state === 'playing') flap(); });
+window.addEventListener('keydown', (e) => { if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (state === 'playing') flap(); } });
+document.querySelectorAll('.diff-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active'); currentDiff = btn.dataset.diff; updateCounters();
+  };
+});
+document.getElementById('start-btn').onclick = startGame;
+document.getElementById('restart-btn').onclick = startGame;
+document.getElementById('to-menu-btn').onclick = () => {
+  state = 'menu'; document.getElementById('gameover-screen').classList.add('hidden');
+  document.getElementById('menu-screen').classList.remove('hidden'); updateCounters();
+};
+document.getElementById('open-shop-btn').onclick = () => {
+  document.getElementById('menu-screen').classList.add('hidden');
+  document.getElementById('shop-screen').classList.remove('hidden'); renderShop();
+};
+document.getElementById('close-shop-btn').onclick = () => {
+  document.getElementById('shop-screen').classList.add('hidden');
+  document.getElementById('menu-screen').classList.remove('hidden');
+};
+document.getElementById('sound-btn').onclick = (e) => { soundOn = !soundOn; e.target.textContent = soundOn ? '🔊' : '🔇'; };
+
+updateCounters();
+loop();
+</script>
+</body>
+</html>
