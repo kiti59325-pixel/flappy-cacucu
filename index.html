@@ -25,11 +25,12 @@
     .main-btn { width: 100%; max-width: 280px; padding: 14px 20px; border-radius: 16px; border: none; font-size: 18px; font-weight: 800; cursor: pointer; margin-bottom: 12px; }
     .btn-play { background: linear-gradient(180deg, #4cd97b, #28a755); color: #fff; box-shadow: 0 5px 0 #196e36; }
     .btn-shop { background: linear-gradient(180deg, #ffd15c, #e59819); color: #2b1800; box-shadow: 0 5px 0 #9c6105; }
+    .btn-settings { background: rgba(255,255,255,0.14); border: 2px solid rgba(255,215,110,0.4); color: #ffd97d; }
     .btn-menu { background: rgba(255,255,255,0.16); border: 2px solid rgba(255,255,255,0.3); color: #fff; }
     .stats-box { background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.18); border-radius: 16px; padding: 14px 22px; margin-bottom: 18px; width: 100%; max-width: 280px; }
     .stats-row { display: flex; justify-content: space-between; align-items: center; margin: 6px 0; font-size: 16px; }
-    #shop-screen { justify-content: flex-start; padding-top: 14px; }
-    .shop-header { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    #shop-screen, #settings-screen { justify-content: flex-start; padding-top: 14px; }
+    .shop-header { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .back-top-btn { background: #ff6b35; color: #fff; border: none; padding: 8px 14px; border-radius: 12px; font-weight: 800; font-size: 14px; cursor: pointer; }
     .shop-grid { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; overflow-y: auto; padding-bottom: 20px; }
     .char-card { background: rgba(36, 27, 54, 0.94); border: 2px solid rgba(255,255,255,0.16); border-radius: 16px; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; text-align: center; }
@@ -41,6 +42,11 @@
     .card-btn.buy { background: #ffd15c; color: #2b1800; }
     .card-btn.select { background: #4f8ef7; color: #fff; }
     .card-btn.equipped { background: #28a755; color: #fff; }
+    .pause-fab { position: absolute; bottom: 26px; width: 48px; height: 48px; border-radius: 50%; background: rgba(20, 15, 32, 0.85); border: 2px solid rgba(255, 215, 110, 0.6); color: #ffd97d; font-size: 18px; font-weight: 900; cursor: pointer; z-index: 8; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.45); }
+    .pause-fab.left { left: 18px; }
+    .pause-fab.right { right: 18px; }
+    .setting-card { width: 100%; max-width: 310px; background: rgba(36, 27, 54, 0.92); border: 1px solid rgba(255,255,255,0.18); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+    .setting-label { font-size: 13px; color: #cbbdd9; margin-bottom: 8px; text-align: center; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -64,6 +70,7 @@
     </div>
     <button class="main-btn btn-play" id="start-btn">ИГРАТЬ</button>
     <button class="main-btn btn-shop" id="open-shop-btn">МАГАЗИН СКИНОВ</button>
+    <button class="main-btn btn-settings" id="open-settings-btn">НАСТРОЙКИ ⚙️</button>
     <div style="font-size:13px; color:#cbbdd9; margin-top:6px; display:flex; align-items:center; gap:6px;">
       Рекорд: <b id="best-menu">0</b> | Мора: <b id="mora-menu">0</b> <span class="mora-icon">✦</span>
     </div>
@@ -86,6 +93,34 @@
       <div class="pill"><span class="mora-icon">✦</span> <span id="shop-mora">0</span></div>
     </div>
     <div class="shop-grid" id="shop-grid"></div>
+  </div>
+  <button class="pause-fab right hidden" id="pause-btn">⏸</button>
+  <div class="overlay hidden" id="pause-screen">
+    <div class="title">ПАУЗА</div>
+    <div class="subtitle">Полёт приостановлен</div>
+    <button class="main-btn btn-play" id="resume-btn">ПРОДОЛЖИТЬ</button>
+    <button class="main-btn btn-menu" id="pause-menu-btn">В МЕНЮ</button>
+  </div>
+  <div class="overlay hidden" id="settings-screen">
+    <div class="shop-header">
+      <button class="back-top-btn" id="close-settings-btn">← Назад</button>
+      <div style="font-weight:900; font-size:18px; color:#ffd97d;">НАСТРОЙКИ</div>
+      <div style="width:68px;"></div>
+    </div>
+    <div class="setting-card">
+      <div class="setting-label">Звуковые эффекты</div>
+      <div class="diff-group" style="margin-bottom:0;">
+        <button class="diff-btn active" id="set-sound-on">Вкл 🔊</button>
+        <button class="diff-btn" id="set-sound-off">Выкл 🔇</button>
+      </div>
+    </div>
+    <div class="setting-card">
+      <div class="setting-label">Кнопка паузы во время игры</div>
+      <div class="diff-group" style="margin-bottom:0;">
+        <button class="diff-btn" id="set-pause-left">Внизу слева</button>
+        <button class="diff-btn active" id="set-pause-right">Внизу справа</button>
+      </div>
+    </div>
   </div>
 </div>
 <script>
@@ -173,14 +208,13 @@ function showQuote(type) {
   quoteBubble.text = list.at(Math.floor(Math.random() * list.length));
   quoteBubble.timer = 115;
 }
-
 let dodocoTail = new Array();
 
 function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
   c.save(); c.translate(x, y);
   const flap = Math.sin(wingAngle) * 4;
 
-   if (id === 'cacucu') {
+  if (id === 'cacucu') {
     c.fillStyle = '#f06292';
     c.beginPath(); c.moveTo(-r + 5, 6); c.lineTo(-r - 12, 13); c.lineTo(-r - 8, 17); c.closePath(); c.fill();
     c.fillStyle = '#fff';
@@ -212,48 +246,37 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.fillStyle = '#f48fb1'; c.fillRect(4, -6, 8, 3);
     c.fillStyle = '#8d6e63';
     c.beginPath(); c.moveTo(r - 1, 0); c.lineTo(r + 6, 2); c.lineTo(r - 1, 5); c.closePath(); c.fill();
-    } else if (id === 'ajaw') {
+  } else if (id === 'ajaw') {
     const p = 3.0;
-       // Закрученный хвост вплотную к спине без зазора
     c.fillStyle = '#9e9d24'; c.fillRect(-9.0 * p, -1.5 * p, 5.5 * p, 5.3 * p);
     c.fillStyle = '#ffee58'; c.fillRect(-8.7 * p, -1.2 * p, 5.2 * p, 4.7 * p);
     c.fillStyle = '#00a152';
     c.fillRect(-8.7 * p, -1.2 * p, 5.2 * p, 1.5 * p);
     c.fillRect(-8.7 * p, 2.0 * p, 2.5 * p, 1.5 * p);
     c.fillRect(-6.2 * p, 0.3 * p, 1.5 * p, 2.0 * p);
-        // Ровная спина и голова с тонким контуром
     c.fillStyle = '#9e9d24';
     c.fillRect(-3.8 * p, -4.8 * p, 7.1 * p, 8.6 * p);
     c.fillRect(-3.8 * p, -4.8 * p, 10.1 * p, 5.1 * p);
     c.fillStyle = '#ffee58';
     c.fillRect(-3.5 * p, -4.5 * p, 6.5 * p, 8 * p);
     c.fillRect(-3.5 * p, -4.5 * p, 9.5 * p, 4.5 * p);
-    // Белое пузико и ровные ножки
     c.fillStyle = '#f5f5f5'; c.fillRect(-2 * p, 0, 4.5 * p, 3.5 * p);
     c.fillStyle = '#f5f5f5'; c.fillRect(-2 * p, 3.5 * p, 1.5 * p, 2.2 * p); c.fillRect(1 * p, 3.5 * p, 1.5 * p, 2.2 * p);
-    // Зелёный ирокез и прямые шипы на спине
     c.fillStyle = '#00a152';
     c.fillRect(-3 * p, -6.5 * p, 10 * p, 2 * p); c.fillRect(-1.5 * p, -7.7 * p, 7 * p, 1.4 * p);
     c.fillRect(-5.5 * p, -4 * p, 1.8 * p, 1.4 * p); c.fillRect(-5.5 * p, -1.5 * p, 1.8 * p, 1.4 * p);
-    // Очки с зелёными глазами и румянец
     c.fillStyle = '#111';
     c.fillRect(0, -3.5 * p, 3 * p, 2 * p); c.fillRect(4 * p, -3.5 * p, 3 * p, 2 * p); c.fillRect(3 * p, -3 * p, p, p);
     c.fillStyle = '#00e676'; c.fillRect(1.5 * p, -3 * p, p, p); c.fillRect(5.5 * p, -3 * p, p, p);
     c.fillStyle = '#ff6d00';
     c.fillRect(-1.2 * p, -1 * p, 0.8 * p, 0.8 * p); c.fillRect(0, -1 * p, 0.8 * p, 0.8 * p);
     c.fillRect(-0.6 * p, -0.4 * p, 0.8 * p, 0.8 * p);
-    // Два одинаковых кулака ниже линии морды, чтобы не сливались
     const fistY = Math.round(1.6 * p + flap * 0.4);
- [-1, 13].forEach(fx => {
-   c.fillStyle = '#9e9d24';
-   c.fillRect(fx, fistY, 7, 7);
-   c.fillStyle = '#ffee58';
-   c.fillRect(fx + 1, fistY + 1, 5, 5);
- });
-
-
-  }
-  else if (id === 'paimon') {
+    [-1, 13].forEach(fx => {
+      c.fillStyle = '#9e9d24'; c.fillRect(fx, fistY, 7, 7);
+      c.fillStyle = '#ffee58'; c.fillRect(fx + 1, fistY + 1, 5, 5);
+    });
+  } else if (id === 'paimon') {
     c.fillStyle = '#1a237e';
     c.beginPath(); c.moveTo(-2, 4); c.lineTo(-22, 12 + flap * 0.5); c.lineTo(-12, 17); c.lineTo(1, 13); c.closePath(); c.fill();
     c.fillStyle = '#fff59d'; c.fillRect(-15, 11, 2, 2); c.fillRect(-10, 14, 1.5, 1.5);
@@ -293,8 +316,7 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.save(); c.translate(6, -1); c.rotate(Math.PI / 4); c.fillRect(-2.2, -2.2, 4.4, 4.4); c.restore();
     c.strokeStyle = '#558b2f'; c.lineWidth = 2;
     c.beginPath(); c.moveTo(2, 4); c.quadraticCurveTo(7, 7, 12, 3); c.stroke();
-  }
-    else if (id === 'dodoco') {
+  } else if (id === 'dodoco') {
     if (dodocoTail.length === 0) {
       c.fillStyle = '#fff3d6';
       c.beginPath(); c.moveTo(-r + 4, -4); c.quadraticCurveTo(-r - 12, -8, -r - 20, 0);
@@ -303,34 +325,22 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
       c.beginPath(); c.arc(-r - 16, 0, 5, 0, Math.PI * 2); c.fill();
     }
     const rx = r - 2.5;
-    c.fillStyle = '#fff3d6';
-    c.strokeStyle = '#c48b5a';
-    c.lineWidth = 1.5;
+    c.fillStyle = '#fff3d6'; c.strokeStyle = '#c48b5a'; c.lineWidth = 1.5;
     c.beginPath();
-    c.moveTo(0, -r);
-    c.quadraticCurveTo(rx + 1, -r, rx + 1.5, -3);
-    c.lineTo(rx + 3.5, 0); c.lineTo(rx + 1, 3);
-    c.lineTo(rx + 2.5, 7); c.lineTo(rx - 1, 10);
-    c.quadraticCurveTo(0, r + 2.5, -rx + 1, 10);
-    c.lineTo(-rx - 2.5, 7); c.lineTo(-rx - 1, 3);
-    c.lineTo(-rx - 3.5, -1); c.lineTo(-rx - 1.5, -5);
-    c.quadraticCurveTo(-rx - 1, -r, 0, -r);
-    c.closePath();
-    c.fill();
-    c.stroke();
-
+    c.moveTo(0, -r); c.quadraticCurveTo(rx + 1, -r, rx + 1.5, -3);
+    c.lineTo(rx + 3.5, 0); c.lineTo(rx + 1, 3); c.lineTo(rx + 2.5, 7); c.lineTo(rx - 1, 10);
+    c.quadraticCurveTo(0, r + 2.5, -rx + 1, 10); c.lineTo(-rx - 2.5, 7); c.lineTo(-rx - 1, 3);
+    c.lineTo(-rx - 3.5, -1); c.lineTo(-rx - 1.5, -5); c.quadraticCurveTo(-rx - 1, -r, 0, -r);
+    c.closePath(); c.fill(); c.stroke();
     c.fillStyle = '#fff3d6';
     c.beginPath(); c.moveTo(-6, -r + 2); c.lineTo(-12, -r - 10); c.lineTo(0, -r + 1); c.closePath(); c.fill(); c.stroke();
     c.beginPath(); c.moveTo(2, -r + 1); c.lineTo(12, -r - 10); c.lineTo(8, -r + 2); c.closePath(); c.fill(); c.stroke();
-
     c.fillStyle = '#a65e26';
     c.beginPath(); c.ellipse(1.5, -3, 2.3, 1.6, 0, 0, Math.PI * 2); c.fill();
     c.beginPath(); c.ellipse(8.5, -3, 2.3, 1.6, 0, 0, Math.PI * 2); c.fill();
     c.strokeStyle = '#a65e26'; c.lineWidth = 2;
     c.beginPath(); c.moveTo(3.5, 1); c.lineTo(5.2, -1.2); c.lineTo(7, 1); c.stroke();
   }
-
-
   if (hasShield) {
     c.strokeStyle = '#00e5ff'; c.lineWidth = 3; c.fillStyle = 'rgba(0, 229, 255, 0.18)';
     c.beginPath(); c.arc(0, 0, r + 9, 0, Math.PI * 2); c.fill(); c.stroke();
@@ -368,7 +378,6 @@ function renderShop() {
     grid.appendChild(card);
   });
 }
-
 function spawnColumn(xPos) {
   const cfg = DIFFS[currentDiff];
   const minTop = 80, maxTop = H - cfg.gap - 105;
@@ -376,11 +385,9 @@ function spawnColumn(xPos) {
   let topH = Math.round(lastTopH + delta);
   topH = Math.max(minTop, Math.min(maxTop, topH));
   lastTopH = topH;
-
   const gapCenter = topH + cfg.gap / 2;
   columns.push({ x: xPos, w: 60, topH: topH, gap: cfg.gap, passed: false, broken: false });
   columnsSpawned++;
-
   if (columnsSpawned >= nextPortalAt) {
     portals.push({ x: xPos + cfg.spacing * 0.5, y: gapCenter, r: 26, used: false });
     nextPortalAt = columnsSpawned + 10 + Math.floor(Math.random() * 5);
@@ -408,6 +415,8 @@ function startGame() {
   document.getElementById('menu-screen').classList.add('hidden');
   document.getElementById('gameover-screen').classList.add('hidden');
   document.getElementById('shop-screen').classList.add('hidden');
+  document.getElementById('pause-screen').classList.add('hidden');
+  document.getElementById('pause-btn').classList.remove('hidden');
   updateCounters();
   for (let i = 0; i < 3; i++) spawnColumn(W + 150 + i * cfg.spacing);
   flap();
@@ -429,6 +438,7 @@ function triggerDeath() {
 
 function finishGameOver() {
   state = 'gameover';
+  document.getElementById('pause-btn').classList.add('hidden');
   if (score > saveData.best[currentDiff]) saveData.best[currentDiff] = score;
   save();
   document.getElementById('death-quote').textContent = `«${quoteBubble.text || 'Попробуем ещё раз!'}»`;
@@ -441,8 +451,9 @@ function finishGameOver() {
 function update() {
   const cfg = DIFFS[currentDiff];
   const char = CHARACTERS.find(c => c.id === saveData.selected) || CHARACTERS.at(0);
-  clouds.forEach(cl => { cl.x -= (state === 'playing' ? speed * 0.22 : 0.4) * cl.s; if (cl.x < -90) cl.x = W + 90; });
-
+  if (state !== 'paused') {
+    clouds.forEach(cl => { cl.x -= (state === 'playing' ? speed * 0.22 : 0.4) * cl.s; if (cl.x < -90) cl.x = W + 90; });
+  }
   if (state === 'playing') {
     if (speed < cfg.maxSpeed) speed += 0.00042;
     player.vy += cfg.grav; player.y += player.vy;
@@ -497,11 +508,13 @@ function update() {
     player.vy += 0.45; player.y += player.vy; player.rot += 0.18;
     if (player.y > H + 40) finishGameOver();
   }
-  for (let i = particles.length - 1; i >= 0; i--) {
-    const pt = particles.at(i); pt.x += pt.vx; pt.y += pt.vy; pt.life--;
-    if (pt.life <= 0) particles.splice(i, 1);
+  if (state !== 'paused') {
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles.at(i); pt.x += pt.vx; pt.y += pt.vy; pt.life--;
+      if (pt.life <= 0) particles.splice(i, 1);
+    }
+    if (quoteBubble.timer > 0) quoteBubble.timer--;
   }
-  if (quoteBubble.timer > 0) quoteBubble.timer--;
 }
 function drawMoraCoin(x, y) {
   ctx.save(); ctx.translate(x, y);
@@ -521,7 +534,6 @@ function draw() {
   const grad = ctx.createLinearGradient(0, 0, 0, H);
   grad.addColorStop(0, reg.skyTop); grad.addColorStop(1, reg.skyBot);
   ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
-
   ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
   clouds.forEach(cl => {
     ctx.beginPath();
@@ -530,7 +542,6 @@ function draw() {
     ctx.arc(cl.x + 38 * cl.s, cl.y + 2 * cl.s, 18 * cl.s, 0, Math.PI * 2);
     ctx.fill();
   });
-
   ctx.fillStyle = reg.farHill; ctx.globalAlpha = 0.4;
   ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, H - 210); ctx.lineTo(W * 0.28, H - 310);
   ctx.lineTo(W * 0.62, H - 190); ctx.lineTo(W, H - 280); ctx.lineTo(W, H); ctx.fill();
@@ -538,14 +549,12 @@ function draw() {
   ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, H - 130); ctx.lineTo(W * 0.42, H - 220);
   ctx.lineTo(W * 0.78, H - 120); ctx.lineTo(W, H - 180); ctx.lineTo(W, H); ctx.fill();
   ctx.globalAlpha = 1;
-
   portals.forEach(p => {
     ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Date.now() * 0.004);
     ctx.strokeStyle = '#e040fb'; ctx.lineWidth = 5;
     ctx.beginPath(); ctx.ellipse(0, 0, 14, p.r, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = 'rgba(124, 77, 255, 0.35)'; ctx.fill(); ctx.restore();
   });
-
   columns.forEach(col => {
     if (col.broken) return;
     const cGrad = ctx.createLinearGradient(col.x, 0, col.x + col.w, 0);
@@ -553,49 +562,40 @@ function draw() {
     ctx.fillStyle = cGrad; ctx.fillRect(col.x, 0, col.w, col.topH);
     ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(col.x + 6, 0, 7, col.topH);
     ctx.fillStyle = reg.cap; ctx.beginPath(); ctx.roundRect(col.x - 5, col.topH - 16, col.w + 10, 16, 4); ctx.fill();
-
     const botY = col.topH + col.gap;
     ctx.fillStyle = cGrad; ctx.fillRect(col.x, botY, col.w, H - botY);
     ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(col.x + 6, botY, 7, H - botY);
     ctx.fillStyle = reg.cap; ctx.beginPath(); ctx.roundRect(col.x - 5, botY, col.w + 10, 16, 4); ctx.fill();
   });
-
   ctx.fillStyle = reg.ground; ctx.fillRect(0, H - 28, W, 28);
   ctx.fillStyle = reg.cap; ctx.fillRect(0, H - 28, W, 6);
-
   bonuses.forEach(b => {
     const bobY = b.y + Math.sin(Date.now() * 0.006) * 4;
     if (b.type === 'mora') drawMoraCoin(b.x, bobY);
-    else {
-      ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('🛡️', b.x, bobY);
-    }
+    else { ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🛡️', b.x, bobY); }
   });
-
   particles.forEach(pt => {
     ctx.globalAlpha = Math.max(0, pt.life / 30); ctx.fillStyle = pt.color;
     if (pt.shape === 'pixel') ctx.fillRect(pt.x - 3, pt.y - 3, 6, 6);
     else { ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.shape === 'leaf' ? 4.5 : 3.5, 0, Math.PI * 2); ctx.fill(); }
   });
   ctx.globalAlpha = 1;
-
-   if (saveData.selected === 'dodoco' && state !== 'menu') {
-    dodocoTail.unshift({ x: player.x - 12, y: player.y + 2 });
-    if (dodocoTail.length > 9) dodocoTail.pop();
+  if (saveData.selected === 'dodoco' && state !== 'menu') {
+    if (state !== 'paused') {
+      dodocoTail.unshift({ x: player.x - 12, y: player.y + 2 });
+      if (dodocoTail.length > 9) dodocoTail.pop();
+    }
     for (let i = dodocoTail.length - 1; i >= 0; i--) {
       const pt = dodocoTail.at(i);
-      pt.x -= speed * 0.85;
+      if (state !== 'paused') pt.x -= speed * 0.85;
       const rad = Math.max(3, 8.5 - i * 0.65);
       ctx.fillStyle = i >= 6 ? '#9c5221' : '#fff3d6';
       ctx.beginPath(); ctx.arc(pt.x, pt.y, rad, 0, Math.PI * 2); ctx.fill();
     }
-  } else {
-    dodocoTail = new Array();
-  }
+  } else { dodocoTail = new Array(); }
   ctx.save(); ctx.translate(player.x, player.y); ctx.rotate(player.rot);
   drawCharacter(ctx, saveData.selected, 0, 0, player.r, player.wingAngle, player.shield);
   ctx.restore();
-
   if (quoteBubble.timer > 0 && state !== 'menu') {
     ctx.font = 'bold 13px sans-serif';
     const tw = ctx.measureText(quoteBubble.text).width + 16;
@@ -639,10 +639,43 @@ document.getElementById('close-shop-btn').onclick = () => {
   document.getElementById('shop-screen').classList.add('hidden');
   document.getElementById('menu-screen').classList.remove('hidden');
 };
-document.getElementById('sound-btn').onclick = (e) => { soundOn = !soundOn; e.target.textContent = soundOn ? '🔊' : '🔇'; };
 
-updateCounters();
-loop();
+let pauseSide = localStorage.getItem('cacucu_pause_side') || 'right';
+function applySettingsUI() {
+  const pBtn = document.getElementById('pause-btn');
+  pBtn.classList.remove('left', 'right'); pBtn.classList.add(pauseSide);
+  document.getElementById('sound-btn').textContent = soundOn ? '🔊' : '🔇';
+  document.getElementById('set-sound-on').classList.toggle('active', soundOn);
+  document.getElementById('set-sound-off').classList.toggle('active', !soundOn);
+  document.getElementById('set-pause-left').classList.toggle('active', pauseSide === 'left');
+  document.getElementById('set-pause-right').classList.toggle('active', pauseSide === 'right');
+}
+document.getElementById('sound-btn').onclick = () => { soundOn = !soundOn; applySettingsUI(); };
+document.getElementById('set-sound-on').onclick = () => { soundOn = true; applySettingsUI(); };
+document.getElementById('set-sound-off').onclick = () => { soundOn = false; applySettingsUI(); };
+document.getElementById('set-pause-left').onclick = () => { pauseSide = 'left'; localStorage.setItem('cacucu_pause_side', 'left'); applySettingsUI(); };
+document.getElementById('set-pause-right').onclick = () => { pauseSide = 'right'; localStorage.setItem('cacucu_pause_side', 'right'); applySettingsUI(); };
+document.getElementById('open-settings-btn').onclick = () => {
+  document.getElementById('menu-screen').classList.add('hidden');
+  document.getElementById('settings-screen').classList.remove('hidden'); applySettingsUI();
+};
+document.getElementById('close-settings-btn').onclick = () => {
+  document.getElementById('settings-screen').classList.add('hidden');
+  document.getElementById('menu-screen').classList.remove('hidden');
+};
+document.getElementById('pause-btn').onclick = () => {
+  if (state !== 'playing') return;
+  state = 'paused'; document.getElementById('pause-screen').classList.remove('hidden');
+};
+document.getElementById('resume-btn').onclick = () => {
+  document.getElementById('pause-screen').classList.add('hidden'); state = 'playing';
+};
+document.getElementById('pause-menu-btn').onclick = () => {
+  state = 'menu'; document.getElementById('pause-screen').classList.add('hidden');
+  document.getElementById('pause-btn').classList.add('hidden');
+  document.getElementById('menu-screen').classList.remove('hidden'); updateCounters();
+};
+applySettingsUI(); updateCounters(); loop();
 </script>
 </body>
 </html>
