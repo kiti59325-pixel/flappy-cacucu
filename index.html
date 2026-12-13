@@ -63,10 +63,10 @@
   </div>
   <div class="overlay" id="menu-screen">
     <div class="title">ПОЛЛЕТЕЛИ, КЕНТ</div>
-    <div class="subtitle">Нажимай на экран или Пробел, чтобы взлететь</div>
-    <div class="diff-group">
-      <button class="diff-btn active" data-diff="easy">Лёгкий</button>
-      <button class="diff-btn" data-diff="normal">Средний</button>
+    <div class="subtitle">Нажими на экран или пробел, чтобы взлететь</div>
+        <div class="diff-group">
+      <button class="diff-btn" data-diff="easy">Лёгкий</button>
+      <button class="diff-btn active" data-diff="normal">Средний</button>
       <button class="diff-btn" data-diff="hard">Сложный</button>
     </div>
     <button class="main-btn btn-play" id="start-btn">ИГРАТЬ</button>
@@ -199,7 +199,7 @@ const DIFFS = {
   hard:   { speed: 3.3, maxSpeed: 5.5, gap: 142, spacing: 240, maxStep: 165, grav: 0.41, jump: -7.0 }
 };
 
-let currentDiff = 'easy', state = 'menu', regionIdx = Number(localStorage.getItem('cacucu_region')) || 0;
+let currentDiff = localStorage.getItem('cacucu_diff') || 'normal', state = 'menu', regionIdx = Number(localStorage.getItem('cacucu_region')) || 0;
 let player = { x: 95, y: 250, vy: 0, r: 17, rot: 0, shield: false, wingAngle: 0 };
 let columns = new Array(), bonuses = new Array(), portals = new Array(), particles = new Array();
 let clouds = new Array({ x: 60, y: 90, s: 1 }, { x: 240, y: 150, s: 0.8 }, { x: 420, y: 75, s: 1.15 });
@@ -624,11 +624,18 @@ function updateCounters() {
 canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (state === 'playing') flap(); });
 window.addEventListener('keydown', (e) => { if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (state === 'playing') flap(); } });
 document.querySelectorAll('.diff-btn').forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active'); currentDiff = btn.dataset.diff; updateCounters();
-  };
+  if (btn.dataset.diff) {
+    btn.classList.toggle('active', btn.dataset.diff === currentDiff);
+    btn.onclick = () => {
+      document.querySelectorAll('.diff-btn[data-diff]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentDiff = btn.dataset.diff;
+      localStorage.setItem('cacucu_diff', currentDiff);
+      updateCounters();
+    };
+  }
 });
+;
 document.getElementById('start-btn').onclick = startGame;
 document.getElementById('restart-btn').onclick = startGame;
 document.getElementById('to-menu-btn').onclick = () => {
