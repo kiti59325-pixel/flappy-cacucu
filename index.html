@@ -186,11 +186,15 @@ const CHARACTERS = new Array(
 );
 
 const REGIONS = new Array(
-  { name: '🌋 Натлан', skyTop: '#ff6e40', skyBot: '#ffd180', farHill: '#c74b2a', nearHill: '#8f2d14', colTop: '#e65100', colMid: '#bf360c', colBot: '#7f1d00', cap: '#ffd54f', ground: '#5d1906' },
-  { name: '🍃 Мондштадт', skyTop: '#29b6f6', skyBot: '#e1f5fe', farHill: '#81c784', nearHill: '#4caf50', colTop: '#eceff1', colMid: '#cfd8dc', colBot: '#90a4ae', cap: '#4dd0e1', ground: '#388e3c' },
-  { name: '🪨 Ли Юэ', skyTop: '#fb8c00', skyBot: '#fff3e0', farHill: '#bcaaa4', nearHill: '#8d6e63', colTop: '#ffb300', colMid: '#e65100', colBot: '#8c4a00', cap: '#fff59d', ground: '#5d4037' },
-  { name: '⚙️ Нод-Край', skyTop: '#1c2536', skyBot: '#3e5c76', farHill: '#2b3a4a', nearHill: '#161e2b', colTop: '#607d8b', colMid: '#455a64', colBot: '#263238', cap: '#64ffda', ground: '#101620' },
-  { name: '❄️ Снежная', skyTop: '#5c6bc0', skyBot: '#e8eaf6', farHill: '#9fa8da', nearHill: '#7986cb', colTop: '#b3e5fc', colMid: '#81d4fa', colBot: '#4fc3f7', cap: '#ffffff', ground: '#3949ab' }
+  { name: '🌋 Натлан', pillarType: 'natlan', skyTop: '#ff6e40', skyBot: '#ffd180', farHill: '#c74b2a', nearHill: '#8f2d14', colTop: '#3e2723', colMid: '#261612', colBot: '#1a0e0b', cap: '#ff6d00', ground: '#3e180c' },
+  { name: '🍃 Мондштадт', pillarType: 'mond', skyTop: '#29b6f6', skyBot: '#e1f5fe', farHill: '#81c784', nearHill: '#4caf50', colTop: '#d7ccc8', colMid: '#bcaaa4', colBot: '#8d6e63', cap: '#4e342e', ground: '#388e3c' },
+  { name: '🪨 Ли Юэ', pillarType: 'liyue', skyTop: '#fb8c00', skyBot: '#fff3e0', farHill: '#bcaaa4', nearHill: '#8d6e63', colTop: '#d4a017', colMid: '#a67c00', colBot: '#6e5000', cap: '#ffe082', ground: '#5d4037' },
+  { name: '⚡ Инадзума', pillarType: 'inazuma', skyTop: '#4a148c', skyBot: '#ce93d8', farHill: '#6a1b9a', nearHill: '#38006b', colTop: '#4a148c', colMid: '#311b92', colBot: '#1a0033', cap: '#e040fb', ground: '#240046' },
+  { name: '🌿 Сумеру: Лес', pillarType: 'sumeru_forest', skyTop: '#26a69a', skyBot: '#e0f2f1', farHill: '#66bb6a', nearHill: '#2e7d32', colTop: '#795548', colMid: '#5d4037', colBot: '#3e2723', cap: '#64dd17', ground: '#1b5e20' },
+  { name: '🏜️ Сумеру: Пустыня', pillarType: 'sumeru_desert', skyTop: '#ffa726', skyBot: '#ffe0b2', farHill: '#e6a15c', nearHill: '#c67c3b', colTop: '#f5c77e', colMid: '#d99b43', colBot: '#a66b1e', cap: '#ffd54f', ground: '#8c5319' },
+  { name: '💧 Фонтейн', pillarType: 'fontaine', skyTop: '#0288d1', skyBot: '#b3e5fc', farHill: '#4fc3f7', nearHill: '#0277bd', colTop: '#29b6f6', colMid: '#039be5', colBot: '#01579b', cap: '#e1f5fe', ground: '#01579b' },
+  { name: '⚙️ Нод Край', pillarType: 'nodkrai', skyTop: '#1c2536', skyBot: '#3e5c76', farHill: '#2b3a4a', nearHill: '#161e2b', colTop: '#607d8b', colMid: '#455a64', colBot: '#263238', cap: '#64ffda', ground: '#101620' },
+  { name: '❄️ Снежная', pillarType: 'snezhnaya', skyTop: '#5c6bc0', skyBot: '#e8eaf6', farHill: '#9fa8da', nearHill: '#7986cb', colTop: '#e1f5fe', colMid: '#b3e5fc', colBot: '#81d4fa', cap: '#ffffff', ground: '#3949ab' }
 );
 
 const DIFFS = {
@@ -533,6 +537,112 @@ function drawMoraCoin(x, y) {
   ctx.restore();
 }
 
+  function drawStyledColumns(reg) {
+  const t = reg.pillarType;
+  columns.forEach(col => {
+    if (col.broken) return;
+    const botY = col.topH + col.gap;
+    const parts = [
+      { y: 0, h: col.topH, capY: col.topH - 16, isTop: true },
+      { y: botY, h: H - botY, capY: botY, isTop: false }
+    ];
+
+    parts.forEach(pt => {
+      if (pt.h <= 0) return;
+      ctx.save();
+      if (t === 'fontaine') ctx.globalAlpha = 0.72;
+
+      const cGrad = ctx.createLinearGradient(col.x, 0, col.x + col.w, 0);
+      cGrad.addColorStop(0, reg.colTop); cGrad.addColorStop(0.5, reg.colMid); cGrad.addColorStop(1, reg.colBot);
+      ctx.fillStyle = cGrad;
+      ctx.fillRect(col.x, pt.y, col.w, pt.h);
+
+      if (t === 'natlan') {
+        ctx.strokeStyle = '#ff6d00'; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let yy = pt.y + 18; yy < pt.y + pt.h - 18; yy += 38) {
+          ctx.moveTo(col.x + 12, yy); ctx.lineTo(col.x + 28, yy + 12); ctx.lineTo(col.x + 46, yy + 4);
+        }
+        ctx.stroke();
+      } else if (t === 'mond') {
+        ctx.fillStyle = '#4e342e';
+        ctx.fillRect(col.x, pt.y, 6, pt.h); ctx.fillRect(col.x + col.w - 6, pt.y, 6, pt.h);
+        ctx.strokeStyle = '#4e342e'; ctx.lineWidth = 4;
+        ctx.beginPath();
+        for (let yy = pt.y; yy < pt.y + pt.h - 20; yy += 44) {
+          ctx.moveTo(col.x + 4, yy); ctx.lineTo(col.x + col.w - 4, yy + 44);
+          ctx.moveTo(col.x + col.w - 4, yy); ctx.lineTo(col.x + 4, yy + 44);
+        }
+        ctx.stroke();
+      } else if (t === 'liyue') {
+        ctx.fillStyle = 'rgba(255, 224, 130, 0.35)';
+        ctx.beginPath();
+        for (let yy = pt.y + 15; yy < pt.y + pt.h - 15; yy += 42) {
+          ctx.moveTo(col.x + 8, yy); ctx.lineTo(col.x + 30, yy + 10); ctx.lineTo(col.x + 52, yy - 2);
+          ctx.lineTo(col.x + 52, yy + 6); ctx.lineTo(col.x + 30, yy + 18); ctx.lineTo(col.x + 8, yy + 8);
+        }
+        ctx.fill();
+      } else if (t === 'inazuma') {
+        ctx.fillStyle = '#b71c1c';
+        ctx.fillRect(col.x + 8, pt.y, 8, pt.h); ctx.fillRect(col.x + col.w - 16, pt.y, 8, pt.h);
+        ctx.strokeStyle = '#ea80fc'; ctx.lineWidth = 2;
+        ctx.strokeRect(col.x + 18, pt.isTop ? pt.capY - 26 : pt.capY + 22, 24, 18);
+      }
+
+      else if (t === 'sumeru_forest') {
+        ctx.strokeStyle = '#4e342e'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let xx = col.x + 12; xx < col.x + col.w - 8; xx += 14) {
+          ctx.moveTo(xx, pt.y); ctx.lineTo(xx + 3, pt.y + pt.h);
+        }
+        ctx.stroke();
+        ctx.strokeStyle = '#76ff03'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(col.x + 6, pt.y); ctx.quadraticCurveTo(col.x + 52, pt.y + pt.h * 0.5, col.x + 10, pt.y + pt.h); ctx.stroke();
+      } else if (t === 'sumeru_desert') {
+        ctx.fillStyle = 'rgba(140, 83, 25, 0.35)';
+        for (let yy = pt.y + 12; yy < pt.y + pt.h - 12; yy += 26) {
+          ctx.fillRect(col.x + 4, yy, col.w - 8, 5);
+        }
+      } else if (t === 'fontaine') {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        for (let yy = pt.y + 14; yy < pt.y + pt.h - 14; yy += 30) {
+          ctx.beginPath(); ctx.arc(col.x + 18 + (yy % 24), yy, 4, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (t === 'nodkrai') {
+        ctx.fillStyle = '#cfd8dc';
+        for (let yy = pt.y + 10; yy < pt.y + pt.h - 10; yy += 22) {
+          ctx.fillRect(col.x + 5, yy, 4, 4); ctx.fillRect(col.x + col.w - 9, yy, 4, 4);
+        }
+      } else if (t === 'snezhnaya') {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.fillRect(col.x + 6, pt.y, 9, pt.h);
+      }
+
+      // Навершие столба под каждый регион
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = reg.cap;
+      if (t === 'sumeru_forest') {
+        ctx.beginPath();
+        ctx.arc(col.x + 6, pt.capY + 8, 12, 0, Math.PI * 2);
+        ctx.arc(col.x + 30, pt.capY + 8, 14, 0, Math.PI * 2);
+        ctx.arc(col.x + 54, pt.capY + 8, 12, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (t === 'inazuma') {
+        ctx.fillStyle = '#311b92';
+        ctx.beginPath(); ctx.moveTo(col.x - 10, pt.capY + (pt.isTop ? 4 : 12));
+        ctx.lineTo(col.x + col.w + 10, pt.capY + (pt.isTop ? 4 : 12));
+        ctx.lineTo(col.x + col.w + 4, pt.capY + (pt.isTop ? 16 : 0));
+        ctx.lineTo(col.x - 4, pt.capY + (pt.isTop ? 16 : 0));
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#e040fb'; ctx.fillRect(col.x - 2, pt.capY + 6, col.w + 4, 4);
+      } else {
+        ctx.beginPath(); ctx.roundRect(col.x - 5, pt.capY, col.w + 10, 16, 4); ctx.fill();
+      }
+      ctx.restore();
+    });
+  });
+}
+  
 function draw() {
   const reg = REGIONS.at(regionIdx);
   const grad = ctx.createLinearGradient(0, 0, 0, H);
@@ -559,19 +669,8 @@ function draw() {
     ctx.beginPath(); ctx.ellipse(0, 0, 14, p.r, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = 'rgba(124, 77, 255, 0.35)'; ctx.fill(); ctx.restore();
   });
-  columns.forEach(col => {
-    if (col.broken) return;
-    const cGrad = ctx.createLinearGradient(col.x, 0, col.x + col.w, 0);
-    cGrad.addColorStop(0, reg.colTop); cGrad.addColorStop(0.5, reg.colMid); cGrad.addColorStop(1, reg.colBot);
-    ctx.fillStyle = cGrad; ctx.fillRect(col.x, 0, col.w, col.topH);
-    ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(col.x + 6, 0, 7, col.topH);
-    ctx.fillStyle = reg.cap; ctx.beginPath(); ctx.roundRect(col.x - 5, col.topH - 16, col.w + 10, 16, 4); ctx.fill();
-    const botY = col.topH + col.gap;
-    ctx.fillStyle = cGrad; ctx.fillRect(col.x, botY, col.w, H - botY);
-    ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(col.x + 6, botY, 7, H - botY);
-    ctx.fillStyle = reg.cap; ctx.beginPath(); ctx.roundRect(col.x - 5, botY, col.w + 10, 16, 4); ctx.fill();
-  });
-  ctx.fillStyle = reg.ground; ctx.fillRect(0, H - 28, W, 28);
+    drawStyledColumns(reg);
+
   ctx.fillStyle = reg.cap; ctx.fillRect(0, H - 28, W, 6);
   bonuses.forEach(b => {
     const bobY = b.y + Math.sin(Date.now() * 0.006) * 4;
