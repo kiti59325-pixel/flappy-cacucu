@@ -42,9 +42,10 @@
     .card-btn.buy { background: #ffd15c; color: #2b1800; }
     .card-btn.select { background: #4f8ef7; color: #fff; }
     .card-btn.equipped { background: #28a755; color: #fff; }
-    .pause-fab { position: absolute; bottom: 26px; width: 48px; height: 48px; border-radius: 50%; background: rgba(20, 15, 32, 0.85); border: 2px solid rgba(255, 215, 110, 0.6); color: #ffd97d; font-size: 18px; font-weight: 900; cursor: pointer; z-index: 8; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.45); }
-    .pause-fab.left { left: 18px; }
-    .pause-fab.right { right: 18px; }
+       .pause-fab-wrap { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); width: 100%; max-width: 540px; padding: 0 18px; display: flex; pointer-events: none; z-index: 8; }
+    .pause-fab-wrap.left { justify-content: flex-start; }
+    .pause-fab-wrap.right { justify-content: flex-end; }
+    .pause-fab { pointer-events: auto; width: 48px; height: 48px; border-radius: 50%; background: rgba(20, 15, 32, 0.85); border: 2px solid rgba(255, 215, 110, 0.6); color: #ffd97d; font-size: 18px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.45); }
     .setting-card { width: 100%; max-width: 310px; background: rgba(36, 27, 54, 0.92); border: 1px solid rgba(255,255,255,0.18); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
     .setting-label { font-size: 13px; color: #cbbdd9; margin-bottom: 8px; text-align: center; font-weight: 700; }
   </style>
@@ -94,7 +95,9 @@
     </div>
     <div class="shop-grid" id="shop-grid"></div>
   </div>
-  <button class="pause-fab right hidden" id="pause-btn">⏸</button>
+  <div class="pause-fab-wrap right hidden" id="pause-wrap">
+    <button class="pause-fab" id="pause-btn">⏸</button>
+  </div>
   <div class="overlay hidden" id="pause-screen">
     <div class="title">ПАУЗА</div>
     <div class="subtitle">Полёт приостановлен</div>
@@ -378,6 +381,7 @@ function renderShop() {
     grid.appendChild(card);
   });
 }
+
 function spawnColumn(xPos) {
   const cfg = DIFFS[currentDiff];
   const minTop = 80, maxTop = H - cfg.gap - 105;
@@ -416,7 +420,7 @@ function startGame() {
   document.getElementById('gameover-screen').classList.add('hidden');
   document.getElementById('shop-screen').classList.add('hidden');
   document.getElementById('pause-screen').classList.add('hidden');
-  document.getElementById('pause-btn').classList.remove('hidden');
+  document.getElementById('pause-wrap').classList.remove('hidden');
   updateCounters();
   for (let i = 0; i < 3; i++) spawnColumn(W + 150 + i * cfg.spacing);
   flap();
@@ -438,7 +442,7 @@ function triggerDeath() {
 
 function finishGameOver() {
   state = 'gameover';
-  document.getElementById('pause-btn').classList.add('hidden');
+  document.getElementById('pause-wrap').classList.add('hidden');
   if (score > saveData.best[currentDiff]) saveData.best[currentDiff] = score;
   save();
   document.getElementById('death-quote').textContent = `«${quoteBubble.text || 'Попробуем ещё раз!'}»`;
@@ -642,8 +646,8 @@ document.getElementById('close-shop-btn').onclick = () => {
 
 let pauseSide = localStorage.getItem('cacucu_pause_side') || 'right';
 function applySettingsUI() {
-  const pBtn = document.getElementById('pause-btn');
-  pBtn.classList.remove('left', 'right'); pBtn.classList.add(pauseSide);
+  const pWrap = document.getElementById('pause-wrap');
+  pWrap.classList.remove('left', 'right'); pWrap.classList.add(pauseSide);
   document.getElementById('sound-btn').textContent = soundOn ? '🔊' : '🔇';
   document.getElementById('set-sound-on').classList.toggle('active', soundOn);
   document.getElementById('set-sound-off').classList.toggle('active', !soundOn);
@@ -672,7 +676,7 @@ document.getElementById('resume-btn').onclick = () => {
 };
 document.getElementById('pause-menu-btn').onclick = () => {
   state = 'menu'; document.getElementById('pause-screen').classList.add('hidden');
-  document.getElementById('pause-btn').classList.add('hidden');
+  document.getElementById('pause-wrap').classList.add('hidden');
   document.getElementById('menu-screen').classList.remove('hidden'); updateCounters();
 };
 applySettingsUI(); updateCounters(); loop();
