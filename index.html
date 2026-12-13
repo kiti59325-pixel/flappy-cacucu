@@ -214,13 +214,13 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.beginPath(); c.moveTo(r - 1, 0); c.lineTo(r + 6, 2); c.lineTo(r - 1, 5); c.closePath(); c.fill();
     } else if (id === 'ajaw') {
     const p = 3.0;
-    // Закрученный хвост сзади
-    c.fillStyle = '#9e9d24'; c.fillRect(-9.5 * p, -1.5 * p, 5.5 * p, 5.5 * p);
-    c.fillStyle = '#ffee58'; c.fillRect(-9 * p, -1 * p, 4.5 * p, 4.5 * p);
+       // Закрученный хвост вплотную к спине без зазора
+    c.fillStyle = '#9e9d24'; c.fillRect(-9.0 * p, -1.5 * p, 5.5 * p, 5.3 * p);
+    c.fillStyle = '#ffee58'; c.fillRect(-8.7 * p, -1.2 * p, 5.2 * p, 4.7 * p);
     c.fillStyle = '#00a152';
-    c.fillRect(-9 * p, -1 * p, 4.5 * p, 1.5 * p);
-    c.fillRect(-9 * p, 2 * p, 2.5 * p, 1.5 * p);
-    c.fillRect(-6.5 * p, 0.5 * p, 1.5 * p, 2 * p);
+    c.fillRect(-8.7 * p, -1.2 * p, 5.2 * p, 1.5 * p);
+    c.fillRect(-8.7 * p, 2.0 * p, 2.5 * p, 1.5 * p);
+    c.fillRect(-6.2 * p, 0.3 * p, 1.5 * p, 2.0 * p);
         // Ровная спина и голова с тонким контуром
     c.fillStyle = '#9e9d24';
     c.fillRect(-3.8 * p, -4.8 * p, 7.1 * p, 8.6 * p);
