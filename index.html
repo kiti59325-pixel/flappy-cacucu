@@ -212,29 +212,39 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.fillStyle = '#f48fb1'; c.fillRect(4, -6, 8, 3);
     c.fillStyle = '#8d6e63';
     c.beginPath(); c.moveTo(r - 1, 0); c.lineTo(r + 6, 2); c.lineTo(r - 1, 5); c.closePath(); c.fill();
-   } else if (id === 'ajaw') {
+    } else if (id === 'ajaw') {
     const p = 2.4;
+    // Закрученный хвост сзади
     c.fillStyle = '#9e9d24'; c.fillRect(-9.5 * p, -1.5 * p, 5.5 * p, 5.5 * p);
     c.fillStyle = '#ffee58'; c.fillRect(-9 * p, -1 * p, 4.5 * p, 4.5 * p);
     c.fillStyle = '#00a152';
     c.fillRect(-9 * p, -1 * p, 4.5 * p, 1.5 * p);
     c.fillRect(-9 * p, 2 * p, 2.5 * p, 1.5 * p);
     c.fillRect(-6.5 * p, 0.5 * p, 1.5 * p, 2 * p);
-    c.fillStyle = '#9e9d24'; c.fillRect(-4.5 * p, -4.5 * p, 8.5 * p, 9 * p); c.fillRect(-1 * p, -4.5 * p, 8 * p, 6 * p);
-    c.fillStyle = '#ffee58'; c.fillRect(-4 * p, -4 * p, 7.5 * p, 7.5 * p); c.fillRect(-0.5 * p, -4 * p, 7 * p, 5 * p);
-    c.fillStyle = '#f5f5f5'; c.fillRect(-2.5 * p, 0, 5.5 * p, 3.5 * p);
-    c.fillStyle = '#f5f5f5'; c.fillRect(-2.5 * p, 3.5 * p, 1.5 * p, 2.2 * p); c.fillRect(1.5 * p, 3.5 * p, 1.5 * p, 2.2 * p);
+    // Ровная спина и голова без «сколиоза»
+    c.fillStyle = '#9e9d24';
+    c.fillRect(-4 * p, -5 * p, 7.5 * p, 9.5 * p);
+    c.fillRect(-4 * p, -5 * p, 10.5 * p, 5.5 * p);
+    c.fillStyle = '#ffee58';
+    c.fillRect(-3.5 * p, -4.5 * p, 6.5 * p, 8 * p);
+    c.fillRect(-3.5 * p, -4.5 * p, 9.5 * p, 4.5 * p);
+    // Белое пузико и ровные ножки
+    c.fillStyle = '#f5f5f5'; c.fillRect(-2 * p, 0, 4.5 * p, 3.5 * p);
+    c.fillStyle = '#f5f5f5'; c.fillRect(-2 * p, 3.5 * p, 1.5 * p, 2.2 * p); c.fillRect(1 * p, 3.5 * p, 1.5 * p, 2.2 * p);
+    // Зелёный ирокез и прямые шипы на спине
     c.fillStyle = '#00a152';
-    c.fillRect(-3.5 * p, -6 * p, 10.5 * p, 2 * p); c.fillRect(-2 * p, -7.2 * p, 7 * p, 1.4 * p);
-    c.fillRect(-6 * p, -3.5 * p, 1.8 * p, 1.4 * p); c.fillRect(-6 * p, -1.2 * p, 1.8 * p, 1.4 * p);
+    c.fillRect(-3 * p, -6.5 * p, 10 * p, 2 * p); c.fillRect(-1.5 * p, -7.7 * p, 7 * p, 1.4 * p);
+    c.fillRect(-5.5 * p, -4 * p, 1.8 * p, 1.4 * p); c.fillRect(-5.5 * p, -1.5 * p, 1.8 * p, 1.4 * p);
+    // Очки с зелёными глазами и румянец
     c.fillStyle = '#111';
-    c.fillRect(0.5 * p, -3 * p, 3 * p, 2 * p); c.fillRect(4.5 * p, -3 * p, 3 * p, 2 * p); c.fillRect(3.5 * p, -2.5 * p, p, p);
-    c.fillStyle = '#00e676'; c.fillRect(2 * p, -2.5 * p, p, p); c.fillRect(6 * p, -2.5 * p, p, p);
+    c.fillRect(0, -3.5 * p, 3 * p, 2 * p); c.fillRect(4 * p, -3.5 * p, 3 * p, 2 * p); c.fillRect(3 * p, -3 * p, p, p);
+    c.fillStyle = '#00e676'; c.fillRect(1.5 * p, -3 * p, p, p); c.fillRect(5.5 * p, -3 * p, p, p);
     c.fillStyle = '#ff6d00';
-    c.fillRect(-0.5 * p, -0.5 * p, 0.8 * p, 0.8 * p); c.fillRect(0.8 * p, -0.5 * p, 0.8 * p, 0.8 * p);
-    c.fillRect(0.15 * p, 0.15 * p, 0.8 * p, 0.8 * p);
-              const fistY = Math.round(1.2 * p + flap * 0.4);
-    [1, 11].forEach(fx => {
+    c.fillRect(-1.2 * p, -1 * p, 0.8 * p, 0.8 * p); c.fillRect(0, -1 * p, 0.8 * p, 0.8 * p);
+    c.fillRect(-0.6 * p, -0.4 * p, 0.8 * p, 0.8 * p);
+    // Два одинаковых кулака ниже линии морды, чтобы не сливались
+    const fistY = Math.round(1.6 * p + flap * 0.4);
+    [-1, 10].forEach(fx => {
       c.fillStyle = '#9e9d24';
       c.fillRect(fx, fistY, 6, 6);
       c.fillStyle = '#ffee58';
