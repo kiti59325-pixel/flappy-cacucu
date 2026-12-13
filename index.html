@@ -671,8 +671,8 @@ function drawStyledColumns(reg) {
         ctx.fillStyle = g;
         ctx.fillRect(x, pt.y, w, pt.h - 14);
         ctx.beginPath();
-        const spikes =;
-        const lens =;
+               const spikes = new Array(0, 15, 30, 45, 60);
+        const lens = new Array(18, 26, 15, 22);
         ctx.moveTo(x, pt.edgeY - 16 * pt.dir);
         for (let i = 0; i < 4; i++) {
           ctx.lineTo(x + (spikes[i] + spikes[i + 1]) / 2, pt.edgeY + (lens[i] - 14) * pt.dir);
