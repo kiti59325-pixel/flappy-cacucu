@@ -212,7 +212,7 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.fillStyle = '#f48fb1'; c.fillRect(4, -6, 8, 3);
     c.fillStyle = '#8d6e63';
     c.beginPath(); c.moveTo(r - 1, 0); c.lineTo(r + 6, 2); c.lineTo(r - 1, 5); c.closePath(); c.fill();
-  } else if (id === 'ajaw') {
+   } else if (id === 'ajaw') {
     const p = 2.4;
     c.fillStyle = '#9e9d24'; c.fillRect(-9.5 * p, -1.5 * p, 5.5 * p, 5.5 * p);
     c.fillStyle = '#ffee58'; c.fillRect(-9 * p, -1 * p, 4.5 * p, 4.5 * p);
@@ -233,13 +233,13 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.fillStyle = '#ff6d00';
     c.fillRect(-0.5 * p, -0.5 * p, 0.8 * p, 0.8 * p); c.fillRect(0.8 * p, -0.5 * p, 0.8 * p, 0.8 * p);
     c.fillRect(0.15 * p, 0.15 * p, 0.8 * p, 0.8 * p);
-    const fistY = 1.5 * p + flap * 0.4;
-    [2.5 * p, 6.2 * p].forEach(fx => {
+    const fistY = 1.2 * p + flap * 0.4;
+    [0.5 * p, 5.2 * p].forEach(fx => {
       c.fillStyle = '#9e9d24'; c.fillRect(fx, fistY, 2.2 * p, 2.2 * p);
       c.fillStyle = '#ffee58'; c.fillRect(fx + 0.4 * p, fistY + 0.4 * p, 1.4 * p, 1.4 * p);
     });
-  }
 
+  }
   else if (id === 'paimon') {
     c.fillStyle = '#1a237e';
     c.beginPath(); c.moveTo(-2, 4); c.lineTo(-22, 12 + flap * 0.5); c.lineTo(-12, 17); c.lineTo(1, 13); c.closePath(); c.fill();
