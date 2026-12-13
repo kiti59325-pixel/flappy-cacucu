@@ -213,7 +213,7 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.fillStyle = '#8d6e63';
     c.beginPath(); c.moveTo(r - 1, 0); c.lineTo(r + 6, 2); c.lineTo(r - 1, 5); c.closePath(); c.fill();
     } else if (id === 'ajaw') {
-    const p = 2.4;
+    const p = 3.0;
     // Закрученный хвост сзади
     c.fillStyle = '#9e9d24'; c.fillRect(-9.5 * p, -1.5 * p, 5.5 * p, 5.5 * p);
     c.fillStyle = '#ffee58'; c.fillRect(-9 * p, -1 * p, 4.5 * p, 4.5 * p);
@@ -244,12 +244,13 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.fillRect(-0.6 * p, -0.4 * p, 0.8 * p, 0.8 * p);
     // Два одинаковых кулака ниже линии морды, чтобы не сливались
     const fistY = Math.round(1.6 * p + flap * 0.4);
-    [-1, 10].forEach(fx => {
-      c.fillStyle = '#9e9d24';
-      c.fillRect(fx, fistY, 6, 6);
-      c.fillStyle = '#ffee58';
-      c.fillRect(fx + 1, fistY + 1, 4, 4);
-    });
+ [-1, 13].forEach(fx => {
+   c.fillStyle = '#9e9d24';
+   c.fillRect(fx, fistY, 7, 7);
+   c.fillStyle = '#ffee58';
+   c.fillRect(fx + 1, fistY + 1, 5, 5);
+ });
+
 
   }
   else if (id === 'paimon') {
