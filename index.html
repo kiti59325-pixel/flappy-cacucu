@@ -233,11 +233,15 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.fillStyle = '#ff6d00';
     c.fillRect(-0.5 * p, -0.5 * p, 0.8 * p, 0.8 * p); c.fillRect(0.8 * p, -0.5 * p, 0.8 * p, 0.8 * p);
     c.fillRect(0.15 * p, 0.15 * p, 0.8 * p, 0.8 * p);
-    const fistY = 1.2 * p + flap * 0.4;
-    [0.5 * p, 5.2 * p].forEach(fx => {
-      c.fillStyle = '#9e9d24'; c.fillRect(fx, fistY, 2.2 * p, 2.2 * p);
-      c.fillStyle = '#ffee58'; c.fillRect(fx + 0.4 * p, fistY + 0.4 * p, 1.4 * p, 1.4 * p);
+        const fistY = Math.round(1.2 * p + flap * 0.4);
+    const fistSize = 6;
+    [Math.round(0.5 * p), Math.round(5.0 * p)].forEach(fx => {
+      c.fillStyle = '#9e9d24';
+      c.fillRect(fx, fistY, fistSize, fistSize);
+      c.fillStyle = '#ffee58';
+      c.fillRect(fx + 1, fistY + 1, fistSize - 2, fistSize - 2);
     });
+
 
   }
   else if (id === 'paimon') {
