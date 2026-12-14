@@ -792,33 +792,113 @@ function drawMoraCoin(x, y) {
         ctx.fill();
         ctx.restore();
 
-      } else if (t === 'fontaine') {
-        ctx.globalAlpha = 0.75;
+           } else if (t === 'fontaine') {
+        const now = Date.now();
+        // Плавная живая волна воды по обоим краям столба
+        const traceWaterPath = () => {
+          ctx.beginPath();
+          ctx.moveTo(x, baseY);
+          const steps = 16;
+          for (let i = 0; i <= steps; i++) {
+            const p = i / steps;
+            const yy = baseY + (tipY - baseY) * p;
+            const fade = i === steps ? 0.4 : 1;
+            const wave = Math.sin(yy * 0.032 + now * 0.0032) * 7.5 * fade;
+            ctx.lineTo(x + wave, yy);
+          }
+          for (let i = steps; i >= 0; i--) {
+            const p = i / steps;
+            const yy = baseY + (tipY - baseY) * p;
+            const fade = i === steps ? 0.4 : 1;
+            const wave = Math.sin(yy * 0.032 + now * 0.0032 + 0.9) * 7.5 * fade;
+            ctx.lineTo(x + w + wave, yy);
+          }
+          ctx.closePath();
+        };
+
+        ctx.save();
+        traceWaterPath();
+        ctx.globalAlpha = 0.72;
         const g = ctx.createLinearGradient(x, 0, x + w, 0);
-        g.addColorStop(0, '#4fc3f7'); g.addColorStop(0.5, '#0288d1'); g.addColorStop(1, '#01579b');
+        g.addColorStop(0, '#81d4fa');
+        g.addColorStop(0.5, '#29b6f6');
+        g.addColorStop(1, '#0288d1');
         ctx.fillStyle = g;
-        ctx.beginPath(); ctx.moveTo(x, baseY);
-        for (let i = 0; i <= 12; i++) {
-          const yy = baseY + (tipY - baseY) * (i / 12);
-          ctx.lineTo(x + Math.sin(yy * 0.06 + Date.now() * 0.005) * 3.5, yy);
+        ctx.fill();
+        ctx.clip();
+
+        // Мягкий вертикальный световой блик внутри воды
+        ctx.globalAlpha = 0.25;
+        ctx.fillStyle = '#e1f5fe';
+        ctx.fillRect(x + 8, pt.y, 10, pt.h);
+
+        // Качающиеся зелёные водоросли в нижнем столбе (как на эскизе)
+        if (!pt.isTop) {
+          ctx.globalAlpha = 0.8;
+          ctx.strokeStyle = '#2e7d32';
+          ctx.lineCap = 'round';
+          [14, 28, 44].forEach((wx, idx) => {
+            const sway = Math.sin(now * 0.003 + idx * 1.4) * 7;
+            const wh = Math.min(pt.h - 14, 75 + idx * 28);
+            if (wh > 15) {
+              ctx.lineWidth = 2.4;
+              ctx.beginPath();
+              ctx.moveTo(x + wx, baseY);
+              ctx.quadraticCurveTo(x + wx + sway, baseY - wh * 0.5, x + wx - sway * 0.6, baseY - wh);
+              ctx.stroke();
+            }
+          });
         }
-        for (let i = 12; i >= 0; i--) {
-          const yy = baseY + (tipY - baseY) * (i / 12);
-          ctx.lineTo(x + w + Math.sin(yy * 0.06 + Date.now() * 0.005) * 3.5, yy);
-        }
-        ctx.closePath(); ctx.fill();
-        ctx.globalAlpha = 0.85;
-        for (let yy = pt.y + 20; yy < pt.y + pt.h - 25; yy += 45) {
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-          ctx.beginPath(); ctx.arc(x + 15 + (yy % 20), yy, 3, 0, Math.PI * 2); ctx.fill();
-          const fx = x + 28 + Math.sin(yy + Date.now() * 0.003) * 8;
-          ctx.fillStyle = '#ffab40';
-          ctx.beginPath(); ctx.ellipse(fx, yy + 15, 5, 2.5, 0, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.globalAlpha = 0.95; ctx.fillStyle = '#e1f5fe';
+
+        // Поднимающиеся прозрачные пузырьки-колечки
+        ctx.globalAlpha = 0.75;
+        ctx.strokeStyle = '#e1f5fe';
+        ctx.lineWidth = 1.6;
         for (let i = 0; i < 6; i++) {
-          ctx.beginPath(); ctx.arc(x + 5 + i * 10, tipY - (4 + (i % 2) * 3) * dir, 7 + (i % 2) * 2, 0, Math.PI * 2); ctx.fill();
+          const span = Math.max(40, pt.h);
+          const bx = x + 12 + ((i * 19) % (w - 22));
+          const by = pt.y + span - (((now * 0.035 + i * 55) % span));
+          const br = 3 + (i % 3) * 1.4;
+          ctx.beginPath();
+          ctx.arc(bx + Math.sin(now * 0.004 + i) * 3, by, br, 0, Math.PI * 2);
+          ctx.stroke();
         }
+
+        // Плавающие оранжевые рыбки с хвостиками, разворачивающиеся по ходу движения
+        ctx.globalAlpha = 0.95;
+        for (let fy = pt.y + 28; fy < pt.y + pt.h - 22; fy += 72) {
+          const swim = Math.sin(now * 0.0025 + fy * 0.05);
+          const dirFish = Math.cos(now * 0.0025 + fy * 0.05) >= 0 ? 1 : -1;
+          const fx = cx + swim * 14;
+          ctx.save();
+          ctx.translate(fx, fy);
+          ctx.scale(dirFish, 1);
+          ctx.fillStyle = '#ff9100';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 7, 3.8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(-6, 0);
+          ctx.lineTo(-11, -4);
+          ctx.lineTo(-11, 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.beginPath();
+          ctx.arc(3.5, -1, 1.1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // Мягкий водный контур по краям потока
+        ctx.globalAlpha = 0.85;
+        ctx.strokeStyle = '#01579b';
+        ctx.lineWidth = 2;
+        traceWaterPath();
+        ctx.stroke();
+
+
              } else if (t === 'nodkrai') {
         ctx.save();
         ctx.beginPath(); ctx.moveTo(x - 1, baseY);
