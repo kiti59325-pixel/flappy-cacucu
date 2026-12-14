@@ -887,14 +887,14 @@ function drawMoraCoin(x, y) {
             ctx.fillRect(x + w + 7, nukiY - 4, 4, 8);
           }
 
-          // Одна общая ветка сакуры вокруг обеих опор (как виноград в Монде, без багов на коротких)
+          // Одна общая ветка сакуры с пышными, густыми листочками и цветами
           const vineEnd = shaftTipY - 20 * dir;
           const vineLen = Math.abs(vineEnd - baseY);
           if (vineLen > 24) {
             ctx.save();
             ctx.lineCap = 'round';
             const waves = Math.max(1.1, vineLen / 65);
-            const vineSteps = Math.max(5, Math.floor(vineLen / 16));
+            const vineSteps = Math.max(7, Math.floor(vineLen / 11));
 
             // Тёмный контур общей ветки
             ctx.strokeStyle = '#2b1018';
@@ -914,25 +914,27 @@ function drawMoraCoin(x, y) {
             ctx.lineWidth = 2.0;
             ctx.stroke();
 
-            // Асимметричные кустики цветов сакуры вдоль общей лозы
+            // Густые пышные кустики цветов сакуры (по 3–4 лепестка в каждом)
             for (let i = 1; i < vineSteps; i++) {
               const p = i / vineSteps;
               const vy = baseY + (vineEnd - baseY) * p;
               const vx = cx + Math.sin(p * Math.PI * 2 * waves + 0.4) * (w * 0.48);
               const side = Math.cos(p * Math.PI * 2 * waves + 0.4) >= 0 ? 1 : -1;
 
-              const cluster = i % 3 === 0 ? [-4, 1.5, 5.5] : [-3, 3.5];
+              const cluster = i % 2 === 0
+                ? [[-5, -2], [0, 3], [4, -3], [2, 6]]
+                : [[-4, 2], [1, -3], [5, 2]];
               cluster.forEach((off, idx) => {
                 ctx.fillStyle = idx % 2 === 0 ? '#f06292' : '#f8bbd0';
                 ctx.strokeStyle = '#880e4f';
                 ctx.lineWidth = 1.0;
                 ctx.beginPath();
                 ctx.ellipse(
-                  vx + side * (2.5 + idx * 2.2),
-                  vy + off,
-                  5.0 + (i % 2) * 1.2,
-                  3.3,
-                  side * (0.3 + idx * 0.35),
+                  vx + side * (2 + idx * 1.9) + off[0] * 0.35,
+                  vy + off[1],
+                  5.6 + (i % 2) * 1.2,
+                  3.7,
+                  side * (0.25 + idx * 0.35),
                   0,
                   Math.PI * 2
                 );
@@ -960,7 +962,6 @@ function drawMoraCoin(x, y) {
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
-
 
 
       } else if (t === 'sumeru_forest') {
