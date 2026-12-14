@@ -852,7 +852,7 @@ function drawMoraCoin(x, y) {
         ctx.fillStyle = '#ffd54f';
         ctx.fillRect(cx - 8, capY + capH / 2 - 2.5, 16, 5);
 
-          } else if (t === 'inazuma') {
+            } else if (t === 'inazuma') {
         const roofH = 26;
         const shaftTipY = tipY - roofH * dir;
         const shaftH = Math.max(0, pt.h - roofH);
@@ -887,44 +887,52 @@ function drawMoraCoin(x, y) {
             ctx.fillRect(x + w + 7, nukiY - 4, 4, 8);
           }
 
-          // Живая ветка сакуры, обвивающая левый столб, с пышными цветами (не висит в воздухе!)
-          if (shaftH > 28) {
+          // Ветка сакуры — точно по механике виноградной лозы в Мондштадте!
+          if (shaftH > 26) {
             ctx.save();
-            const colCenter = x + 8;
-            const steps = Math.max(5, Math.floor(shaftH / 18));
+            const vineSteps = Math.max(6, Math.floor(shaftH / 16));
             ctx.lineCap = 'round';
 
-            // Тёмно-коричневая ветка-лоза вокруг колонны
-            ctx.strokeStyle = '#2b141a';
-            ctx.lineWidth = 4;
+            // Тёмный контур ветки
+            ctx.strokeStyle = '#260e14';
+            ctx.lineWidth = 4.4;
             ctx.beginPath();
-            for (let i = 0; i <= steps; i++) {
-              const p = i / steps;
+            for (let i = 0; i <= vineSteps; i++) {
+              const p = i / vineSteps;
               const vy = baseY + (shaftTipY - baseY) * p;
-              const vx = colCenter + Math.sin(p * Math.PI * 3.2) * 8;
+              const vx = cx + Math.sin(p * Math.PI * 3.8 + 0.4) * (w * 0.45);
               if (i === 0) ctx.moveTo(vx, vy);
               else ctx.lineTo(vx, vy);
             }
             ctx.stroke();
 
+            // Древесная сердцевина ветки
             ctx.strokeStyle = '#5d2e36';
-            ctx.lineWidth = 1.8;
+            ctx.lineWidth = 2.0;
             ctx.stroke();
 
-            // Пышные соцветия сакуры прямо на ветке
-            for (let i = 1; i < steps; i++) {
-              const p = i / steps;
+            // Неравномерные кустики лепестков сакуры вдоль ветки
+            for (let i = 1; i < vineSteps; i++) {
+              const p = i / vineSteps;
               const vy = baseY + (shaftTipY - baseY) * p;
-              const vx = colCenter + Math.sin(p * Math.PI * 3.2) * 8;
-              const side = Math.cos(p * Math.PI * 3.2) >= 0 ? 1 : -1;
+              const vx = cx + Math.sin(p * Math.PI * 3.8 + 0.4) * (w * 0.45);
+              const side = Math.cos(p * Math.PI * 3.8 + 0.4) >= 0 ? 1 : -1;
 
-              const cluster = i % 2 === 0 ? [[-2, -2], [3, 1], [0, 4]] : [[-2, 1], [2, -2]];
-              cluster.forEach((off, idx) => {
+              const petalCluster = i % 3 === 0 ? [-4, 2, 6] : [-3, 4];
+              petalCluster.forEach((off, idx) => {
                 ctx.fillStyle = idx % 2 === 0 ? '#f06292' : '#f8bbd0';
                 ctx.strokeStyle = '#880e4f';
-                ctx.lineWidth = 0.9;
+                ctx.lineWidth = 1.0;
                 ctx.beginPath();
-                ctx.arc(vx + side * 2 + off[0], vy + off[1], idx === 0 ? 4.5 : 3.5, 0, Math.PI * 2);
+                ctx.ellipse(
+                  vx + side * (3 + idx * 2.5),
+                  vy + off,
+                  5.2 + (i % 2) * 1.4,
+                  3.4,
+                  side * (0.3 + idx * 0.35),
+                  0,
+                  Math.PI * 2
+                );
                 ctx.fill();
                 ctx.stroke();
               });
