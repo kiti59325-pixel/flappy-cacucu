@@ -852,14 +852,13 @@ function drawMoraCoin(x, y) {
         ctx.fillStyle = '#ffd54f';
         ctx.fillRect(cx - 8, capY + capH / 2 - 2.5, 16, 5);
 
-           } else if (t === 'inazuma') {
-        // Чистые массивные тории Инадзумы с широким просветом, без квадратика и висящих лепестков
+          } else if (t === 'inazuma') {
         const roofH = 26;
         const shaftTipY = tipY - roofH * dir;
         const shaftH = Math.max(0, pt.h - roofH);
         const shaftY = pt.isTop ? pt.y : shaftTipY;
 
-        // 1. Два стройных алых столба пошире друг от друга
+        // 1. Два широких алых столба
         if (shaftH > 2) {
           const colW = 14;
           [x + 1, x + w - colW - 1].forEach(cxCol => {
@@ -870,7 +869,6 @@ function drawMoraCoin(x, y) {
             ctx.fillStyle = cGrad;
             ctx.fillRect(cxCol, shaftY, colW, shaftH);
 
-            // Тёмные лакированные основания у края экрана
             const baseH = Math.min(20, shaftH * 0.28);
             const cBaseY = pt.isTop ? shaftY : shaftY + shaftH - baseH;
             ctx.fillStyle = '#1a0a24';
@@ -879,7 +877,7 @@ function drawMoraCoin(x, y) {
             ctx.fillRect(cxCol - 2, pt.isTop ? cBaseY + baseH - 3 : cBaseY, colW + 4, 3);
           });
 
-          // Вторая (нижняя) перекладина ворот нуки с золотыми торцами
+          // Вторая перекладина нуки с золотыми торцами
           if (shaftH > 24) {
             const nukiY = shaftTipY - 14 * dir;
             ctx.fillStyle = '#c62828';
@@ -888,9 +886,54 @@ function drawMoraCoin(x, y) {
             ctx.fillRect(x - 11, nukiY - 4, 4, 8);
             ctx.fillRect(x + w + 7, nukiY - 4, 4, 8);
           }
+
+          // Живая ветка сакуры, обвивающая левый столб, с пышными цветами (не висит в воздухе!)
+          if (shaftH > 28) {
+            ctx.save();
+            const colCenter = x + 8;
+            const steps = Math.max(5, Math.floor(shaftH / 18));
+            ctx.lineCap = 'round';
+
+            // Тёмно-коричневая ветка-лоза вокруг колонны
+            ctx.strokeStyle = '#2b141a';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            for (let i = 0; i <= steps; i++) {
+              const p = i / steps;
+              const vy = baseY + (shaftTipY - baseY) * p;
+              const vx = colCenter + Math.sin(p * Math.PI * 3.2) * 8;
+              if (i === 0) ctx.moveTo(vx, vy);
+              else ctx.lineTo(vx, vy);
+            }
+            ctx.stroke();
+
+            ctx.strokeStyle = '#5d2e36';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+
+            // Пышные соцветия сакуры прямо на ветке
+            for (let i = 1; i < steps; i++) {
+              const p = i / steps;
+              const vy = baseY + (shaftTipY - baseY) * p;
+              const vx = colCenter + Math.sin(p * Math.PI * 3.2) * 8;
+              const side = Math.cos(p * Math.PI * 3.2) >= 0 ? 1 : -1;
+
+              const cluster = i % 2 === 0 ? [[-2, -2], [3, 1], [0, 4]] : [[-2, 1], [2, -2]];
+              cluster.forEach((off, idx) => {
+                ctx.fillStyle = idx % 2 === 0 ? '#f06292' : '#f8bbd0';
+                ctx.strokeStyle = '#880e4f';
+                ctx.lineWidth = 0.9;
+                ctx.beginPath();
+                ctx.arc(vx + side * 2 + off[0], vy + off[1], idx === 0 ? 4.5 : 3.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+              });
+            }
+            ctx.restore();
+          }
         }
 
-        // 2. Широкая массивная перекладина и изогнутая крыша тории
+        // 2. Широкая перекладина и изогнутая крыша тории
         const beamY = shaftTipY + 5 * dir;
         ctx.fillStyle = '#d32f2f';
         ctx.fillRect(x - 16, beamY - 5, w + 32, 10);
