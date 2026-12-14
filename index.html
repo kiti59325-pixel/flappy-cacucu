@@ -852,22 +852,96 @@ function drawMoraCoin(x, y) {
         ctx.fillStyle = '#ffd54f';
         ctx.fillRect(cx - 8, capY + capH / 2 - 2.5, 16, 5);
 
-      }
-      else if (t === 'inazuma') {
-        ctx.fillStyle = '#b71c1c';
-        ctx.fillRect(x + 2, pt.y, 16, pt.h); ctx.fillRect(x + w - 18, pt.y, 16, pt.h);
-        ctx.fillStyle = '#1a0033';
-        ctx.fillRect(x, pt.y, 20, 12); ctx.fillRect(x + w - 20, pt.y, 20, 12);
-        const beamY = tipY - 18 * dir;
-        ctx.fillStyle = '#d32f2f'; ctx.fillRect(x - 10, beamY - 6, w + 20, 12);
-        ctx.fillStyle = '#120024';
+          } else if (t === 'inazuma') {
+        // Массивные алые ворота тории Инадзумы с веткой сакуры (отзеркаленные сверху и снизу)
+        const roofH = 26;
+        const shaftTipY = tipY - roofH * dir;
+        const shaftH = Math.max(0, pt.h - roofH);
+        const shaftY = pt.isTop ? pt.y : shaftTipY;
+
+        // 1. Два мощных алых столба с объёмной тенью
+        if (shaftH > 2) {
+          const colW = 20;
+          [x + 2, x + w - colW - 2].forEach(cxCol => {
+            const cGrad = ctx.createLinearGradient(cxCol, 0, cxCol + colW, 0);
+            cGrad.addColorStop(0, '#e53935');
+            cGrad.addColorStop(0.5, '#b71c1c');
+            cGrad.addColorStop(1, '#7f0000');
+            ctx.fillStyle = cGrad;
+            ctx.fillRect(cxCol, shaftY, colW, shaftH);
+
+            // Тёмные лакированные цоколи у края экрана
+            const baseH = Math.min(22, shaftH * 0.3);
+            const cBaseY = pt.isTop ? shaftY : shaftY + shaftH - baseH;
+            ctx.fillStyle = '#1a0a24';
+            ctx.fillRect(cxCol - 2, cBaseY, colW + 4, baseH);
+            ctx.fillStyle = '#ffd54f';
+            ctx.fillRect(cxCol - 2, pt.isTop ? cBaseY + baseH - 3 : cBaseY, colW + 4, 3);
+          });
+
+          // Вторая (нижняя) перекладина ворот нуки с золотыми торцами
+          if (shaftH > 24) {
+            const nukiY = shaftTipY - 14 * dir;
+            ctx.fillStyle = '#c62828';
+            ctx.fillRect(x - 8, nukiY - 4, w + 16, 8);
+            ctx.fillStyle = '#ffd54f';
+            ctx.fillRect(x - 9, nukiY - 4, 4, 8);
+            ctx.fillRect(x + w + 5, nukiY - 4, 4, 8);
+          }
+
+          // Ветка сакуры с розовыми цветами на колонне
+          ctx.save();
+          ctx.strokeStyle = '#3e2723';
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = 'round';
+          const bStartY = shaftY + shaftH * 0.25;
+          const bEndY = shaftY + shaftH * 0.72;
+          if (Math.abs(bEndY - bStartY) > 16) {
+            ctx.beginPath();
+            ctx.moveTo(x + 6, bStartY);
+            ctx.quadraticCurveTo(x + w * 0.55, (bStartY + bEndY) / 2, x + w - 8, bEndY);
+            ctx.stroke();
+
+            // Розовые соцветия сакуры
+            [[x + 16, bStartY + 8], [x + 32, (bStartY + bEndY) / 2], [x + 46, bEndY - 6]].forEach(fl => {
+              ctx.fillStyle = '#f48fb1';
+              ctx.beginPath(); ctx.arc(fl[0], fl[1], 6, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#fce4ec';
+              ctx.beginPath(); ctx.arc(fl[0] - 1.5, fl[1] - 1.5, 3, 0, Math.PI * 2); ctx.fill();
+            });
+          }
+          ctx.restore();
+        }
+
+        // 2. Главная массивная перекладина и изогнутая крыша тории (строго отзеркаленная!)
+        const beamY = shaftTipY + 5 * dir;
+        ctx.fillStyle = '#d32f2f';
+        ctx.fillRect(x - 14, beamY - 5, w + 28, 10);
+
+        // Изогнутая чёрно-фиолетовая крыша касаги с золотой окантовкой
+        ctx.fillStyle = '#180826';
+        ctx.strokeStyle = '#ffd54f';
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.moveTo(x - 18, beamY - 12 * dir);
-        ctx.quadraticCurveTo(cx, beamY - 4 * dir, x + w + 18, beamY - 12 * dir);
-        ctx.lineTo(x + w + 12, beamY - 3 * dir); ctx.lineTo(x - 12, beamY - 3 * dir);
-        ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#ea80fc';
-        ctx.beginPath(); ctx.arc(cx, beamY, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.moveTo(x - 20, tipY - 4 * dir);
+        ctx.quadraticCurveTo(cx, tipY + 3 * dir, x + w + 20, tipY - 4 * dir);
+        ctx.lineTo(x + w + 14, beamY + 4 * dir);
+        ctx.quadraticCurveTo(cx, beamY + 7 * dir, x - 14, beamY + 4 * dir);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Центральная табличка-герб с фиолетовым Электро-сиянием
+        ctx.fillStyle = '#240b36';
+        ctx.fillRect(cx - 7, shaftTipY - 2, 14, 16);
+        ctx.strokeStyle = '#ffd54f';
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(cx - 7, shaftTipY - 2, 14, 16);
+        ctx.fillStyle = '#e040fb';
+        ctx.beginPath();
+        ctx.arc(cx, shaftTipY + 6, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
       } else if (t === 'sumeru_forest') {
         ctx.fillStyle = '#5d4037'; ctx.fillRect(x + 4, pt.y, w - 8, pt.h);
         ctx.fillStyle = '#4e342e'; ctx.fillRect(x + 12, pt.y, 10, pt.h);
