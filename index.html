@@ -150,7 +150,8 @@ function save() {
   updateCounters();
 }
 
-let soundOn = true, audioCtx = null;
+let soundOn = localStorage.getItem('cacucu_sound') !== 'false', audioCtx = null;
+
 function playTone(freq, type, duration, vol = 0.08, slideTo = null) {
   if (!soundOn) return;
   try {
@@ -1094,6 +1095,7 @@ document.getElementById('close-shop-btn').onclick = () => {
 
 let pauseSide = localStorage.getItem('cacucu_pause_side') || 'right';
 function applySettingsUI() {
+  localStorage.setItem('cacucu_sound', soundOn);
   const pWrap = document.getElementById('pause-wrap');
   pWrap.classList.remove('left', 'right'); pWrap.classList.add(pauseSide);
   document.getElementById('sound-btn').textContent = soundOn ? '🔊' : '🔇';
