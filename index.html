@@ -674,36 +674,32 @@ function drawMoraCoin(x, y) {
         for (let i = 0; i < 6; i++) {
           ctx.beginPath(); ctx.arc(x + 5 + i * 10, tipY - (4 + (i % 2) * 3) * dir, 7 + (i % 2) * 2, 0, Math.PI * 2); ctx.fill();
         }
-      }
-      else if (t === 'nodkrai') {
+            } else if (t === 'nodkrai') {
         ctx.save();
-        ctx.beginPath(); ctx.moveTo(x - 2, baseY);
-        for (let i = 1; i <= 5; i++) {
-          const yy = baseY + (tipY - baseY) * (i / 5);
-          ctx.lineTo(x + (i % 2 === 0 ? -4 : 4), yy);
+        ctx.beginPath(); ctx.moveTo(x - 1, baseY);
+        for (let i = 1; i <= 4; i++) {
+          const yy = baseY + (tipY - baseY) * (i / 4);
+          ctx.lineTo(x + (i % 2 === 0 ? -3 : 3), yy);
         }
-        for (let i = 5; i >= 0; i--) {
-          const yy = baseY + (tipY - baseY) * (i / 5);
-          ctx.lineTo(x + w + (i === 0 ? 2 : (i % 2 === 0 ? -4 : 4)), yy);
+        for (let i = 4; i >= 0; i--) {
+          const yy = baseY + (tipY - baseY) * (i / 4);
+          ctx.lineTo(x + w + (i === 0 ? 1 : (i % 2 === 0 ? -3 : 3)), yy);
         }
         ctx.closePath();
-        ctx.fillStyle = '#546e7a'; ctx.fill();
+        ctx.fillStyle = '#4f636e'; ctx.fill();
         ctx.clip();
 
+        // Всего 3 крупных спокойных листа металла вместо пестроты
         const patches = new Array(
-          { dy: 20, shade: '#37474f', pts: [[4, 0], [34, 6], [42, 34], [14, 42], [-4, 22]] },
-          { dy: 78, shade: '#78909c', pts: [[24, 4], [58, 0], [64, 38], [32, 46], [18, 24]] },
-          { dy: 138, shade: '#455a64', pts: [[2, 8], [38, 2], [46, 36], [18, 48], [-2, 30]] },
-          { dy: 198, shade: '#607d8b', pts: [[20, 0], [56, 10], [60, 44], [26, 42], [14, 18]] },
-          { dy: 258, shade: '#37474f', pts: [[4, 0], [34, 6], [42, 34], [14, 42], [-4, 22]] },
-          { dy: 318, shade: '#78909c', pts: [[24, 4], [58, 0], [64, 38], [32, 46], [18, 24]] },
-          { dy: 378, shade: '#455a64', pts: [[2, 8], [38, 2], [46, 36], [18, 48], [-2, 30]] }
+          { dy: 35, shade: '#435560', pts: [[-4, 0], [42, 12], [50, 75], [8, 88], [-4, 60]] },
+          { dy: 155, shade: '#5c707c', pts: [[18, 6], [64, 0], [64, 82], [22, 92], [12, 48]] },
+          { dy: 280, shade: '#465863', pts: [[-4, 10], [48, 0], [54, 78], [10, 86], [-4, 52]] }
         );
 
         patches.forEach(p => {
           const py = pt.y + p.dy;
           if (py > pt.y + pt.h) return;
-          ctx.fillStyle = p.shade; ctx.strokeStyle = '#11161d'; ctx.lineWidth = 2.4;
+          ctx.fillStyle = p.shade; ctx.strokeStyle = '#1c252c'; ctx.lineWidth = 2;
           ctx.beginPath();
           p.pts.forEach((c, idx) => {
             if (idx === 0) ctx.moveTo(x + c[0], py + c[1]);
@@ -711,34 +707,37 @@ function drawMoraCoin(x, y) {
           });
           ctx.closePath(); ctx.fill(); ctx.stroke();
 
-          ctx.lineWidth = 2;
+          // Аккуратные редкие стежки сварки
+          ctx.lineWidth = 1.8;
           for (let i = 0; i < p.pts.length; i++) {
             const a = p.pts[i], b = p.pts[(i + 1) % p.pts.length];
             const mx = x + (a[0] + b[0]) / 2, my = py + (a[1] + b[1]) / 2;
             const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 2;
-            [-5, 0, 5].forEach(sh => {
+            [-6, 6].forEach(sh => {
               const sx = mx + Math.cos(ang - Math.PI / 2) * sh;
               const sy = my + Math.sin(ang - Math.PI / 2) * sh;
               ctx.beginPath();
-              ctx.moveTo(sx - Math.cos(ang) * 4, sy - Math.sin(ang) * 4);
-              ctx.lineTo(sx + Math.cos(ang) * 4, sy + Math.sin(ang) * 4);
+              ctx.moveTo(sx - Math.cos(ang) * 3.5, sy - Math.sin(ang) * 3.5);
+              ctx.lineTo(sx + Math.cos(ang) * 3.5, sy + Math.sin(ang) * 3.5);
               ctx.stroke();
             });
           }
         });
         ctx.restore();
 
-        ctx.strokeStyle = '#11161d'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(x - 2, baseY);
-        for (let i = 1; i <= 5; i++) {
-          const yy = baseY + (tipY - baseY) * (i / 5);
-          ctx.lineTo(x + (i % 2 === 0 ? -4 : 4), yy);
+        // Мягкий тёмно-стальной контур трубы
+        ctx.strokeStyle = '#1c252c'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(x - 1, baseY);
+        for (let i = 1; i <= 4; i++) {
+          const yy = baseY + (tipY - baseY) * (i / 4);
+          ctx.lineTo(x + (i % 2 === 0 ? -3 : 3), yy);
         }
-        for (let i = 5; i >= 0; i--) {
-          const yy = baseY + (tipY - baseY) * (i / 5);
-          ctx.lineTo(x + w + (i === 0 ? 2 : (i % 2 === 0 ? -4 : 4)), yy);
+        for (let i = 4; i >= 0; i--) {
+          const yy = baseY + (tipY - baseY) * (i / 4);
+          ctx.lineTo(x + w + (i === 0 ? 1 : (i % 2 === 0 ? -3 : 3)), yy);
         }
         ctx.closePath(); ctx.stroke();
+
       } else if (t === 'snezhnaya') {
         const g = ctx.createLinearGradient(x, 0, x + w, 0);
         g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#b3e5fc'); g.addColorStop(1, '#4fc3f7');
