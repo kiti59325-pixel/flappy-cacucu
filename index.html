@@ -852,13 +852,13 @@ function drawMoraCoin(x, y) {
         ctx.fillStyle = '#ffd54f';
         ctx.fillRect(cx - 8, capY + capH / 2 - 2.5, 16, 5);
 
-            } else if (t === 'inazuma') {
+                 } else if (t === 'inazuma') {
         const roofH = 26;
         const shaftTipY = tipY - roofH * dir;
         const shaftH = Math.max(0, pt.h - roofH);
         const shaftY = pt.isTop ? pt.y : shaftTipY;
 
-        // 1. Два широких алых столба с золотыми кольцами и цоколями
+        // 1. Два широких алых столба
         if (shaftH > 2) {
           const colW = 14;
           [x + 1, x + w - colW - 1].forEach(cxCol => {
@@ -869,21 +869,12 @@ function drawMoraCoin(x, y) {
             ctx.fillStyle = cGrad;
             ctx.fillRect(cxCol, shaftY, colW, shaftH);
 
-            // Тёмные лакированные цоколи у края экрана
             const baseH = Math.min(20, shaftH * 0.28);
             const cBaseY = pt.isTop ? shaftY : shaftY + shaftH - baseH;
             ctx.fillStyle = '#1a0a24';
             ctx.fillRect(cxCol - 2, cBaseY, colW + 4, baseH);
             ctx.fillStyle = '#ffd54f';
             ctx.fillRect(cxCol - 2, pt.isTop ? cBaseY + baseH - 3 : cBaseY, colW + 4, 3);
-
-            // Декоративные золотые кольца на столбах
-            for (let ry = shaftY + 38; ry < shaftY + shaftH - 30; ry += 64) {
-              ctx.fillStyle = '#1a0a24';
-              ctx.fillRect(cxCol - 1, ry, colW + 2, 6);
-              ctx.fillStyle = '#ffd54f';
-              ctx.fillRect(cxCol - 1, ry + 2, colW + 2, 2);
-            }
           });
 
           // Вторая перекладина нуки с золотыми торцами
@@ -896,35 +887,59 @@ function drawMoraCoin(x, y) {
             ctx.fillRect(x + w + 7, nukiY - 4, 4, 8);
           }
 
-          // Изящная ветка сакуры растёт ТОЛЬКО от края экрана и только на длинных столбах
-          if (shaftH > 85) {
+          // Лоза сакуры ровно как виноград в Мондштадте (обвивает левую колонну и не упирается в крышу)
+          if (shaftH > 55) {
             ctx.save();
-            const pillarX = pt.isTop ? x + 8 : x + w - 8;
-            const branchLen = Math.min(shaftH * 0.55, 110);
-            const endY = baseY + branchLen * dir;
-
-            ctx.strokeStyle = '#3e1a23';
-            ctx.lineWidth = 3;
+            const pillarX = x + 8;
+            const vineEnd = shaftTipY - 22 * dir;
+            const vineLen = Math.abs(vineEnd - baseY);
+            const vineSteps = Math.max(5, Math.floor(vineLen / 16));
             ctx.lineCap = 'round';
+
+            // Тёмный контур стебля
+            ctx.strokeStyle = '#2b1018';
+            ctx.lineWidth = 4.2;
             ctx.beginPath();
-            ctx.moveTo(pillarX, baseY);
-            ctx.quadraticCurveTo(pillarX + 12, baseY + branchLen * 0.5 * dir, pillarX - 4, endY);
+            for (let i = 0; i <= vineSteps; i++) {
+              const p = i / vineSteps;
+              const vy = baseY + (vineEnd - baseY) * p;
+              const vx = pillarX + Math.sin(p * Math.PI * 3.4 + 0.4) * 8.5;
+              if (i === 0) ctx.moveTo(vx, vy);
+              else ctx.lineTo(vx, vy);
+            }
             ctx.stroke();
 
-            // Мягкие розовые соцветия-облачка на ветке (без резкой обводки и странных листьев)
-            const puffs = [
-              { px: pillarX + 7, py: baseY + branchLen * 0.42 * dir, r: 7 },
-              { px: pillarX + 12, py: baseY + branchLen * 0.52 * dir, r: 6 },
-              { px: pillarX - 3, py: endY, r: 8.5 },
-              { px: pillarX + 5, py: endY - 4 * dir, r: 6.5 },
-              { px: pillarX - 9, py: endY - 3 * dir, r: 6 }
-            ];
-            puffs.forEach((pf, idx) => {
-              ctx.fillStyle = idx % 2 === 0 ? '#f48fb1' : '#fce4ec';
-              ctx.beginPath();
-              ctx.arc(pf.px, pf.py, pf.r, 0, Math.PI * 2);
-              ctx.fill();
-            });
+            // Древесная сердцевина
+            ctx.strokeStyle = '#6d3542';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Асимметричные кустики цветов сакуры вдоль лозы (как листья винограда)
+            for (let i = 1; i < vineSteps; i++) {
+              const p = i / vineSteps;
+              const vy = baseY + (vineEnd - baseY) * p;
+              const vx = pillarX + Math.sin(p * Math.PI * 3.4 + 0.4) * 8.5;
+              const side = Math.cos(p * Math.PI * 3.4 + 0.4) >= 0 ? 1 : -1;
+
+              const cluster = i % 3 === 0 ? [-4, 1, 5] : [-3, 3];
+              cluster.forEach((off, idx) => {
+                ctx.fillStyle = idx % 2 === 0 ? '#f06292' : '#f8bbd0';
+                ctx.strokeStyle = '#880e4f';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.ellipse(
+                  vx + side * (2.5 + idx * 2),
+                  vy + off,
+                  4.8 + (i % 2) * 1.2,
+                  3.2,
+                  side * (0.3 + idx * 0.35),
+                  0,
+                  Math.PI * 2
+                );
+                ctx.fill();
+                ctx.stroke();
+              });
+            }
             ctx.restore();
           }
         }
