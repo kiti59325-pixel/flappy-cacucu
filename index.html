@@ -852,95 +852,82 @@ function drawMoraCoin(x, y) {
         ctx.fillStyle = '#ffd54f';
         ctx.fillRect(cx - 8, capY + capH / 2 - 2.5, 16, 5);
 
-          } else if (t === 'inazuma') {
-        // Массивные алые ворота тории Инадзумы с веткой сакуры (отзеркаленные сверху и снизу)
-        const roofH = 26;
+             } else if (t === 'inazuma') {
+        // Цельная храмовая колонна Инадзумы с изогнутой крышей пагоды и пушистой сакурой
+        const roofH = 24;
         const shaftTipY = tipY - roofH * dir;
         const shaftH = Math.max(0, pt.h - roofH);
         const shaftY = pt.isTop ? pt.y : shaftTipY;
 
-        // 1. Два мощных алых столба с объёмной тенью
+        // 1. Цельное массивное тело колонны (без пустой щели посередине!)
         if (shaftH > 2) {
-          const colW = 20;
-          [x + 2, x + w - colW - 2].forEach(cxCol => {
-            const cGrad = ctx.createLinearGradient(cxCol, 0, cxCol + colW, 0);
-            cGrad.addColorStop(0, '#e53935');
-            cGrad.addColorStop(0.5, '#b71c1c');
-            cGrad.addColorStop(1, '#7f0000');
-            ctx.fillStyle = cGrad;
-            ctx.fillRect(cxCol, shaftY, colW, shaftH);
+          const g = ctx.createLinearGradient(x, 0, x + w, 0);
+          g.addColorStop(0, '#8e2438');
+          g.addColorStop(0.5, '#5c1428');
+          g.addColorStop(1, '#3b0b1c');
+          ctx.fillStyle = g;
+          ctx.fillRect(x + 2, shaftY, w - 4, shaftH);
 
-            // Тёмные лакированные цоколи у края экрана
-            const baseH = Math.min(22, shaftH * 0.3);
-            const cBaseY = pt.isTop ? shaftY : shaftY + shaftH - baseH;
-            ctx.fillStyle = '#1a0a24';
-            ctx.fillRect(cxCol - 2, cBaseY, colW + 4, baseH);
-            ctx.fillStyle = '#ffd54f';
-            ctx.fillRect(cxCol - 2, pt.isTop ? cBaseY + baseH - 3 : cBaseY, colW + 4, 3);
-          });
+          // Тёмные лакированные балки по краям с золотыми накладками
+          ctx.fillStyle = '#1f0929';
+          ctx.fillRect(x, shaftY, 8, shaftH);
+          ctx.fillRect(x + w - 8, shaftY, 8, shaftH);
 
-          // Вторая (нижняя) перекладина ворот нуки с золотыми торцами
-          if (shaftH > 24) {
-            const nukiY = shaftTipY - 14 * dir;
-            ctx.fillStyle = '#c62828';
-            ctx.fillRect(x - 8, nukiY - 4, w + 16, 8);
+          ctx.fillStyle = '#ffd54f';
+          for (let yy = shaftY + 22; yy < shaftY + shaftH - 16; yy += 48) {
+            ctx.fillRect(x + 1, yy, 6, 4);
+            ctx.fillRect(x + w - 7, yy, 6, 4);
+            // Тонкая золотая перемычка-орнамент на теле колонны
+            ctx.fillStyle = 'rgba(255, 213, 79, 0.35)';
+            ctx.fillRect(x + 10, yy + 1, w - 20, 2);
             ctx.fillStyle = '#ffd54f';
-            ctx.fillRect(x - 9, nukiY - 4, 4, 8);
-            ctx.fillRect(x + w + 5, nukiY - 4, 4, 8);
           }
 
-          // Ветка сакуры с розовыми цветами на колонне
-          ctx.save();
-          ctx.strokeStyle = '#3e2723';
-          ctx.lineWidth = 2.6;
-          ctx.lineCap = 'round';
-          const bStartY = shaftY + shaftH * 0.25;
-          const bEndY = shaftY + shaftH * 0.72;
-          if (Math.abs(bEndY - bStartY) > 16) {
-            ctx.beginPath();
-            ctx.moveTo(x + 6, bStartY);
-            ctx.quadraticCurveTo(x + w * 0.55, (bStartY + bEndY) / 2, x + w - 8, bEndY);
-            ctx.stroke();
-
-            // Розовые соцветия сакуры
-            [[x + 16, bStartY + 8], [x + 32, (bStartY + bEndY) / 2], [x + 46, bEndY - 6]].forEach(fl => {
-              ctx.fillStyle = '#f48fb1';
-              ctx.beginPath(); ctx.arc(fl[0], fl[1], 6, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#fce4ec';
-              ctx.beginPath(); ctx.arc(fl[0] - 1.5, fl[1] - 1.5, 3, 0, Math.PI * 2); ctx.fill();
+          // Воздушные соцветия сакуры у края крыши (без странной палки по центру)
+          if (shaftH > 26) {
+            const blY = shaftTipY - 10 * dir;
+            const clusters = [
+              { ox: -6, oy: 0, r: 9 },
+              { ox: 4, oy: -5 * dir, r: 8 },
+              { ox: w + 4, oy: -2 * dir, r: 9 },
+              { ox: w - 6, oy: -7 * dir, r: 7.5 }
+            ];
+            clusters.forEach(cl => {
+              ctx.fillStyle = '#f06292';
+              ctx.beginPath(); ctx.arc(x + cl.ox, blY + cl.oy, cl.r, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#f8bbd0';
+              ctx.beginPath(); ctx.arc(x + cl.ox - 2, blY + cl.oy - 2, cl.r * 0.58, 0, Math.PI * 2); ctx.fill();
             });
           }
-          ctx.restore();
         }
 
-        // 2. Главная массивная перекладина и изогнутая крыша тории (строго отзеркаленная!)
-        const beamY = shaftTipY + 5 * dir;
-        ctx.fillStyle = '#d32f2f';
-        ctx.fillRect(x - 14, beamY - 5, w + 28, 10);
-
-        // Изогнутая чёрно-фиолетовая крыша касаги с золотой окантовкой
-        ctx.fillStyle = '#180826';
+        // 2. Японская крыша пагоды с загнутыми вверх краями (отзеркаленная сверху и снизу)
+        const eaveY = shaftTipY + 6 * dir;
+        ctx.fillStyle = '#240b36';
         ctx.strokeStyle = '#ffd54f';
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.moveTo(x - 20, tipY - 4 * dir);
-        ctx.quadraticCurveTo(cx, tipY + 3 * dir, x + w + 20, tipY - 4 * dir);
-        ctx.lineTo(x + w + 14, beamY + 4 * dir);
-        ctx.quadraticCurveTo(cx, beamY + 7 * dir, x - 14, beamY + 4 * dir);
+        ctx.moveTo(x - 18, tipY - 6 * dir);
+        ctx.quadraticCurveTo(cx, tipY + 4 * dir, x + w + 18, tipY - 6 * dir);
+        ctx.lineTo(x + w + 12, eaveY);
+        ctx.lineTo(x - 12, eaveY);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // Центральная табличка-герб с фиолетовым Электро-сиянием
-        ctx.fillStyle = '#240b36';
-        ctx.fillRect(cx - 7, shaftTipY - 2, 14, 16);
+        // Алая подшивка карниза и золотой Электро-медальон в центре
+        ctx.fillStyle = '#c62828';
+        ctx.fillRect(x - 8, shaftTipY - (pt.isTop ? 4 : 0), w + 16, 5);
+
+        ctx.fillStyle = '#180624';
+        ctx.beginPath(); ctx.arc(cx, eaveY + 4 * dir, 7, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = '#ffd54f';
-        ctx.lineWidth = 1.4;
-        ctx.strokeRect(cx - 7, shaftTipY - 2, 14, 16);
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
         ctx.fillStyle = '#e040fb';
-        ctx.beginPath();
-        ctx.arc(cx, shaftTipY + 6, 3.5, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, eaveY + 4 * dir, 3.5, 0, Math.PI * 2); ctx.fill();
+
+
 
       } else if (t === 'sumeru_forest') {
         ctx.fillStyle = '#5d4037'; ctx.fillRect(x + 4, pt.y, w - 8, pt.h);
