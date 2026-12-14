@@ -964,21 +964,93 @@ function drawMoraCoin(x, y) {
         ctx.stroke();
 
 
-      } else if (t === 'sumeru_forest') {
-        ctx.fillStyle = '#5d4037'; ctx.fillRect(x + 4, pt.y, w - 8, pt.h);
-        ctx.fillStyle = '#4e342e'; ctx.fillRect(x + 12, pt.y, 10, pt.h);
-        ctx.strokeStyle = '#76ff03'; ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(x + 6, pt.y);
-        ctx.bezierCurveTo(x + w, pt.y + pt.h * 0.35, x, pt.y + pt.h * 0.65, x + w - 6, tipY);
-        ctx.stroke();
-        const leafY = tipY - 10 * dir;
-        ctx.fillStyle = '#1b5e20';
-        ctx.beginPath(); ctx.arc(x + 2, leafY, 16, 0, Math.PI * 2); ctx.arc(x + w - 2, leafY, 16, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#388e3c';
-        ctx.beginPath(); ctx.arc(cx - 8, leafY + 4 * dir, 15, 0, Math.PI * 2); ctx.arc(cx + 8, leafY + 4 * dir, 15, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#76ff03';
-        ctx.beginPath(); ctx.arc(cx, leafY + 6 * dir, 14, 0, Math.PI * 2); ctx.fill();
+           } else if (t === 'sumeru_forest') {
+        // Сказочный лес Сумеру (Ванарана + узор Академии): кора с мхом, золотой Дендро-орнамент и пышная крона со спорами
+        const crownH = 26;
+        const trunkTipY = tipY - crownH * dir;
+        const trunkH = Math.max(0, pt.h - crownH);
+        const trunkY = pt.isTop ? pt.y : trunkTipY;
+
+        if (trunkH > 2) {
+          // 1. Тёплый объёмный ствол дерева с рельефом коры
+          const tGrad = ctx.createLinearGradient(x, 0, x + w, 0);
+          tGrad.addColorStop(0, '#6d4c41');
+          tGrad.addColorStop(0.5, '#4e342e');
+          tGrad.addColorStop(1, '#3e2723');
+          ctx.fillStyle = tGrad;
+          ctx.fillRect(x + 3, trunkY, w - 6, trunkH);
+
+          // Рельефные линии коры
+          ctx.strokeStyle = '#2b1b17';
+          ctx.lineWidth = 1.6;
+          for (let lx = x + 12; lx < x + w - 10; lx += 11) {
+            ctx.beginPath();
+            ctx.moveTo(lx, trunkY);
+            ctx.quadraticCurveTo(lx + 3, trunkY + trunkH * 0.5, lx - 1, trunkY + trunkH);
+            ctx.stroke();
+          }
+
+          // Бархатистый изумрудный мох по бокам ствола
+          ctx.fillStyle = '#33691e';
+          for (let my = trunkY + 8; my < trunkY + trunkH - 12; my += 24) {
+            const sideX = (Math.round(my / 24) % 2 === 0) ? x + 3 : x + w - 9;
+            ctx.beginPath();
+            ctx.roundRect(sideX, my, 6, 18, 3);
+            ctx.fill();
+          }
+
+          // Резная бело-золотая Дендро-вставка Академии Сумеру (на средних и длинных стволах)
+          if (trunkH > 58) {
+            const medY = trunkY + trunkH * 0.45;
+            ctx.fillStyle = '#1b4332';
+            ctx.strokeStyle = '#d4af37';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.roundRect(cx - 13, medY - 18, 26, 36, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            // Золотой росток-листик внутри медальона
+            ctx.fillStyle = '#aeea00';
+            ctx.beginPath();
+            ctx.moveTo(cx, medY - 11);
+            ctx.quadraticCurveTo(cx + 8, medY - 2, cx, medY + 10);
+            ctx.quadraticCurveTo(cx - 8, medY - 2, cx, medY - 11);
+            ctx.fill();
+          }
+        }
+
+        // 2. Пышная многослойная крона из листьев у прохода (без дыр и торчащих палок)
+        const leafBaseY = tipY - 14 * dir;
+        const puffs = [
+          { ox: -16, oy: -4 * dir, r: 14, col: '#1b5e20' },
+          { ox: 16, oy: -4 * dir, r: 14, col: '#1b5e20' },
+          { ox: -8, oy: 2 * dir, r: 15, col: '#2e7d32' },
+          { ox: 8, oy: 2 * dir, r: 15, col: '#2e7d32' },
+          { ox: 0, oy: 5 * dir, r: 15, col: '#558b2f' }
+        ];
+        puffs.forEach(pf => {
+          ctx.fillStyle = pf.col;
+          ctx.strokeStyle = '#103814';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(cx + pf.ox, leafBaseY + pf.oy, pf.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        // Нежные цветы Ванараны и золотые споры на кроне
+        [
+          { fx: cx - 12, fy: leafBaseY + 1 * dir, col: '#f48fb1' },
+          { fx: cx + 11, fy: leafBaseY + 2 * dir, col: '#fff59d' },
+          { fx: cx, fy: leafBaseY - 3 * dir, col: '#b2ff59' }
+        ].forEach(fl => {
+          ctx.fillStyle = fl.col;
+          ctx.beginPath();
+          ctx.arc(fl.fx, fl.fy, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
             } else if (t === 'sumeru_desert') {
         const rows = Math.max(1, Math.round(pt.h / 36));
         const rowH = pt.h / rows;
