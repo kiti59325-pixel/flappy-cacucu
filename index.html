@@ -631,22 +631,79 @@ function drawMoraCoin(x, y) {
         ctx.beginPath(); ctx.arc(cx - 8, leafY + 4 * dir, 15, 0, Math.PI * 2); ctx.arc(cx + 8, leafY + 4 * dir, 15, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#76ff03';
         ctx.beginPath(); ctx.arc(cx, leafY + 6 * dir, 14, 0, Math.PI * 2); ctx.fill();
-      } else if (t === 'sumeru_desert') {
-        const g = ctx.createLinearGradient(x, 0, x + w, 0);
-        g.addColorStop(0, '#ffe082'); g.addColorStop(0.5, '#d99b43'); g.addColorStop(1, '#8c5319');
-        ctx.fillStyle = g;
-        ctx.fillRect(x, pt.y, w, pt.h - 20);
-        ctx.fillStyle = 'rgba(140, 83, 25, 0.35)';
-        for (let yy = pt.y + 16; yy < pt.y + pt.h - 24; yy += 28) {
-          ctx.fillRect(x + 3, yy, w - 6, 4);
+          } else if (t === 'sumeru_desert') {
+        // Прямые песчаные столбы с неровными выступающими кирпичами (без тёмного контура и наклона)
+        const rowH = 26;
+        const rows = Math.min(24, Math.ceil(pt.h / rowH));
+
+        ctx.save();
+        for (let r = 0; r < rows; r++) {
+          const isLast = (pt.isTop && r === rows - 1) || (!pt.isTop && r === 0);
+          const ry = pt.y + r * rowH;
+          const rh = Math.min(rowH, pt.y + pt.h - ry);
+          if (rh <= 0) continue;
+
+          // Слегка выступающие края кирпичных рядов
+          const shiftL = isLast ? 0 : (r % 2 === 0 ? -3 : 2);
+          const shiftR = isLast ? 0 : (r % 2 === 0 ? 2 : -3);
+          const bx = x + shiftL;
+          const bw = w - shiftL + shiftR;
+
+          const g = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+          g.addColorStop(0, '#ffd54f'); g.addColorStop(0.5, '#fbc02d'); g.addColorStop(1, '#e6a100');
+          ctx.fillStyle = g;
+          ctx.fillRect(bx, ry, bw, rh);
+
+          // Мягкий песочный контур кирпичей, не режущий глаза
+          ctx.strokeStyle = '#b7791f';
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect(bx, ry, bw, rh);
+
+          // Вертикальный шов между кирпичами в ряду
+          const splitX = bx + (r % 2 === 0 ? bw * 0.52 : bw * 0.3);
+          ctx.beginPath();
+          ctx.moveTo(splitX, ry); ctx.lineTo(splitX, ry + rh);
+          if (r % 2 !== 0) {
+            ctx.moveTo(bx + bw * 0.74, ry); ctx.lineTo(bx + bw * 0.74, ry + rh);
+          }
+          ctx.stroke();
+
+          // Трещины и иероглифы на части кирпичей
+          if (rh >= 18) {
+            ctx.strokeStyle = 'rgba(138, 86, 12, 0.5)';
+            ctx.lineWidth = 1.3;
+            if (r % 3 === 1) {
+              ctx.beginPath();
+              ctx.moveTo(bx + 12, ry + 2); ctx.lineTo(bx + 17, ry + 11); ctx.lineTo(bx + 13, ry + 19);
+              ctx.stroke();
+            } else if (r % 3 === 2) {
+              ctx.beginPath();
+              ctx.moveTo(bx + bw - 19, ry + 17); ctx.lineTo(bx + bw - 13, ry + 8); ctx.lineTo(bx + bw - 7, ry + 17); ctx.closePath();
+              ctx.moveTo(bx + 9, ry + 13); ctx.quadraticCurveTo(bx + 14, ry + 9, bx + 19, ry + 13);
+              ctx.stroke();
+            }
+          }
         }
-        const pyrBase = tipY - 22 * dir;
-        ctx.fillStyle = '#ffb300';
-        ctx.beginPath();
-        ctx.moveTo(x - 6, pyrBase); ctx.lineTo(x + w + 6, pyrBase);
-        ctx.lineTo(cx, tipY); ctx.closePath(); ctx.fill();
+        ctx.restore();
+
+        // Голубой ромб-кристалл ближе к краю столба
+        const gemY = tipY - 28 * dir;
+        ctx.save();
+        ctx.translate(cx, gemY);
         ctx.fillStyle = '#00e5ff';
-        ctx.fillRect(cx - 3, pyrBase - 14 * dir, 6, 10);
+        ctx.shadowColor = '#00e5ff';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.moveTo(0, -12); ctx.lineTo(8, 0); ctx.lineTo(0, 12); ctx.lineTo(-8, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#b2ebf2';
+        ctx.beginPath();
+        ctx.moveTo(0, -7); ctx.lineTo(4, 0); ctx.lineTo(0, 7); ctx.lineTo(-4, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
       } else if (t === 'fontaine') {
         ctx.globalAlpha = 0.75;
         const g = ctx.createLinearGradient(x, 0, x + w, 0);
