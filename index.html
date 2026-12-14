@@ -852,17 +852,17 @@ function drawMoraCoin(x, y) {
         ctx.fillStyle = '#ffd54f';
         ctx.fillRect(cx - 8, capY + capH / 2 - 2.5, 16, 5);
 
-            } else if (t === 'inazuma') {
-        // Классические массивные тории Инадзумы с широкой крышей, без лишней палки и фиолетового квадрата
+           } else if (t === 'inazuma') {
+        // Чистые массивные тории Инадзумы с широким просветом, без квадратика и висящих лепестков
         const roofH = 26;
         const shaftTipY = tipY - roofH * dir;
         const shaftH = Math.max(0, pt.h - roofH);
         const shaftY = pt.isTop ? pt.y : shaftTipY;
 
-        // 1. Два стройных массивных алых столба (16px, чтобы крыша смотрелась шире и мощнее)
+        // 1. Два стройных алых столба пошире друг от друга
         if (shaftH > 2) {
-          const colW = 16;
-          [x + 5, x + w - colW - 5].forEach(cxCol => {
+          const colW = 14;
+          [x + 1, x + w - colW - 1].forEach(cxCol => {
             const cGrad = ctx.createLinearGradient(cxCol, 0, cxCol + colW, 0);
             cGrad.addColorStop(0, '#e53935');
             cGrad.addColorStop(0.5, '#b71c1c');
@@ -888,28 +888,13 @@ function drawMoraCoin(x, y) {
             ctx.fillRect(x - 11, nukiY - 4, 4, 8);
             ctx.fillRect(x + w + 7, nukiY - 4, 4, 8);
           }
-
-          // Несколько аккуратных розовых лепестков сакуры вместо палки
-          if (shaftH > 34) {
-            ctx.fillStyle = '#f8bbd0';
-            [
-              { lx: x - 4, ly: shaftY + shaftH * 0.35, rot: 0.4 },
-              { lx: x + w + 4, ly: shaftY + shaftH * 0.62, rot: -0.5 },
-              { lx: cx, ly: shaftY + shaftH * 0.48, rot: 0.2 }
-            ].forEach(ptl => {
-              ctx.beginPath();
-              ctx.ellipse(ptl.lx, ptl.ly, 4, 2.2, ptl.rot, 0, Math.PI * 2);
-              ctx.fill();
-            });
-          }
         }
 
-        // 2. Широкая массивная перекладина и мощная изогнутая крыша тории
+        // 2. Широкая массивная перекладина и изогнутая крыша тории
         const beamY = shaftTipY + 5 * dir;
         ctx.fillStyle = '#d32f2f';
         ctx.fillRect(x - 16, beamY - 5, w + 32, 10);
 
-        // Широкая тёмная крыша касаги с золотой окантовкой
         ctx.fillStyle = '#180826';
         ctx.strokeStyle = '#ffd54f';
         ctx.lineWidth = 1.6;
@@ -922,12 +907,6 @@ function drawMoraCoin(x, y) {
         ctx.fill();
         ctx.stroke();
 
-        // Аккуратная тёмно-золотая табличка-герб по центру (без фиолетового кружка)
-        ctx.fillStyle = '#240b36';
-        ctx.fillRect(cx - 5, shaftTipY - 1, 10, 14);
-        ctx.strokeStyle = '#ffd54f';
-        ctx.lineWidth = 1.4;
-        ctx.strokeRect(cx - 5, shaftTipY - 1, 10, 14);
 
       } else if (t === 'sumeru_forest') {
         ctx.fillStyle = '#5d4037'; ctx.fillRect(x + 4, pt.y, w - 8, pt.h);
