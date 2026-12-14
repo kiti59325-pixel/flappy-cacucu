@@ -555,22 +555,26 @@ function drawMoraCoin(x, y) {
       const baseY = pt.isTop ? pt.y : pt.y + pt.h;
       const dir = pt.isTop ? 1 : -1;
 
-                if (t === 'natlan') {
+         if (t === 'natlan') {
         ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(x, baseY);
-        const segs = 5;
-        for (let i = 1; i <= segs; i++) {
-          const yy = baseY + (tipY - baseY) * (i / segs);
-          ctx.lineTo(x + (i === segs ? 0 : (i % 2 === 0 ? -2.5 : 2)), yy);
-        }
-        ctx.lineTo(x + w, tipY);
-        for (let i = segs - 1; i >= 0; i--) {
-          const yy = baseY + (tipY - baseY) * (i / segs);
-          ctx.lineTo(x + w + (i === 0 ? 0 : (i % 2 === 0 ? 2.5 : -2)), yy);
-        }
-        ctx.closePath();
+        // Неровные каменные края столба
+        const traceStoneEdge = () => {
+          ctx.beginPath();
+          ctx.moveTo(x, baseY);
+          const segs = 6;
+          for (let i = 1; i <= segs; i++) {
+            const yy = baseY + (tipY - baseY) * (i / segs);
+            ctx.lineTo(x + (i === segs ? 0 : (i % 2 === 0 ? -3 : 2.5)), yy);
+          }
+          ctx.lineTo(x + w, tipY);
+          for (let i = segs - 1; i >= 0; i--) {
+            const yy = baseY + (tipY - baseY) * (i / segs);
+            ctx.lineTo(x + w + (i === 0 ? 0 : (i % 2 === 0 ? 3 : -2.5)), yy);
+          }
+          ctx.closePath();
+        };
 
+        traceStoneEdge();
         const g = ctx.createLinearGradient(x, 0, x + w, 0);
         g.addColorStop(0, '#231815');
         g.addColorStop(0.5, '#140d0b');
@@ -579,77 +583,75 @@ function drawMoraCoin(x, y) {
         ctx.fill();
         ctx.clip();
 
-        // Тёмные базальтовые плиты для объёма породы
+        // Тёмные базальтовые плиты для объёма
         ctx.fillStyle = 'rgba(48, 34, 29, 0.45)';
-        for (let sy = pt.y; sy < pt.y + pt.h; sy += 90) {
+        for (let sy = pt.y; sy < pt.y + pt.h; sy += 95) {
           ctx.beginPath();
-          ctx.moveTo(x, sy + 15); ctx.lineTo(x + 34, sy + 5); ctx.lineTo(x + 26, sy + 48); ctx.lineTo(x, sy + 42);
-          ctx.moveTo(x + w, sy + 50); ctx.lineTo(x + 28, sy + 48); ctx.lineTo(x + 40, sy + 88); ctx.lineTo(x + w, sy + 82);
+          ctx.moveTo(x - 4, sy + 12); ctx.lineTo(x + 36, sy + 4); ctx.lineTo(x + 28, sy + 52); ctx.lineTo(x - 4, sy + 44);
+          ctx.moveTo(x + w + 4, sy + 54); ctx.lineTo(x + 26, sy + 50); ctx.lineTo(x + 42, sy + 92); ctx.lineTo(x + w + 4, sy + 85);
           ctx.fill();
         }
 
-        // Непрерывная паутина трещин раскалённой магмы (без разрывов и стыков)
-        const drawMagmaWeb = () => {
+        // Непрерывная плавная река магмы с естественными ответвлениями без ломаных стыков
+        const offsets = new Array(16, 42, 22, 46, 14, 38);
+        const drawMagmaFlow = () => {
           ctx.beginPath();
           let cy = pt.y - 10;
-          let cx = x + 14;
           let step = 0;
+          let cx = x + offsets[0];
           ctx.moveTo(cx, cy);
 
-          while (cy < pt.y + pt.h + 20) {
-            const nx = x + (step % 2 === 0 ? 44 : 16);
-            const ny = cy + 36;
-            ctx.lineTo(nx, ny);
-
-            // Боковое ответвление к краю столба
-            ctx.moveTo(nx, ny);
-            ctx.lineTo(step % 2 === 0 ? x + w + 4 : x - 4, ny + 12);
-
-            // Дополнительная внутренняя прожилка через раз
-            if (step % 2 === 1) {
-              ctx.moveTo(nx, ny);
-              ctx.lineTo(x + 36, ny + 22);
-            }
-
-            ctx.moveTo(nx, ny);
+          while (cy < pt.y + pt.h + 30) {
+            const nx = x + offsets[(step + 1) % offsets.length];
+            const ny = cy + 38;
+            const midY = (cy + ny) / 2;
+            // Плавный изгиб основной жилы без острых заломов на стыке
+            ctx.quadraticCurveTo(cx, midY, (cx + nx) / 2, midY);
+            ctx.quadraticCurveTo(nx, midY, nx, ny);
+            step++;
             cx = nx;
             cy = ny;
+          }
+          ctx.stroke();
+
+          // Тонкие боковые трещинки-ответвления от основной жилы
+          ctx.beginPath();
+          cy = pt.y - 10;
+          step = 0;
+          cx = x + offsets[0];
+          while (cy < pt.y + pt.h + 20) {
+            const nx = x + offsets[(step + 1) % offsets.length];
+            const ny = cy + 38;
+            const branchX = nx > x + w / 2 ? x + w + 4 : x - 4;
+            ctx.moveTo(nx, ny);
+            ctx.quadraticCurveTo((nx + branchX) / 2, ny + 4, branchX, ny + 14);
             step++;
+            cx = nx;
+            cy = ny;
           }
           ctx.stroke();
         };
 
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        ctx.strokeStyle = 'rgba(213, 0, 0, 0.55)';
+        ctx.strokeStyle = 'rgba(213, 0, 0, 0.5)';
         ctx.lineWidth = 5;
-        drawMagmaWeb();
+        drawMagmaFlow();
 
         ctx.strokeStyle = '#ff5722';
         ctx.lineWidth = 2.4;
-        drawMagmaWeb();
+        drawMagmaFlow();
 
         ctx.strokeStyle = '#ffea00';
         ctx.lineWidth = 1;
-        drawMagmaWeb();
+        drawMagmaFlow();
 
         ctx.restore();
 
-        // Мягкий тёмный контур столба
+        // Тёмный контур неровного камня
         ctx.strokeStyle = '#0d0807';
         ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.moveTo(x, baseY);
-        for (let i = 1; i <= segs; i++) {
-          const yy = baseY + (tipY - baseY) * (i / segs);
-          ctx.lineTo(x + (i === segs ? 0 : (i % 2 === 0 ? -2.5 : 2)), yy);
-        }
-        ctx.lineTo(x + w, tipY);
-        for (let i = segs - 1; i >= 0; i--) {
-          const yy = baseY + (tipY - baseY) * (i / segs);
-          ctx.lineTo(x + w + (i === 0 ? 0 : (i % 2 === 0 ? 2.5 : -2)), yy);
-        }
-        ctx.closePath();
+        traceStoneEdge();
         ctx.stroke();
 
       } else if (t === 'mond') {
