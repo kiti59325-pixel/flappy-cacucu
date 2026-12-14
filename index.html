@@ -703,19 +703,22 @@ function drawMoraCoin(x, y) {
           }
         }
 
-        // Тёмный дубовый карниз
+               // Симметричный тёмный дубовый карниз (отзеркаленный для верхнего и нижнего столба)
         const capH = 14;
         const capY = pt.isTop ? tipY - capH : tipY;
         ctx.fillStyle = '#3e2723';
         ctx.beginPath();
         ctx.roundRect(x - 5, capY, w + 10, capH, 3);
         ctx.fill();
+        // Узкая ступенька ближе к стволу, широкая — у самого прохода
         ctx.fillStyle = '#5d4037';
-        ctx.fillRect(x - 3, capY + 3, w + 6, 4);
+        const stepY = pt.isTop ? capY + 2 : capY + capH - 6;
+        ctx.fillRect(x - 2, stepY, w + 4, 4);
 
-               // 3. Контрастная пышная виноградная лоза с живой асимметричной листвой
+        // 3. Контрастная пышная виноградная лоза (не вылезает за карниз!)
         ctx.save();
-        const vineSteps = Math.max(6, Math.floor(pt.h / 16));
+        const vineEnd = tipY - capH * dir;
+        const vineSteps = Math.max(5, Math.floor(Math.abs(vineEnd - baseY) / 16));
         ctx.lineCap = 'round';
 
         ctx.strokeStyle = '#1b5e20';
@@ -723,8 +726,8 @@ function drawMoraCoin(x, y) {
         ctx.beginPath();
         for (let i = 0; i <= vineSteps; i++) {
           const p = i / vineSteps;
-          const vy = baseY + (tipY - baseY) * p;
-          const vx = cx + Math.sin(p * Math.PI * 3.8 + 0.4) * (w * 0.45);
+          const vy = baseY + (vineEnd - baseY) * p;
+          const vx = cx + Math.sin(p * Math.PI * 3.6 + 0.4) * (w * 0.44);
           if (i === 0) ctx.moveTo(vx, vy);
           else ctx.lineTo(vx, vy);
         }
@@ -734,12 +737,12 @@ function drawMoraCoin(x, y) {
         ctx.lineWidth = 2.2;
         ctx.stroke();
 
-        // Сначала рисуем всю листву вдоль лозы
+        // Сначала рисуем листву вдоль лозы
         for (let i = 1; i < vineSteps; i++) {
           const p = i / vineSteps;
-          const vy = baseY + (tipY - baseY) * p;
-          const vx = cx + Math.sin(p * Math.PI * 3.8 + 0.4) * (w * 0.45);
-          const side = Math.cos(p * Math.PI * 3.8 + 0.4) >= 0 ? 1 : -1;
+          const vy = baseY + (vineEnd - baseY) * p;
+          const vx = cx + Math.sin(p * Math.PI * 3.6 + 0.4) * (w * 0.44);
+          const side = Math.cos(p * Math.PI * 3.6 + 0.4) >= 0 ? 1 : -1;
 
           const leafCluster = i % 3 === 0 ? [-4, 2, 6] : [-3, 4];
           leafCluster.forEach((off, idx) => {
@@ -761,13 +764,13 @@ function drawMoraCoin(x, y) {
           });
         }
 
-        // Отдельно поверх листьев рисуем аккуратные гроздья без наложений и заступов на край
+        // Поверх листьев — аккуратные гроздья винограда
         for (let i = 2; i <= vineSteps - 2; i++) {
           if (i % 5 === 2) {
             const p = i / vineSteps;
-            const vy = baseY + (tipY - baseY) * p;
-            const vx = cx + Math.sin(p * Math.PI * 3.8 + 0.4) * (w * 0.45);
-            const side = Math.cos(p * Math.PI * 3.8 + 0.4) >= 0 ? 1 : -1;
+            const vy = baseY + (vineEnd - baseY) * p;
+            const vx = cx + Math.sin(p * Math.PI * 3.6 + 0.4) * (w * 0.44);
+            const side = Math.cos(p * Math.PI * 3.6 + 0.4) >= 0 ? 1 : -1;
             const gx = vx - side * 2;
             const gy = vy + 2;
             [[0, 0], [4.5, 0], [-2, 4], [2.2, 4], [6.5, 4], [0, 8], [4.5, 8], [2.2, 12]].forEach(b => {
@@ -782,8 +785,6 @@ function drawMoraCoin(x, y) {
           }
         }
         ctx.restore();
-
-
 
       } else if (t === 'liyue') {
         const g = ctx.createLinearGradient(x, 0, x + w, 0);
