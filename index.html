@@ -631,19 +631,18 @@ function drawMoraCoin(x, y) {
         ctx.beginPath(); ctx.arc(cx - 8, leafY + 4 * dir, 15, 0, Math.PI * 2); ctx.arc(cx + 8, leafY + 4 * dir, 15, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#76ff03';
         ctx.beginPath(); ctx.arc(cx, leafY + 6 * dir, 14, 0, Math.PI * 2); ctx.fill();
-              } else if (t === 'sumeru_desert') {
-        const rowH = 48;
-        const rows = Math.min(15, Math.ceil(pt.h / rowH));
+            } else if (t === 'sumeru_desert') {
+        const rows = Math.max(1, Math.round(pt.h / 36));
+        const rowH = pt.h / rows;
 
         ctx.save();
         for (let r = 0; r < rows; r++) {
-          const isLast = (pt.isTop && r === rows - 1) || (!pt.isTop && r === 0);
+          const isEdge = (pt.isTop && r === rows - 1) || (!pt.isTop && r === 0);
           const ry = pt.y + r * rowH;
-          const rh = Math.min(rowH, pt.y + pt.h - ry);
-          if (rh <= 0) continue;
+          const rh = rowH;
 
-          const shiftL = isLast ? 0 : (r % 2 === 0 ? -3.5 : 2.5);
-          const shiftR = isLast ? 0 : (r % 2 === 0 ? 2.5 : -3.5);
+          const shiftL = isEdge ? 0 : (r % 2 === 0 ? -3 : 2.5);
+          const shiftR = isEdge ? 0 : (r % 2 === 0 ? 2.5 : -3);
           const bx = x + shiftL;
           const bw = w - shiftL + shiftR;
 
@@ -658,53 +657,56 @@ function drawMoraCoin(x, y) {
           ctx.lineWidth = 1.6;
           ctx.strokeRect(bx, ry, bw, rh);
 
-          const splitX = bx + (r % 2 === 0 ? bw * 0.58 : bw * 0.38);
-          ctx.beginPath();
-          ctx.moveTo(splitX, ry);
-          ctx.lineTo(splitX, ry + rh);
-          ctx.stroke();
+          if (!isEdge) {
+            const splitX = bx + (r % 2 === 0 ? bw * 0.56 : bw * 0.36);
+            ctx.beginPath();
+            ctx.moveTo(splitX, ry);
+            ctx.lineTo(splitX, ry + rh);
+            ctx.stroke();
 
-          if (rh >= 28) {
-            ctx.strokeStyle = 'rgba(138, 86, 12, 0.42)';
-            ctx.lineWidth = 1.4;
-            if (r % 3 === 1) {
-              ctx.beginPath();
-              ctx.moveTo(bx + 14, ry + 4);
-              ctx.lineTo(bx + 21, ry + 18);
-              ctx.lineTo(bx + 16, ry + 32);
-              ctx.stroke();
-            } else if (r % 3 === 2) {
-              ctx.beginPath();
-              ctx.moveTo(bx + bw - 22, ry + 28);
-              ctx.lineTo(bx + bw - 14, ry + 14);
-              ctx.lineTo(bx + bw - 6, ry + 28);
-              ctx.closePath();
-              ctx.moveTo(bx + 10, ry + 22);
-              ctx.quadraticCurveTo(bx + 17, ry + 16, bx + 24, ry + 22);
-              ctx.stroke();
+            if (rh >= 22) {
+              ctx.strokeStyle = 'rgba(138, 86, 12, 0.42)';
+              ctx.lineWidth = 1.4;
+              if (r % 3 === 1) {
+                ctx.beginPath();
+                ctx.moveTo(bx + 12, ry + 4);
+                ctx.lineTo(bx + 18, ry + rh * 0.5);
+                ctx.lineTo(bx + 14, ry + rh - 4);
+                ctx.stroke();
+              } else if (r % 3 === 2) {
+                ctx.beginPath();
+                ctx.moveTo(bx + bw - 20, ry + rh * 0.72);
+                ctx.lineTo(bx + bw - 13, ry + rh * 0.32);
+                ctx.lineTo(bx + bw - 6, ry + rh * 0.72);
+                ctx.closePath();
+                ctx.moveTo(bx + 9, ry + rh * 0.52);
+                ctx.quadraticCurveTo(bx + 15, ry + rh * 0.36, bx + 21, ry + rh * 0.52);
+                ctx.stroke();
+              }
             }
           }
         }
         ctx.restore();
 
-        const gemY = tipY - 30 * dir;
+        // Голубой ромб-кристалл строго по центру цельного крайнего кирпича
+        const gemY = tipY - (rowH / 2) * dir;
         ctx.save();
         ctx.translate(cx, gemY);
         ctx.fillStyle = '#00e5ff';
         ctx.shadowColor = '#00e5ff';
         ctx.shadowBlur = 8;
         ctx.beginPath();
-        ctx.moveTo(0, -12);
-        ctx.lineTo(8, 0);
-        ctx.lineTo(0, 12);
-        ctx.lineTo(-8, 0);
+        ctx.moveTo(0, -11);
+        ctx.lineTo(7.5, 0);
+        ctx.lineTo(0, 11);
+        ctx.lineTo(-7.5, 0);
         ctx.closePath();
         ctx.fill();
         ctx.fillStyle = '#b2ebf2';
         ctx.beginPath();
-        ctx.moveTo(0, -7);
+        ctx.moveTo(0, -6.5);
         ctx.lineTo(4, 0);
-        ctx.lineTo(0, 7);
+        ctx.lineTo(0, 6.5);
         ctx.lineTo(-4, 0);
         ctx.closePath();
         ctx.fill();
