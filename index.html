@@ -608,11 +608,86 @@ function drawMoraCoin(x, y) {
         for (let yy = pt.y + 14; yy < pt.y + pt.h - 14; yy += 30) {
           ctx.beginPath(); ctx.arc(col.x + 18 + (yy % 24), yy, 4, 0, Math.PI * 2); ctx.fill();
         }
-      } else if (t === 'nodkrai') {
-        ctx.fillStyle = '#cfd8dc';
-        for (let yy = pt.y + 10; yy < pt.y + pt.h - 10; yy += 22) {
-          ctx.fillRect(col.x + 5, yy, 4, 4); ctx.fillRect(col.x + col.w - 9, yy, 4, 4);
+            } else if (t === 'nodkrai') {
+        // Изогнутая железная труба со сварными заплатками по твоему эскизу
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(x - 2, baseY);
+        const segs = 6;
+        for (let i = 1; i <= segs; i++) {
+          const yy = baseY + (tipY - baseY) * (i / segs);
+          const bend = (i % 2 === 0 ? -4 : 4);
+          ctx.lineTo(x + bend, yy);
         }
+        for (let i = segs; i >= 0; i--) {
+          const yy = baseY + (tipY - baseY) * (i / segs);
+          const bend = i === 0 ? 2 : (i % 2 === 0 ? -4 : 4);
+          ctx.lineTo(x + w + bend, yy);
+        }
+        ctx.closePath();
+        ctx.fillStyle = '#546e7a';
+        ctx.fill();
+        ctx.clip();
+
+        // Рисуем железные заплатки со швами-стежками
+        const patches = [
+          { dy: 28, shade: '#37474f', pts: [[4, 0], [34, 6], [42, 34], [14, 42], [-4, 22]] },
+          { dy: 82, shade: '#78909c', pts: [[24, 4], [58, 0], [64, 38], [32, 46], [18, 24]] },
+          { dy: 138, shade: '#455a64', pts: [[2, 8], [38, 2], [46, 36], [18, 48], [-2, 30]] },
+          { dy: 196, shade: '#607d8b', pts: [[20, 0], [56, 10], [60, 44], [26, 42], [14, 18]] }
+        ];
+
+        for (let startY = pt.y - 10; startY < pt.y + pt.h; startY += 230) {
+          patches.forEach(p => {
+            const py = startY + p.dy;
+            ctx.fillStyle = p.shade;
+            ctx.strokeStyle = '#11161d';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            p.pts.forEach((ptCoord, idx) => {
+              const px = x + ptCoord[0], yCoord = py + ptCoord[1];
+              if (idx === 0) ctx.moveTo(px, yCoord);
+              else ctx.lineTo(px, yCoord);
+            });
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Сварные швы-насечки по краям заплаток
+            ctx.lineWidth = 2;
+            for (let i = 0; i < p.pts.length; i++) {
+              const a = p.pts[i], b = p.pts[(i + 1) % p.pts.length];
+              const mx = x + (a[0] + b[0]) / 2, my = py + (a[1] + b[1]) / 2;
+              const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 2;
+              [-5, 0, 5].forEach(shift => {
+                const sx = mx + Math.cos(ang - Math.PI / 2) * shift;
+                const sy = my + Math.sin(ang - Math.PI / 2) * shift;
+                ctx.beginPath();
+                ctx.moveTo(sx - Math.cos(ang) * 4, sy - Math.sin(ang) * 4);
+                ctx.lineTo(sx + Math.cos(ang) * 4, sy + Math.sin(ang) * 4);
+                ctx.stroke();
+              });
+            }
+          });
+        }
+        ctx.restore();
+
+        // Чёрный внешний контур трубы
+        ctx.strokeStyle = '#11161d';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x - 2, baseY);
+        for (let i = 1; i <= segs; i++) {
+          const yy = baseY + (tipY - baseY) * (i / segs);
+          ctx.lineTo(x + (i % 2 === 0 ? -4 : 4), yy);
+        }
+        for (let i = segs; i >= 0; i--) {
+          const yy = baseY + (tipY - baseY) * (i / segs);
+          ctx.lineTo(x + w + (i === 0 ? 2 : (i % 2 === 0 ? -4 : 4)), yy);
+        }
+        ctx.closePath();
+        ctx.stroke();
+
       } else if (t === 'snezhnaya') {
         ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
         ctx.fillRect(col.x + 6, pt.y, 9, pt.h);
