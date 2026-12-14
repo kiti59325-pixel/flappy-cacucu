@@ -858,7 +858,7 @@ function drawMoraCoin(x, y) {
         const shaftH = Math.max(0, pt.h - roofH);
         const shaftY = pt.isTop ? pt.y : shaftTipY;
 
-        // 1. Два широких алых столба
+        // 1. Два широких алых столба с золотыми кольцами и цоколями
         if (shaftH > 2) {
           const colW = 14;
           [x + 1, x + w - colW - 1].forEach(cxCol => {
@@ -869,12 +869,21 @@ function drawMoraCoin(x, y) {
             ctx.fillStyle = cGrad;
             ctx.fillRect(cxCol, shaftY, colW, shaftH);
 
+            // Тёмные лакированные цоколи у края экрана
             const baseH = Math.min(20, shaftH * 0.28);
             const cBaseY = pt.isTop ? shaftY : shaftY + shaftH - baseH;
             ctx.fillStyle = '#1a0a24';
             ctx.fillRect(cxCol - 2, cBaseY, colW + 4, baseH);
             ctx.fillStyle = '#ffd54f';
             ctx.fillRect(cxCol - 2, pt.isTop ? cBaseY + baseH - 3 : cBaseY, colW + 4, 3);
+
+            // Декоративные золотые кольца на столбах
+            for (let ry = shaftY + 38; ry < shaftY + shaftH - 30; ry += 64) {
+              ctx.fillStyle = '#1a0a24';
+              ctx.fillRect(cxCol - 1, ry, colW + 2, 6);
+              ctx.fillStyle = '#ffd54f';
+              ctx.fillRect(cxCol - 1, ry + 2, colW + 2, 2);
+            }
           });
 
           // Вторая перекладина нуки с золотыми торцами
@@ -887,56 +896,35 @@ function drawMoraCoin(x, y) {
             ctx.fillRect(x + w + 7, nukiY - 4, 4, 8);
           }
 
-          // Ветка сакуры — точно по механике виноградной лозы в Мондштадте!
-          if (shaftH > 26) {
+          // Изящная ветка сакуры растёт ТОЛЬКО от края экрана и только на длинных столбах
+          if (shaftH > 85) {
             ctx.save();
-            const vineSteps = Math.max(6, Math.floor(shaftH / 16));
+            const pillarX = pt.isTop ? x + 8 : x + w - 8;
+            const branchLen = Math.min(shaftH * 0.55, 110);
+            const endY = baseY + branchLen * dir;
+
+            ctx.strokeStyle = '#3e1a23';
+            ctx.lineWidth = 3;
             ctx.lineCap = 'round';
-
-            // Тёмный контур ветки
-            ctx.strokeStyle = '#260e14';
-            ctx.lineWidth = 4.4;
             ctx.beginPath();
-            for (let i = 0; i <= vineSteps; i++) {
-              const p = i / vineSteps;
-              const vy = baseY + (shaftTipY - baseY) * p;
-              const vx = cx + Math.sin(p * Math.PI * 3.8 + 0.4) * (w * 0.45);
-              if (i === 0) ctx.moveTo(vx, vy);
-              else ctx.lineTo(vx, vy);
-            }
+            ctx.moveTo(pillarX, baseY);
+            ctx.quadraticCurveTo(pillarX + 12, baseY + branchLen * 0.5 * dir, pillarX - 4, endY);
             ctx.stroke();
 
-            // Древесная сердцевина ветки
-            ctx.strokeStyle = '#5d2e36';
-            ctx.lineWidth = 2.0;
-            ctx.stroke();
-
-            // Неравномерные кустики лепестков сакуры вдоль ветки
-            for (let i = 1; i < vineSteps; i++) {
-              const p = i / vineSteps;
-              const vy = baseY + (shaftTipY - baseY) * p;
-              const vx = cx + Math.sin(p * Math.PI * 3.8 + 0.4) * (w * 0.45);
-              const side = Math.cos(p * Math.PI * 3.8 + 0.4) >= 0 ? 1 : -1;
-
-              const petalCluster = i % 3 === 0 ? [-4, 2, 6] : [-3, 4];
-              petalCluster.forEach((off, idx) => {
-                ctx.fillStyle = idx % 2 === 0 ? '#f06292' : '#f8bbd0';
-                ctx.strokeStyle = '#880e4f';
-                ctx.lineWidth = 1.0;
-                ctx.beginPath();
-                ctx.ellipse(
-                  vx + side * (3 + idx * 2.5),
-                  vy + off,
-                  5.2 + (i % 2) * 1.4,
-                  3.4,
-                  side * (0.3 + idx * 0.35),
-                  0,
-                  Math.PI * 2
-                );
-                ctx.fill();
-                ctx.stroke();
-              });
-            }
+            // Мягкие розовые соцветия-облачка на ветке (без резкой обводки и странных листьев)
+            const puffs = [
+              { px: pillarX + 7, py: baseY + branchLen * 0.42 * dir, r: 7 },
+              { px: pillarX + 12, py: baseY + branchLen * 0.52 * dir, r: 6 },
+              { px: pillarX - 3, py: endY, r: 8.5 },
+              { px: pillarX + 5, py: endY - 4 * dir, r: 6.5 },
+              { px: pillarX - 9, py: endY - 3 * dir, r: 6 }
+            ];
+            puffs.forEach((pf, idx) => {
+              ctx.fillStyle = idx % 2 === 0 ? '#f48fb1' : '#fce4ec';
+              ctx.beginPath();
+              ctx.arc(pf.px, pf.py, pf.r, 0, Math.PI * 2);
+              ctx.fill();
+            });
             ctx.restore();
           }
         }
@@ -957,7 +945,6 @@ function drawMoraCoin(x, y) {
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
-
 
       } else if (t === 'sumeru_forest') {
         ctx.fillStyle = '#5d4037'; ctx.fillRect(x + 4, pt.y, w - 8, pt.h);
