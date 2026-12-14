@@ -651,23 +651,22 @@ function drawMoraCoin(x, y) {
         traceStoneEdge();
         ctx.stroke();
 
-            } else if (t === 'mond') {
-        // Каменно-деревянный фахверк Мондштадта + виноградная лоза с гроздьями (отсылка на Дилюка)
+              } else if (t === 'mond') {
         const stoneH = Math.min(pt.h * 0.42, 95);
         const woodH = pt.h - stoneH;
         const stoneY = pt.isTop ? pt.y : baseY - stoneH;
         const woodY = pt.isTop ? pt.y + stoneH : tipY;
 
-        // 1. Каменная кладка у основания столба
+        // 1. Тёмно-серая каменная кладка у основания
         if (stoneH > 2) {
           const sGrad = ctx.createLinearGradient(x, 0, x + w, 0);
-          sGrad.addColorStop(0, '#90a4ae');
-          sGrad.addColorStop(0.5, '#78909c');
-          sGrad.addColorStop(1, '#546e7a');
+          sGrad.addColorStop(0, '#78909c');
+          sGrad.addColorStop(0.5, '#607d8b');
+          sGrad.addColorStop(1, '#455a64');
           ctx.fillStyle = sGrad;
           ctx.fillRect(x, stoneY, w, stoneH);
 
-          ctx.strokeStyle = '#37474f';
+          ctx.strokeStyle = '#263238';
           ctx.lineWidth = 1.6;
           for (let sy = stoneY + 18; sy < stoneY + stoneH; sy += 18) {
             ctx.beginPath();
@@ -678,18 +677,21 @@ function drawMoraCoin(x, y) {
           }
         }
 
-        // 2. Деревянно-штукатурная фахверковая часть
+        // 2. Приглушённая тёплая древесина и тёмный фахверк (не яркая!)
         if (woodH > 2) {
-          ctx.fillStyle = '#f5efe6';
+          const wGrad = ctx.createLinearGradient(x, 0, x + w, 0);
+          wGrad.addColorStop(0, '#c7b299');
+          wGrad.addColorStop(0.5, '#b39b80');
+          wGrad.addColorStop(1, '#998066');
+          ctx.fillStyle = wGrad;
           ctx.fillRect(x + 2, woodY, w - 4, woodH);
 
-          // Тёмные дубовые балки по краям и диагональные раскосы
-          ctx.fillStyle = '#4e342e';
+          ctx.fillStyle = '#3e2723';
           ctx.fillRect(x, woodY, 7, woodH);
           ctx.fillRect(x + w - 7, woodY, 7, woodH);
           ctx.fillRect(x, stoneY + (pt.isTop ? stoneH - 3 : -3), w, 6);
 
-          ctx.strokeStyle = '#5d4037';
+          ctx.strokeStyle = '#4e342e';
           ctx.lineWidth = 3.5;
           for (let yy = woodY; yy < woodY + woodH - 18; yy += 44) {
             const segH = Math.min(44, woodY + woodH - yy);
@@ -701,56 +703,83 @@ function drawMoraCoin(x, y) {
           }
         }
 
-        // Массивный деревянный карниз на конце столба у прохода
+        // Тёмный дубовый карниз
         const capH = 14;
         const capY = pt.isTop ? tipY - capH : tipY;
-        ctx.fillStyle = '#4e342e';
+        ctx.fillStyle = '#3e2723';
         ctx.beginPath();
         ctx.roundRect(x - 5, capY, w + 10, capH, 3);
         ctx.fill();
-        ctx.fillStyle = '#795548';
+        ctx.fillStyle = '#5d4037';
         ctx.fillRect(x - 3, capY + 3, w + 6, 4);
 
-        // 3. Виноградная лоза с листьями и гроздьями винограда, обвивающая столб
+        // 3. Контрастная пышная виноградная лоза с живой асимметричной листвой
         ctx.save();
-        ctx.strokeStyle = '#2e7d32';
-        ctx.lineWidth = 3;
+        const vineSteps = Math.max(6, Math.floor(pt.h / 16));
         ctx.lineCap = 'round';
+
+        // Тёмная подложка стебля, чтобы лоза чётко выделялась на фоне столба
+        ctx.strokeStyle = '#1b5e20';
+        ctx.lineWidth = 4.6;
         ctx.beginPath();
-        const vineSteps = Math.max(4, Math.floor(pt.h / 24));
         for (let i = 0; i <= vineSteps; i++) {
           const p = i / vineSteps;
           const vy = baseY + (tipY - baseY) * p;
-          const vx = cx + Math.sin(p * Math.PI * 3.5) * (w * 0.46);
+          const vx = cx + Math.sin(p * Math.PI * 3.8 + 0.4) * (w * 0.45);
           if (i === 0) ctx.moveTo(vx, vy);
           else ctx.lineTo(vx, vy);
         }
         ctx.stroke();
 
-        // Виноградные листья и фиолетовые гроздья на изгибах лозы
-        for (let i = 1; i < vineSteps; i += 2) {
+        // Ярко-зелёная сердцевина стебля
+        ctx.strokeStyle = '#43a047';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // Густые неравномерные пучки листьев вдоль всей лозы
+        for (let i = 1; i < vineSteps; i++) {
           const p = i / vineSteps;
           const vy = baseY + (tipY - baseY) * p;
-          const side = Math.sin(p * Math.PI * 3.5) >= 0 ? 1 : -1;
-          const vx = cx + side * (w * 0.42);
+          const vx = cx + Math.sin(p * Math.PI * 3.8 + 0.4) * (w * 0.45);
+          const side = Math.cos(p * Math.PI * 3.8 + 0.4) >= 0 ? 1 : -1;
 
-          // Листик
-          ctx.fillStyle = '#43a047';
-          ctx.beginPath();
-          ctx.ellipse(vx + side * 4, vy - 3, 6, 3.5, side * 0.4, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Гроздь винограда из ягодок
-          ctx.fillStyle = '#6a1b9a';
-          const gx = vx - side * 2;
-          const gy = vy + 4;
-          [[0, 0], [4, 0], [-2, 4], [2, 4], [6, 4], [0, 8], [4, 8], [2, 12]].forEach(b => {
+          // Пучок из 2-3 листочков разного размера и оттенка
+          const leafCluster = i % 3 === 0 ? [-4, 2, 6] : [-3, 4];
+          leafCluster.forEach((off, idx) => {
+            ctx.fillStyle = idx % 2 === 0 ? '#2e7d32' : '#4caf50';
+            ctx.strokeStyle = '#143d18';
+            ctx.lineWidth = 1.1;
             ctx.beginPath();
-            ctx.arc(gx + b[0], gy + b[1], 2.5, 0, Math.PI * 2);
+            ctx.ellipse(
+              vx + side * (3 + idx * 2.5),
+              vy + off,
+              5.5 + (i % 2) * 1.5,
+              3.5,
+              side * (0.3 + idx * 0.35),
+              0,
+              Math.PI * 2
+            );
             ctx.fill();
+            ctx.stroke();
           });
+
+          // Гроздья винограда вразнобой (не симметрично!)
+          if (i % 4 === 1 || (i % 5 === 3 && i > 2)) {
+            const gx = vx - side * 1.5;
+            const gy = vy + 4;
+            [[0, 0], [4.5, 0], [-2, 4], [2.2, 4], [6.5, 4], [0, 8], [4.5, 8], [2.2, 12]].forEach(b => {
+              ctx.fillStyle = '#6a1b9a';
+              ctx.strokeStyle = '#38006b';
+              ctx.lineWidth = 0.9;
+              ctx.beginPath();
+              ctx.arc(gx + b[0], gy + b[1], 2.7, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            });
+          }
         }
         ctx.restore();
+
 
       } else if (t === 'liyue') {
         const g = ctx.createLinearGradient(x, 0, x + w, 0);
