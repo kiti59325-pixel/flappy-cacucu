@@ -964,97 +964,71 @@ function drawMoraCoin(x, y) {
         ctx.stroke();
 
            } else if (t === 'sumeru_forest') {
-        // Вайб Академии Сумеру (резной мрамор и золото) + заброшенный Страж руин в плюще
-        const capH = 18;
+        // Резная изумрудно-золотая колонна Академии Сумеру, заросшая лесной листвой
+        const capH = 20;
         const shaftTipY = tipY - capH * dir;
         const shaftH = Math.max(0, pt.h - capH);
         const shaftY = pt.isTop ? pt.y : shaftTipY;
 
         if (shaftH > 2) {
-          // 1. Светлый мраморный корпус колонны Академии
-          const mGrad = ctx.createLinearGradient(x, 0, x + w, 0);
-          mGrad.addColorStop(0, '#e8e4d8');
-          mGrad.addColorStop(0.5, '#d5cfc0');
-          mGrad.addColorStop(1, '#b8b09e');
-          ctx.fillStyle = mGrad;
+          // 1. Глубокий изумрудно-мраморный корпус с золотыми восточными линиями
+          const g = ctx.createLinearGradient(x, 0, x + w, 0);
+          g.addColorStop(0, '#2e5a44');
+          g.addColorStop(0.5, '#1b3b2b');
+          g.addColorStop(1, '#12291d');
+          ctx.fillStyle = g;
           ctx.fillRect(x + 2, shaftY, w - 4, shaftH);
 
-          // Золотые вертикальные прожилки Академии
+          // Рельефные золотые пилястры по бокам и узор Академии
           ctx.fillStyle = '#c5a059';
-          ctx.fillRect(x + 7, shaftY, 2.5, shaftH);
-          ctx.fillRect(x + w - 9.5, shaftY, 2.5, shaftH);
+          ctx.fillRect(x + 6, shaftY, 3, shaftH);
+          ctx.fillRect(x + w - 9, shaftY, 3, shaftH);
 
-          // 2. Вставка заброшенного Стража руин (тёмный металл + ядро-глаз) на средних и длинных столбах
-          if (shaftH > 54) {
-            const mechY = shaftY + shaftH * 0.46;
-            ctx.fillStyle = '#3b3834';
-            ctx.strokeStyle = '#6e6559';
-            ctx.lineWidth = 2;
+          ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
+          ctx.lineWidth = 1.6;
+          for (let yy = shaftY + 24; yy < shaftY + shaftH - 20; yy += 48) {
             ctx.beginPath();
-            ctx.roundRect(x + 5, mechY - 22, w - 10, 44, 6);
-            ctx.fill();
+            ctx.moveTo(x + 12, yy);
+            ctx.lineTo(cx, yy + 14);
+            ctx.lineTo(x + w - 12, yy);
             ctx.stroke();
-
-            // Светящийся оранжевый окуляр Стража руин
-            ctx.fillStyle = '#1c1a17';
-            ctx.beginPath(); ctx.arc(cx, mechY, 9, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#ff9100';
-            ctx.beginPath(); ctx.arc(cx, mechY, 4.5, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#ffe57f';
-            ctx.beginPath(); ctx.arc(cx - 1.5, mechY - 1.5, 1.8, 0, Math.PI * 2); ctx.fill();
           }
 
-          // 3. Лесной плющ, обвивающий мрамор и механизм
-          if (shaftH > 26) {
-            ctx.save();
-            const vineSteps = Math.max(5, Math.floor(shaftH / 16));
-            ctx.lineCap = 'round';
-            ctx.strokeStyle = '#2e7d32';
-            ctx.lineWidth = 2.6;
-            ctx.beginPath();
-            for (let i = 0; i <= vineSteps; i++) {
-              const p = i / vineSteps;
-              const vy = baseY + (shaftTipY - baseY) * p;
-              const vx = cx + Math.sin(p * Math.PI * 3.2 + 0.5) * (w * 0.42);
-              if (i === 0) ctx.moveTo(vx, vy);
-              else ctx.lineTo(vx, vy);
-            }
-            ctx.stroke();
-
-            for (let i = 1; i < vineSteps; i += 2) {
-              const p = i / vineSteps;
-              const vy = baseY + (shaftTipY - baseY) * p;
-              const vx = cx + Math.sin(p * Math.PI * 3.2 + 0.5) * (w * 0.42);
-              const side = Math.cos(p * Math.PI * 3.2 + 0.5) >= 0 ? 1 : -1;
-              ctx.fillStyle = '#43a047';
+          // 2. Пышные каскады лесных листьев, свисающие от карниза вдоль столба
+          if (shaftH > 22) {
+            const leafZone = Math.min(shaftH - 6, 65);
+            for (let i = 0; i < 6; i++) {
+              const lx = x + 6 + i * 9.5;
+              const lLen = leafZone * (0.45 + (i % 3) * 0.22);
+              ctx.fillStyle = i % 2 === 0 ? '#388e3c' : '#2e7d32';
               ctx.beginPath();
-              ctx.ellipse(vx + side * 4, vy, 5.5, 3, side * 0.4, 0, Math.PI * 2);
+              ctx.moveTo(lx - 4, shaftTipY);
+              ctx.quadraticCurveTo(lx - 5, shaftTipY - lLen * 0.6 * dir, lx, shaftTipY - lLen * dir);
+              ctx.quadraticCurveTo(lx + 5, shaftTipY - lLen * 0.6 * dir, lx + 4, shaftTipY);
+              ctx.closePath();
               ctx.fill();
             }
-            ctx.restore();
           }
         }
 
-        // 4. Резной бело-золотой карниз Академии Сумеру у прохода
+        // 3. Резной бело-золотой восточный карниз Академии у прохода
         const capY = pt.isTop ? tipY - capH : tipY;
-        ctx.fillStyle = '#f2efe6';
+        ctx.fillStyle = '#f0ece1';
         ctx.strokeStyle = '#c5a059';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.roundRect(x - 5, capY, w + 10, capH, 4);
+        ctx.roundRect(x - 6, capY, w + 12, capH, 4);
         ctx.fill();
         ctx.stroke();
 
-        // Изумрудный Дендро-кристалл в центре карниза
+        // Золотой трилистник Дендро в центре карниза
         ctx.fillStyle = '#00c853';
         ctx.beginPath();
-        ctx.moveTo(cx, capY + 3);
-        ctx.lineTo(cx + 6, capY + capH / 2);
-        ctx.lineTo(cx, capY + capH - 3);
-        ctx.lineTo(cx - 6, capY + capH / 2);
-        ctx.closePath();
+        ctx.arc(cx, capY + capH / 2, 4.5, 0, Math.PI * 2);
         ctx.fill();
-
+        ctx.strokeStyle = '#c5a059';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
 
 
             } else if (t === 'sumeru_desert') {
