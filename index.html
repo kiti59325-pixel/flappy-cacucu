@@ -176,15 +176,16 @@ function playTone(freq, type, duration, vol = 0.08, slideTo = null) {
 const CHARACTERS = new Array(
   { id: 'cacucu', name: 'Какуку', price: 0, desc: 'Кукузавр-медик Ифы. Огненные искры.', trailColor: '#ff7b39', trailShape: 'spark',
     quotes: { mora: new Array('Кент! Блестящая мора!', 'Опа, монетка!'), shield: new Array('Кент под защитой!', 'Броня есть!'), portal: new Array('Куда летим, кент?!', 'Новый мир!'), hit: new Array('Кент! Больно же!', 'Ай-ай, крылышки!') } },
-  { id: 'ajaw', name: 'Ахав', price: 15, desc: 'Всемогущий Владыка Драконов. 8-бит шлейф.', trailColor: '#76ff03', trailShape: 'pixel',
-    quotes: { mora: new Array('Вся мора мира — моя!', 'Дань Великому Ахаву!'), shield: new Array('Жалкий щит, но сойдёт!', 'Неуязвимый дракон!'), portal: new Array('Покоряем измерение!', 'Склонитесь перед Ахавом!'), hit: new Array('КТО ПОСТАВИЛ СТОЛБ?!', 'ЭТО НЕ СЧИТАЕТСЯ!') } },
-  { id: 'paimon', name: 'Паймон', price: 30, desc: 'Лучший компаньон! Звёздная пыль.', trailColor: '#ffe875', trailShape: 'star',
+  { id: 'paimon', name: 'Паймон', price: 15, desc: 'Лучший компаньон! Звёздная пыль.', trailColor: '#ffe875', trailShape: 'star',
     quotes: { mora: new Array('Ого, мора! Хватит на пир!', 'Сокровище для Паймон!'), shield: new Array('Паймон в безопасности!', 'Ура, защитный пузырь!'), portal: new Array('У Паймон голова кружится!', 'Куда нас занесло?!'), hit: new Array('Паймон не консерва!', 'Ой-ой, шишка!') } },
+  { id: 'aranara', name: 'Аранара', price: 30, desc: 'Лесной дух Сумеру. Зелёные листочки.', trailColor: '#52e37d', trailShape: 'leaf',
+    quotes: { mora: new Array('Золотой кругляш для Нары!', 'Хорошая находка!'), shield: new Array('Лес защищает Аранару!', 'Крепкий орешек!'), portal: new Array('Сон меняет краски...', 'Новая тропинка!'), hit: new Array('Ой, злая деревяшка!', 'Аранара ударился...') } },
   { id: 'dodoco', name: 'Додоко', price: 45, desc: 'Пушистый друг Кли. Красные искры.', trailColor: '#ff5252', trailShape: 'spark',
     quotes: { mora: new Array('Монетка для Кли!', 'Прыг-скок!'), shield: new Array('Бум-бум защита!', 'Додоко не боится!'), portal: new Array('Новое приключение!', 'Уииии!'), hit: new Array('Ой, пушистый бочок!', 'Додоко упал!') } },
-  { id: 'aranara', name: 'Аранара', price: 60, desc: 'Лесной дух Сумеру. Зелёные листочки.', trailColor: '#52e37d', trailShape: 'leaf',
-    quotes: { mora: new Array('Золотой кругляш для Нары!', 'Хорошая находка!'), shield: new Array('Лес защищает Аранару!', 'Крепкий орешек!'), portal: new Array('Сон меняет краски...', 'Новая тропинка!'), hit: new Array('Ой, злая деревяшка!', 'Аранара ударился...') } }
+  { id: 'ajaw', name: 'Ахав', price: 60, desc: 'Всемогущий Владыка Драконов. 8-бит шлейф.', trailColor: '#76ff03', trailShape: 'pixel',
+    quotes: { mora: new Array('Вся мора мира — моя!', 'Дань Великому Ахаву!'), shield: new Array('Жалкий щит, но сойдёт!', 'Неуязвимый дракон!'), portal: new Array('Покоряем измерение!', 'Склонитесь перед Ахавом!'), hit: new Array('КТО ПОСТАВИЛ СТОЛБ?!', 'ЭТО НЕ СЧИТАЕТСЯ!') } }
 );
+
 
 const REGIONS = new Array(
   { name: '🌋 Натлан', pillarType: 'natlan', skyTop: '#ff6e40', skyBot: '#ffd180', farHill: '#c74b2a', nearHill: '#8f2d14', colTop: '#3e2723', colMid: '#261612', colBot: '#1a0e0b', cap: '#ff6d00', ground: '#3e180c' },
