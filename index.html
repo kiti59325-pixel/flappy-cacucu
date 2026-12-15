@@ -1335,36 +1335,27 @@ function drawMoraCoin(x, y) {
         }
         ctx.closePath(); ctx.stroke();
 
-       } else if (t === 'snezhnaya') {
+      } else if (t === 'snezhnaya') {
         const groundEdgeY = pt.isTop ? 0 : H - 28;
         const totalH = Math.abs(tipY - groundEdgeY);
 
         ctx.save();
 
-        // 1. Тёмно-коричневый ствол у края земли (заходит глубоко под крону)
+        // 1. Ствол у края земли (заходит глубоко внутрь хвои без зазоров)
         const trunkH = totalH > 45 ? 18 : 0;
         const baseTreeY = groundEdgeY - trunkH * dir;
         if (trunkH > 0) {
-          const tEnd = baseTreeY - 22 * dir;
+          const tEnd = baseTreeY - 20 * dir;
           ctx.fillStyle = '#4e342e';
           ctx.fillRect(cx - 8, Math.min(groundEdgeY, tEnd), 16, Math.abs(tEnd - groundEdgeY));
           ctx.fillStyle = '#3e2723';
           ctx.fillRect(cx + 1, Math.min(groundEdgeY, tEnd), 7, Math.abs(tEnd - groundEdgeY));
         }
 
-        // 2. Ярусы из 3–5 отдельных заострённых еловых лап со снегом
+        // 2. Классическая пушистая ёлка: каждый ярус из 3–5 мягких лап без «ракетных» стрел
         const treeH = Math.max(18, Math.abs(tipY - baseTreeY));
-        const tiers = Math.max(3, Math.floor(treeH / 28));
+        const tiers = Math.max(3, Math.floor(treeH / 30));
         const maxHalfW = Math.min(54, 24 + treeH * 0.14);
-
-        // Внутренний конус хвои в глубине, чтобы за отдельными лапами не просвечивало небо
-        ctx.fillStyle = '#0e2b22';
-        ctx.beginPath();
-        ctx.moveTo(cx, tipY);
-        ctx.lineTo(cx + maxHalfW * 0.65, baseTreeY);
-        ctx.lineTo(cx - maxHalfW * 0.65, baseTreeY);
-        ctx.closePath();
-        ctx.fill();
 
         for (let i = tiers; i >= 1; i--) {
           const pTop = (i - 1) / tiers;
@@ -1373,56 +1364,34 @@ function drawMoraCoin(x, y) {
           const yBot = tipY - treeH * pBot * dir;
           const wOut = maxHalfW * pBot;
 
-          // На верхушке 3 отдельные лапы, ниже — по 5 отдельных лап в ярусе
-          const branches = i <= 2
-            ? new Array(
-                new Array(-wOut, -4 * dir, 0.36),
-                new Array(wOut, -4 * dir, 0.36),
-                new Array(0, 3 * dir, 0.42)
-              )
-            : new Array(
-                new Array(-wOut, -5 * dir, 0.28),
-                new Array(wOut, -5 * dir, 0.28),
-                new Array(-wOut * 0.48, 0, 0.32),
-                new Array(wOut * 0.48, 0, 0.32),
-                new Array(0, 4 * dir, 0.35)
-              );
+          // 3 или 5 лап в ярусе, расположенных веером по ширине (а не в одну точку!)
+          const count = i <= 2 ? 3 : 5;
+          for (let b = 0; b < count; b++) {
+            const norm = count === 1 ? 0 : (b / (count - 1)) * 2 - 1; // от -1 (лево) до +1 (право)
+            const order = Math.abs(norm); // сначала рисуем крайние, потом центральную поверх
+            const tipX = cx + norm * wOut;
+            const tipLeafY = yBot + (1 - order) * 5 * dir;
+            const rootX = cx + norm * (wOut * 0.35);
+            const leafW = (wOut / count) * 1.45;
 
-          branches.forEach(br => {
-            const bxEnd = cx + br[0];
-            const byEnd = yBot + br[1];
-            const halfLeafW = Math.max(6, wOut * br[2]);
-
-            // Вектор вдоль ветки от центра яруса к кончику лапы
-            const vx = bxEnd - cx;
-            const vy = byEnd - yTop;
-            const len = Math.hypot(vx, vy) || 1;
-            const nx = (-vy / len) * halfLeafW;
-            const ny = (vx / len) * halfLeafW;
-
-            // Сама отдельная заострённая хвойная лапа
-            ctx.fillStyle = br[0] > 0 ? '#143d30' : '#1b4d3e';
-            ctx.strokeStyle = '#0a211a';
-            ctx.lineWidth = 1.2;
+            // Зелёная еловая лапа
+            ctx.fillStyle = b % 2 === 0 ? '#1b4d3e' : '#143d30';
             ctx.beginPath();
-            ctx.moveTo(cx, yTop);
-            ctx.lineTo(cx + vx * 0.58 + nx, yTop + vy * 0.58 + ny);
-            ctx.lineTo(bxEnd, byEnd);
-            ctx.lineTo(cx + vx * 0.58 - nx, yTop + vy * 0.58 - ny);
+            ctx.moveTo(rootX, yTop);
+            ctx.quadraticCurveTo(tipX + leafW, (yTop + tipLeafY) * 0.5, tipX, tipLeafY);
+            ctx.quadraticCurveTo(tipX - leafW, (yTop + tipLeafY) * 0.5, rootX, yTop);
             ctx.closePath();
             ctx.fill();
-            ctx.stroke();
 
-            // Пушистая белая снежная полоска поверх этой отдельной веточки
+            // Мягкая снежная шапка сверху этой лапы
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
-            ctx.moveTo(cx, yTop);
-            ctx.lineTo(cx + vx * 0.55 + nx * 0.65, yTop + vy * 0.55 + ny * 0.65);
-            ctx.lineTo(cx + vx * 0.88, yTop + vy * 0.88);
-            ctx.lineTo(cx + vx * 0.55 - nx * 0.65, yTop + vy * 0.55 - ny * 0.65);
+            ctx.moveTo(rootX, yTop + 1 * dir);
+            ctx.quadraticCurveTo(tipX + leafW * 0.65, (yTop + tipLeafY) * 0.45, tipX, tipLeafY - 3 * dir);
+            ctx.quadraticCurveTo(tipX - leafW * 0.65, (yTop + tipLeafY) * 0.45, rootX, yTop + 1 * dir);
             ctx.closePath();
             ctx.fill();
-          });
+          }
         }
 
         ctx.restore();
@@ -1430,6 +1399,7 @@ function drawMoraCoin(x, y) {
     });
   });
 }
+
 
 
 function draw() {
