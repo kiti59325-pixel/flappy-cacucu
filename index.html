@@ -1335,8 +1335,10 @@ function drawMoraCoin(x, y) {
         }
         ctx.closePath(); ctx.stroke();
 
-      } else if (t === 'snezhnaya') {
-        // Заснеженная ель: ярусы-купола из 3 плотных округлых еловых лап (строго по твоему наброску)
+          } else if (t === 'snezhnaya') {
+        // Правильное направление веток: у нижней ели ветки и иголки свисают ВНИЗ, а снег лежит СВЕРХУ!
+        const branchDir = pt.isTop ? -1 : 1; // +1 (вниз к земле) для нижней ели, -1 (вверх) для верхней
+
         ctx.save();
 
         // 1. Тёмный ствол ели в глубине
@@ -1345,16 +1347,15 @@ function drawMoraCoin(x, y) {
         ctx.fillStyle = '#261612';
         ctx.fillRect(cx + 1, pt.y, 6, pt.h);
 
-        // 2. Ярусы из 3 плотно сложенных пухлых лап (левая, правая и центральная поверх них)
+        // 2. Ярусы из 3 плотно сложенных пухлых лап с правильным направлением свисания
         const stepH = 26;
         const tiers = Math.max(2, Math.ceil(pt.h / stepH));
 
         for (let i = tiers - 1; i >= 0; i--) {
           const yTop = tipY - (i * stepH * 0.85) * dir;
-          const drop = 28 + Math.min(8, i * 1.2);
+          const drop = (28 + Math.min(8, i * 1.2)) * branchDir;
           const spread = Math.min(44, 15 + i * 4.8);
 
-          // Функция отрисовки одной широкой пухлой еловой лапы + снега на ней
           const drawPlumpLobe = (xEnd, yEnd, wCurve, baseColor) => {
             ctx.fillStyle = baseColor;
             ctx.strokeStyle = '#0d261f';
@@ -1362,47 +1363,47 @@ function drawMoraCoin(x, y) {
             ctx.beginPath();
             ctx.moveTo(cx, yTop);
             ctx.quadraticCurveTo(cx + xEnd * 0.7 - wCurve, yTop + yEnd * 0.45, cx + xEnd, yTop + yEnd);
-            ctx.quadraticCurveTo(cx + xEnd * 0.5, yTop + yEnd + 4 * dir, cx, yTop + yEnd * 0.82);
+            ctx.quadraticCurveTo(cx + xEnd * 0.5, yTop + yEnd + 4 * branchDir, cx, yTop + yEnd * 0.82);
             ctx.quadraticCurveTo(cx + xEnd * 0.3 + wCurve * 0.4, yTop + yEnd * 0.4, cx, yTop);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
 
-            // Пушистый белый снег на верхней дуге лапы
+            // Белый снег лежит СВЕРХУ (со стороны прохода) на каждой свисающей лапе
             ctx.strokeStyle = '#ffffff';
             ctx.lineWidth = 2.8;
             ctx.lineCap = 'round';
             ctx.beginPath();
-            ctx.moveTo(cx + xEnd * 0.12, yTop + 2.5 * dir);
-            ctx.quadraticCurveTo(cx + xEnd * 0.65 - wCurve * 0.5, yTop + yEnd * 0.42 + 2.5 * dir, cx + xEnd * 0.92, yTop + yEnd * 0.92);
+            ctx.moveTo(cx + xEnd * 0.12, yTop - 1.5 * branchDir);
+            ctx.quadraticCurveTo(cx + xEnd * 0.65 - wCurve * 0.5, yTop + yEnd * 0.42 - 1.5 * branchDir, cx + xEnd * 0.92, yTop + yEnd * 0.9);
             ctx.stroke();
           };
 
-          // Левая и правая боковые лапы яруса
-          drawPlumpLobe(-spread, drop * 0.9 * dir, -6, '#1b4d3e');
-          drawPlumpLobe(spread, drop * 0.9 * dir, 6, '#1b4d3e');
+          // Левая и правая боковые лапы свисают вниз
+          drawPlumpLobe(-spread, drop * 0.9, -6, '#1b4d3e');
+          drawPlumpLobe(spread, drop * 0.9, 6, '#1b4d3e');
 
-          // Центральная широкая лапа поверх боковых (как тёмно-зелёный центр на твоём эскизе!)
+          // Центральная широкая лапа поверх боковых
           const midW = Math.min(18, 9 + i * 1.4);
-          const yMidBot = yTop + drop * dir;
+          const yMidBot = yTop + drop;
           ctx.fillStyle = '#13382d';
           ctx.strokeStyle = '#0d261f';
           ctx.lineWidth = 1.6;
           ctx.beginPath();
           ctx.moveTo(cx, yTop);
-          ctx.quadraticCurveTo(cx - midW * 1.15, yTop + drop * 0.55 * dir, cx - midW * 0.55, yMidBot - 3 * dir);
-          ctx.quadraticCurveTo(cx, yMidBot + 4 * dir, cx + midW * 0.55, yMidBot - 3 * dir);
-          ctx.quadraticCurveTo(cx + midW * 1.15, yTop + drop * 0.55 * dir, cx, yTop);
+          ctx.quadraticCurveTo(cx - midW * 1.15, yTop + drop * 0.55, cx - midW * 0.55, yMidBot - 3 * branchDir);
+          ctx.quadraticCurveTo(cx, yMidBot + 4 * branchDir, cx + midW * 0.55, yMidBot - 3 * branchDir);
+          ctx.quadraticCurveTo(cx + midW * 1.15, yTop + drop * 0.55, cx, yTop);
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
 
-          // Снежный блик по центру центральной лапы
+          // Снежный блик по верхней дуге центральной лапы
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.moveTo(cx, yTop + 1.5 * dir);
-          ctx.quadraticCurveTo(cx - midW * 0.6, yTop + drop * 0.45 * dir, cx, yTop + drop * 0.72 * dir);
-          ctx.quadraticCurveTo(cx + midW * 0.6, yTop + drop * 0.45 * dir, cx, yTop + 1.5 * dir);
+          ctx.moveTo(cx, yTop - 1 * branchDir);
+          ctx.quadraticCurveTo(cx - midW * 0.6, yTop + drop * 0.45, cx, yTop + drop * 0.7);
+          ctx.quadraticCurveTo(cx + midW * 0.6, yTop + drop * 0.45, cx, yTop - 1 * branchDir);
           ctx.closePath();
           ctx.fill();
         }
