@@ -1336,82 +1336,83 @@ function drawMoraCoin(x, y) {
         ctx.closePath(); ctx.stroke();
 
 
-        } else if (t === 'snezhnaya') {
-        // Уютный вайб Снежной: заснеженные бревенчатые терема с тёплыми золотыми окошками и сугробами
-        const roofH = Math.min(24, pt.h * 0.42);
-        const bodyTipY = tipY - roofH * dir;
-        const bodyY = Math.min(baseY, bodyTipY);
-        const bodyH = Math.abs(bodyTipY - baseY);
-
+      } else if (t === 'snezhnaya') {
+        // Суровые заснеженные скалы и ледяные утёсы Снежной
         ctx.save();
 
-        // 1. Бревенчатый тёмно-деревянный сруб, припорошённый снегом
-        if (bodyH > 2) {
-          const g = ctx.createLinearGradient(x, 0, x + w, 0);
-          g.addColorStop(0, '#5d4037');
-          g.addColorStop(0.5, '#3e2723');
-          g.addColorStop(1, '#261612');
-          ctx.fillStyle = g;
-          ctx.fillRect(x + 3, bodyY, w - 6, bodyH);
-
-          // Горизонтальные брёвна со снежной прослойкой в щелях
-          const logH = 18;
-          for (let ly = bodyY + logH; ly < bodyY + bodyH - 6; ly += logH) {
-            ctx.fillStyle = '#1b0f0c';
-            ctx.fillRect(x + 2, ly - 1.5, w - 4, 3);
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-            ctx.fillRect(x + 3, ly - 3, w - 6, 2);
+        // 1. Ломаный силуэт скального утёса, сужающийся к острому пику у прохода
+        const traceCliff = () => {
+          ctx.beginPath();
+          ctx.moveTo(x - 4, baseY);
+          const steps = 5;
+          for (let i = 1; i < steps; i++) {
+            const p = i / steps;
+            const yy = baseY + (tipY - baseY) * p;
+            const jag = (i % 2 === 0 ? -3.5 : 3) + p * 8;
+            ctx.lineTo(x + jag, yy);
           }
-
-          // Тёплые светящиеся золотые окошки со ставнями (как на зимних артах Снежной)
-          for (let wy = bodyY + 26; wy < bodyY + bodyH - 26; wy += 64) {
-            ctx.fillStyle = '#1b0f0c';
-            ctx.fillRect(cx - 10, wy - 11, 20, 22);
-
-            ctx.fillStyle = '#ffca28';
-            ctx.shadowColor = '#ff8f00';
-            ctx.shadowBlur = 8;
-            ctx.fillRect(cx - 7, wy - 8, 14, 16);
-            ctx.shadowBlur = 0;
-
-            // Крестовина рамы и снежный подоконник
-            ctx.fillStyle = '#3e2723';
-            ctx.fillRect(cx - 1, wy - 8, 2, 16);
-            ctx.fillRect(cx - 7, wy - 1, 14, 2);
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.roundRect(cx - 11, wy + 9, 22, 4, 2);
-            ctx.fill();
+          ctx.lineTo(cx, tipY);
+          for (let i = steps - 1; i >= 1; i--) {
+            const p = i / steps;
+            const yy = baseY + (tipY - baseY) * p;
+            const jag = (i % 2 === 0 ? 3.5 : -3) - p * 8;
+            ctx.lineTo(x + w + jag, yy);
           }
+          ctx.lineTo(x + w + 4, baseY);
+          ctx.closePath();
+        };
+
+        traceCliff();
+        const rockGrad = ctx.createLinearGradient(x, 0, x + w, 0);
+        rockGrad.addColorStop(0, '#546e7a');
+        rockGrad.addColorStop(0.5, '#37474f');
+        rockGrad.addColorStop(1, '#1c262b');
+        ctx.fillStyle = rockGrad;
+        ctx.fill();
+        ctx.clip();
+
+        // 2. Холодные ледяные грани внутри скалы (объём камня)
+        ctx.fillStyle = 'rgba(179, 229, 252, 0.22)';
+        ctx.beginPath();
+        ctx.moveTo(x - 4, baseY);
+        ctx.lineTo(cx - 2, baseY);
+        ctx.lineTo(cx, tipY);
+        ctx.lineTo(x + 6, baseY + (tipY - baseY) * 0.6);
+        ctx.closePath();
+        ctx.fill();
+
+        // 3. Глубокий снег, наметённый на уступы скалы и вершину пика
+        ctx.fillStyle = '#ffffff';
+        // Снежная шапка на острие утёса
+        ctx.beginPath();
+        ctx.moveTo(cx, tipY);
+        ctx.lineTo(cx - 18, tipY - 28 * dir);
+        ctx.lineTo(cx - 6, tipY - 22 * dir);
+        ctx.lineTo(cx + 4, tipY - 30 * dir);
+        ctx.lineTo(cx + 18, tipY - 25 * dir);
+        ctx.closePath();
+        ctx.fill();
+
+        // Снежные карнизы на боковых выступах скалы
+        for (let i = 1; i < 4; i++) {
+          const sy = baseY + (tipY - baseY) * (i * 0.22);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.beginPath();
+          ctx.ellipse(x + (i % 2 === 0 ? 14 : w - 14), sy, 14, 5, i % 2 === 0 ? 0.2 : -0.2, 0, Math.PI * 2);
+          ctx.fill();
         }
 
-        // 2. Остроконечная крыша-терем с толстым пушистым сугробом у прохода
-        const roofBaseY = bodyTipY;
-        ctx.fillStyle = '#37474f';
-        ctx.beginPath();
-        ctx.moveTo(x - 8, roofBaseY);
-        ctx.lineTo(x + w + 8, roofBaseY);
-        ctx.lineTo(cx, tipY);
-        ctx.closePath();
-        ctx.fill();
-
-        // Толстая белая снежная шапка поверх крыши
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.moveTo(x - 10, roofBaseY);
-        ctx.quadraticCurveTo(cx - 14, roofBaseY + roofH * 0.45 * dir, cx, tipY + 1 * dir);
-        ctx.quadraticCurveTo(cx + 14, roofBaseY + roofH * 0.45 * dir, x + w + 10, roofBaseY);
-        ctx.lineTo(x + w + 6, roofBaseY - 4 * dir);
-        ctx.quadraticCurveTo(cx, roofBaseY + roofH * 0.25 * dir, x - 6, roofBaseY - 4 * dir);
-        ctx.closePath();
-        ctx.fill();
-
         ctx.restore();
+
+        // Тонкий морозный контур утёса
+        ctx.strokeStyle = '#90a4ae';
+        ctx.lineWidth = 1.6;
+        traceCliff();
+        ctx.stroke();
       }
     });
   });
 }
-
 
 
 function draw() {
