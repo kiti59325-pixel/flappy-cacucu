@@ -1335,31 +1335,37 @@ function drawMoraCoin(x, y) {
         }
         ctx.closePath(); ctx.stroke();
 
-       } else if (t === 'snezhnaya') {
+             } else if (t === 'snezhnaya') {
         const branchDir = pt.isTop ? -1 : 1;
 
         ctx.save();
 
-        // 1. Тёмный ствол ели в глубине
-        ctx.fillStyle = '#3e2723';
-        ctx.fillRect(cx - 7, pt.y, 14, pt.h);
-        ctx.fillStyle = '#261612';
-        ctx.fillRect(cx + 1, pt.y, 6, pt.h);
+        // 1. Аккуратный пенёк-ствол ТОЛЬКО у основания (никогда не лезет на макушку!)
+        const trunkH = Math.min(24, pt.h * 0.22);
+        if (pt.h > 45) {
+          const trunkY = pt.isTop ? baseY : baseY - trunkH;
+          ctx.fillStyle = '#3e2723';
+          ctx.fillRect(cx - 8, trunkY, 16, trunkH);
+          ctx.fillStyle = '#261612';
+          ctx.fillRect(cx + 1, trunkY, 7, trunkH);
+        }
 
-        // 2. Ярусы плавно расширяются к основанию, образуя естественный треугольный силуэт ели
-        const stepH = 25;
-        const tiers = Math.max(2, Math.ceil(pt.h / stepH));
+        // 2. Ярусы веток начинаются чуть выше основания и плавно сходятся к острой макушке
+        const crownH = Math.max(24, pt.h - (pt.h > 45 ? trunkH * 0.7 : 0));
+        const stepH = 24;
+        const tiers = Math.max(2, Math.ceil(crownH / stepH));
 
         for (let i = tiers - 1; i >= 0; i--) {
-          const yTop = tipY - (i * stepH * 0.85) * dir;
-          const progress = i / Math.max(1, tiers - 1); // 0 на самой макушке -> 1 у основания
-          const spread = 13 + progress * 48; // плавное расширение от 13px до 61px!
-          const drop = (24 + progress * 12) * branchDir;
+          const yTop = tipY - (i * stepH * 0.84) * dir;
+          const progress = i / Math.max(1, tiers - 1);
+          const spread = 12 + progress * 50;
+          const drop = (22 + progress * 12) * branchDir;
 
-          const drawPlumpLobe = (xEnd, yEnd, wCurve, baseColor) => {
-            ctx.fillStyle = baseColor;
-            ctx.strokeStyle = '#0d261f';
-            ctx.lineWidth = 1.6;
+          const drawSnowyLobe = (xEnd, yEnd, wCurve) => {
+            // Тёмно-хвойная нижняя кромка ветки
+            ctx.fillStyle = '#143d30';
+            ctx.strokeStyle = '#0a211a';
+            ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.moveTo(cx, yTop);
             ctx.quadraticCurveTo(cx + xEnd * 0.7 - wCurve, yTop + yEnd * 0.45, cx + xEnd, yTop + yEnd);
@@ -1369,26 +1375,26 @@ function drawMoraCoin(x, y) {
             ctx.fill();
             ctx.stroke();
 
-            // Толстый пушистый слой снега на верхней стороне каждой еловой лапы
+            // ОГРОМНАЯ пушистая шапка снега, накрывающая почти всю лапу!
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
-            ctx.moveTo(cx + xEnd * 0.08, yTop - 1.5 * branchDir);
-            ctx.quadraticCurveTo(cx + xEnd * 0.65 - wCurve * 0.5, yTop + yEnd * 0.4 - 2.5 * branchDir, cx + xEnd * 0.96, yTop + yEnd * 0.92);
-            ctx.quadraticCurveTo(cx + xEnd * 0.6 - wCurve * 0.3, yTop + yEnd * 0.55 + 3 * branchDir, cx + xEnd * 0.1, yTop + 3.5 * branchDir);
+            ctx.moveTo(cx, yTop - 1.5 * branchDir);
+            ctx.quadraticCurveTo(cx + xEnd * 0.72 - wCurve, yTop + yEnd * 0.42 - 2 * branchDir, cx + xEnd * 0.98, yTop + yEnd * 0.94);
+            ctx.quadraticCurveTo(cx + xEnd * 0.55, yTop + yEnd * 0.85, cx, yTop + yEnd * 0.65);
             ctx.closePath();
             ctx.fill();
           };
 
-          // Левая и правая боковые лапы
-          drawPlumpLobe(-spread, drop * 0.92, -7, '#1b4d3e');
-          drawPlumpLobe(spread, drop * 0.92, 7, '#1b4d3e');
+          // Левая и правая сильно заснеженные лапы
+          drawSnowyLobe(-spread, drop * 0.92, -7);
+          drawSnowyLobe(spread, drop * 0.92, 7);
 
-          // Центральная широкая лапа поверх боковых
-          const midW = 9 + progress * 15;
+          // Центральная лапа яруса
+          const midW = 8 + progress * 15;
           const yMidBot = yTop + drop;
-          ctx.fillStyle = '#13382d';
-          ctx.strokeStyle = '#0d261f';
-          ctx.lineWidth = 1.6;
+          ctx.fillStyle = '#0f2e24';
+          ctx.strokeStyle = '#0a211a';
+          ctx.lineWidth = 1.5;
           ctx.beginPath();
           ctx.moveTo(cx, yTop);
           ctx.quadraticCurveTo(cx - midW * 1.15, yTop + drop * 0.55, cx - midW * 0.55, yMidBot - 3 * branchDir);
@@ -1398,15 +1404,28 @@ function drawMoraCoin(x, y) {
           ctx.fill();
           ctx.stroke();
 
-          // Пышная белая шапка снега на центральной лапе
+          // Толстый сугроб на центральной лапе (почти до самого края!)
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.moveTo(cx, yTop - 1 * branchDir);
-          ctx.quadraticCurveTo(cx - midW * 0.78, yTop + drop * 0.48, cx, yTop + drop * 0.78);
-          ctx.quadraticCurveTo(cx + midW * 0.78, yTop + drop * 0.48, cx, yTop - 1 * branchDir);
+          ctx.moveTo(cx, yTop - 1.5 * branchDir);
+          ctx.quadraticCurveTo(cx - midW * 1.05, yTop + drop * 0.52, cx - midW * 0.45, yMidBot - 4.5 * branchDir);
+          ctx.quadraticCurveTo(cx, yMidBot + 1.5 * branchDir, cx + midW * 0.45, yMidBot - 4.5 * branchDir);
+          ctx.quadraticCurveTo(cx + midW * 1.05, yTop + drop * 0.52, cx, yTop - 1.5 * branchDir);
           ctx.closePath();
           ctx.fill();
         }
+
+        // 3. Отдельная чистая заснеженная макушка на самом острие (не склеенная со стволом!)
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#cfd8dc';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(cx, tipY + 2 * dir);
+        ctx.lineTo(cx - 10, tipY - 12 * dir);
+        ctx.quadraticCurveTo(cx, tipY - 8 * dir, cx + 10, tipY - 12 * dir);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
 
         ctx.restore();
       }
