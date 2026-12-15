@@ -1336,68 +1336,61 @@ function drawMoraCoin(x, y) {
         ctx.closePath(); ctx.stroke();
 
       } else if (t === 'snezhnaya') {
-        // Объёмный огранённый кристалл льда со снежными уступами (чистый морозный вайб)
-        const bevel = Math.min(18, pt.h * 0.35);
-        const bodyTipY = tipY - bevel * dir;
+        // Заснеженный деревянный столб в сугробах и наледи (вайб русской зимы)
+        const snowCapH = Math.min(18, pt.h * 0.35);
+        const woodTipY = tipY - snowCapH * dir;
+        const woodY = Math.min(baseY, woodTipY);
+        const woodH = Math.abs(woodTipY - baseY);
 
         ctx.save();
 
-        // 1. Огранённый ледяной монолит со скошенным краем у прохода
-        const traceCrystal = () => {
-          ctx.beginPath();
-          ctx.moveTo(x, baseY);
-          ctx.lineTo(x, bodyTipY);
-          ctx.lineTo(x + 10, tipY);
-          ctx.lineTo(x + w - 10, tipY);
-          ctx.lineTo(x + w, bodyTipY);
-          ctx.lineTo(x + w, baseY);
-          ctx.closePath();
-        };
+        // 1. Тёмный промёрзший деревянный брус
+        if (woodH > 2) {
+          const g = ctx.createLinearGradient(x, 0, x + w, 0);
+          g.addColorStop(0, '#4e342e');
+          g.addColorStop(0.5, '#3e2723');
+          g.addColorStop(1, '#261612');
+          ctx.fillStyle = g;
+          ctx.fillRect(x + 4, woodY, w - 8, woodH);
 
-        traceCrystal();
-        const g = ctx.createLinearGradient(x, 0, x + w, 0);
-        g.addColorStop(0, '#81d4fa');
-        g.addColorStop(0.3, '#4fc3f7');
-        g.addColorStop(0.75, '#0288d1');
-        g.addColorStop(1, '#01579b');
-        ctx.fillStyle = g;
-        ctx.fill();
-        ctx.clip();
+          // Вертикальные трещины и текстура старого дерева
+          ctx.strokeStyle = '#1b0f0c';
+          ctx.lineWidth = 1.5;
+          for (let lx = x + 14; lx < x + w - 12; lx += 13) {
+            ctx.beginPath();
+            ctx.moveTo(lx, woodY);
+            ctx.lineTo(lx, woodY + woodH);
+            ctx.stroke();
+          }
 
-        // Светлая левая грань кристалла для чёткого 3D-объёма
-        ctx.fillStyle = 'rgba(225, 245, 254, 0.45)';
-        ctx.fillRect(x, pt.y, 14, pt.h);
+          // Боковые сугробы, наметённые метелью
+          ctx.fillStyle = '#eceff1';
+          for (let sy = woodY + 22; sy < woodY + woodH - 20; sy += 58) {
+            const isLeft = Math.round(sy / 58) % 2 === 0;
+            const sx = isLeft ? x + 2 : x + w - 14;
+            ctx.beginPath();
+            ctx.roundRect(sx, sy, 12, 24, 6);
+            ctx.fill();
+          }
 
-        // Внутренние сколы и морозные прожилки льда
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-        ctx.lineWidth = 1.6;
-        for (let cy = pt.y + 22; cy < pt.y + pt.h - 20; cy += 52) {
-          ctx.beginPath();
-          ctx.moveTo(x + 14, cy);
-          ctx.lineTo(x + 32, cy + 14);
-          ctx.lineTo(x + 24, cy + 28);
-          ctx.moveTo(x + 32, cy + 14);
-          ctx.lineTo(x + w - 10, cy + 10);
-          ctx.stroke();
+          // Полупрозрачная ледяная корка поверх дерева
+          ctx.fillStyle = 'rgba(179, 229, 252, 0.25)';
+          ctx.fillRect(x + 4, woodY, 14, woodH);
         }
 
-        // Светящаяся ледяная грань на торце у прохода
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        // 2. Толстая пушистая шапка снега на торце у прохода
+        const capY = pt.isTop ? tipY - snowCapH : tipY;
+        ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.moveTo(x, bodyTipY);
-        ctx.lineTo(x + 10, tipY);
-        ctx.lineTo(x + w - 10, tipY);
-        ctx.lineTo(x + w, bodyTipY);
-        ctx.closePath();
+        ctx.roundRect(x - 4, capY, w + 8, snowCapH, 8);
         ctx.fill();
 
-        ctx.restore();
+        // Мягкая тень снизу сугроба для объёма
+        ctx.fillStyle = '#cfd8dc';
+        const shadowY = pt.isTop ? capY : capY + snowCapH - 5;
+        ctx.fillRect(x - 2, shadowY, w + 4, 4);
 
-        // Тонкий морозный контур кристалла
-        ctx.strokeStyle = '#e1f5fe';
-        ctx.lineWidth = 1.8;
-        traceCrystal();
-        ctx.stroke();
+        ctx.restore();
       }
     });
   });
