@@ -1335,34 +1335,37 @@ function drawMoraCoin(x, y) {
         }
         ctx.closePath(); ctx.stroke();
 
-             } else if (t === 'snezhnaya') {
+      } else if (t === 'snezhnaya') {
         const branchDir = pt.isTop ? -1 : 1;
+        // Реальный уровень снега на земле (H - 28) для нижнего столба и 0 для верхнего
+        const groundEdgeY = pt.isTop ? 0 : H - 28;
 
         ctx.save();
 
-        // 1. Аккуратный пенёк-ствол ТОЛЬКО у основания (никогда не лезет на макушку!)
-        const trunkH = Math.min(24, pt.h * 0.22);
-        if (pt.h > 45) {
-          const trunkY = pt.isTop ? baseY : baseY - trunkH;
+        // 1. Пенёк-ствол стоит СТРОГО на уровне земли (H - 28) и заходит глубоко под ветки без разрыва!
+        const visibleTrunkH = pt.h > 65 ? 18 : 0;
+        if (visibleTrunkH > 0) {
+          const totalTrunkH = visibleTrunkH + 18; // +18px уходят под нижние ветки, чтобы не было щели
+          const trunkY = pt.isTop ? groundEdgeY : groundEdgeY - totalTrunkH;
           ctx.fillStyle = '#3e2723';
-          ctx.fillRect(cx - 8, trunkY, 16, trunkH);
+          ctx.fillRect(cx - 8, trunkY, 16, totalTrunkH);
           ctx.fillStyle = '#261612';
-          ctx.fillRect(cx + 1, trunkY, 7, trunkH);
+          ctx.fillRect(cx + 1, trunkY, 7, totalTrunkH);
         }
 
-        // 2. Ярусы веток начинаются чуть выше основания и плавно сходятся к острой макушке
-        const crownH = Math.max(24, pt.h - (pt.h > 45 ? trunkH * 0.7 : 0));
+        // 2. Ярусы веток доходят ровно до верхнего края пенька (или до самой земли на коротких елях)
+        const crownBottomY = groundEdgeY - visibleTrunkH * dir;
+        const crownH = Math.max(20, Math.abs(tipY - crownBottomY));
         const stepH = 24;
         const tiers = Math.max(2, Math.ceil(crownH / stepH));
 
         for (let i = tiers - 1; i >= 0; i--) {
-          const yTop = tipY - (i * stepH * 0.84) * dir;
           const progress = i / Math.max(1, tiers - 1);
+          const yTop = tipY + (crownBottomY - tipY) * (progress * 0.86);
           const spread = 12 + progress * 50;
           const drop = (22 + progress * 12) * branchDir;
 
           const drawSnowyLobe = (xEnd, yEnd, wCurve) => {
-            // Тёмно-хвойная нижняя кромка ветки
             ctx.fillStyle = '#143d30';
             ctx.strokeStyle = '#0a211a';
             ctx.lineWidth = 1.5;
@@ -1375,7 +1378,6 @@ function drawMoraCoin(x, y) {
             ctx.fill();
             ctx.stroke();
 
-            // ОГРОМНАЯ пушистая шапка снега, накрывающая почти всю лапу!
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
             ctx.moveTo(cx, yTop - 1.5 * branchDir);
@@ -1385,11 +1387,9 @@ function drawMoraCoin(x, y) {
             ctx.fill();
           };
 
-          // Левая и правая сильно заснеженные лапы
           drawSnowyLobe(-spread, drop * 0.92, -7);
           drawSnowyLobe(spread, drop * 0.92, 7);
 
-          // Центральная лапа яруса
           const midW = 8 + progress * 15;
           const yMidBot = yTop + drop;
           ctx.fillStyle = '#0f2e24';
@@ -1404,7 +1404,6 @@ function drawMoraCoin(x, y) {
           ctx.fill();
           ctx.stroke();
 
-          // Толстый сугроб на центральной лапе (почти до самого края!)
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
           ctx.moveTo(cx, yTop - 1.5 * branchDir);
@@ -1415,7 +1414,7 @@ function drawMoraCoin(x, y) {
           ctx.fill();
         }
 
-        // 3. Отдельная чистая заснеженная макушка на самом острие (не склеенная со стволом!)
+        // 3. Аккуратная заснеженная макушка на самом острие
         ctx.fillStyle = '#ffffff';
         ctx.strokeStyle = '#cfd8dc';
         ctx.lineWidth = 1.2;
@@ -1432,7 +1431,6 @@ function drawMoraCoin(x, y) {
     });
   });
 }
-
 
 function draw() {
   const reg = REGIONS.at(regionIdx);
