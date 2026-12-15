@@ -1336,26 +1336,112 @@ function drawMoraCoin(x, y) {
         ctx.closePath(); ctx.stroke();
 
 
-      } else if (t === 'snezhnaya') {
-        const g = ctx.createLinearGradient(x, 0, x + w, 0);
-        g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#b3e5fc'); g.addColorStop(1, '#4fc3f7');
-        ctx.fillStyle = g;
-        const iceBase = tipY - 18 * dir;
-        ctx.fillRect(x, Math.min(baseY, iceBase), w, Math.abs(iceBase - baseY));
-        const spikes = new Array(0, 15, 30, 45, 60);
-        const lens = new Array(18, 28, 16, 24);
-        ctx.beginPath(); ctx.moveTo(x, iceBase);
-        for (let i = 0; i < 4; i++) {
-          ctx.lineTo(x + (spikes[i] + spikes[i + 1]) / 2, iceBase + lens[i] * dir);
-          ctx.lineTo(x + spikes[i + 1], iceBase);
+           } else if (t === 'snezhnaya') {
+        // Ледяной готический дворец Царицы: сапфировый лёд, стрельчатые арки и шпили с кристаллом
+        const spireZone = Math.min(28, pt.h * 0.45);
+        const bodyTipY = tipY - spireZone * dir;
+        const bodyY = Math.min(baseY, bodyTipY);
+        const bodyH = Math.abs(bodyTipY - baseY);
+
+        ctx.save();
+
+        // 1. Благородный сапфирово-серебряный корпус ледяной колонны
+        if (bodyH > 1) {
+          const g = ctx.createLinearGradient(x, 0, x + w, 0);
+          g.addColorStop(0, '#c5cae9');
+          g.addColorStop(0.3, '#5c6bc0');
+          g.addColorStop(0.75, '#283593');
+          g.addColorStop(1, '#1a237e');
+          ctx.fillStyle = g;
+          ctx.fillRect(x + 2, bodyY, w - 4, bodyH);
+
+          // Серебристые ледяные пилястры по краям
+          ctx.fillStyle = '#e8eaf6';
+          ctx.fillRect(x, bodyY, 4, bodyH);
+          ctx.fillRect(x + w - 4, bodyY, 4, bodyH);
+
+          // Резные готические арки и морозные кристаллы внутри колонны
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x + 5, bodyY + 4, w - 10, Math.max(0, bodyH - 8));
+          ctx.clip();
+
+          ctx.strokeStyle = 'rgba(225, 245, 254, 0.55)';
+          ctx.lineWidth = 1.6;
+          for (let sy = bodyY + 14; sy < bodyY + bodyH - 12; sy += 52) {
+            // Стрельчатая дворцовая арка
+            ctx.beginPath();
+            ctx.moveTo(x + 12, sy + 36);
+            ctx.lineTo(x + 12, sy + 14);
+            ctx.quadraticCurveTo(x + 12, sy + 2, cx, sy);
+            ctx.quadraticCurveTo(x + w - 12, sy + 2, x + w - 12, sy + 14);
+            ctx.lineTo(x + w - 12, sy + 36);
+            ctx.stroke();
+
+            // Ромбовидный ледяной узор внутри арки
+            ctx.beginPath();
+            ctx.moveTo(cx, sy + 10);
+            ctx.lineTo(cx + 6, sy + 19);
+            ctx.lineTo(cx, sy + 28);
+            ctx.lineTo(cx - 6, sy + 19);
+            ctx.closePath();
+            ctx.stroke();
+          }
+          ctx.restore();
         }
-        ctx.closePath(); ctx.fill();
+
+        // 2. Дворцовая корона из острых ледяных шпилей у прохода
+        const spires = new Array(
+          new Array(x - 2, x + 16, 0.72),
+          new Array(x + 12, x + 26, 0.88),
+          new Array(x + 22, x + 38, 1.12),
+          new Array(x + 34, x + 48, 0.88),
+          new Array(x + 44, x + w + 2, 0.72)
+        );
+
+        spires.forEach(sp => {
+          const x1 = sp[0], x2 = sp[1], xm = (x1 + x2) / 2;
+          const sTipY = bodyTipY + spireZone * sp[2] * dir;
+
+          // Светлая серебристая грань шпиля
+          ctx.fillStyle = '#e8eaf6';
+          ctx.beginPath();
+          ctx.moveTo(x1, bodyTipY);
+          ctx.lineTo(xm, bodyTipY);
+          ctx.lineTo(xm, sTipY);
+          ctx.closePath();
+          ctx.fill();
+
+          // Глубокая сапфировая грань шпиля
+          ctx.fillStyle = '#3949ab';
+          ctx.beginPath();
+          ctx.moveTo(xm, bodyTipY);
+          ctx.lineTo(x2, bodyTipY);
+          ctx.lineTo(xm, sTipY);
+          ctx.closePath();
+          ctx.fill();
+        });
+
+        // Сияющий кристалл-звезда Царицы у основания центрального шпиля
+        const starY = bodyTipY + 2 * dir;
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = '#80d8ff';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.moveTo(cx, starY - 7);
+        ctx.lineTo(cx + 5, starY);
+        ctx.lineTo(cx, starY + 7);
+        ctx.lineTo(cx - 5, starY);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
       }
-      ctx.restore();
     });
   });
 }
-  
+
+
 function draw() {
   const reg = REGIONS.at(regionIdx);
   const grad = ctx.createLinearGradient(0, 0, 0, H);
