@@ -963,7 +963,7 @@ function drawMoraCoin(x, y) {
         ctx.fill();
         ctx.stroke();
 
-      } else if (t === 'sumeru_forest') {
+           } else if (t === 'sumeru_forest') {
         // Огромный заброшенный Страж руин: ржавая броня, клёпки, густой мох, трава и лианы
         const plateH = 52;
         const plates = Math.max(1, Math.round(pt.h / plateH));
@@ -1011,7 +1011,7 @@ function drawMoraCoin(x, y) {
           if (pH > 22) {
             const mossY = pt.isTop ? py + pH : py;
             ctx.fillStyle = '#2e7d32';
-                        const patches = i % 2 === 0 ? [8, 22, 36] :;
+            const patches = i % 2 === 0 ? [8, 22, 36] :;
             patches.forEach((mx, idx) => {
               ctx.beginPath();
               ctx.arc(x + mx, mossY, idx === 1 ? 6.5 : 5, 0, Math.PI * 2);
@@ -1058,6 +1058,7 @@ function drawMoraCoin(x, y) {
         });
 
         ctx.restore();
+
 
 
             } else if (t === 'sumeru_desert') {
