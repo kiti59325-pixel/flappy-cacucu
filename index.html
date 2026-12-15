@@ -1335,9 +1335,8 @@ function drawMoraCoin(x, y) {
         }
         ctx.closePath(); ctx.stroke();
 
-          } else if (t === 'snezhnaya') {
-        // Правильное направление веток: у нижней ели ветки и иголки свисают ВНИЗ, а снег лежит СВЕРХУ!
-        const branchDir = pt.isTop ? -1 : 1; // +1 (вниз к земле) для нижней ели, -1 (вверх) для верхней
+       } else if (t === 'snezhnaya') {
+        const branchDir = pt.isTop ? -1 : 1;
 
         ctx.save();
 
@@ -1347,14 +1346,15 @@ function drawMoraCoin(x, y) {
         ctx.fillStyle = '#261612';
         ctx.fillRect(cx + 1, pt.y, 6, pt.h);
 
-        // 2. Ярусы из 3 плотно сложенных пухлых лап с правильным направлением свисания
-        const stepH = 26;
+        // 2. Ярусы плавно расширяются к основанию, образуя естественный треугольный силуэт ели
+        const stepH = 25;
         const tiers = Math.max(2, Math.ceil(pt.h / stepH));
 
         for (let i = tiers - 1; i >= 0; i--) {
           const yTop = tipY - (i * stepH * 0.85) * dir;
-          const drop = (28 + Math.min(8, i * 1.2)) * branchDir;
-          const spread = Math.min(44, 15 + i * 4.8);
+          const progress = i / Math.max(1, tiers - 1); // 0 на самой макушке -> 1 у основания
+          const spread = 13 + progress * 48; // плавное расширение от 13px до 61px!
+          const drop = (24 + progress * 12) * branchDir;
 
           const drawPlumpLobe = (xEnd, yEnd, wCurve, baseColor) => {
             ctx.fillStyle = baseColor;
@@ -1369,22 +1369,22 @@ function drawMoraCoin(x, y) {
             ctx.fill();
             ctx.stroke();
 
-            // Белый снег лежит СВЕРХУ (со стороны прохода) на каждой свисающей лапе
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 2.8;
-            ctx.lineCap = 'round';
+            // Толстый пушистый слой снега на верхней стороне каждой еловой лапы
+            ctx.fillStyle = '#ffffff';
             ctx.beginPath();
-            ctx.moveTo(cx + xEnd * 0.12, yTop - 1.5 * branchDir);
-            ctx.quadraticCurveTo(cx + xEnd * 0.65 - wCurve * 0.5, yTop + yEnd * 0.42 - 1.5 * branchDir, cx + xEnd * 0.92, yTop + yEnd * 0.9);
-            ctx.stroke();
+            ctx.moveTo(cx + xEnd * 0.08, yTop - 1.5 * branchDir);
+            ctx.quadraticCurveTo(cx + xEnd * 0.65 - wCurve * 0.5, yTop + yEnd * 0.4 - 2.5 * branchDir, cx + xEnd * 0.96, yTop + yEnd * 0.92);
+            ctx.quadraticCurveTo(cx + xEnd * 0.6 - wCurve * 0.3, yTop + yEnd * 0.55 + 3 * branchDir, cx + xEnd * 0.1, yTop + 3.5 * branchDir);
+            ctx.closePath();
+            ctx.fill();
           };
 
-          // Левая и правая боковые лапы свисают вниз
-          drawPlumpLobe(-spread, drop * 0.9, -6, '#1b4d3e');
-          drawPlumpLobe(spread, drop * 0.9, 6, '#1b4d3e');
+          // Левая и правая боковые лапы
+          drawPlumpLobe(-spread, drop * 0.92, -7, '#1b4d3e');
+          drawPlumpLobe(spread, drop * 0.92, 7, '#1b4d3e');
 
           // Центральная широкая лапа поверх боковых
-          const midW = Math.min(18, 9 + i * 1.4);
+          const midW = 9 + progress * 15;
           const yMidBot = yTop + drop;
           ctx.fillStyle = '#13382d';
           ctx.strokeStyle = '#0d261f';
@@ -1398,12 +1398,12 @@ function drawMoraCoin(x, y) {
           ctx.fill();
           ctx.stroke();
 
-          // Снежный блик по верхней дуге центральной лапы
+          // Пышная белая шапка снега на центральной лапе
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
           ctx.moveTo(cx, yTop - 1 * branchDir);
-          ctx.quadraticCurveTo(cx - midW * 0.6, yTop + drop * 0.45, cx, yTop + drop * 0.7);
-          ctx.quadraticCurveTo(cx + midW * 0.6, yTop + drop * 0.45, cx, yTop - 1 * branchDir);
+          ctx.quadraticCurveTo(cx - midW * 0.78, yTop + drop * 0.48, cx, yTop + drop * 0.78);
+          ctx.quadraticCurveTo(cx + midW * 0.78, yTop + drop * 0.48, cx, yTop - 1 * branchDir);
           ctx.closePath();
           ctx.fill();
         }
