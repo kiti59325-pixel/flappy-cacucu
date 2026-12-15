@@ -475,8 +475,8 @@ function update() {
       if (player.shield) { player.shield = false; player.y = player.r + 4; player.vy = 3.5; addParticles(player.x, player.y, '#00e5ff', 14); playTone(400, 'triangle', 0.2); }
       else triggerDeath();
     }
-    if (player.y + player.r > H - 28) {
-      if (player.shield) { player.shield = false; player.y = H - 28 - player.r - 4; player.vy = -6.0; addParticles(player.x, player.y, '#00e5ff', 14); playTone(400, 'triangle', 0.2); }
+    if (player.y + player.r > H) {
+      if (player.shield) { player.shield = false; player.y = H - player.r - 4; player.vy = -6.0; addParticles(player.x, player.y, '#00e5ff', 14); playTone(400, 'triangle', 0.2); }
       else triggerDeath();
     }
     columns.forEach(col => {
@@ -1336,7 +1336,7 @@ function drawMoraCoin(x, y) {
         ctx.closePath(); ctx.stroke();
 
         } else if (t === 'snezhnaya') {
-        const groundEdgeY = pt.isTop ? 0 : H - 28;
+        const groundEdgeY = pt.isTop ? 0 : H;
         const totalH = Math.abs(tipY - groundEdgeY);
 
         ctx.save();
@@ -1454,7 +1454,6 @@ function draw() {
   });
     drawStyledColumns(reg);
 
-  ctx.fillStyle = reg.cap; ctx.fillRect(0, H - 28, W, 6);
   bonuses.forEach(b => {
     const bobY = b.y + Math.sin(Date.now() * 0.006) * 4;
     if (b.type === 'mora') drawMoraCoin(b.x, bobY);
