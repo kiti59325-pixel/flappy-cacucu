@@ -1335,42 +1335,42 @@ function drawMoraCoin(x, y) {
         }
         ctx.closePath(); ctx.stroke();
 
-       } else if (t === 'snezhnaya') {
+      } else if (t === 'snezhnaya') {
         const branchDir = pt.isTop ? -1 : 1;
         const groundEdgeY = pt.isTop ? 0 : H - 28;
-        const realH = Math.abs(tipY - groundEdgeY);
+        const totalH = Math.abs(tipY - groundEdgeY);
 
         ctx.save();
 
-        // 1. Аккуратный пенёк строго от земли до начала нижних веток (не лезет сквозь ветки!)
-        const trunkH = realH > 55 ? 16 : 0;
-        const crownBaseY = groundEdgeY - trunkH * dir;
-        if (trunkH > 0) {
-          const tTop = Math.min(groundEdgeY, crownBaseY - 8 * dir);
-          const tBot = Math.max(groundEdgeY, crownBaseY - 8 * dir);
+        // 1. Ствол всегда занимает нижние 12% высоты и уходит глубоко внутрь нижних веток (никогда не летает!)
+        const hasTrunk = totalH > 50;
+        const trunkVisibleH = hasTrunk ? Math.min(20, totalH * 0.12) : 0;
+        if (hasTrunk) {
+          const trunkInsideY = groundEdgeY - (trunkVisibleH + 16) * dir;
+          const tTop = Math.min(groundEdgeY, trunkInsideY);
+          const tBot = Math.max(groundEdgeY, trunkInsideY);
           ctx.fillStyle = '#3e2723';
           ctx.fillRect(cx - 8, tTop, 16, tBot - tTop);
           ctx.fillStyle = '#261612';
           ctx.fillRect(cx + 1, tTop, 7, tBot - tTop);
         }
 
-        // 2. Плотные, перекрывающие друг друга ярусы веток (без дыр и торчащего ствола!)
-        const crownSpan = Math.max(16, Math.abs(tipY - crownBaseY));
-        const stepH = 15;
-        const tiers = Math.max(2, Math.ceil(crownSpan / stepH));
+        // 2. Фиксированные 7 ярусов с идеальным шагом от макушки до самого пенька
+        const tiers = 7;
+        const crownStartY = tipY + 6 * dir;
+        const crownEndY = groundEdgeY - trunkVisibleH * dir;
+        const crownSpan = Math.max(18, Math.abs(crownEndY - crownStartY));
 
         for (let i = tiers - 1; i >= 0; i--) {
-          const progress = i / Math.max(1, tiers - 1); // 0 = макушка, 1 = низ кроны
-          const drop = (18 + progress * 10) * branchDir;
-          const startY = tipY + 10 * dir;
-          const endY = crownBaseY - drop;
-          const yTop = startY + (endY - startY) * progress;
-          const spread = 11 + progress * 48;
+          const p = i / (tiers - 1); // 0 = макушка, 1 = нижний ярус
+          const drop = Math.min(28, (crownSpan / tiers) * 1.45) * branchDir;
+          const yTop = crownStartY + (crownEndY - drop - crownStartY) * p;
+          const spread = 12 + p * 46;
 
           const drawSnowyLobe = (xEnd, yEnd, wCurve) => {
             ctx.fillStyle = '#143d30';
             ctx.strokeStyle = '#0a211a';
-            ctx.lineWidth = 1.4;
+            ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.moveTo(cx, yTop);
             ctx.quadraticCurveTo(cx + xEnd * 0.7 - wCurve, yTop + yEnd * 0.45, cx + xEnd, yTop + yEnd);
@@ -1392,11 +1392,11 @@ function drawMoraCoin(x, y) {
           drawSnowyLobe(-spread, drop * 0.92, -6);
           drawSnowyLobe(spread, drop * 0.92, 6);
 
-          const midW = 8 + progress * 14;
+          const midW = 8 + p * 14;
           const yMidBot = yTop + drop;
           ctx.fillStyle = '#0f2e24';
           ctx.strokeStyle = '#0a211a';
-          ctx.lineWidth = 1.4;
+          ctx.lineWidth = 1.5;
           ctx.beginPath();
           ctx.moveTo(cx, yTop);
           ctx.quadraticCurveTo(cx - midW * 1.15, yTop + drop * 0.55, cx - midW * 0.55, yMidBot - 3 * branchDir);
@@ -1422,8 +1422,8 @@ function drawMoraCoin(x, y) {
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(cx, tipY + 2 * dir);
-        ctx.lineTo(cx - 11, tipY - 14 * dir);
-        ctx.quadraticCurveTo(cx, tipY - 9 * dir, cx + 11, tipY - 14 * dir);
+        ctx.lineTo(cx - 11, tipY - 13 * dir);
+        ctx.quadraticCurveTo(cx, tipY - 8 * dir, cx + 11, tipY - 13 * dir);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
