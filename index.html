@@ -1335,13 +1335,13 @@ function drawMoraCoin(x, y) {
         }
         ctx.closePath(); ctx.stroke();
 
-        } else if (t === 'snezhnaya') {
+      } else if (t === 'snezhnaya') {
         const groundEdgeY = pt.isTop ? 0 : H;
         const totalH = Math.abs(tipY - groundEdgeY);
 
         ctx.save();
 
-        // 1. Тёмно-коричневый ствол у края земли (заходит глубоко в хвою)
+        // 1. Тёмно-коричневый ствол у края экрана (заходит глубоко в хвою)
         const trunkH = totalH > 45 ? 18 : 0;
         const baseTreeY = groundEdgeY - trunkH * dir;
         if (trunkH > 0) {
@@ -1352,22 +1352,22 @@ function drawMoraCoin(x, y) {
           ctx.fillRect(cx + 1, Math.min(groundEdgeY, tEnd), 7, Math.abs(tEnd - groundEdgeY));
         }
 
-        // 2. Ярусы плавно налезают друг на друга, а ветки вытягиваются пропорционально ширине
+        // 2. Симметричные ярусы с аккуратным соединением на макушке (и сверху, и снизу)
         const treeH = Math.max(20, Math.abs(tipY - baseTreeY));
         const tiers = Math.max(3, Math.floor(treeH / 32));
         const maxHalfW = Math.min(48, 20 + treeH * 0.12);
 
         for (let i = tiers; i >= 1; i--) {
           const pBot = i / tiers;
+          const pTop = (i - 1) / tiers;
           const spread = 11 + pBot * (maxHalfW - 11);
-          // Вытягиваем длину ветки пропорционально её ширине, чтобы нижние не были сплюснутыми!
-          const dropLen = Math.min(treeH * 0.55, 22 + spread * 0.62);
+
+          // Строго зеркальные координаты яруса от макушки (tipY) к основанию (baseTreeY)
           const yBot = tipY - treeH * pBot * dir;
-          // Верх яруса заходит на 35% под предыдущий ярус — ветки мягко налезают друг на друга
-          const yTop = i === 1 ? tipY : (yBot + dropLen * dir);
+          const overlap = i === 1 ? 0 : (treeH / tiers) * 0.42;
+          const yTop = tipY - Math.max(0, treeH * pTop - overlap) * dir;
           const drop = yBot - yTop;
 
-          // Мягкая лапа без странного залома на стыке
           const drawPlumpLobe = (xEnd, wCurve, col) => {
             ctx.fillStyle = col;
             ctx.strokeStyle = '#0d261f';
@@ -1390,11 +1390,9 @@ function drawMoraCoin(x, y) {
             ctx.fill();
           };
 
-          // Левая и правая лапы яруса
           drawPlumpLobe(-spread, -3, '#1b4d3e');
           drawPlumpLobe(spread, 3, '#1b4d3e');
 
-          // Центральная вытянутая лапа плавно перекрывает стык боковых
           const midW = 7 + pBot * 10;
           ctx.fillStyle = '#13382d';
           ctx.strokeStyle = '#0d261f';
@@ -1408,7 +1406,6 @@ function drawMoraCoin(x, y) {
           ctx.fill();
           ctx.stroke();
 
-          // Снежная шапка на центральной лапе
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
           ctx.moveTo(cx, yTop + 1 * dir);
