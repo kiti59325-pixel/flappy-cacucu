@@ -963,64 +963,99 @@ function drawMoraCoin(x, y) {
         ctx.fill();
         ctx.stroke();
 
-      } else if (t === 'sumeru_forest') {
-        // Реликтовый ствол леса Сумеру со светящимися Дендро-прожилками и резными листьями папоротника
-        const tGrad = ctx.createLinearGradient(x, 0, x + w, 0);
-        tGrad.addColorStop(0, '#594033');
-        tGrad.addColorStop(0.5, '#3b281e');
-        tGrad.addColorStop(1, '#291b14');
-        ctx.fillStyle = tGrad;
-        ctx.fillRect(x + 2, pt.y, w - 4, pt.h);
+           } else if (t === 'sumeru_forest') {
+        // Вайб Академии Сумеру (резной мрамор и золото) + заброшенный Страж руин в плюще
+        const capH = 18;
+        const shaftTipY = tipY - capH * dir;
+        const shaftH = Math.max(0, pt.h - capH);
+        const shaftY = pt.isTop ? pt.y : shaftTipY;
 
-        // Мягкие вертикальные тени коры без резких чёрных линий
-        ctx.fillStyle = 'rgba(24, 15, 10, 0.35)';
-        ctx.fillRect(x + 12, pt.y, 6, pt.h);
-        ctx.fillRect(x + w - 20, pt.y, 8, pt.h);
+        if (shaftH > 2) {
+          // 1. Светлый мраморный корпус колонны Академии
+          const mGrad = ctx.createLinearGradient(x, 0, x + w, 0);
+          mGrad.addColorStop(0, '#e8e4d8');
+          mGrad.addColorStop(0.5, '#d5cfc0');
+          mGrad.addColorStop(1, '#b8b09e');
+          ctx.fillStyle = mGrad;
+          ctx.fillRect(x + 2, shaftY, w - 4, shaftH);
 
-        // Тонкие светящиеся Дендро-прожилки (вайб светящегося леса Мотийимы)
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(x + 4, pt.y + 6, w - 8, Math.max(0, pt.h - 12));
-        ctx.clip();
+          // Золотые вертикальные прожилки Академии
+          ctx.fillStyle = '#c5a059';
+          ctx.fillRect(x + 7, shaftY, 2.5, shaftH);
+          ctx.fillRect(x + w - 9.5, shaftY, 2.5, shaftH);
 
-        ctx.strokeStyle = '#76ff03';
-        ctx.shadowColor = '#64dd17';
-        ctx.shadowBlur = 6;
-        ctx.lineWidth = 1.6;
-        ctx.lineCap = 'round';
+          // 2. Вставка заброшенного Стража руин (тёмный металл + ядро-глаз) на средних и длинных столбах
+          if (shaftH > 54) {
+            const mechY = shaftY + shaftH * 0.46;
+            ctx.fillStyle = '#3b3834';
+            ctx.strokeStyle = '#6e6559';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(x + 5, mechY - 22, w - 10, 44, 6);
+            ctx.fill();
+            ctx.stroke();
 
-        for (let sy = pt.y + 18; sy < pt.y + pt.h - 18; sy += 54) {
-          ctx.beginPath();
-          ctx.moveTo(cx - 10, sy);
-          ctx.quadraticCurveTo(cx - 2, sy + 18, cx - 12, sy + 36);
-          ctx.moveTo(cx + 8, sy + 10);
-          ctx.quadraticCurveTo(cx + 14, sy + 26, cx + 6, sy + 42);
-          ctx.stroke();
+            // Светящийся оранжевый окуляр Стража руин
+            ctx.fillStyle = '#1c1a17';
+            ctx.beginPath(); ctx.arc(cx, mechY, 9, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ff9100';
+            ctx.beginPath(); ctx.arc(cx, mechY, 4.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffe57f';
+            ctx.beginPath(); ctx.arc(cx - 1.5, mechY - 1.5, 1.8, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // 3. Лесной плющ, обвивающий мрамор и механизм
+          if (shaftH > 26) {
+            ctx.save();
+            const vineSteps = Math.max(5, Math.floor(shaftH / 16));
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = '#2e7d32';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            for (let i = 0; i <= vineSteps; i++) {
+              const p = i / vineSteps;
+              const vy = baseY + (shaftTipY - baseY) * p;
+              const vx = cx + Math.sin(p * Math.PI * 3.2 + 0.5) * (w * 0.42);
+              if (i === 0) ctx.moveTo(vx, vy);
+              else ctx.lineTo(vx, vy);
+            }
+            ctx.stroke();
+
+            for (let i = 1; i < vineSteps; i += 2) {
+              const p = i / vineSteps;
+              const vy = baseY + (shaftTipY - baseY) * p;
+              const vx = cx + Math.sin(p * Math.PI * 3.2 + 0.5) * (w * 0.42);
+              const side = Math.cos(p * Math.PI * 3.2 + 0.5) >= 0 ? 1 : -1;
+              ctx.fillStyle = '#43a047';
+              ctx.beginPath();
+              ctx.ellipse(vx + side * 4, vy, 5.5, 3, side * 0.4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
         }
-        ctx.restore();
 
-        // Аккуратный веер из заострённых листьев папоротника у края прохода (вместо кружочков)
-        const leafBaseY = tipY - 14 * dir;
-        const fronds = [
-          { ang: -0.75, len: 24, wid: 6, col: '#1b5e20' },
-          { ang: 0.75, len: 24, wid: 6, col: '#1b5e20' },
-          { ang: -0.38, len: 26, wid: 6.5, col: '#2e7d32' },
-          { ang: 0.38, len: 26, wid: 6.5, col: '#2e7d32' },
-          { ang: 0, len: 25, wid: 7, col: '#43a047' }
-        ];
+        // 4. Резной бело-золотой карниз Академии Сумеру у прохода
+        const capY = pt.isTop ? tipY - capH : tipY;
+        ctx.fillStyle = '#f2efe6';
+        ctx.strokeStyle = '#c5a059';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(x - 5, capY, w + 10, capH, 4);
+        ctx.fill();
+        ctx.stroke();
 
-        fronds.forEach(fr => {
-          ctx.save();
-          ctx.translate(cx, leafBaseY);
-          ctx.rotate(fr.ang * dir);
-          ctx.fillStyle = fr.col;
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.quadraticCurveTo(-fr.wid, fr.len * 0.5 * dir, 0, fr.len * dir);
-          ctx.quadraticCurveTo(fr.wid, fr.len * 0.5 * dir, 0, 0);
-          ctx.fill();
-          ctx.restore();
-        });
+        // Изумрудный Дендро-кристалл в центре карниза
+        ctx.fillStyle = '#00c853';
+        ctx.beginPath();
+        ctx.moveTo(cx, capY + 3);
+        ctx.lineTo(cx + 6, capY + capH / 2);
+        ctx.lineTo(cx, capY + capH - 3);
+        ctx.lineTo(cx - 6, capY + capH / 2);
+        ctx.closePath();
+        ctx.fill();
+
+
 
             } else if (t === 'sumeru_desert') {
         const rows = Math.max(1, Math.round(pt.h / 36));
