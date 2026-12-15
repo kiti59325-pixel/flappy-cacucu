@@ -305,7 +305,7 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.fillStyle = '#1a237e'; c.beginPath(); c.ellipse(1, 11, 10, 3.5, 0, 0, Math.PI * 2); c.fill();
     c.fillStyle = '#283593'; c.beginPath(); c.arc(7, 0.5, 3.6, 0, Math.PI * 2); c.fill();
     c.fillStyle = '#fff'; c.beginPath(); c.arc(8.2, -0.7, 1.4, 0, Math.PI * 2); c.fill();
-       } else if (id === 'aranara') {
+           } else if (id === 'aranara') {
         c.save();
 
         // 1. Внутренняя светло-зелёная часть шапочки-листа (развевается назад по полёту)
@@ -317,7 +317,7 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
         c.quadraticCurveTo(-2, 1, -r - 10, 5);
         c.fill();
 
-        // 2. Пухлое ушко слева и круглая чистая голова (без лишних обводок, как у Паймон и Додоко)
+        // 2. Пухлое ушко слева и круглая чистая голова
         c.fillStyle = '#dcedc8';
         c.beginPath();
         c.ellipse(-r, 1, 5, 3.5, -0.2, 0, Math.PI * 2);
@@ -351,10 +351,10 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
         c.quadraticCurveTo(-r * 0.65, -2, -r - 7, 3.5);
         c.stroke();
 
-        // 4. Милая мордочка в профиль вправо (ромбик-глаз, румянец и улыбка)
+        // 4. Минималистичная мордочка в профиль вправо (только ромбик-глаз и румянец)
         c.fillStyle = '#33691e';
         c.save();
-        c.translate(5.5, -2);
+        c.translate(5.5, -1.5);
         c.rotate(Math.PI / 4);
         c.fillRect(-2.1, -2.1, 4.2, 4.2);
         c.restore();
@@ -362,25 +362,10 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
         // Нежный румянец
         c.fillStyle = 'rgba(255, 138, 128, 0.45)';
         c.beginPath();
-        c.ellipse(3.5, 2.5, 2.6, 1.5, 0, 0, Math.PI * 2);
+        c.ellipse(3.5, 3, 2.6, 1.5, 0, 0, Math.PI * 2);
         c.fill();
 
-        // Фирменная улыбочка
-        c.strokeStyle = '#33691e';
-        c.lineWidth = 1.9;
-        c.lineCap = 'round';
-        c.beginPath();
-        c.moveTo(2, 4.5);
-        c.quadraticCurveTo(6.5, 6.5, 10.5, 3.5);
-        c.stroke();
-
-        // 5. Маленькая ручка-листик сбоку, которая машет в такт полёту
-        c.fillStyle = '#8bc34a';
-        c.beginPath();
-        c.ellipse(-2, 5.5 + flap * 0.6, 6.5, 3, -0.35, 0, Math.PI * 2);
-        c.fill();
-
-        // 6. Стебель-петелька и аккуратный золотой цветок на макушке
+        // 5. Стебель-петелька и аккуратный золотой цветок на макушке
         c.strokeStyle = '#558b2f';
         c.lineWidth = 2;
         c.beginPath();
@@ -403,7 +388,6 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
         c.restore();
 
         c.restore();
-
 
   } else if (id === 'dodoco') {
     if (dodocoTail.length === 0) {
