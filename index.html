@@ -1335,13 +1335,13 @@ function drawMoraCoin(x, y) {
         }
         ctx.closePath(); ctx.stroke();
 
-        } else if (t === 'snezhnaya') {
+       } else if (t === 'snezhnaya') {
         const groundEdgeY = pt.isTop ? 0 : H - 28;
         const totalH = Math.abs(tipY - groundEdgeY);
 
         ctx.save();
 
-        // 1. Тёмно-коричневый ствол у края земли (заходит глубоко в хвою)
+        // 1. Тёмно-коричневый ствол у края земли
         const trunkH = totalH > 45 ? 18 : 0;
         const baseTreeY = groundEdgeY - trunkH * dir;
         if (trunkH > 0) {
@@ -1352,10 +1352,10 @@ function drawMoraCoin(x, y) {
           ctx.fillRect(cx + 1, Math.min(groundEdgeY, tEnd), 7, Math.abs(tEnd - groundEdgeY));
         }
 
-        // 2. Вытянутые, стройные хвойные лапы со средней шапкой снега (без круглых форм)
-        const treeH = Math.max(24, Math.abs(tipY - baseTreeY));
-        const tiers = Math.max(3, Math.floor(treeH / 38)); // Шаг побольше — ветки длиннее и стройнее
-        const maxHalfW = Math.min(48, 20 + treeH * 0.13);
+        // 2. Тот самый вариант с мягкими лапами, но ветки длиннее и снега в меру
+        const treeH = Math.max(20, Math.abs(tipY - baseTreeY));
+        const tiers = Math.max(3, Math.floor(treeH / 36));
+        const maxHalfW = Math.min(48, 20 + treeH * 0.12);
 
         for (let i = tiers; i >= 1; i--) {
           const pTop = (i - 1) / tiers;
@@ -1365,55 +1365,54 @@ function drawMoraCoin(x, y) {
           const drop = yBot - yTop;
           const spread = 11 + pBot * (maxHalfW - 11);
 
-          // Функция одной вытянутой острой лапы + умеренный слой снега
-          const drawSlimBranch = (xEnd, wCurve, col) => {
+          // Мягкая вытянутая лапа с умеренной шапкой снега
+          const drawPlumpLobe = (xEnd, wCurve, col) => {
             ctx.fillStyle = col;
             ctx.strokeStyle = '#0d261f';
             ctx.lineWidth = 1.4;
             ctx.beginPath();
             ctx.moveTo(cx, yTop);
-            ctx.quadraticCurveTo(cx + xEnd * 0.65 - wCurve, yTop + drop * 0.55, cx + xEnd, yBot);
-            ctx.lineTo(cx + xEnd * 0.35, yBot - 5 * dir);
-            ctx.lineTo(cx, yTop + drop * 0.78);
+            ctx.quadraticCurveTo(cx + xEnd * 0.65 - wCurve, yTop + drop * 0.5, cx + xEnd, yBot);
+            ctx.quadraticCurveTo(cx + xEnd * 0.5, yBot - 3.5 * dir, cx, yTop + drop * 0.8);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
 
-            // Умеренный снег — только по верхнему краю ветки, чтобы оставалась видна зелень
+            // Умеренный снег — закрывает верхнюю часть лапы, оставляя зелёный низ
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
             ctx.moveTo(cx, yTop + 1 * dir);
-            ctx.quadraticCurveTo(cx + xEnd * 0.65 - wCurve * 0.8, yTop + drop * 0.5, cx + xEnd * 0.88, yBot - 2 * dir);
-            ctx.lineTo(cx + xEnd * 0.45, yTop + drop * 0.55);
+            ctx.quadraticCurveTo(cx + xEnd * 0.68 - wCurve, yTop + drop * 0.45 + 1 * dir, cx + xEnd * 0.9, yBot - 2.5 * dir);
+            ctx.quadraticCurveTo(cx + xEnd * 0.5, yTop + drop * 0.55, cx, yTop + drop * 0.45);
             ctx.closePath();
             ctx.fill();
           };
 
-          // Левая и правая вытянутые лапы
-          drawSlimBranch(-spread, -3.5, '#1b4d3e');
-          drawSlimBranch(spread, 3.5, '#1b4d3e');
+          // Левая и правая лапы яруса (менее круглые и более вытянутые)
+          drawPlumpLobe(-spread, -3, '#1b4d3e');
+          drawPlumpLobe(spread, 3, '#1b4d3e');
 
-          // Центральная заострённая лапа (не круглая!)
+          // Центральная лапа поверх боковых
           const midW = 7 + pBot * 11;
           ctx.fillStyle = '#13382d';
           ctx.strokeStyle = '#0d261f';
           ctx.lineWidth = 1.4;
           ctx.beginPath();
           ctx.moveTo(cx, yTop);
-          ctx.lineTo(cx - midW, yBot - 2 * dir);
-          ctx.lineTo(cx, yBot + 4 * dir);
-          ctx.lineTo(cx + midW, yBot - 2 * dir);
+          ctx.quadraticCurveTo(cx - midW * 0.85, yTop + drop * 0.55, cx - midW * 0.45, yBot + 2 * dir);
+          ctx.quadraticCurveTo(cx, yBot - 4 * dir, cx + midW * 0.45, yBot + 2 * dir);
+          ctx.quadraticCurveTo(cx + midW * 0.85, yTop + drop * 0.55, cx, yTop);
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
 
-          // Умеренная шапка снега на центральной лапе
+          // Снежная шапка на центральной лапе (до середины, чтобы была видна хвоя)
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
           ctx.moveTo(cx, yTop + 1 * dir);
-          ctx.lineTo(cx - midW * 0.72, yTop + drop * 0.58);
-          ctx.lineTo(cx, yTop + drop * 0.72);
-          ctx.lineTo(cx + midW * 0.72, yTop + drop * 0.58);
+          ctx.quadraticCurveTo(cx - midW * 0.8, yTop + drop * 0.48, cx - midW * 0.35, yTop + drop * 0.68);
+          ctx.quadraticCurveTo(cx, yTop + drop * 0.82, cx + midW * 0.35, yTop + drop * 0.68);
+          ctx.quadraticCurveTo(cx + midW * 0.8, yTop + drop * 0.48, cx, yTop + 1 * dir);
           ctx.closePath();
           ctx.fill();
         }
@@ -1423,6 +1422,7 @@ function drawMoraCoin(x, y) {
     });
   });
 }
+
 
 function draw() {
   const reg = REGIONS.at(regionIdx);
