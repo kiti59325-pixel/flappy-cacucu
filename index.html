@@ -1336,100 +1336,59 @@ function drawMoraCoin(x, y) {
         ctx.closePath(); ctx.stroke();
 
 
-            } else if (t === 'snezhnaya') {
-        // Зимний вайб Снежной: белоствольная берёза в инее, сугробы и ледяные сосульки
-        const capZone = Math.min(22, pt.h * 0.42);
-        const bodyTipY = tipY - capZone * dir;
-        const bodyY = Math.min(baseY, bodyTipY);
-        const bodyH = Math.abs(bodyTipY - baseY);
-
+         } else if (t === 'snezhnaya') {
+        // Пышная заснеженная ель: тёмно-хвойные ярусы лап и пушистые шапки белого снега
         ctx.save();
 
-        // 1. Белоснежный ствол берёзы с объёмной тенью и корой
-        if (bodyH > 2) {
-          const g = ctx.createLinearGradient(x, 0, x + w, 0);
-          g.addColorStop(0, '#ffffff');
-          g.addColorStop(0.55, '#eceff1');
-          g.addColorStop(1, '#cfd8dc');
-          ctx.fillStyle = g;
-          ctx.fillRect(x + 3, bodyY, w - 6, bodyH);
+        // 1. Тёмный ствол ели в глубине веток
+        ctx.fillStyle = '#2d1e18';
+        ctx.fillRect(cx - 6, pt.y, 12, pt.h);
 
-          // Тёмные чечевички (характерные чёрно-серые штрихи берёзовой коры)
-          ctx.fillStyle = '#263238';
-          const marks = new Array(
-            new Array(4, 14, 18, 3.2),
-            new Array(28, 32, 22, 2.8),
-            new Array(8, 54, 15, 3.5),
-            new Array(34, 72, 16, 2.5),
-            new Array(5, 96, 24, 3.0)
-          );
+        // 2. Ярусы еловых лап, сужающиеся к острой верхушке у прохода
+        const tierH = 34;
+        const tiers = Math.max(2, Math.ceil(pt.h / tierH));
 
-          for (let blockY = bodyY + 6; blockY < bodyY + bodyH - 12; blockY += 112) {
-            marks.forEach(m => {
-              const my = blockY + m[1];
-              if (my < bodyY + bodyH - 6) {
-                ctx.beginPath();
-                ctx.roundRect(x + 3 + m[0], my, m[2], m[3], 1.5);
-                ctx.fill();
-              }
-            });
-          }
+        for (let i = 0; i < tiers; i++) {
+          const progress = i / tiers; // 0 у основания, 1 у острой верхушки
+          const tBaseY = baseY + (tipY - baseY) * progress;
+          const tTipY = baseY + (tipY - baseY) * Math.min(1, (i + 1.35) / tiers);
+          const halfW = (w * 0.62) * (1 - progress * 0.48) + 6;
 
-          // Тонкие заиндевевшие веточки по краям ствола
-          if (bodyH > 46) {
-            ctx.strokeStyle = '#546e7a';
-            ctx.lineWidth = 1.6;
-            ctx.lineCap = 'round';
-            for (let by = bodyY + 28; by < bodyY + bodyH - 26; by += 68) {
-              const side = Math.round(by / 68) % 2 === 0 ? -1 : 1;
-              const bx = side === -1 ? x + 4 : x + w - 4;
-              ctx.beginPath();
-              ctx.moveTo(bx, by);
-              ctx.quadraticCurveTo(bx + side * 10, by + 8 * dir, bx + side * 7, by + 20 * dir);
-              ctx.stroke();
-            }
-          }
-        }
-
-        // 2. Прозрачные сосульки из-под снежной шапки у прохода
-        const spikes = new Array(4, 16, 28, 40, 52, 56);
-        const lens = new Array(0.72, 1.05, 0.65, 1.08, 0.78);
-        for (let i = 0; i < 5; i++) {
-          const x1 = x + spikes[i], x2 = x + spikes[i + 1], xm = (x1 + x2) / 2;
-          const sTipY = bodyTipY + capZone * lens[i] * dir;
-
-          ctx.fillStyle = '#e1f5fe';
+          // Тёмно-хвойный ярус веток
+          ctx.fillStyle = i % 2 === 0 ? '#163832' : '#1d473f';
           ctx.beginPath();
-          ctx.moveTo(x1, bodyTipY + 4 * dir);
-          ctx.lineTo(xm, bodyTipY + 4 * dir);
-          ctx.lineTo(xm, sTipY);
+          ctx.moveTo(cx - halfW, tBaseY);
+          ctx.lineTo(cx, tTipY);
+          ctx.lineTo(cx + halfW, tBaseY);
           ctx.closePath();
           ctx.fill();
 
-          ctx.fillStyle = '#4fc3f7';
+          // Пушистый белый снег, лежащий на краях еловых лап
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3.6;
+          ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.moveTo(xm, bodyTipY + 4 * dir);
-          ctx.lineTo(x2, bodyTipY + 4 * dir);
-          ctx.lineTo(xm, sTipY);
-          ctx.closePath();
-          ctx.fill();
+          ctx.moveTo(cx - halfW + 1, tBaseY);
+          ctx.quadraticCurveTo(cx - halfW * 0.5, tBaseY + 3 * dir, cx - halfW * 0.25, tBaseY - 1 * dir);
+          ctx.moveTo(cx + halfW - 1, tBaseY);
+          ctx.quadraticCurveTo(cx + halfW * 0.5, tBaseY + 3 * dir, cx + halfW * 0.25, tBaseY - 1 * dir);
+          ctx.stroke();
         }
 
-        // 3. Пушистая белая снежная шапка-сугроб на торце
+        // Заснеженная острая верхушка у прохода
         ctx.fillStyle = '#ffffff';
-        ctx.strokeStyle = '#b0bec5';
-        ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.roundRect(x - 3, pt.isTop ? bodyTipY - 6 : bodyTipY - 4, w + 6, 10, 5);
+        ctx.moveTo(cx, tipY);
+        ctx.lineTo(cx - 8, tipY - 12 * dir);
+        ctx.lineTo(cx + 8, tipY - 12 * dir);
+        ctx.closePath();
         ctx.fill();
-        ctx.stroke();
 
         ctx.restore();
       }
     });
   });
 }
-
 
 
 function draw() {
