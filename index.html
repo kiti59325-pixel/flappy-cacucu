@@ -1335,13 +1335,13 @@ function drawMoraCoin(x, y) {
         }
         ctx.closePath(); ctx.stroke();
 
-      } else if (t === 'snezhnaya') {
+        } else if (t === 'snezhnaya') {
         const groundEdgeY = pt.isTop ? 0 : H - 28;
         const totalH = Math.abs(tipY - groundEdgeY);
 
         ctx.save();
 
-        // 1. Тёмно-коричневый ствол у края земли (заходит на 14px внутрь хвои без разрыва)
+        // 1. Тёмно-коричневый ствол у края земли
         const trunkH = totalH > 45 ? 18 : 0;
         const baseTreeY = groundEdgeY - trunkH * dir;
         if (trunkH > 0) {
@@ -1352,72 +1352,68 @@ function drawMoraCoin(x, y) {
           ctx.fillRect(cx + 1, Math.min(groundEdgeY, tEnd), 7, Math.abs(tEnd - groundEdgeY));
         }
 
-        // 2. Цельный треугольный силуэт ели с мягкими ступеньками веток (без дыр и кусков)
+        // 2. Цельный треугольный силуэт ели с отдельными пучками лап на каждом ярусе
         const treeH = Math.max(18, Math.abs(tipY - baseTreeY));
         const tiers = Math.max(3, Math.floor(treeH / 32));
-        const maxHalfW = Math.min(54, 24 + treeH * 0.14);
+        const maxHalfW = Math.min(56, 24 + treeH * 0.14);
 
-        ctx.fillStyle = '#1b4d3e';
-        ctx.beginPath();
-        ctx.moveTo(cx, tipY);
-
-        // Правый ступенчатый край от макушки к низу
-        for (let i = 1; i <= tiers; i++) {
-          const p = i / tiers;
-          const yBot = tipY - treeH * p * dir;
-          const wOut = maxHalfW * p;
-          const wIn = wOut * 0.68;
-          ctx.lineTo(cx + wOut, yBot);
-          if (i < tiers) ctx.lineTo(cx + wIn, yBot + 4 * dir);
-        }
-
-        // Нижняя кромка ёлки
-        ctx.quadraticCurveTo(cx, baseTreeY - 5 * dir, cx - maxHalfW, baseTreeY);
-
-        // Левый ступенчатый край от низа к макушке
+        // Рисуем ярусы от нижнего к макушке, каждый ярус разбит на отдельные пушистые ветки
         for (let i = tiers; i >= 1; i--) {
-          const p = i / tiers;
-          const yBot = tipY - treeH * p * dir;
-          const wOut = maxHalfW * p;
-          const wIn = wOut * 0.68;
-          if (i < tiers) ctx.lineTo(cx - wIn, yBot + 4 * dir);
-          ctx.lineTo(cx - wOut, yBot);
-        }
-        ctx.closePath();
-        ctx.fill();
+          const pTop = (i - 1) / tiers;
+          const pBot = i / tiers;
+          const yTop = tipY - treeH * pTop * dir;
+          const yBot = tipY - treeH * pBot * dir;
+          const wOut = maxHalfW * pBot;
 
-        // Тёмная тень на правой половине хвои для объёма
-        ctx.fillStyle = 'rgba(10, 30, 24, 0.35)';
-        ctx.beginPath();
-        ctx.moveTo(cx, tipY);
-        ctx.lineTo(cx + maxHalfW, baseTreeY);
-        ctx.lineTo(cx, baseTreeY);
-        ctx.closePath();
-        ctx.fill();
+          // Количество отдельных лап в ярусе растёт к низу (3 на макушке -> 5 -> 7 внизу)
+          const lobes = i === 1 ? 3 : (i <= 3 ? 5 : 7);
+          const stepX = (wOut * 2) / lobes;
 
-        // 3. Пушистые снежные шапки на ярусах веток и на макушке
-        ctx.fillStyle = '#ffffff';
-        for (let i = 1; i <= tiers; i++) {
-          const p = i / tiers;
-          const yBot = tipY - treeH * p * dir;
-          const wOut = maxHalfW * p;
+          // Зелёная хвоя яруса с отдельными зубчиками-лапами
+          ctx.fillStyle = i % 2 === 0 ? '#1b4d3e' : '#143d30';
+          ctx.beginPath();
+          ctx.moveTo(cx, yTop);
+          ctx.lineTo(cx + wOut, yBot);
+          for (let b = 0; b < lobes; b++) {
+            const xR = cx + wOut - b * stepX;
+            const xL = xR - stepX;
+            const xM = (xR + xL) / 2;
+            const sag = (b === Math.floor(lobes / 2) ? -6 : -4.5) * dir;
+            ctx.quadraticCurveTo(xM, yBot + sag, xL, yBot + 2.5 * dir);
+          }
+          ctx.closePath();
+          ctx.fill();
 
+          // Правая тень для объёма
+          ctx.fillStyle = 'rgba(10, 30, 24, 0.28)';
+          ctx.beginPath();
+          ctx.moveTo(cx, yTop);
+          ctx.lineTo(cx + wOut, yBot);
+          ctx.lineTo(cx, yBot - 4 * dir);
+          ctx.closePath();
+          ctx.fill();
+
+          // Снежные шапки на каждой отдельной лапе яруса
           if (i === 1) {
-            // Снежная шапка на самой макушке
+            ctx.fillStyle = '#ffffff';
             ctx.beginPath();
             ctx.moveTo(cx, tipY);
             ctx.lineTo(cx + wOut * 0.85, yBot + 2 * dir);
-            ctx.quadraticCurveTo(cx, yBot - 3 * dir, cx - wOut * 0.85, yBot + 2 * dir);
+            ctx.quadraticCurveTo(cx, yBot - 4 * dir, cx - wOut * 0.85, yBot + 2 * dir);
             ctx.closePath();
             ctx.fill();
           } else {
-            // Волнистые полосы сугробов на ветках
             ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 4.5;
+            ctx.lineWidth = 4;
             ctx.lineCap = 'round';
             ctx.beginPath();
-            ctx.moveTo(cx - wOut * 0.88, yBot + 2 * dir);
-            ctx.quadraticCurveTo(cx, yBot - 4 * dir, cx + wOut * 0.88, yBot + 2 * dir);
+            for (let b = 0; b < lobes; b++) {
+              const xR = cx + wOut - b * stepX - 1.5;
+              const xL = xR - stepX + 3;
+              const xM = (xR + xL) / 2;
+              ctx.moveTo(xR, yBot + 1 * dir);
+              ctx.quadraticCurveTo(xM, yBot - 4.5 * dir, xL, yBot + 1 * dir);
+            }
             ctx.stroke();
           }
         }
