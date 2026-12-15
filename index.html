@@ -1335,100 +1335,82 @@ function drawMoraCoin(x, y) {
         }
         ctx.closePath(); ctx.stroke();
 
-      } else if (t === 'snezhnaya') {
+          } else if (t === 'snezhnaya') {
         const branchDir = pt.isTop ? -1 : 1;
         const groundEdgeY = pt.isTop ? 0 : H - 6;
         const totalH = Math.abs(tipY - groundEdgeY);
 
         ctx.save();
 
-        // 1. Ствол всегда есть у основания (18px) и заходит глубоко под нижние ветки без дыр
-        const trunkH = Math.min(18, totalH * 0.25);
+        // 1. Ствол всегда есть у основания и уходит глубоко в крону (никогда не пропадает!)
+        const trunkH = Math.min(20, totalH * 0.2);
         const crownBaseY = groundEdgeY - trunkH * dir;
         if (trunkH > 2) {
-          const tEnd = crownBaseY - 16 * dir;
+          const tEnd = crownBaseY - 22 * dir;
           ctx.fillStyle = '#3e2723';
           ctx.fillRect(cx - 8, Math.min(groundEdgeY, tEnd), 16, Math.abs(tEnd - groundEdgeY));
           ctx.fillStyle = '#261612';
           ctx.fillRect(cx + 1, Math.min(groundEdgeY, tEnd), 7, Math.abs(tEnd - groundEdgeY));
         }
 
-        // 2. Густые ярусы веток с фиксированным шагом 22px (идеально треугольный силуэт)
-        const crownTopY = tipY + 8 * dir;
-        const crownSpan = Math.max(18, Math.abs(crownBaseY - crownTopY));
-        const tiers = Math.max(2, Math.floor(crownSpan / 22) + 1);
+        // 2. Широкие треугольные ярусы с нормальным расстоянием (step = 42px — никакого ёршика!)
+        const crownTopY = tipY + 14 * dir;
+        const crownSpan = Math.max(20, Math.abs(crownBaseY - crownTopY));
+        const tiers = Math.max(2, Math.floor(crownSpan / 42) + 1);
 
         for (let i = tiers - 1; i >= 0; i--) {
-          const p = i / Math.max(1, tiers - 1); // 0 = макушка, 1 = основание кроны
-          const drop = 26 * branchDir;
+          const p = i / Math.max(1, tiers - 1); // 0 = верхний ярус, 1 = широкий нижний
+          const drop = (32 + p * 12) * branchDir;
           const yTop = crownTopY + (crownBaseY - drop - crownTopY) * p;
-          const spread = 12 + p * 46; // треугольное расширение от 12px до 58px
+          const spread = 18 + p * 46; // широкая треугольная ёлка (от 18px до 64px)
 
-          const drawSnowyBranch = (xEnd, yEnd, wCurve) => {
-            // Тёмно-зелёная густая хвоя
-            ctx.fillStyle = '#143d30';
-            ctx.strokeStyle = '#0a211a';
-            ctx.lineWidth = 1.4;
+          // Рисуем целый широкий зубчатый ярус (5 острых лап в одном ярусе, без круглого колоска!)
+          const drawTier = (offsetY, scale, col) => {
+            const wMax = spread * scale;
+            const yBot = yTop + drop + offsetY;
+            const yMid = yTop + drop * 0.72 + offsetY;
+            ctx.fillStyle = col;
             ctx.beginPath();
-            ctx.moveTo(cx, yTop);
-            ctx.quadraticCurveTo(cx + xEnd * 0.65 - wCurve, yTop + yEnd * 0.45, cx + xEnd, yTop + yEnd);
-            ctx.quadraticCurveTo(cx + xEnd * 0.5, yTop + yEnd + 4 * branchDir, cx, yTop + yEnd * 0.8);
-            ctx.quadraticCurveTo(cx + xEnd * 0.3 + wCurve * 0.4, yTop + yEnd * 0.4, cx, yTop);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            // Толстая шапка снега на ветке
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.moveTo(cx, yTop - 1.5 * branchDir);
-            ctx.quadraticCurveTo(cx + xEnd * 0.7 - wCurve, yTop + yEnd * 0.4 - 2 * branchDir, cx + xEnd * 0.96, yTop + yEnd * 0.92);
-            ctx.quadraticCurveTo(cx + xEnd * 0.52, yTop + yEnd * 0.82, cx, yTop + yEnd * 0.6);
+            ctx.moveTo(cx, yTop + offsetY);
+            // Правая сторона: две острые лапы
+            ctx.lineTo(cx + wMax * 0.52, yMid - 4 * branchDir);
+            ctx.lineTo(cx + wMax * 0.36, yMid - 8 * branchDir);
+            ctx.lineTo(cx + wMax, yBot);
+            // Центральный острый зубец снизу
+            ctx.lineTo(cx + wMax * 0.28, yBot - 5 * branchDir);
+            ctx.lineTo(cx, yBot + 4 * branchDir);
+            ctx.lineTo(cx - wMax * 0.28, yBot - 5 * branchDir);
+            // Левая сторона симметрично
+            ctx.lineTo(cx - wMax, yBot);
+            ctx.lineTo(cx - wMax * 0.36, yMid - 8 * branchDir);
+            ctx.lineTo(cx - wMax * 0.52, yMid - 4 * branchDir);
             ctx.closePath();
             ctx.fill();
           };
 
-          // Левая и правая раскидистые лапы
-          drawSnowyBranch(-spread, drop * 0.92, -6);
-          drawSnowyBranch(spread, drop * 0.92, 6);
-
-          // Центральная пушистая лапа яруса
-          const midW = 8 + p * 14;
-          const yMidBot = yTop + drop;
-          ctx.fillStyle = '#0f2e24';
-          ctx.strokeStyle = '#0a211a';
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.moveTo(cx, yTop);
-          ctx.quadraticCurveTo(cx - midW * 1.1, yTop + drop * 0.55, cx - midW * 0.5, yMidBot - 3 * branchDir);
-          ctx.quadraticCurveTo(cx, yMidBot + 4 * branchDir, cx + midW * 0.5, yMidBot - 3 * branchDir);
-          ctx.quadraticCurveTo(cx + midW * 1.1, yTop + drop * 0.55, cx, yTop);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          // Снег на центральной лапе
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.moveTo(cx, yTop - 1.5 * branchDir);
-          ctx.quadraticCurveTo(cx - midW * 1.0, yTop + drop * 0.5, cx - midW * 0.42, yMidBot - 4.5 * branchDir);
-          ctx.quadraticCurveTo(cx, yMidBot + 1.5 * branchDir, cx + midW * 0.42, yMidBot - 4.5 * branchDir);
-          ctx.quadraticCurveTo(cx + midW * 1.0, yTop + drop * 0.5, cx, yTop - 1.5 * branchDir);
-          ctx.closePath();
-          ctx.fill();
+          // Тёмная хвоя снизу
+          drawTier(0, 1.0, '#143d30');
+          // Толстый пушистый слой снега сверху
+          drawTier(-3 * branchDir, 0.94, '#ffffff');
         }
 
-        // 3. Острая заснеженная макушка на самом конце (ствол сюда не доходит)
-        ctx.fillStyle = '#ffffff';
-        ctx.strokeStyle = '#cfd8dc';
-        ctx.lineWidth = 1.2;
+        // 3. Обычная острая треугольная макушка ели со снегом
+        const topBaseY = tipY - 22 * dir;
+        ctx.fillStyle = '#143d30';
         ctx.beginPath();
-        ctx.moveTo(cx, tipY + 2 * dir);
-        ctx.lineTo(cx - 10, tipY - 12 * dir);
-        ctx.quadraticCurveTo(cx, tipY - 8 * dir, cx + 10, tipY - 12 * dir);
+        ctx.moveTo(cx, tipY);
+        ctx.lineTo(cx - 14, topBaseY);
+        ctx.lineTo(cx + 14, topBaseY);
         ctx.closePath();
         ctx.fill();
-        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(cx, tipY + 1 * dir);
+        ctx.lineTo(cx - 12, topBaseY + 3 * dir);
+        ctx.lineTo(cx + 12, topBaseY + 3 * dir);
+        ctx.closePath();
+        ctx.fill();
 
         ctx.restore();
       }
