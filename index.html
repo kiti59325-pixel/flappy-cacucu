@@ -1341,84 +1341,121 @@ function drawMoraCoin(x, y) {
 
         ctx.save();
 
-        // 1. Тёмно-коричневый ствол у края земли (заходит глубоко в хвою)
-        const trunkH = totalH > 45 ? 18 : 0;
+        // 1. Расклешённый коричневый ствол в сугробах (как на арте из Pinterest)
+        const trunkH = totalH > 45 ? 20 : 0;
         const baseTreeY = groundEdgeY - trunkH * dir;
         if (trunkH > 0) {
-          const tEnd = baseTreeY - 16 * dir;
-          ctx.fillStyle = '#4e342e';
-          ctx.fillRect(cx - 8, Math.min(groundEdgeY, tEnd), 16, Math.abs(tEnd - groundEdgeY));
-          ctx.fillStyle = '#3e2723';
-          ctx.fillRect(cx + 1, Math.min(groundEdgeY, tEnd), 7, Math.abs(tEnd - groundEdgeY));
+          const tTopY = baseTreeY - 14 * dir;
+          ctx.fillStyle = '#6d3b1e';
+          ctx.beginPath();
+          ctx.moveTo(cx - 6, tTopY);
+          ctx.lineTo(cx + 6, tTopY);
+          ctx.lineTo(cx + 10, groundEdgeY);
+          ctx.lineTo(cx - 10, groundEdgeY);
+          ctx.closePath();
+          ctx.fill();
+
+          // Тёмная тень справа и прожилки коры
+          ctx.fillStyle = '#4a2511';
+          ctx.beginPath();
+          ctx.moveTo(cx + 1, tTopY);
+          ctx.lineTo(cx + 6, tTopY);
+          ctx.lineTo(cx + 10, groundEdgeY);
+          ctx.lineTo(cx + 1, groundEdgeY);
+          ctx.closePath();
+          ctx.fill();
+
+          // Небольшие округлые сугробы у основания ствола
+          if (!pt.isTop) {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(cx - 11, groundEdgeY - 2, 6, 0, Math.PI * 2);
+            ctx.arc(cx + 11, groundEdgeY - 2, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
 
-        // 2. Единые цельные ярусы ели (без «мини-ёлочек» внутри!)
-        const treeH = Math.max(20, Math.abs(tipY - baseTreeY));
-        const tiers = Math.max(3, Math.floor(treeH / 32));
-        const maxHalfW = Math.min(54, 24 + treeH * 0.14);
+        // 2. Ярусы раскидистых еловых лап + пышные сугробы с сиренево-голубой тенью
+        const treeH = Math.max(22, Math.abs(tipY - baseTreeY));
+        const tiers = Math.max(3, Math.floor(treeH / 28));
+        const maxHalfW = Math.min(58, 26 + treeH * 0.15);
 
         for (let i = tiers; i >= 1; i--) {
           const pTop = (i - 1) / tiers;
           const pBot = i / tiers;
           const yTop = tipY - treeH * pTop * dir;
           const yBot = tipY - treeH * pBot * dir;
-          const wOut = maxHalfW * pBot;
+          const wOut = maxHalfW * Math.pow(pBot, 0.88);
+          const tierH = Math.abs(yBot - yTop);
 
-          // Сплошной контур яруса с 3 или 5 лапами по нижнему краю
-          const lobes = i <= 2 ? 3 : 5;
-          const stepX = (wOut * 2) / lobes;
-
-          ctx.fillStyle = i % 2 === 0 ? '#1b4d3e' : '#143d30';
+          // Тёмно-зелёный задний слой лап
+          ctx.fillStyle = '#0f3d26';
           ctx.beginPath();
           ctx.moveTo(cx, yTop);
-          ctx.lineTo(cx + wOut, yBot);
-          for (let b = 0; b < lobes; b++) {
-            const xR = cx + wOut - b * stepX;
-            const xL = xR - stepX;
-            const xM = (xR + xL) / 2;
-            const drop = (b === Math.floor(lobes / 2) ? 5 : 3) * dir;
-            ctx.lineTo(xM, yBot + drop);
-            ctx.lineTo(xL, yBot - 2 * dir);
-          }
+          ctx.quadraticCurveTo(cx + wOut * 0.55, yTop - tierH * 0.65 * dir, cx + wOut, yBot + 2 * dir);
+          ctx.lineTo(cx + wOut * 0.62, yBot - 3 * dir);
+          ctx.lineTo(cx + wOut * 0.3, yBot + 2 * dir);
+          ctx.lineTo(cx, yBot - 4 * dir);
+          ctx.lineTo(cx - wOut * 0.3, yBot + 2 * dir);
+          ctx.lineTo(cx - wOut * 0.62, yBot - 3 * dir);
+          ctx.lineTo(cx - wOut, yBot + 2 * dir);
+          ctx.quadraticCurveTo(cx - wOut * 0.55, yTop - tierH * 0.65 * dir, cx, yTop);
           ctx.closePath();
           ctx.fill();
 
-          // Одна цельная снежная шапка по краю этого яруса (а не 5 отдельных треугольников!)
-          if (i === 1) {
+          // Ярко-изумрудные передние лапы (объём хвои как на картинке)
+          ctx.fillStyle = '#1e7a46';
+          ctx.beginPath();
+          ctx.moveTo(cx, yTop);
+          ctx.quadraticCurveTo(cx + wOut * 0.45, yTop - tierH * 0.55 * dir, cx + wOut * 0.84, yBot);
+          ctx.lineTo(cx + wOut * 0.48, yBot - 3 * dir);
+          ctx.lineTo(cx + wOut * 0.18, yBot + 1 * dir);
+          ctx.lineTo(cx, yBot - 3 * dir);
+          ctx.lineTo(cx - wOut * 0.18, yBot + 1 * dir);
+          ctx.lineTo(cx - wOut * 0.48, yBot - 3 * dir);
+          ctx.lineTo(cx - wOut * 0.84, yBot);
+          ctx.quadraticCurveTo(cx - wOut * 0.45, yTop - tierH * 0.55 * dir, cx, yTop);
+          ctx.closePath();
+          ctx.fill();
+
+          // Пышные облачка снега по центру яруса с мягкой сиренево-голубой тенью (как на референсе!)
+          const snowW = wOut * 0.72;
+          const puffs = i === 1 ? 1 : (i <= 3 ? 3 : 5);
+          for (let s = 0; s < puffs; s++) {
+            const norm = puffs === 1 ? 0 : (s / (puffs - 1)) * 2 - 1;
+            const sx = cx + norm * (snowW * 0.68);
+            const sy = yTop - tierH * (0.45 + Math.abs(norm) * 0.25) * dir;
+            const sr = Math.max(4.5, (snowW / puffs) * 0.75);
+
+            // Сиренево-голубая тень снизу сугроба
+            ctx.fillStyle = '#c5cae9';
+            ctx.beginPath();
+            ctx.arc(sx, sy - 2 * dir, sr, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ярко-белый пушистый снег сверху
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
-            ctx.moveTo(cx, tipY);
-            ctx.lineTo(cx + wOut * 0.85, yBot + 1 * dir);
-            ctx.lineTo(cx, yBot - 3 * dir);
-            ctx.lineTo(cx - wOut * 0.85, yBot + 1 * dir);
-            ctx.closePath();
+            ctx.arc(sx, sy, sr * 0.94, 0, Math.PI * 2);
             ctx.fill();
-          } else {
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 4.2;
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-            ctx.beginPath();
-            ctx.moveTo(cx + wOut * 0.94, yBot);
-            for (let b = 0; b < lobes; b++) {
-              const xR = cx + wOut - b * stepX;
-              const xL = xR - stepX;
-              const xM = (xR + xL) / 2;
-              const drop = (b === Math.floor(lobes / 2) ? 5 : 3) * dir;
-              ctx.lineTo(xM, yBot + drop);
-              if (b < lobes - 1) ctx.lineTo(xL, yBot - 2 * dir);
-            }
-            ctx.lineTo(cx - wOut * 0.94, yBot);
-            ctx.stroke();
           }
         }
+
+        // 3. Острая заснеженная макушка на самом острие
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(cx, tipY + 1 * dir);
+        ctx.lineTo(cx + 5, tipY - 12 * dir);
+        ctx.lineTo(cx, tipY - 9 * dir);
+        ctx.lineTo(cx - 5, tipY - 12 * dir);
+        ctx.closePath();
+        ctx.fill();
 
         ctx.restore();
       }
     });
   });
 }
-
 
 
 
