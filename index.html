@@ -1335,35 +1335,39 @@ function drawMoraCoin(x, y) {
         }
         ctx.closePath(); ctx.stroke();
 
-      } else if (t === 'snezhnaya') {
+        } else if (t === 'snezhnaya') {
         const branchDir = pt.isTop ? -1 : 1;
-        // Реальный уровень снега на земле (H - 28) для нижнего столба и 0 для верхнего
         const groundEdgeY = pt.isTop ? 0 : H - 28;
+        const realH = Math.abs(tipY - groundEdgeY);
 
         ctx.save();
 
-        // 1. Пенёк-ствол стоит СТРОГО на уровне земли (H - 28) и заходит глубоко под ветки без разрыва!
-        const visibleTrunkH = pt.h > 65 ? 18 : 0;
-        if (visibleTrunkH > 0) {
-          const totalTrunkH = visibleTrunkH + 18; // +18px уходят под нижние ветки, чтобы не было щели
-          const trunkY = pt.isTop ? groundEdgeY : groundEdgeY - totalTrunkH;
+        // 1. Ствол тянется от самого края (земли/потолка) вглубь кроны — НИКОГДА не будет летать!
+        const visibleTrunkH = realH > 65 ? 16 : 0;
+        if (realH > 20) {
+          const trunkEndY = tipY - 16 * dir;
+          const trunkTop = Math.min(baseY, trunkEndY);
+          const trunkBot = Math.max(baseY, trunkEndY);
           ctx.fillStyle = '#3e2723';
-          ctx.fillRect(cx - 8, trunkY, 16, totalTrunkH);
+          ctx.fillRect(cx - 8, trunkTop, 16, trunkBot - trunkTop);
           ctx.fillStyle = '#261612';
-          ctx.fillRect(cx + 1, trunkY, 7, totalTrunkH);
+          ctx.fillRect(cx + 1, trunkTop, 7, trunkBot - trunkTop);
         }
 
-        // 2. Ярусы веток доходят ровно до верхнего края пенька (или до самой земли на коротких елях)
+        // 2. Нижний ярус веток жёстко привязан к верхушке пенька (без зазоров на любой высоте!)
         const crownBottomY = groundEdgeY - visibleTrunkH * dir;
-        const crownH = Math.max(20, Math.abs(tipY - crownBottomY));
+        const crownSpan = Math.max(12, Math.abs(tipY - crownBottomY));
         const stepH = 24;
-        const tiers = Math.max(2, Math.ceil(crownH / stepH));
+        const tiers = Math.max(2, Math.ceil(crownSpan / stepH));
 
         for (let i = tiers - 1; i >= 0; i--) {
-          const progress = i / Math.max(1, tiers - 1);
-          const yTop = tipY + (crownBottomY - tipY) * (progress * 0.86);
+          const progress = i / Math.max(1, tiers - 1); // 0 = макушка, 1 = строго низ кроны
+          const drop = (20 + progress * 12) * branchDir;
+          // При progress = 1 кончики нижних лап (yTop + drop) ложатся РОВНО на crownBottomY
+          const startY = tipY + 6 * dir;
+          const endY = crownBottomY - 26 * branchDir;
+          const yTop = startY + (endY - startY) * progress;
           const spread = 12 + progress * 50;
-          const drop = (22 + progress * 12) * branchDir;
 
           const drawSnowyLobe = (xEnd, yEnd, wCurve) => {
             ctx.fillStyle = '#143d30';
