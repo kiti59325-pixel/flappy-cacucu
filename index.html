@@ -963,72 +963,101 @@ function drawMoraCoin(x, y) {
         ctx.fill();
         ctx.stroke();
 
-           } else if (t === 'sumeru_forest') {
-        // Резная изумрудно-золотая колонна Академии Сумеру, заросшая лесной листвой
-        const capH = 20;
-        const shaftTipY = tipY - capH * dir;
-        const shaftH = Math.max(0, pt.h - capH);
-        const shaftY = pt.isTop ? pt.y : shaftTipY;
+      } else if (t === 'sumeru_forest') {
+        // Огромный заброшенный Страж руин: ржавая броня, клёпки, густой мох, трава и лианы
+        const plateH = 52;
+        const plates = Math.max(1, Math.round(pt.h / plateH));
+        const pH = pt.h / plates;
 
-        if (shaftH > 2) {
-          // 1. Глубокий изумрудно-мраморный корпус с золотыми восточными линиями
+        ctx.save();
+        for (let i = 0; i < plates; i++) {
+          const py = pt.y + i * pH;
+          const isEdge = (pt.isTop && i === plates - 1) || (!pt.isTop && i === 0);
+
+          // 1. Ржаво-бронзовая бронеплита с потёртым металлом
           const g = ctx.createLinearGradient(x, 0, x + w, 0);
-          g.addColorStop(0, '#2e5a44');
-          g.addColorStop(0.5, '#1b3b2b');
-          g.addColorStop(1, '#12291d');
+          g.addColorStop(0, '#5c4033');
+          g.addColorStop(0.45, '#473127');
+          g.addColorStop(1, '#2e1f18');
           ctx.fillStyle = g;
-          ctx.fillRect(x + 2, shaftY, w - 4, shaftH);
+          ctx.fillRect(x, py, w, pH);
 
-          // Рельефные золотые пилястры по бокам и узор Академии
-          ctx.fillStyle = '#c5a059';
-          ctx.fillRect(x + 6, shaftY, 3, shaftH);
-          ctx.fillRect(x + w - 9, shaftY, 3, shaftH);
+          // Пятна тёмной ржавчины на броне
+          ctx.fillStyle = 'rgba(135, 62, 35, 0.45)';
+          ctx.beginPath();
+          ctx.ellipse(x + (i % 2 === 0 ? 18 : 42), py + pH * 0.48, 12, 8, 0.3, 0, Math.PI * 2);
+          ctx.fill();
 
-          ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
-          ctx.lineWidth = 1.6;
-          for (let yy = shaftY + 24; yy < shaftY + shaftH - 20; yy += 48) {
-            ctx.beginPath();
-            ctx.moveTo(x + 12, yy);
-            ctx.lineTo(cx, yy + 14);
-            ctx.lineTo(x + w - 12, yy);
-            ctx.stroke();
+          // Тёмный шов между плитами и тусклое янтарное свечение механизма внутри
+          ctx.strokeStyle = '#1c120e';
+          ctx.lineWidth = 2.2;
+          ctx.strokeRect(x + 0.5, py + 0.5, w - 1, pH - 1);
+
+          if (!isEdge && pH > 26) {
+            ctx.fillStyle = 'rgba(255, 145, 0, 0.55)';
+            ctx.fillRect(x + 12, py + pH - 2, w - 24, 2);
           }
 
-          // 2. Пышные каскады лесных листьев, свисающие от карниза вдоль столба
-          if (shaftH > 22) {
-            const leafZone = Math.min(shaftH - 6, 65);
-            for (let i = 0; i < 6; i++) {
-              const lx = x + 6 + i * 9.5;
-              const lLen = leafZone * (0.45 + (i % 3) * 0.22);
-              ctx.fillStyle = i % 2 === 0 ? '#388e3c' : '#2e7d32';
+          // Медные заклёпки по углам плиты
+          ctx.fillStyle = '#8d6e63';
+          [
+            [x + 6, py + 6], [x + w - 6, py + 6],
+            [x + 6, py + pH - 6], [x + w - 6, py + pH - 6]
+          ].forEach(rv => {
+            ctx.beginPath(); ctx.arc(rv[0], rv[1], 2.2, 0, Math.PI * 2); ctx.fill();
+          });
+
+          // 2. Подушки густого изумрудного мха на стыках плит
+          if (pH > 22) {
+            const mossY = pt.isTop ? py + pH : py;
+            ctx.fillStyle = '#2e7d32';
+            const patches = i % 2 === 0 ? [8, 22, 36] :;
+            patches.forEach((mx, idx) => {
               ctx.beginPath();
-              ctx.moveTo(lx - 4, shaftTipY);
-              ctx.quadraticCurveTo(lx - 5, shaftTipY - lLen * 0.6 * dir, lx, shaftTipY - lLen * dir);
-              ctx.quadraticCurveTo(lx + 5, shaftTipY - lLen * 0.6 * dir, lx + 4, shaftTipY);
-              ctx.closePath();
+              ctx.arc(x + mx, mossY, idx === 1 ? 6.5 : 5, 0, Math.PI * 2);
               ctx.fill();
-            }
+            });
+            ctx.fillStyle = '#558b2f';
+            ctx.beginPath();
+            ctx.arc(x + patches[1], mossY - 1.5 * dir, 4, 0, Math.PI * 2);
+            ctx.fill();
           }
         }
 
-        // 3. Резной бело-золотой восточный карниз Академии у прохода
-        const capY = pt.isTop ? tipY - capH : tipY;
-        ctx.fillStyle = '#f0ece1';
-        ctx.strokeStyle = '#c5a059';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(x - 6, capY, w + 12, capH, 4);
-        ctx.fill();
-        ctx.stroke();
+        // 3. Густая шапка мха, травинок и диких цветов на краю у прохода
+        const edgeY = tipY;
+        ctx.fillStyle = '#1b5e20';
+        for (let mx = x + 4; mx <= x + w - 4; mx += 11) {
+          ctx.beginPath();
+          ctx.arc(mx, edgeY - 3 * dir, 7.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#43a047';
+        for (let mx = x + 8; mx <= x + w - 8; mx += 14) {
+          ctx.beginPath();
+          ctx.arc(mx, edgeY - 2 * dir, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
 
-        // Золотой трилистник Дендро в центре карниза
-        ctx.fillStyle = '#00c853';
-        ctx.beginPath();
-        ctx.arc(cx, capY + capH / 2, 4.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#c5a059';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
+        // Торчащие травинки и лесные цветочки
+        ctx.strokeStyle = '#64dd17';
+        ctx.lineWidth = 1.8;
+        ctx.lineCap = 'round';
+        [10, 22, 36, 48].forEach((gx, idx) => {
+          const bend = (idx % 2 === 0 ? -4 : 4);
+          ctx.beginPath();
+          ctx.moveTo(x + gx, edgeY - 3 * dir);
+          ctx.quadraticCurveTo(x + gx + bend, edgeY + 5 * dir, x + gx + bend * 1.4, edgeY + 10 * dir);
+          ctx.stroke();
+        });
+
+        // Маленькие лесные цветы на мху
+        [[x + 16, edgeY - 3 * dir, '#fff59d'], [x + 42, edgeY - 2 * dir, '#f48fb1']].forEach(fl => {
+          ctx.fillStyle = fl[2];
+          ctx.beginPath(); ctx.arc(fl[0], fl[1], 2.8, 0, Math.PI * 2); ctx.fill();
+        });
+
+        ctx.restore();
 
 
             } else if (t === 'sumeru_desert') {
