@@ -1335,23 +1335,25 @@ function drawMoraCoin(x, y) {
         }
         ctx.closePath(); ctx.stroke();
 
-      } else if (t === 'snezhnaya') {
+        } else if (t === 'snezhnaya') {
         const groundEdgeY = pt.isTop ? 0 : H - 28;
         const totalH = Math.abs(tipY - groundEdgeY);
 
         ctx.save();
 
-        // 1. Обычный ровный ствол у основания (никогда не вылезает на макушку)
+        // 1. Тёмно-коричневый ствол у края земли (заходит глубоко в хвою)
         const trunkH = totalH > 45 ? 18 : 0;
         const baseTreeY = groundEdgeY - trunkH * dir;
         if (trunkH > 0) {
-          const tEnd = baseTreeY - 12 * dir;
+          const tEnd = baseTreeY - 16 * dir;
           ctx.fillStyle = '#4e342e';
           ctx.fillRect(cx - 8, Math.min(groundEdgeY, tEnd), 16, Math.abs(tEnd - groundEdgeY));
+          ctx.fillStyle = '#3e2723';
+          ctx.fillRect(cx + 1, Math.min(groundEdgeY, tEnd), 7, Math.abs(tEnd - groundEdgeY));
         }
 
-        // 2. Ярусы из 3–5 простых треугольных веток рядом
-        const treeH = Math.max(18, Math.abs(tipY - baseTreeY));
+        // 2. Единые цельные ярусы ели (без «мини-ёлочек» внутри!)
+        const treeH = Math.max(20, Math.abs(tipY - baseTreeY));
         const tiers = Math.max(3, Math.floor(treeH / 32));
         const maxHalfW = Math.min(54, 24 + treeH * 0.14);
 
@@ -1362,33 +1364,52 @@ function drawMoraCoin(x, y) {
           const yBot = tipY - treeH * pBot * dir;
           const wOut = maxHalfW * pBot;
 
-          // На верхушке 3 ветки в ярусе, ниже — по 5 веток в ряд
-          const count = i <= 2 ? 3 : 5;
-          const branchW = (wOut * 2) / (count * 0.72);
+          // Сплошной контур яруса с 3 или 5 лапами по нижнему краю
+          const lobes = i <= 2 ? 3 : 5;
+          const stepX = (wOut * 2) / lobes;
 
-          for (let b = 0; b < count; b++) {
-            const norm = (b / (count - 1)) * 2 - 1; // от -1 до +1
-            const bx = cx + norm * (wOut - branchW * 0.35);
-            const bTipY = yTop - Math.abs(norm) * 4 * dir;
-            const bBotY = yBot + (1 - Math.abs(norm)) * 3 * dir;
+          ctx.fillStyle = i % 2 === 0 ? '#1b4d3e' : '#143d30';
+          ctx.beginPath();
+          ctx.moveTo(cx, yTop);
+          ctx.lineTo(cx + wOut, yBot);
+          for (let b = 0; b < lobes; b++) {
+            const xR = cx + wOut - b * stepX;
+            const xL = xR - stepX;
+            const xM = (xR + xL) / 2;
+            const drop = (b === Math.floor(lobes / 2) ? 5 : 3) * dir;
+            ctx.lineTo(xM, yBot + drop);
+            ctx.lineTo(xL, yBot - 2 * dir);
+          }
+          ctx.closePath();
+          ctx.fill();
 
-            // Простой зелёный треугольник ветки
-            ctx.fillStyle = b % 2 === 0 ? '#1b4d3e' : '#143d30';
-            ctx.beginPath();
-            ctx.moveTo(bx, bTipY);
-            ctx.lineTo(bx + branchW * 0.5, bBotY);
-            ctx.lineTo(bx - branchW * 0.5, bBotY);
-            ctx.closePath();
-            ctx.fill();
-
-            // Белый треугольник снега на верхней части этой ветки
+          // Одна цельная снежная шапка по краю этого яруса (а не 5 отдельных треугольников!)
+          if (i === 1) {
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
-            ctx.moveTo(bx, bTipY);
-            ctx.lineTo(bx + branchW * 0.34, bTipY + (bBotY - bTipY) * 0.55);
-            ctx.lineTo(bx - branchW * 0.34, bTipY + (bBotY - bTipY) * 0.55);
+            ctx.moveTo(cx, tipY);
+            ctx.lineTo(cx + wOut * 0.85, yBot + 1 * dir);
+            ctx.lineTo(cx, yBot - 3 * dir);
+            ctx.lineTo(cx - wOut * 0.85, yBot + 1 * dir);
             ctx.closePath();
             ctx.fill();
+          } else {
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 4.2;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(cx + wOut * 0.94, yBot);
+            for (let b = 0; b < lobes; b++) {
+              const xR = cx + wOut - b * stepX;
+              const xL = xR - stepX;
+              const xM = (xR + xL) / 2;
+              const drop = (b === Math.floor(lobes / 2) ? 5 : 3) * dir;
+              ctx.lineTo(xM, yBot + drop);
+              if (b < lobes - 1) ctx.lineTo(xL, yBot - 2 * dir);
+            }
+            ctx.lineTo(cx - wOut * 0.94, yBot);
+            ctx.stroke();
           }
         }
 
@@ -1397,6 +1418,7 @@ function drawMoraCoin(x, y) {
     });
   });
 }
+
 
 
 
