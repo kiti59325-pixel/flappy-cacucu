@@ -1335,7 +1335,7 @@ function drawMoraCoin(x, y) {
         }
         ctx.closePath(); ctx.stroke();
 
-        } else if (t === 'snezhnaya') {
+      } else if (t === 'snezhnaya') {
         const branchDir = pt.isTop ? -1 : 1;
         const groundEdgeY = pt.isTop ? 0 : H - 28;
         const realH = Math.abs(tipY - groundEdgeY);
@@ -1435,6 +1435,7 @@ function drawMoraCoin(x, y) {
     });
   });
 }
+
 
 function draw() {
   const reg = REGIONS.at(regionIdx);
