@@ -963,92 +963,63 @@ function drawMoraCoin(x, y) {
         ctx.fill();
         ctx.stroke();
 
+      } else if (t === 'sumeru_forest') {
+        // Реликтовый ствол леса Сумеру со светящимися Дендро-прожилками и резными листьями папоротника
+        const tGrad = ctx.createLinearGradient(x, 0, x + w, 0);
+        tGrad.addColorStop(0, '#594033');
+        tGrad.addColorStop(0.5, '#3b281e');
+        tGrad.addColorStop(1, '#291b14');
+        ctx.fillStyle = tGrad;
+        ctx.fillRect(x + 2, pt.y, w - 4, pt.h);
 
-           } else if (t === 'sumeru_forest') {
-        // Сказочный лес Сумеру (Ванарана + узор Академии): кора с мхом, золотой Дендро-орнамент и пышная крона со спорами
-        const crownH = 26;
-        const trunkTipY = tipY - crownH * dir;
-        const trunkH = Math.max(0, pt.h - crownH);
-        const trunkY = pt.isTop ? pt.y : trunkTipY;
+        // Мягкие вертикальные тени коры без резких чёрных линий
+        ctx.fillStyle = 'rgba(24, 15, 10, 0.35)';
+        ctx.fillRect(x + 12, pt.y, 6, pt.h);
+        ctx.fillRect(x + w - 20, pt.y, 8, pt.h);
 
-        if (trunkH > 2) {
-          // 1. Тёплый объёмный ствол дерева с рельефом коры
-          const tGrad = ctx.createLinearGradient(x, 0, x + w, 0);
-          tGrad.addColorStop(0, '#6d4c41');
-          tGrad.addColorStop(0.5, '#4e342e');
-          tGrad.addColorStop(1, '#3e2723');
-          ctx.fillStyle = tGrad;
-          ctx.fillRect(x + 3, trunkY, w - 6, trunkH);
+        // Тонкие светящиеся Дендро-прожилки (вайб светящегося леса Мотийимы)
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x + 4, pt.y + 6, w - 8, Math.max(0, pt.h - 12));
+        ctx.clip();
 
-          // Рельефные линии коры
-          ctx.strokeStyle = '#2b1b17';
-          ctx.lineWidth = 1.6;
-          for (let lx = x + 12; lx < x + w - 10; lx += 11) {
-            ctx.beginPath();
-            ctx.moveTo(lx, trunkY);
-            ctx.quadraticCurveTo(lx + 3, trunkY + trunkH * 0.5, lx - 1, trunkY + trunkH);
-            ctx.stroke();
-          }
+        ctx.strokeStyle = '#76ff03';
+        ctx.shadowColor = '#64dd17';
+        ctx.shadowBlur = 6;
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
 
-          // Бархатистый изумрудный мох по бокам ствола
-          ctx.fillStyle = '#33691e';
-          for (let my = trunkY + 8; my < trunkY + trunkH - 12; my += 24) {
-            const sideX = (Math.round(my / 24) % 2 === 0) ? x + 3 : x + w - 9;
-            ctx.beginPath();
-            ctx.roundRect(sideX, my, 6, 18, 3);
-            ctx.fill();
-          }
-
-          // Резная бело-золотая Дендро-вставка Академии Сумеру (на средних и длинных стволах)
-          if (trunkH > 58) {
-            const medY = trunkY + trunkH * 0.45;
-            ctx.fillStyle = '#1b4332';
-            ctx.strokeStyle = '#d4af37';
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.roundRect(cx - 13, medY - 18, 26, 36, 10);
-            ctx.fill();
-            ctx.stroke();
-
-            // Золотой росток-листик внутри медальона
-            ctx.fillStyle = '#aeea00';
-            ctx.beginPath();
-            ctx.moveTo(cx, medY - 11);
-            ctx.quadraticCurveTo(cx + 8, medY - 2, cx, medY + 10);
-            ctx.quadraticCurveTo(cx - 8, medY - 2, cx, medY - 11);
-            ctx.fill();
-          }
-        }
-
-        // 2. Пышная многослойная крона из листьев у прохода (без дыр и торчащих палок)
-        const leafBaseY = tipY - 14 * dir;
-        const puffs = [
-          { ox: -16, oy: -4 * dir, r: 14, col: '#1b5e20' },
-          { ox: 16, oy: -4 * dir, r: 14, col: '#1b5e20' },
-          { ox: -8, oy: 2 * dir, r: 15, col: '#2e7d32' },
-          { ox: 8, oy: 2 * dir, r: 15, col: '#2e7d32' },
-          { ox: 0, oy: 5 * dir, r: 15, col: '#558b2f' }
-        ];
-        puffs.forEach(pf => {
-          ctx.fillStyle = pf.col;
-          ctx.strokeStyle = '#103814';
-          ctx.lineWidth = 1.2;
+        for (let sy = pt.y + 18; sy < pt.y + pt.h - 18; sy += 54) {
           ctx.beginPath();
-          ctx.arc(cx + pf.ox, leafBaseY + pf.oy, pf.r, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.moveTo(cx - 10, sy);
+          ctx.quadraticCurveTo(cx - 2, sy + 18, cx - 12, sy + 36);
+          ctx.moveTo(cx + 8, sy + 10);
+          ctx.quadraticCurveTo(cx + 14, sy + 26, cx + 6, sy + 42);
           ctx.stroke();
-        });
+        }
+        ctx.restore();
 
-        // Нежные цветы Ванараны и золотые споры на кроне
-        [
-          { fx: cx - 12, fy: leafBaseY + 1 * dir, col: '#f48fb1' },
-          { fx: cx + 11, fy: leafBaseY + 2 * dir, col: '#fff59d' },
-          { fx: cx, fy: leafBaseY - 3 * dir, col: '#b2ff59' }
-        ].forEach(fl => {
-          ctx.fillStyle = fl.col;
+        // Аккуратный веер из заострённых листьев папоротника у края прохода (вместо кружочков)
+        const leafBaseY = tipY - 14 * dir;
+        const fronds = [
+          { ang: -0.75, len: 24, wid: 6, col: '#1b5e20' },
+          { ang: 0.75, len: 24, wid: 6, col: '#1b5e20' },
+          { ang: -0.38, len: 26, wid: 6.5, col: '#2e7d32' },
+          { ang: 0.38, len: 26, wid: 6.5, col: '#2e7d32' },
+          { ang: 0, len: 25, wid: 7, col: '#43a047' }
+        ];
+
+        fronds.forEach(fr => {
+          ctx.save();
+          ctx.translate(cx, leafBaseY);
+          ctx.rotate(fr.ang * dir);
+          ctx.fillStyle = fr.col;
           ctx.beginPath();
-          ctx.arc(fl.fx, fl.fy, 3.2, 0, Math.PI * 2);
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(-fr.wid, fr.len * 0.5 * dir, 0, fr.len * dir);
+          ctx.quadraticCurveTo(fr.wid, fr.len * 0.5 * dir, 0, 0);
           ctx.fill();
+          ctx.restore();
         });
 
             } else if (t === 'sumeru_desert') {
