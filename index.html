@@ -1352,7 +1352,7 @@ function drawMoraCoin(x, y) {
           ctx.fillRect(cx + 1, Math.min(groundEdgeY, tEnd), 7, Math.abs(tEnd - groundEdgeY));
         }
 
-        // 2. Ярусы из 3 пухлых еловых лап по твоему наброску (с правильным направлением вверх/вниз)
+        // 2. Ярусы из 3 пухлых еловых лап с толстым слоем снега
         const treeH = Math.max(20, Math.abs(tipY - baseTreeY));
         const tiers = Math.max(3, Math.floor(treeH / 30));
         const maxHalfW = Math.min(54, 22 + treeH * 0.14);
@@ -1362,10 +1362,10 @@ function drawMoraCoin(x, y) {
           const pBot = i / tiers;
           const yTop = tipY - treeH * pTop * dir;
           const yBot = tipY - treeH * pBot * dir;
-          const drop = yBot - yTop; // уже имеет правильный знак (- для нижней ели, + для верхней)
+          const drop = yBot - yTop;
           const spread = 12 + pBot * (maxHalfW - 12);
 
-          // Функция одной пухлой лапы + снежная шапка по её верхней дуге
+          // Функция одной пухлой лапы + толстая залитая шапка снега на ней
           const drawPlumpLobe = (xEnd, wCurve, col) => {
             ctx.fillStyle = col;
             ctx.strokeStyle = '#0d261f';
@@ -1378,14 +1378,14 @@ function drawMoraCoin(x, y) {
             ctx.fill();
             ctx.stroke();
 
-            // Белый снег на верхней дуге лапы (со стороны прохода)
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 3.2;
-            ctx.lineCap = 'round';
+            // Толстый пушистый сугроб, накрывающий почти всю лапу
+            ctx.fillStyle = '#ffffff';
             ctx.beginPath();
-            ctx.moveTo(cx + xEnd * 0.14, yTop + 1.5 * dir);
-            ctx.quadraticCurveTo(cx + xEnd * 0.65 - wCurve * 0.5, yTop + drop * 0.4 + 1.5 * dir, cx + xEnd * 0.92, yBot + 0.5 * dir);
-            ctx.stroke();
+            ctx.moveTo(cx, yTop + 1 * dir);
+            ctx.quadraticCurveTo(cx + xEnd * 0.72 - wCurve, yTop + drop * 0.42 + 1 * dir, cx + xEnd * 0.96, yBot - 0.5 * dir);
+            ctx.quadraticCurveTo(cx + xEnd * 0.55, yTop + drop * 0.65, cx, yTop + drop * 0.55);
+            ctx.closePath();
+            ctx.fill();
           };
 
           // Левая и правая лапы яруса
@@ -1406,12 +1406,13 @@ function drawMoraCoin(x, y) {
           ctx.fill();
           ctx.stroke();
 
-          // Снежная шапочка на центральной лапе
+          // Огромная снежная шапка на центральной лапе
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
           ctx.moveTo(cx, yTop + 1 * dir);
-          ctx.quadraticCurveTo(cx - midW * 0.65, yTop + drop * 0.45, cx, yTop + drop * 0.68);
-          ctx.quadraticCurveTo(cx + midW * 0.65, yTop + drop * 0.45, cx, yTop + 1 * dir);
+          ctx.quadraticCurveTo(cx - midW * 1.0, yTop + drop * 0.5, cx - midW * 0.4, yBot + 1 * dir);
+          ctx.quadraticCurveTo(cx, yBot - 3 * dir, cx + midW * 0.4, yBot + 1 * dir);
+          ctx.quadraticCurveTo(cx + midW * 1.0, yTop + drop * 0.5, cx, yTop + 1 * dir);
           ctx.closePath();
           ctx.fill();
         }
