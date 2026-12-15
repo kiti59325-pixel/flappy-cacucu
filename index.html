@@ -1336,46 +1336,53 @@ function drawMoraCoin(x, y) {
         ctx.closePath(); ctx.stroke();
 
       } else if (t === 'snezhnaya') {
-        // Аккуратные заснеженные ели с естественным шагом ярусов и объёмными шапками снега
+        // Пушистая заснеженная ель с раскидистыми зубчатыми лапами (без обрезки по бокам)
         ctx.save();
-        ctx.beginPath();
-        ctx.rect(x - 24, pt.y, w + 48, pt.h);
-        ctx.clip();
 
-        // 1. Тёмный ствол в глубине
-        ctx.fillStyle = '#2d1e18';
-        ctx.fillRect(cx - 5, pt.y, 10, pt.h);
+        // 1. Тёмно-коричневый ствол с корой
+        ctx.fillStyle = '#3e2723';
+        ctx.fillRect(cx - 7, pt.y, 14, pt.h);
 
-        // 2. Рисуем ярусы от острой верхушки (tipY) вглубь столба с фиксированным красивым шагом
-        const stepH = 26;
-        const maxTiers = Math.ceil(pt.h / stepH) + 1;
+        // 2. Ярусы раскидистых еловых лап (рисуем от основания к макушке, чтобы верхние перекрывали нижние)
+        const stepH = 30;
+        const tiers = Math.max(2, Math.ceil(pt.h / stepH));
 
-        for (let i = maxTiers - 1; i >= 0; i--) {
-          // Координата острия текущего яруса (i = 0 — самая макушка у прохода)
-          const tTipY = tipY - (i * stepH * 0.78) * dir;
-          const tBaseY = tTipY - stepH * dir;
-          
-          // Плавное расширение кроны, но не шире разумного предела
-          const halfW = Math.min(w * 0.68, 14 + i * 4.5);
+        for (let i = tiers - 1; i >= 0; i--) {
+          const tTipY = tipY - (i * stepH * 0.85) * dir;
+          const tBaseY = tTipY - (stepH * 1.15) * dir;
+          // Плавное расширение от острой макушки к широким нижним лапам
+          const spread = Math.min(48, 16 + i * 5.5);
 
-          // Тёмно-хвойный ярус веток
-          ctx.fillStyle = i % 2 === 0 ? '#1b4332' : '#245540';
-          ctx.beginPath();
-          ctx.moveTo(cx, tTipY);
-          ctx.lineTo(cx - halfW, tBaseY);
-          ctx.quadraticCurveTo(cx, tBaseY + 4 * dir, cx + halfW, tBaseY);
-          ctx.closePath();
-          ctx.fill();
+          // Зубчатый контур елового яруса (центральная лапа + две боковые)
+          const drawBranch = (offsetY, scaleW, fillCol) => {
+            const wMax = spread * scaleW;
+            const wMid = wMax * 0.58;
+            const yMid = tTipY - (stepH * 0.55) * dir + offsetY;
+            const yBot = tBaseY + offsetY;
 
-          // Объёмная снежная шапка, лежащая на краях еловой лапы
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.moveTo(cx, tTipY);
-          ctx.lineTo(cx - halfW * 0.85, tBaseY + 3 * dir);
-          ctx.quadraticCurveTo(cx - halfW * 0.4, tBaseY + 7 * dir, cx, tBaseY + 2 * dir);
-          ctx.quadraticCurveTo(cx + halfW * 0.4, tBaseY + 7 * dir, cx + halfW * 0.85, tBaseY + 3 * dir);
-          ctx.closePath();
-          ctx.fill();
+            ctx.fillStyle = fillCol;
+            ctx.beginPath();
+            ctx.moveTo(cx, tTipY + offsetY);
+            // Правая сторона с двумя выступающими лапами
+            ctx.lineTo(cx + wMid, yMid);
+            ctx.lineTo(cx + wMid * 0.65, yMid - 4 * dir);
+            ctx.lineTo(cx + wMax, yBot);
+            ctx.quadraticCurveTo(cx, yBot + 5 * dir, cx - wMax, yBot);
+            // Левая сторона симметрично
+            ctx.lineTo(cx - wMid * 0.65, yMid - 4 * dir);
+            ctx.lineTo(cx - wMid, yMid);
+            ctx.closePath();
+            ctx.fill();
+          };
+
+          // Тёмная хвойная основа яруса
+          drawBranch(0, 1.0, i % 2 === 0 ? '#14362d' : '#1b473b');
+
+          // Мягкая голубоватая тень снега
+          drawBranch(1.5 * dir, 0.92, '#cfd8dc');
+
+          // Пушистый белый снег поверх еловых лап
+          drawBranch(3 * dir, 0.88, '#ffffff');
         }
 
         ctx.restore();
