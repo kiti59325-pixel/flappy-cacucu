@@ -963,8 +963,8 @@ function drawMoraCoin(x, y) {
         ctx.fill();
         ctx.stroke();
 
-      } else if (t === 'sumeru_forest') {
-        // Настоящий стальной Страж руин: серое железо с бликом, фасками, рыжей ржавчиной, мхом и травой
+        } else if (t === 'sumeru_forest') {
+        // Старый, окисленный и потрёпанный временем металл заброшенного Стража руин
         const plateH = 54;
         const plates = Math.max(1, Math.round(pt.h / plateH));
         const pH = pt.h / plates;
@@ -972,39 +972,44 @@ function drawMoraCoin(x, y) {
         ctx.save();
         for (let i = 0; i < plates; i++) {
           const py = pt.y + i * pH;
-          const isEdge = (pt.isTop && i === plates - 1) || (!pt.isTop && i === 0);
 
-          // 1. Холодный стальной корпус с металлическим переливом (не коричневая земля!)
+          // 1. Потемневший старый металл с бронзово-серой патиной (без нового блеска)
           const g = ctx.createLinearGradient(x, 0, x + w, 0);
-          g.addColorStop(0, '#78848c');
-          g.addColorStop(0.25, '#9aa5ad');
-          g.addColorStop(0.65, '#59636b');
-          g.addColorStop(1, '#373e45');
+          g.addColorStop(0, '#5a564e');
+          g.addColorStop(0.5, '#46433c');
+          g.addColorStop(1, '#2f2d28');
           ctx.fillStyle = g;
           ctx.fillRect(x, py, w, pH);
 
-          // Внутренняя металлическая фаска (объёмная бронеплита)
-          if (pH > 18) {
-            ctx.strokeStyle = 'rgba(207, 216, 220, 0.35)';
-            ctx.lineWidth = 1.5;
-            ctx.strokeRect(x + 4, py + 4, w - 8, pH - 8);
-          }
+          // Тёмные пятна окисления и потёртости
+          ctx.fillStyle = 'rgba(30, 28, 24, 0.38)';
+          ctx.fillRect(x + (i % 2 === 0 ? 4 : 26), py + 6, 28, Math.max(6, pH - 14));
 
-          // Контрастная рыжая ржавчина на серой стали
-          ctx.fillStyle = 'rgba(183, 78, 34, 0.55)';
+          // Глубокая ржавчина и рыжие коррозийные потёки
+          ctx.fillStyle = 'rgba(156, 66, 28, 0.62)';
           ctx.beginPath();
-          ctx.ellipse(x + (i % 2 === 0 ? 15 : 44), py + pH * 0.35, 10, 6, 0.25, 0, Math.PI * 2);
+          ctx.ellipse(x + (i % 2 === 0 ? 16 : 42), py + pH * 0.34, 13, 7, 0.2, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = 'rgba(141, 52, 20, 0.45)';
-          ctx.fillRect(x + (i % 2 === 0 ? 12 : 41), py + pH * 0.35, 5, Math.min(18, pH * 0.4));
+          ctx.fillStyle = 'rgba(122, 48, 18, 0.55)';
+          ctx.fillRect(x + (i % 2 === 0 ? 11 : 38), py + pH * 0.34, 6, Math.min(24, pH * 0.5));
+          ctx.fillRect(x + (i % 2 === 0 ? 21 : 46), py + pH * 0.4, 3, Math.min(18, pH * 0.4));
 
-          // Тёмный стык между стальными плитами
-          ctx.strokeStyle = '#1e2429';
-          ctx.lineWidth = 2.2;
+          // Царапины и сколы на старой броне
+          ctx.strokeStyle = 'rgba(24, 22, 19, 0.65)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(x + 12, py + pH * 0.65);
+          ctx.lineTo(x + 28, py + pH * 0.58);
+          ctx.moveTo(x + 34, py + pH * 0.22);
+          ctx.lineTo(x + 48, py + pH * 0.28);
+          ctx.stroke();
+
+          // Грубый тёмный стык между плитами
+          ctx.strokeStyle = '#181613';
+          ctx.lineWidth = 2.4;
           ctx.strokeRect(x + 0.5, py + 0.5, w - 1, pH - 1);
 
-          // Светлые стальные заклёпки
-          ctx.fillStyle = '#cfd8dc';
+          // Потемневшие ржавые заклёпки с потёками вниз
           const rivets = new Array(
             new Array(x + 7, py + 7),
             new Array(x + w - 7, py + 7),
@@ -1012,29 +1017,32 @@ function drawMoraCoin(x, y) {
             new Array(x + w - 7, py + pH - 7)
           );
           rivets.forEach(rv => {
+            ctx.fillStyle = 'rgba(130, 52, 20, 0.5)';
+            ctx.fillRect(rv[0] - 1.5, rv[1], 3, 7);
+            ctx.fillStyle = '#756b5e';
             ctx.beginPath();
             ctx.arc(rv[0], rv[1], 2.2, 0, Math.PI * 2);
             ctx.fill();
           });
 
-          // 2. Подушки зелёного мха на стыках стальных плит
-          if (pH > 22) {
+          // 2. Густой мох, вросший в стыки старых плит
+          if (pH > 20) {
             const mossY = pt.isTop ? py + pH : py;
-            ctx.fillStyle = '#2e7d32';
-            const patches = i % 2 === 0 ? new Array(10, 24, 38) : new Array(22, 36, 50);
+            ctx.fillStyle = '#255c28';
+            const patches = i % 2 === 0 ? new Array(8, 20, 34, 46) : new Array(14, 28, 42, 52);
             patches.forEach((mx, idx) => {
               ctx.beginPath();
-              ctx.arc(x + mx, mossY, idx === 1 ? 6 : 4.5, 0, Math.PI * 2);
+              ctx.arc(x + mx, mossY, idx % 2 === 0 ? 6 : 4.5, 0, Math.PI * 2);
               ctx.fill();
             });
-            ctx.fillStyle = '#66bb6a';
+            ctx.fillStyle = '#4c8c38';
             ctx.beginPath();
-            ctx.arc(x + patches[1], mossY - 1.5 * dir, 3.8, 0, Math.PI * 2);
+            ctx.arc(x + patches[1], mossY - 1.5 * dir, 4, 0, Math.PI * 2);
             ctx.fill();
           }
         }
 
-        // 3. Густой мох, травинки и дикие цветы на краю у прохода
+        // 3. Густой мох, травинки и лесные цветы на краю у прохода
         const edgeY = tipY;
         ctx.fillStyle = '#1b5e20';
         for (let mx = x + 4; mx <= x + w - 4; mx += 11) {
@@ -1042,14 +1050,14 @@ function drawMoraCoin(x, y) {
           ctx.arc(mx, edgeY - 3 * dir, 7.5, 0, Math.PI * 2);
           ctx.fill();
         }
-        ctx.fillStyle = '#43a047';
+        ctx.fillStyle = '#388e3c';
         for (let mx = x + 8; mx <= x + w - 8; mx += 14) {
           ctx.beginPath();
           ctx.arc(mx, edgeY - 2 * dir, 5.5, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        ctx.strokeStyle = '#76ff03';
+        ctx.strokeStyle = '#64dd17';
         ctx.lineWidth = 1.8;
         ctx.lineCap = 'round';
         new Array(10, 22, 36, 48).forEach((gx, idx) => {
@@ -1072,6 +1080,7 @@ function drawMoraCoin(x, y) {
         });
 
         ctx.restore();
+
 
             } else if (t === 'sumeru_desert') {
         const rows = Math.max(1, Math.round(pt.h / 36));
