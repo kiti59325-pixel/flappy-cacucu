@@ -1335,37 +1335,37 @@ function drawMoraCoin(x, y) {
         }
         ctx.closePath(); ctx.stroke();
 
-      } else if (t === 'snezhnaya') {
+         } else if (t === 'snezhnaya') {
         const branchDir = pt.isTop ? -1 : 1;
         const groundEdgeY = pt.isTop ? 0 : H - 28;
         const totalH = Math.abs(tipY - groundEdgeY);
 
         ctx.save();
 
-        // 1. Ствол всегда занимает нижние 12% высоты и уходит глубоко внутрь нижних веток (никогда не летает!)
+        // 1. Ствол тянется на ВСЮ высоту от земли до макушки — никаких дыр в небе!
         const hasTrunk = totalH > 50;
-        const trunkVisibleH = hasTrunk ? Math.min(20, totalH * 0.12) : 0;
-        if (hasTrunk) {
-          const trunkInsideY = groundEdgeY - (trunkVisibleH + 16) * dir;
-          const tTop = Math.min(groundEdgeY, trunkInsideY);
-          const tBot = Math.max(groundEdgeY, trunkInsideY);
+        const trunkVisibleH = hasTrunk ? Math.min(20, totalH * 0.14) : 0;
+        if (totalH > 10) {
+          const trunkTopY = tipY - 12 * dir;
+          const tTop = Math.min(groundEdgeY, trunkTopY);
+          const tBot = Math.max(groundEdgeY, trunkTopY);
           ctx.fillStyle = '#3e2723';
           ctx.fillRect(cx - 8, tTop, 16, tBot - tTop);
           ctx.fillStyle = '#261612';
           ctx.fillRect(cx + 1, tTop, 7, tBot - tTop);
         }
 
-        // 2. Фиксированные 7 ярусов с идеальным шагом от макушки до самого пенька
-        const tiers = 7;
+        // 2. Умный шаг ярусов (~34px) — ветки всегда плотно перекрывают друг друга без щелей и без каши
         const crownStartY = tipY + 6 * dir;
         const crownEndY = groundEdgeY - trunkVisibleH * dir;
         const crownSpan = Math.max(18, Math.abs(crownEndY - crownStartY));
+        const tiers = Math.max(3, Math.round(crownSpan / 34) + 1);
 
         for (let i = tiers - 1; i >= 0; i--) {
-          const p = i / (tiers - 1); // 0 = макушка, 1 = нижний ярус
-          const drop = Math.min(28, (crownSpan / tiers) * 1.45) * branchDir;
+          const p = i / (tiers - 1);
+          const drop = Math.min(34, (crownSpan / (tiers - 1)) * 1.48) * branchDir;
           const yTop = crownStartY + (crownEndY - drop - crownStartY) * p;
-          const spread = 12 + p * 46;
+          const spread = 13 + p * 46;
 
           const drawSnowyLobe = (xEnd, yEnd, wCurve) => {
             ctx.fillStyle = '#143d30';
@@ -1416,7 +1416,7 @@ function drawMoraCoin(x, y) {
           ctx.fill();
         }
 
-        // 3. Цельная заснеженная макушка на самом острие
+        // 3. Заснеженная макушка
         ctx.fillStyle = '#ffffff';
         ctx.strokeStyle = '#cfd8dc';
         ctx.lineWidth = 1.2;
@@ -1433,6 +1433,7 @@ function drawMoraCoin(x, y) {
     });
   });
 }
+
 
 
 function draw() {
