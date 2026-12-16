@@ -1546,18 +1546,27 @@ function drawMoraCoin(x, y) {
 
         ctx.save();
 
-        // 1. Ровный тёмно-коричневый ствол у края экрана
+        // 1. Ствол у края экрана с фактурой коры
         const trunkH = totalH > 45 ? 18 : 0;
         const baseTreeY = groundEdgeY - trunkH * dir;
         if (trunkH > 0) {
           const tEnd = baseTreeY - 22 * dir;
+          const tTop = Math.min(groundEdgeY, tEnd);
+          const tLen = Math.abs(tEnd - groundEdgeY);
           ctx.fillStyle = '#4e342e';
-          ctx.fillRect(cx - 8, Math.min(groundEdgeY, tEnd), 16, Math.abs(tEnd - groundEdgeY));
+          ctx.fillRect(cx - 8, tTop, 16, tLen);
           ctx.fillStyle = '#3e2723';
-          ctx.fillRect(cx + 1, Math.min(groundEdgeY, tEnd), 7, Math.abs(tEnd - groundEdgeY));
+          ctx.fillRect(cx + 1, tTop, 7, tLen);
+          // Прожилки коры на стволе
+          ctx.strokeStyle = '#261612';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(cx - 3, tTop); ctx.lineTo(cx - 3, tTop + tLen);
+          ctx.moveTo(cx + 3, tTop); ctx.lineTo(cx + 3, tTop + tLen);
+          ctx.stroke();
         }
 
-        // 2. Спокойные, цельные ярусы ели без пёстрых чёрных обводок
+        // 2. Объёмные ярусы ели с текстурой хвои и ледяными тенями на снегу
         const treeH = Math.max(20, Math.abs(tipY - baseTreeY));
         const tiers = Math.max(3, Math.floor(treeH / 34));
         const maxHalfW = Math.min(48, 20 + treeH * 0.12);
@@ -1572,8 +1581,8 @@ function drawMoraCoin(x, y) {
           const yTop = tipY - Math.max(0, treeH * pTop - overlap) * dir;
           const drop = yBot - yTop;
 
-          // Единый мягкий силуэт хвои яруса (без резких контуров внутри)
-          ctx.fillStyle = i % 2 === 0 ? '#1b4d3e' : '#164033';
+          // Зелёная хвоя яруса
+          ctx.fillStyle = i % 2 === 0 ? '#1b4d3e' : '#153e32';
           ctx.beginPath();
           ctx.moveTo(cx, yTop);
           ctx.quadraticCurveTo(cx + spread * 0.65, yTop + drop * 0.55, cx + spread, yBot);
@@ -1584,8 +1593,8 @@ function drawMoraCoin(x, y) {
           ctx.closePath();
           ctx.fill();
 
-          // Мягкая тень на правой половине яруса для объёма
-          ctx.fillStyle = 'rgba(10, 28, 22, 0.25)';
+          // Правая тень для объёма кроны
+          ctx.fillStyle = 'rgba(10, 28, 22, 0.28)';
           ctx.beginPath();
           ctx.moveTo(cx, yTop);
           ctx.quadraticCurveTo(cx + spread * 0.65, yTop + drop * 0.55, cx + spread, yBot);
@@ -1593,13 +1602,29 @@ function drawMoraCoin(x, y) {
           ctx.closePath();
           ctx.fill();
 
-          // Спокойная снежная шапка на верхней части яруса (без лишних обводок)
-          ctx.fillStyle = '#f4f8fb';
+          // Лёгкие штрихи хвои по нижнему краю веток (без чёрной обводки!)
+          ctx.strokeStyle = 'rgba(129, 199, 132, 0.25)';
+          ctx.lineWidth = 1.2;
+          ctx.lineCap = 'round';
+          new Array(-0.65, -0.35, 0, 0.35, 0.65).forEach(nx => {
+            ctx.beginPath();
+            ctx.moveTo(cx + spread * nx * 0.6, yTop + drop * 0.68);
+            ctx.lineTo(cx + spread * nx * 0.85, yBot - 1.5 * dir);
+            ctx.stroke();
+          });
+
+          // Объёмная снежная шапка с мягким ледяным голубым градиентом
+          const snowGrad = ctx.createLinearGradient(cx, yTop, cx, yTop + drop * 0.8);
+          snowGrad.addColorStop(0, '#ffffff');
+          snowGrad.addColorStop(0.75, '#f0f7fc');
+          snowGrad.addColorStop(1, '#c8e1f5');
+          ctx.fillStyle = snowGrad;
+
           ctx.beginPath();
           ctx.moveTo(cx, yTop);
-          ctx.quadraticCurveTo(cx + spread * 0.55, yTop + drop * 0.42, cx + spread * 0.78, yTop + drop * 0.76);
-          ctx.quadraticCurveTo(cx + spread * 0.32, yTop + drop * 0.55, cx, yTop + drop * 0.72);
-          ctx.quadraticCurveTo(cx - spread * 0.32, yTop + drop * 0.55, cx - spread * 0.78, yTop + drop * 0.76);
+          ctx.quadraticCurveTo(cx + spread * 0.55, yTop + drop * 0.42, cx + spread * 0.8, yTop + drop * 0.78);
+          ctx.quadraticCurveTo(cx + spread * 0.32, yTop + drop * 0.56, cx, yTop + drop * 0.74);
+          ctx.quadraticCurveTo(cx - spread * 0.32, yTop + drop * 0.56, cx - spread * 0.8, yTop + drop * 0.78);
           ctx.quadraticCurveTo(cx - spread * 0.55, yTop + drop * 0.42, cx, yTop);
           ctx.closePath();
           ctx.fill();
