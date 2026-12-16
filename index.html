@@ -710,10 +710,10 @@ function drawMoraCoin(x, y) {
       const baseY = pt.isTop ? pt.y : pt.y + pt.h;
       const dir = pt.isTop ? 1 : -1;
 
-        if (t === 'natlan') {
+            if (t === 'natlan') {
         ctx.save();
 
-        // 1. Дикая рыже-красная скала каньонов Натлана (без лишних наростов на концах)
+        // 1. Дикая рыже-красная скала каньонов Натлана
         const traceCanyonRock = () => {
           ctx.beginPath();
           ctx.moveTo(x - 2, baseY);
@@ -722,7 +722,6 @@ function drawMoraCoin(x, y) {
             const yy = baseY + (tipY - baseY) * (i / segs);
             ctx.lineTo(x + (i % 2 === 0 ? -4 : 3.5), yy);
           }
-          // Ломаный скошенный край скалы у прохода
           ctx.lineTo(x + 8, tipY - 4 * dir);
           ctx.lineTo(cx, tipY + 2 * dir);
           ctx.lineTo(x + w - 8, tipY - 5 * dir);
@@ -757,7 +756,27 @@ function drawMoraCoin(x, y) {
           ctx.fill();
         }
 
-        // 2. Светящаяся трещина лавы / флогистона внутри рыжей скалы
+        // Тёмные базальтовые обломки и сколы породы для насыщенного рельефа
+        for (let ry = pt.y + 14; ry < pt.y + pt.h; ry += 58) {
+          ctx.fillStyle = 'rgba(42, 10, 3, 0.42)';
+          ctx.beginPath();
+          ctx.moveTo(x + 6, ry);
+          ctx.lineTo(x + 24, ry + 7);
+          ctx.lineTo(x + 16, ry + 24);
+          ctx.lineTo(x + 4, ry + 18);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(x + w - 6, ry + 26);
+          ctx.lineTo(x + w - 25, ry + 34);
+          ctx.lineTo(x + w - 15, ry + 50);
+          ctx.lineTo(x + w - 4, ry + 42);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // 2. Разветвлённая сеть трещин магмы с острыми боковыми прожилками
         const offsets = new Array(16, 42, 18, 44, 15, 38);
         const drawMagmaCracks = () => {
           ctx.beginPath();
@@ -766,8 +785,16 @@ function drawMoraCoin(x, y) {
           ctx.moveTo(x + offsets[0], cy);
           while (cy < pt.y + pt.h + 25) {
             const nx = x + offsets[(step + 1) % offsets.length];
-            const ny = cy + 36;
+            const ny = cy + 34;
             ctx.lineTo(nx, ny);
+
+            // Острые боковые ответвления лавы к краям скалы
+            const sideX = nx > cx ? x + w - 4 : x + 4;
+            ctx.moveTo(nx, ny);
+            ctx.lineTo((nx + sideX) / 2, ny + 5);
+            ctx.lineTo(sideX, ny + 14);
+            ctx.moveTo(nx, ny);
+
             step++;
             cy = ny;
           }
@@ -776,16 +803,16 @@ function drawMoraCoin(x, y) {
 
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        ctx.strokeStyle = 'rgba(255, 61, 0, 0.5)';
-        ctx.lineWidth = 5;
+        ctx.strokeStyle = 'rgba(255, 61, 0, 0.55)';
+        ctx.lineWidth = 5.2;
         drawMagmaCracks();
 
         ctx.strokeStyle = '#ff9100';
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 2.3;
         drawMagmaCracks();
 
         ctx.strokeStyle = '#fff59d';
-        ctx.lineWidth = 0.9;
+        ctx.lineWidth = 0.95;
         drawMagmaCracks();
 
         ctx.restore();
