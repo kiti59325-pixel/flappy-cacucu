@@ -1751,97 +1751,137 @@ function drawRegionBackdrop(reg) {
   const now = Date.now();
   ctx.save();
 
-  if (t === 'mond') {
-    // 1. Дальние плавные изумрудные холмы
-    ctx.fillStyle = reg.farHill;
+   if (t === 'mond') {
+    // 1. Дальний силуэт скал и Древа Веннессы в Долине Ветров (как на 1-м скрине)
+    ctx.fillStyle = '#81c784';
     ctx.globalAlpha = 0.45;
     ctx.beginPath();
     ctx.moveTo(0, H);
-    ctx.lineTo(0, H - 205);
-    ctx.quadraticCurveTo(W * 0.28, H - 285, W * 0.58, H - 195);
-    ctx.quadraticCurveTo(W * 0.84, H - 255, W, H - 195);
+    ctx.lineTo(0, H - 195);
+    ctx.lineTo(W * 0.25, H - 235);
+    ctx.quadraticCurveTo(W * 0.55, H - 210, W * 0.85, H - 255);
+    ctx.lineTo(W, H - 220);
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
 
-    // 2. Далёкий силуэт Собора Барбатоса и городских шпилей на холме справа
-    const cxChurch = W * 0.76;
-    const cyChurch = H - 218;
-    ctx.fillStyle = '#558b2f';
+    // Огромный раскидистый дуб Веннессы на дальнем холме справа
+    const tx = W * 0.75;
+    const ty = H - 238;
+    ctx.fillStyle = '#4e6e4d';
     ctx.globalAlpha = 0.42;
-    ctx.fillRect(cxChurch - 22, cyChurch - 22, 44, 34);
-    ctx.fillRect(cxChurch - 11, cyChurch - 48, 22, 28);
     ctx.beginPath();
-    ctx.moveTo(cxChurch - 14, cyChurch - 48);
-    ctx.lineTo(cxChurch, cyChurch - 84);
-    ctx.lineTo(cxChurch + 14, cyChurch - 48);
+    ctx.moveTo(tx - 10, ty + 6);
+    ctx.quadraticCurveTo(tx - 4, ty - 22, tx - 7, ty - 34);
+    ctx.lineTo(tx + 7, ty - 34);
+    ctx.quadraticCurveTo(tx + 4, ty - 22, tx + 10, ty + 6);
     ctx.closePath();
     ctx.fill();
-    new Array(-20, 20).forEach(bx => {
-      ctx.beginPath();
-      ctx.moveTo(cxChurch + bx - 6, cyChurch - 22);
-      ctx.lineTo(cxChurch + bx, cyChurch - 44);
-      ctx.lineTo(cxChurch + bx + 6, cyChurch - 22);
-      ctx.closePath();
-      ctx.fill();
-    });
 
-    // 3. Ближние зелёные холмы Мондштадта
-    ctx.fillStyle = reg.nearHill;
-    ctx.globalAlpha = 0.58;
+    // Широкая зонтичная крона Древа Веннессы
+    ctx.fillStyle = '#66bb6a';
+    ctx.globalAlpha = 0.48;
+    ctx.beginPath();
+    ctx.ellipse(tx, ty - 42, 54, 18, 0, Math.PI, Math.PI * 2);
+    ctx.ellipse(tx - 24, ty - 38, 34, 13, 0, Math.PI, Math.PI * 2);
+    ctx.ellipse(tx + 24, ty - 38, 34, 13, 0, Math.PI, Math.PI * 2);
+    ctx.fill();
+
+    // Мягкое голубое свечение Статуи Архонта под кроной дерева
+    ctx.fillStyle = '#4fc3f7';
+    ctx.globalAlpha = 0.45;
+    ctx.fillRect(tx - 2, ty - 28, 4, 26);
+
+    // 2. Высокий зелёный утёс слева с крупной ветряной мельницей (как на 3-м скрине)
+    ctx.fillStyle = '#4caf50';
+    ctx.globalAlpha = 0.52;
     ctx.beginPath();
     ctx.moveTo(0, H);
-    ctx.lineTo(0, H - 135);
-    ctx.quadraticCurveTo(W * 0.36, H - 215, W * 0.72, H - 125);
-    ctx.quadraticCurveTo(W * 0.88, H - 165, W, H - 145);
+    ctx.lineTo(0, H - 175);
+    ctx.quadraticCurveTo(W * 0.28, H - 185, W * 0.48, H - 155);
+    ctx.lineTo(W * 0.56, H - 105);
+    ctx.lineTo(W, H - 125);
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
 
-    // 4. Ветряная мельница Мондштадта на холме с вращающимися лопастями
-    const mx = W * 0.30;
-    const my = H - 175;
-    ctx.globalAlpha = 0.78;
+    // Крупная ветряная мельница на утёсе (в мягкой дымке, чтобы не отвлекала от полёта)
+    const mx = W * 0.27;
+    const my = H - 178;
+    ctx.globalAlpha = 0.68;
 
-    ctx.fillStyle = '#eceff1';
+    // Широкая башня мельницы
+    ctx.fillStyle = '#cfd8dc';
     ctx.beginPath();
-    ctx.moveTo(mx - 14, my + 18);
-    ctx.lineTo(mx - 9, my - 46);
-    ctx.lineTo(mx + 9, my - 46);
-    ctx.lineTo(mx + 14, my + 18);
+    ctx.moveTo(mx - 22, my + 24);
+    ctx.lineTo(mx - 14, my - 68);
+    ctx.lineTo(mx + 14, my - 68);
+    ctx.lineTo(mx + 22, my + 24);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = '#c62828';
+    // Деревянный обод и тёмно-красная крыша
+    ctx.fillStyle = '#5d4037';
+    ctx.fillRect(mx - 16, my - 70, 32, 4);
+
+    ctx.fillStyle = '#a13d3d';
     ctx.beginPath();
-    ctx.moveTo(mx - 12, my - 46);
-    ctx.lineTo(mx, my - 65);
-    ctx.lineTo(mx + 12, my - 46);
+    ctx.moveTo(mx - 18, my - 70);
+    ctx.lineTo(mx, my - 96);
+    ctx.lineTo(mx + 18, my - 70);
     ctx.closePath();
     ctx.fill();
 
+    // Большие плавно крутящиеся лопасти мельницы
     ctx.save();
-    ctx.translate(mx, my - 44);
-    ctx.rotate(now * 0.0012);
+    ctx.translate(mx, my - 65);
+    ctx.rotate(now * 0.0009);
     for (let b = 0; b < 4; b++) {
       ctx.rotate(Math.PI / 2);
       ctx.strokeStyle = '#4e342e';
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 3.2;
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.lineTo(0, -36);
+      ctx.lineTo(0, -56);
       ctx.stroke();
 
-      ctx.fillStyle = 'rgba(255, 248, 225, 0.85)';
-      ctx.fillRect(1.5, -34, 8, 23);
+      // Широкий парус лопасти
+      ctx.fillStyle = 'rgba(255, 253, 231, 0.78)';
+      ctx.fillRect(2, -53, 12, 36);
     }
     ctx.fillStyle = '#3e2723';
     ctx.beginPath();
-    ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+    ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
-    // 5. Летящие по ветру пушинки одуванчиков
+    // 3. Ближний цветущий луг в самом низу экрана с розовыми ветряными астрами (как на 3-м скрине)
+    ctx.fillStyle = '#388e3c';
+    ctx.globalAlpha = 0.65;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, H - 55);
+    ctx.quadraticCurveTo(W * 0.45, H - 80, W, H - 48);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Мягкие розовые цветы ветряных астр в траве внизу
+    ctx.globalAlpha = 0.72;
+    for (let fx = 14; fx < W; fx += 26) {
+      const fy = H - 35 - Math.sin(fx * 0.04) * 14;
+      ctx.fillStyle = '#f8bbd0';
+      ctx.beginPath();
+      ctx.arc(fx, fy, 4.5, 0, Math.PI * 2);
+      ctx.arc(fx + 5, fy + 2, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff59d';
+      ctx.beginPath();
+      ctx.arc(fx + 1, fy, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 4. Летящие по ветру пушинки одуванчиков
     ctx.globalAlpha = 0.65;
     ctx.fillStyle = '#ffffff';
     bgSeeds.forEach(s => {
@@ -1853,6 +1893,7 @@ function drawRegionBackdrop(reg) {
     });
 
   } else {
+
     // Стандартные холмы для остальных регионов (будем заменять по очереди)
     ctx.fillStyle = reg.farHill; ctx.globalAlpha = 0.4;
     ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, H - 210); ctx.lineTo(W * 0.28, H - 310);
