@@ -481,16 +481,18 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
 
         c.restore();
 
-  } else if (id === 'dottoresh') {
+   } else if (id === 'dottoresh') {
     c.save();
     const legSwing = Math.sin(wingAngle * 1.15);
+    // Физика потока воздуха от вертикальной скорости (взлёт -> прижимает вниз, падение -> задирает вверх)
+    const airDrag = state === 'menu' ? 0 : Math.max(-0.55, Math.min(0.65, player.vy * 0.085));
 
-    // 1. Подвижные тонкие птичьи лапки (болтаются в противофазе в полёте)
+    // 1. Подвижные тонкие птичьи лапки
     c.strokeStyle = '#141418';
     c.lineWidth = 1.6;
     c.lineCap = 'round';
     new Array(-4, 3).forEach((lx, idx) => {
-      const swing = (idx === 0 ? legSwing : -legSwing) * 0.42;
+      const swing = (idx === 0 ? legSwing : -legSwing) * 0.42 + airDrag * 0.35;
       c.save();
       c.translate(lx, r - 2);
       c.rotate(swing);
@@ -504,7 +506,7 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
       c.restore();
     });
 
-    // 2. Пушистое чёрное тело-комочек с живыми колышущимися пушинками по краю
+    // 2. Пушистое чёрное тело-комочек с пёрышками, гнущимися от потока воздуха
     c.fillStyle = '#18181d';
     c.beginPath();
     c.arc(0, 0, r, 0, Math.PI * 2);
@@ -513,13 +515,15 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.strokeStyle = '#18181d';
     c.lineWidth = 1.8;
     const tufts = new Array(-2.5, -1.9, -0.7, 0.6, 2.2, 2.8);
-    tufts.forEach((ang, idx) => {
-      // Каждая пушинка слегка колышется от ветра в своём ритме
-      const flutter = Math.sin(wingAngle * 1.4 + idx * 1.3) * 0.14;
-      const a = ang + flutter;
+    tufts.forEach(ang => {
+      const bx = Math.cos(ang) * (r - 1);
+      const by = Math.sin(ang) * (r - 1);
+      // Кончики пёрышек тянутся назад (-X) и реагируют на взлёт/падение персонажа (airDrag)
+      const tx = Math.cos(ang) * (r + 3.5) - 1.4;
+      const ty = Math.sin(ang) * (r + 3.5) + airDrag * 4.5;
       c.beginPath();
-      c.moveTo(Math.cos(a) * (r - 1), Math.sin(a) * (r - 1));
-      c.lineTo(Math.cos(a) * (r + 3.4), Math.sin(a) * (r + 3.4));
+      c.moveTo(bx, by);
+      c.quadraticCurveTo((bx + tx) * 0.5, (by + ty) * 0.5 + airDrag * 1.5, tx, ty);
       c.stroke();
     });
 
@@ -551,10 +555,10 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.arc(4.8, -1.2, 0.95, 0, Math.PI * 2);
     c.fill();
 
-    // 4. Голубое перо-хохолок на макушке (активно пружинит и колышется от взмахов)
+    // 4. Голубое перо-хохолок на макушке (сильно пружинит от скорости полёта и взмахов)
     c.save();
     c.translate(-1, -r + 1);
-    c.rotate(-0.35 + Math.sin(wingAngle * 1.1) * 0.24);
+    c.rotate(-0.38 - airDrag * 0.55 + Math.sin(wingAngle * 1.35) * 0.32);
     c.fillStyle = '#b3e5fc';
     c.strokeStyle = '#18181d';
     c.lineWidth = 1.6;
@@ -574,6 +578,7 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.restore();
 
     c.restore();
+
     
   } else if (id === 'dodoco') {
     if (dodocoTail.length === 0) {
