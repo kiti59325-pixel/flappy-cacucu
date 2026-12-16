@@ -1122,16 +1122,17 @@ function drawMoraCoin(x, y) {
         ctx.stroke();
 
          } else if (t === 'sumeru_forest') {
-        // Могучее дерево джунглей Сумеру: кора до самого конца, пышная листва и грибы на толстом основании
-        const foliageH = Math.min(26, pt.h * 0.42);
-        const woodTipY = tipY - (foliageH * 0.55) * dir;
+        // Могучее дерево джунглей Сумеру: тропические листья у прохода и зеркальные грибы на стволе
+        const leafLen = Math.min(24, pt.h * 0.4);
+        const woodTipY = tipY - (leafLen * 0.45) * dir;
         const woodTop = Math.min(baseY, woodTipY);
         const woodBot = Math.max(baseY, woodTipY);
         const woodH = woodBot - woodTop;
+        const mDir = pt.isTop ? 1 : -1; // Направление роста гриба: вверх (-1) для нижнего столба, вниз (+1) для верхнего
 
         ctx.save();
 
-        // 1. Тёмный ствол дерева с текстурой коры от самого верха до самого низа без пропусков
+        // 1. Тёмный ствол дерева с текстурой коры до самого конца
         if (woodH > 2) {
           const wg = ctx.createLinearGradient(x, 0, x + w, 0);
           wg.addColorStop(0, '#5d4037');
@@ -1140,12 +1141,11 @@ function drawMoraCoin(x, y) {
           ctx.fillStyle = wg;
           ctx.fillRect(x + 2, woodTop, w - 4, woodH);
 
-          // Тёмный контур ствола
           ctx.strokeStyle = '#1b0e0a';
           ctx.lineWidth = 1.8;
           ctx.strokeRect(x + 2, woodTop, w - 4, woodH);
 
-          // Вертикальные борозды коры строго на ВСЮ высоту ствола (woodTop -> woodBot)
+          // Вертикальные борозды коры от самого верха до самого низа
           ctx.strokeStyle = '#1f110c';
           ctx.lineWidth = 1.7;
           ctx.lineCap = 'round';
@@ -1160,7 +1160,7 @@ function drawMoraCoin(x, y) {
             ctx.stroke();
           });
 
-          // Светлые прожилки коры на всю высоту
+          // Светлые прожилки коры
           ctx.strokeStyle = 'rgba(161, 136, 127, 0.25)';
           ctx.lineWidth = 1.2;
           new Array(16, 40).forEach(bx => {
@@ -1170,25 +1170,25 @@ function drawMoraCoin(x, y) {
             ctx.stroke();
           });
 
-          // 2. Лесные грибы на широком мясистом основании (не на «волосинке», и куполом всегда вверх!)
+          // 2. Лесные грибы на толстом основании (переворачиваются зеркально на верхних столбах)
           const drawTreeMushroom = (sx, sy, sw, sh, side) => {
-            // Широкое, толстое основание ножки гриба, плотно вросшее в ствол дерева
+            // Толстое основание ножки, плотно вросшее в ствол
             ctx.fillStyle = '#00695c';
             ctx.beginPath();
-            ctx.moveTo(sx - side * 2, sy - sh * 0.55);
-            ctx.quadraticCurveTo(sx + side * 6, sy, sx + side * 4, sy + 6);
-            ctx.lineTo(sx - side * 2, sy + 7);
+            ctx.moveTo(sx - side * 2, sy + sh * 0.55 * mDir);
+            ctx.quadraticCurveTo(sx + side * 6, sy, sx + side * 4, sy - 6 * mDir);
+            ctx.lineTo(sx - side * 2, sy - 7 * mDir);
             ctx.closePath();
             ctx.fill();
 
-            // Светящиеся пластинки снизу шляпки
+            // Светящиеся пластинки со стороны основания шляпки
             ctx.fillStyle = '#a7ffeb';
             ctx.beginPath();
-            ctx.ellipse(sx + side * (sw * 0.5), sy + 2.5, sw * 0.46, 3.2, 0, 0, Math.PI * 2);
+            ctx.ellipse(sx + side * (sw * 0.5), sy - 2.5 * mDir, sw * 0.46, 3.2, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Бирюзово-изумрудный купол гриба (всегда смотрит вверх!)
-            const cg = ctx.createLinearGradient(sx, sy - sh, sx + side * sw, sy);
+            // Бирюзово-фиолетовый купол гриба
+            const cg = ctx.createLinearGradient(sx, sy + sh * mDir, sx + side * sw, sy);
             cg.addColorStop(0, '#1de9b6');
             cg.addColorStop(0.55, '#00897b');
             cg.addColorStop(1, '#311b92');
@@ -1196,22 +1196,22 @@ function drawMoraCoin(x, y) {
             ctx.strokeStyle = '#0d2622';
             ctx.lineWidth = 1.4;
             ctx.beginPath();
-            ctx.moveTo(sx, sy + 2.5);
-            ctx.quadraticCurveTo(sx + side * (sw * 0.45), sy - sh * 1.45, sx + side * sw, sy + 2.5);
-            ctx.quadraticCurveTo(sx + side * (sw * 0.5), sy - 0.5, sx, sy + 2.5);
+            ctx.moveTo(sx, sy - 2.5 * mDir);
+            ctx.quadraticCurveTo(sx + side * (sw * 0.45), sy + sh * 1.45 * mDir, sx + side * sw, sy - 2.5 * mDir);
+            ctx.quadraticCurveTo(sx + side * (sw * 0.5), sy + 0.5 * mDir, sx, sy - 2.5 * mDir);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
 
-            // Светящиеся точки-споры на шляпке
+            // Светящиеся споры на куполе
             ctx.fillStyle = '#e0f7fa';
             ctx.beginPath();
-            ctx.arc(sx + side * (sw * 0.44), sy - sh * 0.48, 1.9, 0, Math.PI * 2);
-            ctx.arc(sx + side * (sw * 0.72), sy - sh * 0.25, 1.4, 0, Math.PI * 2);
+            ctx.arc(sx + side * (sw * 0.44), sy + sh * 0.48 * mDir, 1.9, 0, Math.PI * 2);
+            ctx.arc(sx + side * (sw * 0.72), sy + sh * 0.25 * mDir, 1.4, 0, Math.PI * 2);
             ctx.fill();
           };
 
-          // Естественный разброс грибов разного размера по стволу
+          // Естественный разброс грибов по стволу
           const spots = new Array(
             new Array(0.20, -1, 25, 11.5),
             new Array(0.42, 1, 19, 9),
@@ -1227,41 +1227,46 @@ function drawMoraCoin(x, y) {
           });
         }
 
-        // 3. Пышная, волнистая крона листвы джунглей Сумеру на конце ствола у прохода
-        const crownBaseY = tipY - foliageH * dir;
+        // 3. Раскидистый веер тропических листьев папоротника на торце ствола (вместо странного облака)
+        const leaves = new Array(
+          new Array(-1.05, 28, '#1b5e20'),
+          new Array(1.05, 28, '#1b5e20'),
+          new Array(-0.62, 24, '#2e7d32'),
+          new Array(0.62, 24, '#2e7d32'),
+          new Array(-0.22, 19, '#43a047'),
+          new Array(0.22, 19, '#43a047')
+        );
 
-        // Тёмно-изумрудный задний слой кроны (пышное облако листвы)
-        ctx.fillStyle = '#1b5e20';
-        ctx.strokeStyle = '#0d3311';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(x - 12, crownBaseY);
-        ctx.quadraticCurveTo(x - 16, tipY - foliageH * 0.35 * dir, x - 4, tipY - foliageH * 0.12 * dir);
-        ctx.quadraticCurveTo(cx, tipY + 4 * dir, x + w + 4, tipY - foliageH * 0.12 * dir);
-        ctx.quadraticCurveTo(x + w + 16, tipY - foliageH * 0.35 * dir, x + w + 12, crownBaseY);
-        ctx.quadraticCurveTo(cx, crownBaseY - 5 * dir, x - 12, crownBaseY);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+        leaves.forEach(lf => {
+          ctx.save();
+          ctx.translate(cx, woodTipY);
+          ctx.rotate(lf[0] * dir);
+          const len = lf[1] * dir;
 
-        // Передний, более яркий ярус сочной зелени для объёма листвы
-        ctx.fillStyle = '#2e7d32';
-        ctx.beginPath();
-        ctx.moveTo(x - 6, crownBaseY - 2 * dir);
-        ctx.quadraticCurveTo(x - 8, tipY - foliageH * 0.25 * dir, x + 6, tipY - foliageH * 0.08 * dir);
-        ctx.quadraticCurveTo(cx, tipY + 2 * dir, x + w - 6, tipY - foliageH * 0.08 * dir);
-        ctx.quadraticCurveTo(x + w + 8, tipY - foliageH * 0.25 * dir, x + w + 6, crownBaseY - 2 * dir);
-        ctx.closePath();
-        ctx.fill();
+          ctx.fillStyle = lf[2];
+          ctx.strokeStyle = '#0d3311';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(-6, len * 0.55, 0, len);
+          ctx.quadraticCurveTo(6, len * 0.55, 0, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
 
-        // Светло-салатовые акценты-блики на листьях
-        ctx.fillStyle = '#4caf50';
-        ctx.beginPath();
-        ctx.ellipse(cx - 10, tipY - foliageH * 0.35 * dir, 9, 4.5, 0, 0, Math.PI * 2);
-        ctx.ellipse(cx + 12, tipY - foliageH * 0.42 * dir, 8, 4, 0, 0, Math.PI * 2);
-        ctx.fill();
+          // Светлая прожилка вдоль листа
+          ctx.strokeStyle = '#81c784';
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.moveTo(0, 2 * dir);
+          ctx.lineTo(0, len * 0.8);
+          ctx.stroke();
+
+          ctx.restore();
+        });
 
         ctx.restore();
+
 
             } else if (t === 'sumeru_desert') {
         const rows = Math.max(1, Math.round(pt.h / 36));
