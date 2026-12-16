@@ -1121,103 +1121,122 @@ function drawMoraCoin(x, y) {
         ctx.fill();
         ctx.stroke();
 
-           } else if (t === 'sumeru_forest') {
-        // Гигантские светящиеся грибы джунглей Сумеру и Ванараны
-        const capH = Math.min(26, pt.h * 0.45);
-        const stemTipY = tipY - (capH * 0.7) * dir;
-        const stemTop = Math.min(baseY, stemTipY);
-        const stemBot = Math.max(baseY, stemTipY);
-        const stemH = stemBot - stemTop;
+        } else if (t === 'sumeru_forest') {
+        // Могучие тёмные деревья джунглей Сумеру с глубокой корой, мхом и цветами Паддисары
+        const mossH = Math.min(18, pt.h * 0.35);
+        const woodTipY = tipY - (mossH * 0.6) * dir;
+        const woodTop = Math.min(baseY, woodTipY);
+        const woodBot = Math.max(baseY, woodTipY);
+        const woodH = woodBot - woodTop;
 
         ctx.save();
 
-        // 1. Ножка гриба с лёгким расширением к основанию и текстурой волокон
-        if (stemH > 2) {
-          const traceStem = () => {
-            ctx.beginPath();
-            ctx.moveTo(x + 8, baseY);
-            ctx.quadraticCurveTo(x + 14, (baseY + stemTipY) * 0.5, x + 13, stemTipY);
-            ctx.lineTo(x + w - 13, stemTipY);
-            ctx.quadraticCurveTo(x + w - 14, (baseY + stemTipY) * 0.5, x + w - 8, baseY);
-            ctx.closePath();
-          };
+        // 1. Тёмно-шоколадный ствол тропического дерева с глубокой корой
+        if (woodH > 2) {
+          const wg = ctx.createLinearGradient(x, 0, x + w, 0);
+          wg.addColorStop(0, '#4e342e');
+          wg.addColorStop(0.5, '#3e2723');
+          wg.addColorStop(1, '#241410');
+          ctx.fillStyle = wg;
+          ctx.fillRect(x + 2, woodTop, w - 4, woodH);
 
-          traceStem();
-          const sg = ctx.createLinearGradient(x + 8, 0, x + w - 8, 0);
-          sg.addColorStop(0, '#f5eedc');
-          sg.addColorStop(0.55, '#dfd3b8');
-          sg.addColorStop(1, '#b8a98a');
-          ctx.fillStyle = sg;
-          ctx.fill();
-          ctx.clip();
+          // Тёмный контур ствола
+          ctx.strokeStyle = '#1b0f0c';
+          ctx.lineWidth = 1.8;
+          ctx.strokeRect(x + 2, woodTop, w - 4, woodH);
 
-          // Продольные волокна на ножке гриба
-          ctx.strokeStyle = 'rgba(138, 121, 93, 0.35)';
-          ctx.lineWidth = 1.4;
-          for (let lx = x + 16; lx <= x + w - 16; lx += 8) {
+          // Вертикальные борозды и рельеф старой коры
+          ctx.strokeStyle = '#1f120e';
+          ctx.lineWidth = 1.8;
+          ctx.lineCap = 'round';
+          new Array(12, 22, 34, 46).forEach((bx, idx) => {
             ctx.beginPath();
-            ctx.moveTo(lx, stemTop);
-            ctx.lineTo(lx + (lx > cx ? 2 : -2), stemBot);
+            for (let by = woodTop + 4; by < woodBot - 4; by += 26) {
+              const wave = Math.sin(by * 0.05 + idx) * 2.2;
+              if (by === woodTop + 4) ctx.moveTo(x + bx + wave, by);
+              else ctx.lineTo(x + bx + wave, by);
+            }
             ctx.stroke();
-          }
+          });
 
-          ctx.restore();
-          ctx.save();
-          ctx.strokeStyle = '#7d6e52';
-          ctx.lineWidth = 1.6;
-          traceStem();
-          ctx.stroke();
+          // Светлые тёплые прожилки коры для объёма
+          ctx.strokeStyle = 'rgba(141, 110, 99, 0.32)';
+          ctx.lineWidth = 1.2;
+          new Array(15, 37).forEach(bx => {
+            ctx.beginPath();
+            ctx.moveTo(x + bx, woodTop + 8);
+            ctx.lineTo(x + bx, woodBot - 8);
+            ctx.stroke();
+          });
+
+          // 2. Тёмно-зелёная лиана со светящимися цветами Паддисары вокруг ствола
+          if (woodH > 32) {
+            const steps = Math.max(6, Math.floor(woodH / 16));
+            ctx.strokeStyle = '#1b5e20';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            for (let i = 0; i <= steps; i++) {
+              const p = i / steps;
+              const vy = baseY + (woodTipY - baseY) * p;
+              const vx = cx + Math.sin(p * Math.PI * 3.2) * (w * 0.42);
+              if (i === 0) ctx.moveTo(vx, vy);
+              else ctx.lineTo(vx, vy);
+            }
+            ctx.stroke();
+
+            // Листочки и сиренево-розовые цветы Паддисары на лиане
+            for (let i = 1; i < steps; i++) {
+              const p = i / steps;
+              const vy = baseY + (woodTipY - baseY) * p;
+              const vx = cx + Math.sin(p * Math.PI * 3.2) * (w * 0.42);
+              const side = Math.cos(p * Math.PI * 3.2) >= 0 ? 1 : -1;
+
+              // Тёмно-изумрудный листок
+              ctx.fillStyle = '#2e7d32';
+              ctx.beginPath();
+              ctx.ellipse(vx + side * 5, vy, 5.5, 3, side * 0.4, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Цветок Паддисары каждые 3 шага
+              if (i % 3 === 1) {
+                ctx.fillStyle = '#ce93d8';
+                ctx.beginPath();
+                ctx.arc(vx - side * 3, vy + 2, 4.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#fff59d';
+                ctx.beginPath();
+                ctx.arc(vx - side * 3, vy + 2, 1.6, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          }
         }
 
-        // 2. Пышная шляпка гриба-зонтика у прохода (в стиле светящихся грибов Ванараны)
-        const capW = w + 26;
-        const capBaseY = tipY - capH * dir;
-
-        // Пластинки под шляпкой гриба
-        ctx.fillStyle = '#d7ccc8';
-        ctx.beginPath();
-        ctx.ellipse(cx, capBaseY, capW * 0.46, 6, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Купол шляпки с бирюзово-фиолетовым градиентом
-        const cg = ctx.createRadialGradient(cx - 8, tipY - capH * 0.45 * dir, 4, cx, capBaseY, capW * 0.55);
-        cg.addColorStop(0, '#64ffda');
-        cg.addColorStop(0.45, '#00897b');
-        cg.addColorStop(0.85, '#3949ab');
-        cg.addColorStop(1, '#4a148c');
-
-        ctx.fillStyle = cg;
-        ctx.strokeStyle = '#1b3b36';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(cx - capW / 2, capBaseY);
-        ctx.quadraticCurveTo(cx - capW * 0.42, tipY + capH * 0.25 * dir, cx, tipY);
-        ctx.quadraticCurveTo(cx + capW * 0.42, tipY + capH * 0.25 * dir, cx + capW / 2, capBaseY);
-        ctx.quadraticCurveTo(cx, capBaseY - 6 * dir, cx - capW / 2, capBaseY);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Светящиеся бирюзово-золотые пятнышки на шляпке гриба
-        const spots = new Array(
-          new Array(-14, 0.45, 3.6),
-          new Array(12, 0.5, 4.0),
-          new Array(0, 0.28, 3.2),
-          new Array(-22, 0.72, 2.6),
-          new Array(21, 0.75, 2.8)
-        );
-        ctx.fillStyle = '#e0f7fa';
-        ctx.shadowColor = '#64ffda';
-        ctx.shadowBlur = 6;
-        spots.forEach(sp => {
+        // 3. Густая шапка тёмно-изумрудного лесного мха на краю у прохода
+        ctx.fillStyle = '#1b5e20';
+        for (let mx = x + 3; mx <= x + w - 3; mx += 11) {
           ctx.beginPath();
-          ctx.arc(cx + sp[0], tipY - capH * sp[1] * dir, sp[2], 0, Math.PI * 2);
+          ctx.arc(mx, tipY - 4 * dir, 8, 0, Math.PI * 2);
           ctx.fill();
+        }
+        ctx.fillStyle = '#2e7d32';
+        for (let mx = x + 8; mx <= x + w - 8; mx += 13) {
+          ctx.beginPath();
+          ctx.arc(mx, tipY - 2.5 * dir, 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Свисающие тонкие травинки и пара цветков на мху
+        ctx.strokeStyle = '#4caf50';
+        ctx.lineWidth = 1.6;
+        new Array(11, 26, 44).forEach((gx, idx) => {
+          ctx.beginPath();
+          ctx.moveTo(x + gx, tipY - 2 * dir);
+          ctx.lineTo(x + gx + (idx % 2 === 0 ? -3 : 3), tipY + 7 * dir);
+          ctx.stroke();
         });
-        ctx.shadowBlur = 0;
 
         ctx.restore();
-
 
             } else if (t === 'sumeru_desert') {
         const rows = Math.max(1, Math.round(pt.h / 36));
