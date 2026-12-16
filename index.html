@@ -1121,95 +1121,115 @@ function drawMoraCoin(x, y) {
         ctx.fill();
         ctx.stroke();
 
-          } else if (t === 'sumeru_forest') {
-        // Тёмно-изумрудный резной Дендро-монолит лесных святилищ Сумеру
-        const capH = 18;
-        const bodyTipY = tipY - capH * dir;
-        const bodyTop = Math.min(baseY, bodyTipY);
-        const bodyBot = Math.max(baseY, bodyTipY);
-        const bodyH = bodyBot - bodyTop;
+        } else if (t === 'sumeru_forest') {
+        // Каскад лесных светящихся грибов Сумеру на тёмном замшелом пне
+        const topCapH = 15;
+        const stemTipY = tipY - (topCapH * 0.65) * dir;
+        const stemTop = Math.min(baseY, stemTipY);
+        const stemBot = Math.max(baseY, stemTipY);
+        const stemH = stemBot - stemTop;
 
         ctx.save();
 
-        // 1. Тёмно-малахитовая колонна с золотыми и изумрудными гранями
-        if (bodyH > 2) {
-          const g = ctx.createLinearGradient(x, 0, x + w, 0);
-          g.addColorStop(0, '#1b4332');
-          g.addColorStop(0.5, '#122e22');
-          g.addColorStop(1, '#0b1f17');
-          ctx.fillStyle = g;
-          ctx.fillRect(x + 2, bodyTop, w - 4, bodyH);
+        // 1. Тёмно-ореховая лесная ножка-основа (не светлая, с мягкой тенью)
+        if (stemH > 2) {
+          const sg = ctx.createLinearGradient(x + 6, 0, x + w - 6, 0);
+          sg.addColorStop(0, '#5d4037');
+          sg.addColorStop(0.5, '#4e342e');
+          sg.addColorStop(1, '#321f1a');
+          ctx.fillStyle = sg;
+          ctx.fillRect(x + 7, stemTop, w - 14, stemH);
 
-          // Тонкие золотые канты по бокам
-          ctx.fillStyle = '#c5a059';
-          ctx.fillRect(x + 2, bodyTop, 3, bodyH);
-          ctx.fillRect(x + w - 5, bodyTop, 3, bodyH);
+          ctx.strokeStyle = '#241410';
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect(x + 7, stemTop, w - 14, stemH);
 
-          // 2. Светящиеся Дендро-листья и узоры в центре колонны
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(x + 6, bodyTop + 6, w - 12, Math.max(0, bodyH - 12));
-          ctx.clip();
-
-          for (let sy = bodyTop + 26; sy < bodyBot - 18; sy += 54) {
-            // Тонкая золотая рамка-арка
-            ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
-            ctx.lineWidth = 1.4;
+          // Мягкие вертикальные тени-складки на ножке
+          ctx.strokeStyle = 'rgba(28, 16, 12, 0.35)';
+          ctx.lineWidth = 1.5;
+          new Array(18, 30, 42).forEach(lx => {
             ctx.beginPath();
-            ctx.roundRect(cx - 14, sy - 16, 28, 36, 12);
+            ctx.moveTo(x + lx, stemTop + 6);
+            ctx.lineTo(x + lx, stemBot - 6);
             ctx.stroke();
+          });
 
-            // Светящийся трилистник Дендро
-            ctx.fillStyle = '#64dd17';
-            ctx.shadowColor = '#64dd17';
-            ctx.shadowBlur = 7;
-
-            // Центральный листок
+          // 2. Боковые грибные шляпки-полочки, растущие каскадом вдоль столба
+          const drawSideShelf = (sx, sy, sw, sh, side) => {
+            // Светлые пластинки снизу шляпки
+            ctx.fillStyle = '#a7ffeb';
             ctx.beginPath();
-            ctx.moveTo(cx, sy - 10);
-            ctx.quadraticCurveTo(cx + 6, sy - 2, cx, sy + 6);
-            ctx.quadraticCurveTo(cx - 6, sy - 2, cx, sy - 10);
+            ctx.ellipse(sx + side * (sw * 0.42), sy + 2 * dir, sw * 0.48, 3.2, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Левый и правый боковые лепестки
-            new Array(-1, 1).forEach(side => {
-              ctx.beginPath();
-              ctx.moveTo(cx, sy + 5);
-              ctx.quadraticCurveTo(cx + side * 11, sy - 3, cx + side * 9, sy + 8);
-              ctx.quadraticCurveTo(cx + side * 4, sy + 10, cx, sy + 5);
-              ctx.fill();
-            });
-            ctx.shadowBlur = 0;
+            // Тёмно-бирюзовый купол бокового гриба
+            const cg = ctx.createLinearGradient(sx, sy - sh * dir, sx + side * sw, sy);
+            cg.addColorStop(0, '#00897b');
+            cg.addColorStop(0.65, '#00695c');
+            cg.addColorStop(1, '#1a237e');
+            ctx.fillStyle = cg;
+            ctx.strokeStyle = '#0d2622';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy + 2 * dir);
+            ctx.quadraticCurveTo(sx + side * (sw * 0.45), sy - sh * 1.4 * dir, sx + side * sw, sy + 2 * dir);
+            ctx.quadraticCurveTo(sx + side * (sw * 0.5), sy - 1 * dir, sx, sy + 2 * dir);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Светящиеся споры на боковой шляпке
+            ctx.fillStyle = '#e0f7fa';
+            ctx.beginPath();
+            ctx.arc(sx + side * (sw * 0.45), sy - sh * 0.45 * dir, 1.8, 0, Math.PI * 2);
+            ctx.arc(sx + side * (sw * 0.72), sy - sh * 0.25 * dir, 1.4, 0, Math.PI * 2);
+            ctx.fill();
+          };
+
+          for (let gy = stemTop + 36; gy < stemBot - 24; gy += 64) {
+            const isLeft = Math.round(gy / 64) % 2 === 0;
+            if (isLeft) drawSideShelf(x + 8, gy, 24, 11, -1);
+            else drawSideShelf(x + w - 8, gy + 24, 24, 11, 1);
           }
-          ctx.restore();
         }
 
-        // 3. Резной изумрудно-золотой венец у прохода со светящимся Дендро-ядром
-        const capY = pt.isTop ? tipY - capH : tipY;
-        ctx.fillStyle = '#163829';
-        ctx.strokeStyle = '#c5a059';
-        ctx.lineWidth = 1.8;
+        // 3. Аккуратная невысокая шляпка на торце у прохода (без гигантского зонтика)
+        const capW = w + 16;
+        const capBaseY = tipY - topCapH * dir;
+
+        // Пластинки снизу
+        ctx.fillStyle = '#80cbc4';
         ctx.beginPath();
-        ctx.roundRect(x - 4, capY, w + 8, capH, 5);
+        ctx.ellipse(cx, capBaseY, capW * 0.45, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Глубокий изумрудно-бирюзовый купол
+        const topGrad = ctx.createRadialGradient(cx - 6, tipY - topCapH * 0.45 * dir, 3, cx, capBaseY, capW * 0.5);
+        topGrad.addColorStop(0, '#1de9b6');
+        topGrad.addColorStop(0.5, '#00796b');
+        topGrad.addColorStop(1, '#1a237e');
+
+        ctx.fillStyle = topGrad;
+        ctx.strokeStyle = '#0d2622';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx - capW / 2, capBaseY);
+        ctx.quadraticCurveTo(cx - capW * 0.35, tipY + topCapH * 0.15 * dir, cx, tipY);
+        ctx.quadraticCurveTo(cx + capW * 0.35, tipY + topCapH * 0.15 * dir, cx + capW / 2, capBaseY);
+        ctx.quadraticCurveTo(cx, capBaseY - 4 * dir, cx - capW / 2, capBaseY);
+        ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // Светящийся салатовый кристалл по центру венца
-        ctx.fillStyle = '#76ff03';
-        ctx.shadowColor = '#64dd17';
-        ctx.shadowBlur = 8;
-        ctx.beginPath();
-        ctx.moveTo(cx, capY + 3);
-        ctx.lineTo(cx + 8, capY + capH / 2);
-        ctx.lineTo(cx, capY + capH - 3);
-        ctx.lineTo(cx - 8, capY + capH / 2);
-        ctx.closePath();
-        ctx.fill();
-        ctx.shadowBlur = 0;
+        // Мягкие светящиеся точки-споры на верхней шляпке
+        ctx.fillStyle = '#e0f7fa';
+        new Array(new Array(-12, 0.48, 2.4), new Array(10, 0.52, 2.6), new Array(0, 0.3, 2.1)).forEach(sp => {
+          ctx.beginPath();
+          ctx.arc(cx + sp[0], tipY - topCapH * sp[1] * dir, sp[2], 0, Math.PI * 2);
+          ctx.fill();
+        });
 
         ctx.restore();
-
-
 
             } else if (t === 'sumeru_desert') {
         const rows = Math.max(1, Math.round(pt.h / 36));
