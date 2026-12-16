@@ -1122,9 +1122,9 @@ function drawMoraCoin(x, y) {
         ctx.stroke();
 
         } else if (t === 'sumeru_forest') {
-        // Могучий ствол дерева джунглей Сумеру: тёмная кора, светящиеся грибы и аккуратный срез со мхом
-        const capH = 12;
-        const woodTipY = tipY - capH * dir;
+        // Могучее дерево джунглей Сумеру: тёмная кора, светящиеся грибы и пышная широкая крона листвы
+        const crownH = Math.min(28, pt.h * 0.45);
+        const woodTipY = tipY - (crownH * 0.65) * dir;
         const woodTop = Math.min(baseY, woodTipY);
         const woodBot = Math.max(baseY, woodTipY);
         const woodH = woodBot - woodTop;
@@ -1169,7 +1169,7 @@ function drawMoraCoin(x, y) {
             ctx.stroke();
           });
 
-          // 2. Светящиеся грибы Ванараны на толстом основании (зеркально перевёрнуты на верхних столбах)
+          // 2. Светящиеся грибы Ванараны на толстом основании
           const drawTreeMushroom = (sx, sy, sw, sh, side) => {
             ctx.fillStyle = '#00695c';
             ctx.beginPath();
@@ -1221,21 +1221,40 @@ function drawMoraCoin(x, y) {
           });
         }
 
-        // 3. Ровный древесный срез ствола со мхом на краю (без торчащего «алоэ»)
-        const capY = pt.isTop ? tipY - capH : tipY;
-        ctx.fillStyle = '#795548';
-        ctx.strokeStyle = '#1b0e0a';
+        // 3. Широкая раскидистая крона дерева на конце ствола (без «алоэ» и мелких шариков)
+        const cBaseY = tipY - crownH * dir;
+        const cMidY = tipY - (crownH * 0.48) * dir;
+        const cOut = 20; // Насколько крона выступает за края ствола
+
+        // Задний тёмно-изумрудный силуэт кроны
+        ctx.fillStyle = '#1b5e20';
+        ctx.strokeStyle = '#0d3311';
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.roundRect(x - 2, capY, w + 4, capH, 3);
+        ctx.moveTo(x - cOut * 0.65, cBaseY);
+        ctx.quadraticCurveTo(x - cOut * 1.25, cMidY, x - cOut * 0.45, tipY - 3 * dir);
+        ctx.quadraticCurveTo(cx, tipY + 4 * dir, x + w + cOut * 0.45, tipY - 3 * dir);
+        ctx.quadraticCurveTo(x + w + cOut * 1.25, cMidY, x + w + cOut * 0.65, cBaseY);
+        ctx.quadraticCurveTo(cx, cBaseY - 4 * dir, x - cOut * 0.65, cBaseY);
+        ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // Полоска изумрудного лесного мха по краю среза у прохода
-        const mossY = pt.isTop ? tipY - 5 : tipY;
+        // Основной объём тропической зелени (чуть светлее и сочнее)
         ctx.fillStyle = '#2e7d32';
         ctx.beginPath();
-        ctx.roundRect(x - 3, mossY, w + 6, 5, 2.5);
+        ctx.moveTo(x - cOut * 0.35, cBaseY - 2 * dir);
+        ctx.quadraticCurveTo(x - cOut * 0.9, cMidY, x - cOut * 0.25, tipY - 2 * dir);
+        ctx.quadraticCurveTo(cx, tipY + 2.5 * dir, x + w + cOut * 0.25, tipY - 2 * dir);
+        ctx.quadraticCurveTo(x + w + cOut * 0.9, cMidY, x + w + cOut * 0.35, cBaseY - 2 * dir);
+        ctx.closePath();
+        ctx.fill();
+
+        // Мягкие салатовые блики внутри кроны для живости
+        ctx.fillStyle = '#4caf50';
+        ctx.beginPath();
+        ctx.ellipse(cx - 12, cMidY, 12, 5.5, -0.15 * dir, 0, Math.PI * 2);
+        ctx.ellipse(cx + 12, cMidY - 1 * dir, 11, 5, 0.15 * dir, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.restore();
