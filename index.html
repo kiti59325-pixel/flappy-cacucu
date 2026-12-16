@@ -711,84 +711,62 @@ function drawMoraCoin(x, y) {
       const dir = pt.isTop ? 1 : -1;
 
       if (t === 'natlan') {
-        const capH = 18;
-        const bodyTipY = tipY - capH * dir;
-
         ctx.save();
-        // 1. Скальный силуэт с грубыми уступами вулканической породы
-        const traceStoneEdge = () => {
+
+        // 1. Дикая рыже-красная скала каньонов Натлана (без ровных карнизов Ли Юэ!)
+        const traceCanyonRock = () => {
           ctx.beginPath();
-          ctx.moveTo(x - 1, baseY);
+          ctx.moveTo(x - 2, baseY);
           const segs = 6;
-          for (let i = 1; i <= segs; i++) {
-            const yy = baseY + (bodyTipY - baseY) * (i / segs);
-            ctx.lineTo(x + (i === segs ? 0 : (i % 2 === 0 ? -4 : 3)), yy);
+          for (let i = 1; i < segs; i++) {
+            const yy = baseY + (tipY - baseY) * (i / segs);
+            ctx.lineTo(x + (i % 2 === 0 ? -4 : 3.5), yy);
           }
-          ctx.lineTo(x + w, bodyTipY);
-          for (let i = segs - 1; i >= 0; i--) {
-            const yy = baseY + (bodyTipY - baseY) * (i / segs);
-            ctx.lineTo(x + w + (i === 0 ? 1 : (i % 2 === 0 ? 4 : -3)), yy);
+          // Ломаный скошенный край скалы у прохода
+          ctx.lineTo(x + 8, tipY - 5 * dir);
+          ctx.lineTo(cx, tipY + 2 * dir);
+          ctx.lineTo(x + w - 8, tipY - 6 * dir);
+          for (let i = segs - 1; i >= 1; i--) {
+            const yy = baseY + (tipY - baseY) * (i / segs);
+            ctx.lineTo(x + w + (i % 2 === 0 ? 4 : -3.5), yy);
           }
+          ctx.lineTo(x + w + 2, baseY);
           ctx.closePath();
         };
 
-        traceStoneEdge();
+        traceCanyonRock();
         const g = ctx.createLinearGradient(x, 0, x + w, 0);
-        g.addColorStop(0, '#4a2c22');
-        g.addColorStop(0.5, '#2e1a14');
-        g.addColorStop(1, '#1f110d');
+        g.addColorStop(0, '#bf360c');
+        g.addColorStop(0.45, '#8d2608');
+        g.addColorStop(1, '#4e1304');
         ctx.fillStyle = g;
         ctx.fill();
         ctx.clip();
 
-        // Крупные терракотово-базальтовые пласты скалы
-        ctx.fillStyle = 'rgba(110, 58, 40, 0.45)';
-        for (let sy = pt.y; sy < pt.y + pt.h; sy += 88) {
+        // Слоистые полосы красного песчаника каньона (горизонтально-диагональные пласты)
+        for (let sy = pt.y; sy < pt.y + pt.h; sy += 38) {
+          ctx.fillStyle = (Math.round(sy / 38) % 2 === 0)
+            ? 'rgba(255, 112, 67, 0.22)'
+            : 'rgba(62, 14, 4, 0.35)';
           ctx.beginPath();
-          ctx.moveTo(x - 4, sy + 8); ctx.lineTo(x + 40, sy + 2); ctx.lineTo(x + 28, sy + 46); ctx.lineTo(x - 4, sy + 38);
-          ctx.moveTo(x + w + 4, sy + 48); ctx.lineTo(x + 22, sy + 44); ctx.lineTo(x + 44, sy + 84); ctx.lineTo(x + w + 4, sy + 76);
+          ctx.moveTo(x - 6, sy);
+          ctx.lineTo(x + w + 6, sy + 12);
+          ctx.lineTo(x + w + 6, sy + 28);
+          ctx.lineTo(x - 6, sy + 16);
+          ctx.closePath();
           ctx.fill();
         }
 
-        // 2. Тёплые племенные рисунки на скале (охра, алый и золотой — без неона!)
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        for (let gy = pt.y + 34; gy < pt.y + pt.h - 26; gy += 86) {
-          // Высеченное племенное солнце Натлана в центре камня
-          ctx.strokeStyle = '#ff8f00';
-          ctx.lineWidth = 2.2;
-          ctx.beginPath();
-          ctx.arc(cx, gy + 18, 7.5, 0, Math.PI * 2);
-          ctx.stroke();
-
-          ctx.fillStyle = '#d84315';
-          ctx.beginPath();
-          ctx.arc(cx, gy + 18, 3.8, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Ступенчатый племенной орнамент красной и жёлтой охрой
-          ctx.strokeStyle = '#e64a19';
-          ctx.lineWidth = 2.4;
-          ctx.beginPath();
-          ctx.moveTo(x + 8, gy + 4);
-          ctx.lineTo(x + 18, gy + 4);
-          ctx.lineTo(x + 18, gy + 14);
-          ctx.moveTo(x + w - 8, gy + 32);
-          ctx.lineTo(x + w - 18, gy + 32);
-          ctx.lineTo(x + w - 18, gy + 22);
-          ctx.stroke();
-        }
-
-        // 3. Раскалённая жила лавы, пробивающаяся сквозь камень
-        const offsets = new Array(16, 44, 20, 46, 14, 38);
+        // 2. Светящаяся трещина лавы / флогистона внутри рыжей скалы
+        const offsets = new Array(16, 42, 18, 44, 15, 38);
         const drawMagmaCracks = () => {
           ctx.beginPath();
           let cy = pt.y - 10;
           let step = 0;
           ctx.moveTo(x + offsets[0], cy);
-          while (cy < pt.y + pt.h + 30) {
+          while (cy < pt.y + pt.h + 25) {
             const nx = x + offsets[(step + 1) % offsets.length];
-            const ny = cy + 34;
+            const ny = cy + 36;
             ctx.lineTo(nx, ny);
             step++;
             cy = ny;
@@ -796,45 +774,60 @@ function drawMoraCoin(x, y) {
           ctx.stroke();
         };
 
-        ctx.lineCap = 'butt';
-        ctx.lineJoin = 'miter';
-        ctx.strokeStyle = 'rgba(191, 54, 12, 0.6)';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = 'rgba(255, 61, 0, 0.5)';
         ctx.lineWidth = 5;
         drawMagmaCracks();
 
-        ctx.strokeStyle = '#ff5722';
+        ctx.strokeStyle = '#ff9100';
         ctx.lineWidth = 2.2;
         drawMagmaCracks();
 
-        ctx.strokeStyle = '#ffd54f';
+        ctx.strokeStyle = '#fff59d';
         ctx.lineWidth = 0.9;
         drawMagmaCracks();
 
         ctx.restore();
 
-        // Тёмный контур вулканической скалы
-        ctx.strokeStyle = '#140a07';
+        // Тёмно-бордовый контур скалы
+        ctx.strokeStyle = '#3e0e03';
         ctx.lineWidth = 2.2;
-        traceStoneEdge();
+        traceCanyonRock();
         ctx.stroke();
 
-        // 4. Массивный каменный карниз-тотем у прохода с огненным узором
-        const capY = pt.isTop ? tipY - capH : tipY;
-        ctx.save();
-        ctx.fillStyle = '#3b221a';
-        ctx.strokeStyle = '#140a07';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(x - 5, capY, w + 10, capH, 3);
-        ctx.fill();
-        ctx.stroke();
+        // 3. Огненные перья кукузавра / кристаллы флогистона на краю скалы у прохода
+        const feathers = new Array(
+          new Array(x + 12, -0.35, 13, '#ff5722'),
+          new Array(cx, 0, 17, '#ff9100'),
+          new Array(x + w - 12, 0.35, 13, '#ff5722')
+        );
+        feathers.forEach(ft => {
+          ctx.save();
+          ctx.translate(ft[0], tipY - 3 * dir);
+          ctx.rotate(ft[1] * dir);
+          ctx.fillStyle = ft[3];
+          ctx.strokeStyle = '#3e0e03';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(-5, ft[2] * 0.55 * dir, 0, ft[2] * dir);
+          ctx.quadraticCurveTo(5, ft[2] * 0.55 * dir, 0, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
 
-        // Тёплый янтарно-огненный орнамент на карнизе
-        ctx.fillStyle = '#ff8f00';
-        ctx.fillRect(x + 4, capY + capH / 2 - 2, w - 8, 4);
-        ctx.fillStyle = '#ffd54f';
-        ctx.fillRect(cx - 6, capY + capH / 2 - 3, 12, 6);
-        ctx.restore();
+          // Светящаяся сердцевина пера
+          ctx.fillStyle = '#fff59d';
+          ctx.beginPath();
+          ctx.moveTo(0, 2 * dir);
+          ctx.lineTo(-1.5, ft[2] * 0.65 * dir);
+          ctx.lineTo(0, ft[2] * 0.8 * dir);
+          ctx.lineTo(1.5, ft[2] * 0.65 * dir);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        });
 
       } else if (t === 'mond') {
         const capH = 14;
