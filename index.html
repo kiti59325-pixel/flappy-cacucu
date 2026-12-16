@@ -1122,9 +1122,8 @@ function drawMoraCoin(x, y) {
         ctx.stroke();
 
         } else if (t === 'sumeru_forest') {
-        // Могучее дерево джунглей Сумеру: тёмная кора, светящиеся грибы и пышная широкая крона листвы
-        const crownH = Math.min(28, pt.h * 0.45);
-        const woodTipY = tipY - (crownH * 0.65) * dir;
+        const crownH = Math.min(26, pt.h * 0.45);
+        const woodTipY = tipY - (crownH * 0.55) * dir;
         const woodTop = Math.min(baseY, woodTipY);
         const woodBot = Math.max(baseY, woodTipY);
         const woodH = woodBot - woodTop;
@@ -1145,7 +1144,6 @@ function drawMoraCoin(x, y) {
           ctx.lineWidth = 1.8;
           ctx.strokeRect(x + 2, woodTop, w - 4, woodH);
 
-          // Вертикальные борозды коры от самого верха до самого низа
           ctx.strokeStyle = '#1f110c';
           ctx.lineWidth = 1.7;
           ctx.lineCap = 'round';
@@ -1159,7 +1157,6 @@ function drawMoraCoin(x, y) {
             ctx.stroke();
           });
 
-          // Светлые прожилки коры
           ctx.strokeStyle = 'rgba(161, 136, 127, 0.25)';
           ctx.lineWidth = 1.2;
           new Array(16, 40).forEach(bx => {
@@ -1221,41 +1218,46 @@ function drawMoraCoin(x, y) {
           });
         }
 
-        // 3. Широкая раскидистая крона дерева на конце ствола (без «алоэ» и мелких шариков)
-        const cBaseY = tipY - crownH * dir;
-        const cMidY = tipY - (crownH * 0.48) * dir;
-        const cOut = 20; // Насколько крона выступает за края ствола
+        // 3. Классическая пушистая 2D-крона дерева из пышных облачков листвы
+        const puffs = new Array(
+          new Array(-28, -14, 15),
+          new Array(28, -14, 15),
+          new Array(-16, -8, 17),
+          new Array(16, -8, 17),
+          new Array(0, -10, 19)
+        );
 
-        // Задний тёмно-изумрудный силуэт кроны
+        // Тёмно-зелёный контур всей кроны
+        ctx.fillStyle = '#0d3311';
+        puffs.forEach(pf => {
+          ctx.beginPath();
+          ctx.arc(cx + pf[0], tipY + pf[1] * dir, pf[2] + 2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Глубокая изумрудная тень кроны
         ctx.fillStyle = '#1b5e20';
-        ctx.strokeStyle = '#0d3311';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(x - cOut * 0.65, cBaseY);
-        ctx.quadraticCurveTo(x - cOut * 1.25, cMidY, x - cOut * 0.45, tipY - 3 * dir);
-        ctx.quadraticCurveTo(cx, tipY + 4 * dir, x + w + cOut * 0.45, tipY - 3 * dir);
-        ctx.quadraticCurveTo(x + w + cOut * 1.25, cMidY, x + w + cOut * 0.65, cBaseY);
-        ctx.quadraticCurveTo(cx, cBaseY - 4 * dir, x - cOut * 0.65, cBaseY);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+        puffs.forEach(pf => {
+          ctx.beginPath();
+          ctx.arc(cx + pf[0], tipY + pf[1] * dir, pf[2], 0, Math.PI * 2);
+          ctx.fill();
+        });
 
-        // Основной объём тропической зелени (чуть светлее и сочнее)
+        // Основной слой сочной зелени (смещён ближе к краю прохода)
         ctx.fillStyle = '#2e7d32';
-        ctx.beginPath();
-        ctx.moveTo(x - cOut * 0.35, cBaseY - 2 * dir);
-        ctx.quadraticCurveTo(x - cOut * 0.9, cMidY, x - cOut * 0.25, tipY - 2 * dir);
-        ctx.quadraticCurveTo(cx, tipY + 2.5 * dir, x + w + cOut * 0.25, tipY - 2 * dir);
-        ctx.quadraticCurveTo(x + w + cOut * 0.9, cMidY, x + w + cOut * 0.35, cBaseY - 2 * dir);
-        ctx.closePath();
-        ctx.fill();
+        puffs.forEach(pf => {
+          ctx.beginPath();
+          ctx.arc(cx + pf[0] * 0.9, tipY + (pf[1] + 2.5) * dir, pf[2] * 0.88, 0, Math.PI * 2);
+          ctx.fill();
+        });
 
-        // Мягкие салатовые блики внутри кроны для живости
+        // Светлые блики на верхушках листвы
         ctx.fillStyle = '#4caf50';
-        ctx.beginPath();
-        ctx.ellipse(cx - 12, cMidY, 12, 5.5, -0.15 * dir, 0, Math.PI * 2);
-        ctx.ellipse(cx + 12, cMidY - 1 * dir, 11, 5, 0.15 * dir, 0, Math.PI * 2);
-        ctx.fill();
+        new Array(new Array(-14, -6, 9), new Array(13, -7, 8.5), new Array(0, -4, 10)).forEach(hl => {
+          ctx.beginPath();
+          ctx.arc(cx + hl[0], tipY + hl[1] * dir, hl[2], 0, Math.PI * 2);
+          ctx.fill();
+        });
 
         ctx.restore();
 
