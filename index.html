@@ -1751,18 +1751,18 @@ function drawRegionBackdrop(reg) {
   const now = Date.now();
   ctx.save();
 
-  if (t === 'mond') {
-    // 1. Мягкое утреннее солнце в небе
+   if (t === 'mond') {
+    // 1. Мягкое солнце в небе
     const sunGrad = ctx.createRadialGradient(W * 0.75, 130, 6, W * 0.75, 130, 95);
-    sunGrad.addColorStop(0, 'rgba(255, 253, 231, 0.8)');
-    sunGrad.addColorStop(0.4, 'rgba(255, 245, 157, 0.25)');
+    sunGrad.addColorStop(0, 'rgba(255, 253, 231, 0.85)');
+    sunGrad.addColorStop(0.4, 'rgba(255, 245, 157, 0.28)');
     sunGrad.addColorStop(1, 'rgba(255, 245, 157, 0)');
     ctx.fillStyle = sunGrad;
     ctx.fillRect(0, 0, W, 260);
 
-    // 2. Дальний плавный холм в дымке + единый минималистичный силуэт Древа Веннессы
-    ctx.fillStyle = '#80cbc4';
-    ctx.globalAlpha = 0.38;
+    // 2. Дальний холм в голубовато-зелёной дымке
+    ctx.fillStyle = '#81c784';
+    ctx.globalAlpha = 0.45;
     ctx.beginPath();
     ctx.moveTo(0, H);
     ctx.lineTo(0, H - 210);
@@ -1771,72 +1771,102 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    // Плавный силуэт Древа Веннессы в цвет дальнего холма
-    const tx = W * 0.72;
-    const ty = H - 220;
+    // 3. Дерево на дальнем холме (нормальный коричневый ствол + мягкая пышная крона, не зелёный гриб!)
+    const tx = W * 0.74;
+    const ty = H - 218;
+    ctx.globalAlpha = 0.65;
+
+    // Коричневый ствол с корнями
+    ctx.fillStyle = '#6d4c41';
     ctx.beginPath();
-    ctx.moveTo(tx - 9, ty + 8);
-    ctx.quadraticCurveTo(tx - 3, ty - 22, tx - 6, ty - 36);
-    ctx.lineTo(tx + 6, ty - 36);
-    ctx.quadraticCurveTo(tx + 3, ty - 22, tx + 9, ty + 8);
+    ctx.moveTo(tx - 7, ty + 6);
+    ctx.quadraticCurveTo(tx - 3, ty - 16, tx - 4, ty - 28);
+    ctx.lineTo(tx + 4, ty - 28);
+    ctx.quadraticCurveTo(tx + 3, ty - 16, tx + 7, ty + 6);
     ctx.closePath();
     ctx.fill();
 
-    // Единая плавная крона-зонтик без дыр и кружочков
+    // Мягкая многослойная крона дерева
+    ctx.fillStyle = '#558b2f';
     ctx.beginPath();
-    ctx.moveTo(tx - 58, ty - 34);
-    ctx.bezierCurveTo(tx - 52, ty - 62, tx + 52, ty - 62, tx + 58, ty - 34);
-    ctx.quadraticCurveTo(tx, ty - 28, tx - 58, ty - 34);
-    ctx.closePath();
+    ctx.arc(tx - 18, ty - 30, 16, 0, Math.PI * 2);
+    ctx.arc(tx + 18, ty - 30, 16, 0, Math.PI * 2);
+    ctx.arc(tx, ty - 38, 22, 0, Math.PI * 2);
     ctx.fill();
 
-    // 3. Средний холм + минималистичный силуэт мельницы в едином тоне
+    ctx.fillStyle = '#7cb342';
+    ctx.beginPath();
+    ctx.arc(tx - 12, ty - 34, 13, 0, Math.PI * 2);
+    ctx.arc(tx + 12, ty - 34, 13, 0, Math.PI * 2);
+    ctx.arc(tx, ty - 42, 17, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 4. Средний холм
     ctx.fillStyle = '#66bb6a';
-    ctx.globalAlpha = 0.48;
+    ctx.globalAlpha = 0.55;
     ctx.beginPath();
     ctx.moveTo(0, H);
-    ctx.lineTo(0, H - 165);
+    ctx.lineTo(0, H - 160);
     ctx.bezierCurveTo(W * 0.32, H - 185, W * 0.68, H - 125, W, H - 160);
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
 
-    // Силуэт башни мельницы (мягкий, без резких контрастных полос)
-    const mx = W * 0.28;
-    const my = H - 172;
+    // 5. Аккуратная мельница Мондштадта натуральных цветов (светлая башня + тёплая крыша)
+    const mx = W * 0.27;
+    const my = H - 170;
+    ctx.globalAlpha = 0.78;
+
+    // Светлая кремово-каменная башня
+    ctx.fillStyle = '#efebe9';
     ctx.beginPath();
-    ctx.moveTo(mx - 15, my + 16);
-    ctx.lineTo(mx - 10, my - 48);
-    ctx.quadraticCurveTo(mx, my - 66, mx + 10, my - 48);
-    ctx.lineTo(mx + 15, my + 16);
+    ctx.moveTo(mx - 14, my + 16);
+    ctx.lineTo(mx - 9, my - 46);
+    ctx.lineTo(mx + 9, my - 46);
+    ctx.lineTo(mx + 14, my + 16);
     ctx.closePath();
     ctx.fill();
 
-    // Плавные минималистичные лопасти мельницы
+    // Тонкая деревянная обвязка башни
+    ctx.strokeStyle = '#8d6e63';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // Тёплая терракотовая крыша
+    ctx.fillStyle = '#b74134';
+    ctx.beginPath();
+    ctx.moveTo(mx - 12, my - 46);
+    ctx.lineTo(mx, my - 64);
+    ctx.lineTo(mx + 12, my - 46);
+    ctx.closePath();
+    ctx.fill();
+
+    // Крутящиеся лопасти мельницы
     ctx.save();
-    ctx.translate(mx, my - 44);
+    ctx.translate(mx, my - 43);
     ctx.rotate(now * 0.00085);
-    ctx.strokeStyle = '#66bb6a';
-    ctx.lineWidth = 2.4;
-    ctx.lineCap = 'round';
     for (let b = 0; b < 4; b++) {
       ctx.rotate(Math.PI / 2);
+      ctx.strokeStyle = '#6d4c41';
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.lineTo(0, -44);
+      ctx.lineTo(0, -40);
       ctx.stroke();
 
-      // Полупрозрачный минималистичный парус
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-      ctx.beginPath();
-      ctx.roundRect(2, -42, 9, 28, 2);
-      ctx.fill();
+      // Светлый парус лопасти
+      ctx.fillStyle = 'rgba(255, 253, 240, 0.85)';
+      ctx.fillRect(1.5, -38, 8, 25);
     }
+    ctx.fillStyle = '#5d4037';
+    ctx.beginPath();
+    ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
 
-    // 4. Ближний плавный зелёный луг
+    // 6. Ближний плавный зелёный луг
     ctx.fillStyle = '#43a047';
-    ctx.globalAlpha = 0.58;
+    ctx.globalAlpha = 0.62;
     ctx.beginPath();
     ctx.moveTo(0, H);
     ctx.lineTo(0, H - 95);
@@ -1845,8 +1875,8 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    // 5. Летящие пушинки одуванчиков
-    ctx.globalAlpha = 0.68;
+    // 7. Летящие пушинки одуванчиков
+    ctx.globalAlpha = 0.72;
     ctx.fillStyle = '#ffffff';
     bgSeeds.forEach(s => {
       const sx = (s.x + now * 0.03 * s.spd + Math.sin(now * 0.002 + s.phase) * 16) % W;
@@ -1857,6 +1887,7 @@ function drawRegionBackdrop(reg) {
     });
 
   } else {
+
 
     // Стандартные холмы для остальных регионов (будем заменять по очереди)
     ctx.fillStyle = reg.farHill; ctx.globalAlpha = 0.4;
