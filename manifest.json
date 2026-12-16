@@ -1,9 +1,16 @@
 {
   "name": "Флаппи Какуку",
-  "short_name": "Хэй, кент!",
+  "short_name": "Флаппи Какуку",
   "start_url": "./index.html",
   "display": "fullscreen",
   "orientation": "portrait",
   "background_color": "#161022",
-  "theme_color": "#ff6b35"
+  "theme_color": "#ff6b35",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
