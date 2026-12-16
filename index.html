@@ -710,10 +710,10 @@ function drawMoraCoin(x, y) {
       const baseY = pt.isTop ? pt.y : pt.y + pt.h;
       const dir = pt.isTop ? 1 : -1;
 
-      if (t === 'natlan') {
+        if (t === 'natlan') {
         ctx.save();
 
-        // 1. Дикая рыже-красная скала каньонов Натлана (без ровных карнизов Ли Юэ!)
+        // 1. Дикая рыже-красная скала каньонов Натлана (без лишних наростов на концах)
         const traceCanyonRock = () => {
           ctx.beginPath();
           ctx.moveTo(x - 2, baseY);
@@ -723,9 +723,9 @@ function drawMoraCoin(x, y) {
             ctx.lineTo(x + (i % 2 === 0 ? -4 : 3.5), yy);
           }
           // Ломаный скошенный край скалы у прохода
-          ctx.lineTo(x + 8, tipY - 5 * dir);
+          ctx.lineTo(x + 8, tipY - 4 * dir);
           ctx.lineTo(cx, tipY + 2 * dir);
-          ctx.lineTo(x + w - 8, tipY - 6 * dir);
+          ctx.lineTo(x + w - 8, tipY - 5 * dir);
           for (let i = segs - 1; i >= 1; i--) {
             const yy = baseY + (tipY - baseY) * (i / segs);
             ctx.lineTo(x + w + (i % 2 === 0 ? 4 : -3.5), yy);
@@ -743,7 +743,7 @@ function drawMoraCoin(x, y) {
         ctx.fill();
         ctx.clip();
 
-        // Слоистые полосы красного песчаника каньона (горизонтально-диагональные пласты)
+        // Слоистые полосы красного песчаника каньона
         for (let sy = pt.y; sy < pt.y + pt.h; sy += 38) {
           ctx.fillStyle = (Math.round(sy / 38) % 2 === 0)
             ? 'rgba(255, 112, 67, 0.22)'
@@ -795,39 +795,6 @@ function drawMoraCoin(x, y) {
         ctx.lineWidth = 2.2;
         traceCanyonRock();
         ctx.stroke();
-
-        // 3. Огненные перья кукузавра / кристаллы флогистона на краю скалы у прохода
-        const feathers = new Array(
-          new Array(x + 12, -0.35, 13, '#ff5722'),
-          new Array(cx, 0, 17, '#ff9100'),
-          new Array(x + w - 12, 0.35, 13, '#ff5722')
-        );
-        feathers.forEach(ft => {
-          ctx.save();
-          ctx.translate(ft[0], tipY - 3 * dir);
-          ctx.rotate(ft[1] * dir);
-          ctx.fillStyle = ft[3];
-          ctx.strokeStyle = '#3e0e03';
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.quadraticCurveTo(-5, ft[2] * 0.55 * dir, 0, ft[2] * dir);
-          ctx.quadraticCurveTo(5, ft[2] * 0.55 * dir, 0, 0);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          // Светящаяся сердцевина пера
-          ctx.fillStyle = '#fff59d';
-          ctx.beginPath();
-          ctx.moveTo(0, 2 * dir);
-          ctx.lineTo(-1.5, ft[2] * 0.65 * dir);
-          ctx.lineTo(0, ft[2] * 0.8 * dir);
-          ctx.lineTo(1.5, ft[2] * 0.65 * dir);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
-        });
 
       } else if (t === 'mond') {
         const capH = 14;
