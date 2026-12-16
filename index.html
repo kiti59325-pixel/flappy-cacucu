@@ -710,73 +710,88 @@ function drawMoraCoin(x, y) {
       const baseY = pt.isTop ? pt.y : pt.y + pt.h;
       const dir = pt.isTop ? 1 : -1;
 
-             if (t === 'natlan') {
+      if (t === 'natlan') {
+        const capH = 18;
+        const bodyTipY = tipY - capH * dir;
+
         ctx.save();
-        // Неровные каменные края столба
+        // 1. Неровные края обсидиановой скалы
         const traceStoneEdge = () => {
           ctx.beginPath();
-          ctx.moveTo(x, baseY);
+          ctx.moveTo(x - 1, baseY);
           const segs = 6;
           for (let i = 1; i <= segs; i++) {
-            const yy = baseY + (tipY - baseY) * (i / segs);
-            ctx.lineTo(x + (i === segs ? 0 : (i % 2 === 0 ? -3 : 2.5)), yy);
+            const yy = baseY + (bodyTipY - baseY) * (i / segs);
+            ctx.lineTo(x + (i === segs ? 0 : (i % 2 === 0 ? -3.5 : 2.5)), yy);
           }
-          ctx.lineTo(x + w, tipY);
+          ctx.lineTo(x + w, bodyTipY);
           for (let i = segs - 1; i >= 0; i--) {
-            const yy = baseY + (tipY - baseY) * (i / segs);
-            ctx.lineTo(x + w + (i === 0 ? 0 : (i % 2 === 0 ? 3 : -2.5)), yy);
+            const yy = baseY + (bodyTipY - baseY) * (i / segs);
+            ctx.lineTo(x + w + (i === 0 ? 1 : (i % 2 === 0 ? 3.5 : -2.5)), yy);
           }
           ctx.closePath();
         };
 
         traceStoneEdge();
         const g = ctx.createLinearGradient(x, 0, x + w, 0);
-        g.addColorStop(0, '#231815');
-        g.addColorStop(0.5, '#140d0b');
-        g.addColorStop(1, '#261a17');
+        g.addColorStop(0, '#261a17');
+        g.addColorStop(0.5, '#140c0a');
+        g.addColorStop(1, '#2b1c18');
         ctx.fillStyle = g;
         ctx.fill();
         ctx.clip();
 
         // Тёмные базальтовые плиты для объёма
-        ctx.fillStyle = 'rgba(48, 34, 29, 0.45)';
-        for (let sy = pt.y; sy < pt.y + pt.h; sy += 95) {
+        ctx.fillStyle = 'rgba(56, 38, 32, 0.5)';
+        for (let sy = pt.y; sy < pt.y + pt.h; sy += 90) {
           ctx.beginPath();
-          ctx.moveTo(x - 4, sy + 12); ctx.lineTo(x + 36, sy + 4); ctx.lineTo(x + 28, sy + 52); ctx.lineTo(x - 4, sy + 44);
-          ctx.moveTo(x + w + 4, sy + 54); ctx.lineTo(x + 26, sy + 50); ctx.lineTo(x + 42, sy + 92); ctx.lineTo(x + w + 4, sy + 85);
+          ctx.moveTo(x - 4, sy + 10); ctx.lineTo(x + 38, sy + 4); ctx.lineTo(x + 26, sy + 48); ctx.lineTo(x - 4, sy + 40);
+          ctx.moveTo(x + w + 4, sy + 52); ctx.lineTo(x + 24, sy + 48); ctx.lineTo(x + 44, sy + 88); ctx.lineTo(x + w + 4, sy + 80);
           ctx.fill();
         }
 
-        // Острые ломаные трещины магмы без разрывов на стыках
+        // 2. Яркие неоновые граффити Натлана (бирюзовые и фиолетовые племенные узоры)
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (let gy = pt.y + 32; gy < pt.y + pt.h - 28; gy += 84) {
+          const isCyan = Math.round(gy / 84) % 2 === 0;
+          ctx.strokeStyle = isCyan ? '#00e5ff' : '#d500f9';
+          ctx.shadowColor = isCyan ? '#00e5ff' : '#d500f9';
+          ctx.shadowBlur = 6;
+          ctx.lineWidth = 2.4;
+
+          // Племенной зигзаг и символ солнца/завриан
+          ctx.beginPath();
+          ctx.moveTo(x + 10, gy);
+          ctx.lineTo(x + 22, gy + 10);
+          ctx.lineTo(x + 12, gy + 20);
+          ctx.moveTo(x + w - 10, gy + 18);
+          ctx.lineTo(x + w - 22, gy + 28);
+          ctx.lineTo(x + w - 12, gy + 38);
+          ctx.stroke();
+
+          // Неоновый ромб-глаз граффити
+          ctx.beginPath();
+          ctx.moveTo(cx, gy + 12);
+          ctx.lineTo(cx + 8, gy + 20);
+          ctx.lineTo(cx, gy + 28);
+          ctx.lineTo(cx - 8, gy + 20);
+          ctx.closePath();
+          ctx.stroke();
+        }
+        ctx.shadowBlur = 0;
+
+        // 3. Раскалённые трещины жидкого флогистона
         const offsets = new Array(16, 44, 20, 46, 14, 38);
         const drawMagmaCracks = () => {
           ctx.beginPath();
           let cy = pt.y - 10;
           let step = 0;
-          let cx = x + offsets[0];
-          ctx.moveTo(cx, cy);
-
+          ctx.moveTo(x + offsets[0], cy);
           while (cy < pt.y + pt.h + 30) {
             const nx = x + offsets[(step + 1) % offsets.length];
             const ny = cy + 34;
             ctx.lineTo(nx, ny);
-            step++;
-            cx = nx;
-            cy = ny;
-          }
-          ctx.stroke();
-
-          // Острые боковые ответвления к краям
-          ctx.beginPath();
-          cy = pt.y - 10;
-          step = 0;
-          while (cy < pt.y + pt.h + 20) {
-            const nx = x + offsets[(step + 1) % offsets.length];
-            const ny = cy + 34;
-            const branchX = nx > x + w / 2 ? x + w + 4 : x - 4;
-            ctx.moveTo(nx, ny);
-            ctx.lineTo((nx + branchX) / 2, ny + 6);
-            ctx.lineTo(branchX, ny + 15);
             step++;
             cy = ny;
           }
@@ -785,25 +800,44 @@ function drawMoraCoin(x, y) {
 
         ctx.lineCap = 'butt';
         ctx.lineJoin = 'miter';
-        ctx.strokeStyle = 'rgba(213, 0, 0, 0.5)';
-        ctx.lineWidth = 4.5;
+        ctx.strokeStyle = 'rgba(255, 61, 0, 0.55)';
+        ctx.lineWidth = 5;
         drawMagmaCracks();
 
-        ctx.strokeStyle = '#ff5722';
-        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = '#ff6d00';
+        ctx.lineWidth = 2.4;
         drawMagmaCracks();
 
-        ctx.strokeStyle = '#ffea00';
-        ctx.lineWidth = 0.9;
+        ctx.strokeStyle = '#fff59d';
+        ctx.lineWidth = 1.0;
         drawMagmaCracks();
 
         ctx.restore();
 
-        // Тёмный контур неровного камня
+        // Тёмный контур скалы
         ctx.strokeStyle = '#0d0807';
         ctx.lineWidth = 2.2;
         traceStoneEdge();
         ctx.stroke();
+
+        // 4. Раскалённая обсидиановая корона у прохода с огненными прожилками
+        const capY = pt.isTop ? tipY - capH : tipY;
+        ctx.save();
+        ctx.fillStyle = '#1f1411';
+        ctx.strokeStyle = '#ff6d00';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(x - 5, capY, w + 10, capH, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Светящаяся полоса флогистона внутри короны
+        ctx.fillStyle = '#ffab00';
+        ctx.shadowColor = '#ff3d00';
+        ctx.shadowBlur = 8;
+        ctx.fillRect(x + 4, capY + capH / 2 - 2.5, w - 8, 5);
+        ctx.restore();
+
 
       } else if (t === 'mond') {
         const capH = 14;
