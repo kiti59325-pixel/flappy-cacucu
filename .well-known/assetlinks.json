@@ -1,8 +1,0 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "io.github.kiti59325_pixel.twa",
-        "sha256_cert_fingerprints": ["BF:A9:50:00:58:64:5A:FF:9F:A6:38:AB:29:55:52:80:49:36:5E:CE:8C:96:A5:A4:8D:9F:11:B5:E4:5C:9C:DD"]
-      }
-    }]
