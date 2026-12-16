@@ -1121,10 +1121,10 @@ function drawMoraCoin(x, y) {
         ctx.fill();
         ctx.stroke();
 
-          } else if (t === 'sumeru_forest') {
-        // Могучий ствол дерева джунглей Сумеру со мхом и светящимися грибами на коре
-        const mossH = Math.min(16, pt.h * 0.3);
-        const woodTipY = tipY - (mossH * 0.5) * dir;
+        } else if (t === 'sumeru_forest') {
+        // Могучий ствол дерева Сумеру со мхом на срезе и грибами вразнобой (куполом строго вверх!)
+        const capH = 12;
+        const woodTipY = tipY - capH * dir;
         const woodTop = Math.min(baseY, woodTipY);
         const woodBot = Math.max(baseY, woodTipY);
         const woodH = woodBot - woodTop;
@@ -1146,9 +1146,9 @@ function drawMoraCoin(x, y) {
 
           // Вертикальные борозды коры
           ctx.strokeStyle = '#1f110c';
-          ctx.lineWidth = 1.7;
+          ctx.lineWidth = 1.6;
           ctx.lineCap = 'round';
-          new Array(12, 23, 35, 47).forEach((bx, idx) => {
+          new Array(12, 24, 36, 47).forEach((bx, idx) => {
             ctx.beginPath();
             for (let by = woodTop + 4; by < woodBot - 4; by += 26) {
               const wave = Math.sin(by * 0.05 + idx) * 2.2;
@@ -1158,79 +1158,71 @@ function drawMoraCoin(x, y) {
             ctx.stroke();
           });
 
-          // Светлые прожилки коры для объёма
-          ctx.strokeStyle = 'rgba(161, 136, 127, 0.28)';
-          ctx.lineWidth = 1.2;
-          new Array(16, 39).forEach(bx => {
-            ctx.beginPath();
-            ctx.moveTo(x + bx, woodTop + 8);
-            ctx.lineTo(x + bx, woodBot - 8);
-            ctx.stroke();
-          });
-
-          // 2. Светящиеся лесные грибы Ванараны, растущие прямо из коры дерева
+          // 2. Лесные грибы-трутовики: купол ВСЕГДА смотрит ВВЕРХ (-Y), а расположены они вразнобой!
           const drawTreeMushroom = (sx, sy, sw, sh, side) => {
-            // Мягкий мох у корня гриба на стволе
-            ctx.fillStyle = '#2e7d32';
-            ctx.beginPath();
-            ctx.arc(sx, sy + 1 * dir, 4.5, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Светящиеся пластинки снизу шляпки
+            // Пластинки строго СНИЗУ шляпки (+2px)
             ctx.fillStyle = '#a7ffeb';
             ctx.beginPath();
-            ctx.ellipse(sx + side * (sw * 0.45), sy + 2 * dir, sw * 0.46, 3.2, 0, 0, Math.PI * 2);
+            ctx.ellipse(sx + side * (sw * 0.46), sy + 2, sw * 0.45, 2.8, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Бирюзово-фиолетовый купол гриба
-            const cg = ctx.createLinearGradient(sx, sy - sh * dir, sx + side * sw, sy);
+            // Купол гриба растёт строго ВВЕРХ (sy - sh)
+            const cg = ctx.createLinearGradient(sx, sy - sh, sx + side * sw, sy);
             cg.addColorStop(0, '#1de9b6');
             cg.addColorStop(0.55, '#00897b');
             cg.addColorStop(1, '#311b92');
             ctx.fillStyle = cg;
             ctx.strokeStyle = '#0d2622';
-            ctx.lineWidth = 1.4;
+            ctx.lineWidth = 1.3;
             ctx.beginPath();
-            ctx.moveTo(sx, sy + 2 * dir);
-            ctx.quadraticCurveTo(sx + side * (sw * 0.48), sy - sh * 1.45 * dir, sx + side * sw, sy + 2 * dir);
-            ctx.quadraticCurveTo(sx + side * (sw * 0.5), sy - 1 * dir, sx, sy + 2 * dir);
+            ctx.moveTo(sx, sy + 2);
+            ctx.quadraticCurveTo(sx + side * (sw * 0.48), sy - sh * 1.45, sx + side * sw, sy + 2);
+            ctx.quadraticCurveTo(sx + side * (sw * 0.5), sy - 1, sx, sy + 2);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
 
-            // Светящиеся споры-точки на шляпке
+            // Светящиеся споры-точки на верхней части шляпки
             ctx.fillStyle = '#e0f7fa';
             ctx.beginPath();
-            ctx.arc(sx + side * (sw * 0.44), sy - sh * 0.48 * dir, 1.9, 0, Math.PI * 2);
-            ctx.arc(sx + side * (sw * 0.72), sy - sh * 0.25 * dir, 1.4, 0, Math.PI * 2);
+            ctx.arc(sx + side * (sw * 0.42), sy - sh * 0.48, 1.8, 0, Math.PI * 2);
+            ctx.arc(sx + side * (sw * 0.7), sy - sh * 0.25, 1.3, 0, Math.PI * 2);
             ctx.fill();
           };
 
-          for (let gy = woodTop + 34; gy < woodBot - 22; gy += 62) {
-            const isLeft = Math.round(gy / 62) % 2 === 0;
-            if (isLeft) {
-              drawTreeMushroom(x + 3, gy, 24, 11, -1);
-              if (gy + 28 < woodBot - 16) drawTreeMushroom(x + w - 3, gy + 28, 18, 8.5, 1);
-            } else {
-              drawTreeMushroom(x + w - 3, gy, 24, 11, 1);
-              if (gy + 28 < woodBot - 16) drawTreeMushroom(x + 3, gy + 28, 18, 8.5, -1);
+          // Естественный несимметричный паттерн грибов по высоте ствола (без пар по 2 с каждой стороны)
+          const spots = new Array(
+            new Array(0.18, -1, 25, 11.5),
+            new Array(0.39, 1, 18, 8.5),
+            new Array(0.54, 1, 26, 12),
+            new Array(0.75, -1, 19, 9),
+            new Array(0.90, 1, 22, 10)
+          );
+          spots.forEach(sp => {
+            const gy = woodTop + woodH * sp[0];
+            if (gy > woodTop + 14 && gy < woodBot - 14) {
+              const sx = sp[1] === -1 ? x + 3 : x + w - 3;
+              drawTreeMushroom(sx, gy, sp[2], sp[3], sp[1]);
             }
-          }
+          });
         }
 
-        // 3. Пушистая шапка изумрудного мха на торце у прохода
-        ctx.fillStyle = '#1b5e20';
-        for (let mx = x + 3; mx <= x + w - 3; mx += 11) {
-          ctx.beginPath();
-          ctx.arc(mx, tipY - 3.5 * dir, 7.5, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.fillStyle = '#388e3c';
-        for (let mx = x + 8; mx <= x + w - 8; mx += 13) {
-          ctx.beginPath();
-          ctx.arc(mx, tipY - 2 * dir, 5.5, 0, Math.PI * 2);
-          ctx.fill();
-        }
+        // 3. Аккуратный деревянный срез бревна у прохода с тонким ковром лесного мха (без странных шариков)
+        const capY = pt.isTop ? tipY - capH : tipY;
+        ctx.fillStyle = '#8d6e63';
+        ctx.strokeStyle = '#261510';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(x - 3, capY, w + 6, capH, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Мягкий слой изумрудного мха по краю среза у прохода
+        const mossEdgeY = pt.isTop ? tipY - 5 : tipY;
+        ctx.fillStyle = '#2e7d32';
+        ctx.beginPath();
+        ctx.roundRect(x - 4, mossEdgeY, w + 8, 5, 2.5);
+        ctx.fill();
 
         ctx.restore();
 
