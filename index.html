@@ -711,25 +711,25 @@ function drawMoraCoin(x, y) {
       const dir = pt.isTop ? 1 : -1;
 
       if (t === 'natlan') {
+        const capH = 14;
+        const bodyTipY = tipY - capH * dir;
+
         ctx.save();
 
-        // 1. Рыжая скала каньонов Натлана без жёсткой чёрной обводки
+        // 1. Рыжая скала каньонов Натлана без лишних острых наростов
         const traceCanyonRock = () => {
           ctx.beginPath();
-          ctx.moveTo(x - 2, baseY);
+          ctx.moveTo(x - 1, baseY);
           const segs = 6;
-          for (let i = 1; i < segs; i++) {
-            const yy = baseY + (tipY - baseY) * (i / segs);
-            ctx.lineTo(x + (i % 2 === 0 ? -4 : 3.5), yy);
+          for (let i = 1; i <= segs; i++) {
+            const yy = baseY + (bodyTipY - baseY) * (i / segs);
+            ctx.lineTo(x + (i === segs ? 0 : (i % 2 === 0 ? -3.5 : 3)), yy);
           }
-          ctx.lineTo(x + 8, tipY - 4 * dir);
-          ctx.lineTo(cx, tipY + 2 * dir);
-          ctx.lineTo(x + w - 8, tipY - 5 * dir);
-          for (let i = segs - 1; i >= 1; i--) {
-            const yy = baseY + (tipY - baseY) * (i / segs);
-            ctx.lineTo(x + w + (i % 2 === 0 ? 4 : -3.5), yy);
+          ctx.lineTo(x + w, bodyTipY);
+          for (let i = segs - 1; i >= 0; i--) {
+            const yy = baseY + (bodyTipY - baseY) * (i / segs);
+            ctx.lineTo(x + w + (i === 0 ? 1 : (i % 2 === 0 ? 3.5 : -3)), yy);
           }
-          ctx.lineTo(x + w + 2, baseY);
           ctx.closePath();
         };
 
@@ -742,7 +742,7 @@ function drawMoraCoin(x, y) {
         ctx.fill();
         ctx.clip();
 
-        // Крупные слоистые пласты песчаника
+        // Слоистые пласты песчаника
         for (let sy = pt.y; sy < pt.y + pt.h; sy += 46) {
           ctx.fillStyle = (Math.round(sy / 46) % 2 === 0)
             ? 'rgba(255, 138, 101, 0.25)'
@@ -756,7 +756,7 @@ function drawMoraCoin(x, y) {
           ctx.fill();
         }
 
-        // 2. Светящаяся трещина флогистона (без тёмной обугленной рамки!)
+        // Светящаяся трещина флогистона внутри скалы
         const offsets = new Array(22, 38, 19, 41, 24, 36);
         const drawMainFissure = () => {
           ctx.beginPath();
@@ -789,52 +789,37 @@ function drawMoraCoin(x, y) {
 
         ctx.restore();
 
-        // Мягкий тёплый контур в цвет скалы (не режет глаза)
+        // Мягкий тёплый контур скалы
         ctx.strokeStyle = '#6d1b06';
         ctx.lineWidth = 1.6;
         traceCanyonRock();
         ctx.stroke();
 
-        // 3. Друза светящихся кристаллов флогистона на верхушке у прохода
-        const crystals = new Array(
-          new Array(x + 14, -0.35, 11, 4.5, '#ff6d00'),
-          new Array(cx, 0, 15, 6, '#ff9100'),
-          new Array(x + w - 14, 0.35, 11, 4.5, '#ff6d00')
-        );
-        crystals.forEach(cr => {
-          ctx.save();
-          ctx.translate(cr[0], tipY - 2 * dir);
-          ctx.rotate(cr[1] * dir);
-          const ch = cr[2] * dir;
-          const cw = cr[3];
+        // 2. Плоский скальный уступ-плато на конце столба + светящаяся полоса жара
+        const capY = pt.isTop ? tipY - capH : tipY;
+        ctx.save();
+        ctx.fillStyle = '#9e2a0b';
+        ctx.strokeStyle = '#6d1b06';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(x - 5, capY, w + 10, capH, 4);
+        ctx.fill();
+        ctx.stroke();
 
-          // Гранёный кристалл флогистона с мягким свечением
-          ctx.fillStyle = cr[4];
-          ctx.shadowColor = '#ff6d00';
-          ctx.shadowBlur = 6;
-          ctx.beginPath();
-          ctx.moveTo(-cw, 0);
-          ctx.lineTo(-cw * 0.7, ch * 0.65);
-          ctx.lineTo(0, ch);
-          ctx.lineTo(cw * 0.7, ch * 0.65);
-          ctx.lineTo(cw, 0);
-          ctx.closePath();
-          ctx.fill();
+        // Светящийся огненный узор Натлана внутри уступа
+        ctx.fillStyle = '#ff9100';
+        ctx.shadowColor = '#ff6d00';
+        ctx.shadowBlur = 6;
+        ctx.beginPath();
+        ctx.roundRect(x + 6, capY + capH / 2 - 2.5, w - 12, 5, 2.5);
+        ctx.fill();
 
-          // Яркий золотой блик на грани кристалла
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = '#fff59d';
-          ctx.beginPath();
-          ctx.moveTo(-cw * 0.4, 1 * dir);
-          ctx.lineTo(0, ch * 0.85);
-          ctx.lineTo(cw * 0.15, ch * 0.55);
-          ctx.closePath();
-          ctx.fill();
-
-          ctx.restore();
-        });
-
-
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#fff59d';
+        ctx.beginPath();
+        ctx.arc(cx, capY + capH / 2, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
 
       } else if (t === 'mond') {
         const capH = 14;
