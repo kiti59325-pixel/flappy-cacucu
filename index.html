@@ -1121,8 +1121,8 @@ function drawMoraCoin(x, y) {
         ctx.fill();
         ctx.stroke();
 
-        } else if (t === 'sumeru_forest') {
-        const crownH = Math.min(26, pt.h * 0.45);
+         } else if (t === 'sumeru_forest') {
+        const crownH = Math.min(34, pt.h * 0.5);
         const woodTipY = tipY - (crownH * 0.55) * dir;
         const woodTop = Math.min(baseY, woodTipY);
         const woodBot = Math.max(baseY, woodTipY);
@@ -1218,24 +1218,24 @@ function drawMoraCoin(x, y) {
           });
         }
 
-        // 3. Классическая пушистая 2D-крона дерева из пышных облачков листвы
+        // 3. Массивная, раскидистая многоярусная крона дерева Сумеру
         const puffs = new Array(
-          new Array(-28, -14, 15),
-          new Array(28, -14, 15),
-          new Array(-16, -8, 17),
-          new Array(16, -8, 17),
-          new Array(0, -10, 19)
+          new Array(-36, -20, 18),
+          new Array(36, -20, 18),
+          new Array(-22, -13, 21),
+          new Array(22, -13, 21),
+          new Array(0, -15, 24)
         );
 
-        // Тёмно-зелёный контур всей кроны
+        // Внешний тёмно-лесной контур кроны
         ctx.fillStyle = '#0d3311';
         puffs.forEach(pf => {
           ctx.beginPath();
-          ctx.arc(cx + pf[0], tipY + pf[1] * dir, pf[2] + 2, 0, Math.PI * 2);
+          ctx.arc(cx + pf[0], tipY + pf[1] * dir, pf[2] + 2.2, 0, Math.PI * 2);
           ctx.fill();
         });
 
-        // Глубокая изумрудная тень кроны
+        // Глубокий изумрудный нижний ярус (тень)
         ctx.fillStyle = '#1b5e20';
         puffs.forEach(pf => {
           ctx.beginPath();
@@ -1243,23 +1243,28 @@ function drawMoraCoin(x, y) {
           ctx.fill();
         });
 
-        // Основной слой сочной зелени (смещён ближе к краю прохода)
+        // Основной объём сочной тропической листвы
         ctx.fillStyle = '#2e7d32';
         puffs.forEach(pf => {
           ctx.beginPath();
-          ctx.arc(cx + pf[0] * 0.9, tipY + (pf[1] + 2.5) * dir, pf[2] * 0.88, 0, Math.PI * 2);
+          ctx.arc(cx + pf[0] * 0.9, tipY + (pf[1] + 3) * dir, pf[2] * 0.88, 0, Math.PI * 2);
           ctx.fill();
         });
 
-        // Светлые блики на верхушках листвы
+        // Светлые салатовые акценты на макушках листвы
         ctx.fillStyle = '#4caf50';
-        new Array(new Array(-14, -6, 9), new Array(13, -7, 8.5), new Array(0, -4, 10)).forEach(hl => {
+        new Array(
+          new Array(-20, -10, 11),
+          new Array(20, -11, 10.5),
+          new Array(0, -7, 13)
+        ).forEach(hl => {
           ctx.beginPath();
           ctx.arc(cx + hl[0], tipY + hl[1] * dir, hl[2], 0, Math.PI * 2);
           ctx.fill();
         });
 
         ctx.restore();
+
 
             } else if (t === 'sumeru_desert') {
         const rows = Math.max(1, Math.round(pt.h / 36));
