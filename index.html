@@ -1752,7 +1752,7 @@ function drawRegionBackdrop(reg) {
   ctx.save();
 
   if (t === 'mond') {
-    // 1. Мягкое солнце в правом верхнем углу неба
+    // 1. Мягкое утреннее солнце в правом верхнем углу неба
     const sunGrad = ctx.createRadialGradient(W * 0.82, 95, 6, W * 0.82, 95, 85);
     sunGrad.addColorStop(0, 'rgba(255, 253, 231, 0.85)');
     sunGrad.addColorStop(0.45, 'rgba(255, 245, 157, 0.25)');
@@ -1760,165 +1760,197 @@ function drawRegionBackdrop(reg) {
     ctx.fillStyle = sunGrad;
     ctx.fillRect(0, 0, W, 220);
 
-    // 2. Дальний правый холм с деревом (строго как на твоём эскизе справа сверху!)
+    // 2. Дальний правый холм с ровным раскидистым деревом Мондштадта
     ctx.fillStyle = '#81c784';
-    ctx.globalAlpha = 0.55;
+    ctx.globalAlpha = 0.65;
     ctx.beginPath();
     ctx.moveTo(0, H);
-    ctx.lineTo(0, H - 240);
-    ctx.quadraticCurveTo(W * 0.45, H - 220, W * 0.72, H - 255);
-    ctx.quadraticCurveTo(W * 0.88, H - 265, W, H - 245);
+    ctx.lineTo(0, H - 235);
+    ctx.quadraticCurveTo(W * 0.45, H - 215, W * 0.72, H - 245);
+    ctx.quadraticCurveTo(W * 0.88, H - 255, W, H - 238);
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
 
-    // Большое раскидистое дерево на правом верхнем холме
-    const tx = W * 0.80;
-    const ty = H - 252;
-    ctx.globalAlpha = 0.72;
+    // Ровное, аккуратное дерево на дальнем правом холме (без багов!)
+    const tx = W * 0.79;
+    const ty = H - 242;
+    ctx.globalAlpha = 0.85;
 
-    // Широкий коричневый ствол с корнями
+    // Ствол с корнями и двумя ветвями
     ctx.fillStyle = '#6d4c41';
     ctx.beginPath();
-    ctx.moveTo(tx - 11, ty + 8);
-    ctx.quadraticCurveTo(tx - 5, ty - 22, tx - 7, ty - 38);
-    ctx.lineTo(tx + 7, ty - 38);
-    ctx.quadraticCurveTo(tx + 5, ty - 22, tx + 11, ty + 8);
+    ctx.moveTo(tx - 10, ty + 6);
+    ctx.quadraticCurveTo(tx - 4, ty - 18, tx - 5, ty - 34);
+    ctx.lineTo(tx + 5, ty - 34);
+    ctx.quadraticCurveTo(tx + 4, ty - 18, tx + 10, ty + 6);
     ctx.closePath();
     ctx.fill();
 
-    // Пышная мягкая крона дерева
-    ctx.fillStyle = '#558b2f';
+    // Цельная мягкая крона из 3 перекрывающихся облачков (без дыр и разрывов)
+    ctx.fillStyle = '#4e8a3e';
     ctx.beginPath();
-    ctx.arc(tx - 24, ty - 42, 22, 0, Math.PI * 2);
-    ctx.arc(tx + 24, ty - 42, 22, 0, Math.PI * 2);
-    ctx.arc(tx, ty - 52, 28, 0, Math.PI * 2);
+    ctx.arc(tx - 22, ty - 38, 20, 0, Math.PI * 2);
+    ctx.arc(tx + 22, ty - 38, 20, 0, Math.PI * 2);
+    ctx.arc(tx, ty - 48, 25, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#7cb342';
+    ctx.fillStyle = '#689f38';
     ctx.beginPath();
-    ctx.arc(tx - 16, ty - 47, 17, 0, Math.PI * 2);
-    ctx.arc(tx + 16, ty - 47, 17, 0, Math.PI * 2);
-    ctx.arc(tx, ty - 57, 22, 0, Math.PI * 2);
+    ctx.arc(tx - 16, ty - 41, 16, 0, Math.PI * 2);
+    ctx.arc(tx + 16, ty - 41, 16, 0, Math.PI * 2);
+    ctx.arc(tx, ty - 51, 20, 0, Math.PI * 2);
     ctx.fill();
 
-    // 3. Три разноцветные цветочные полосы лугов справа (голубая, жёлтая и розовая — как на наброске!)
-    // Верхняя полоса луга с голубыми цветами
+    // 3. Три яруса зелёных лугов справа с настоящими цветочками (как после скриншотов!)
+    // Ярус 1 (верхний — с голубыми цветочками)
     ctx.fillStyle = '#66bb6a';
-    ctx.globalAlpha = 0.62;
+    ctx.globalAlpha = 0.75;
     ctx.beginPath();
     ctx.moveTo(0, H);
-    ctx.lineTo(0, H - 190);
-    ctx.quadraticCurveTo(W * 0.5, H - 210, W, H - 185);
+    ctx.lineTo(0, H - 185);
+    ctx.quadraticCurveTo(W * 0.5, H - 205, W, H - 180);
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = 'rgba(129, 212, 250, 0.55)';
-    ctx.beginPath();
-    ctx.ellipse(W * 0.78, H - 182, W * 0.26, 13, -0.05, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Средняя полоса луга с жёлтыми цветами
+    // Ярус 2 (средний — с жёлтыми одуванчиками)
     ctx.fillStyle = '#4caf50';
-    ctx.globalAlpha = 0.68;
+    ctx.globalAlpha = 0.82;
     ctx.beginPath();
     ctx.moveTo(0, H);
-    ctx.lineTo(0, H - 140);
-    ctx.quadraticCurveTo(W * 0.48, H - 165, W, H - 130);
+    ctx.lineTo(0, H - 135);
+    ctx.quadraticCurveTo(W * 0.48, H - 160, W, H - 125);
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = 'rgba(255, 241, 118, 0.58)';
-    ctx.beginPath();
-    ctx.ellipse(W * 0.68, H - 132, W * 0.32, 15, 0.04, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Ближняя нижняя полоса луга с розовыми цветами
+    // Ярус 3 (ближний нижний — с розовыми ветряными астрами)
     ctx.fillStyle = '#388e3c';
-    ctx.globalAlpha = 0.74;
+    ctx.globalAlpha = 0.88;
     ctx.beginPath();
     ctx.moveTo(0, H);
-    ctx.lineTo(0, H - 85);
-    ctx.quadraticCurveTo(W * 0.45, H - 110, W, H - 75);
+    ctx.lineTo(0, H - 80);
+    ctx.quadraticCurveTo(W * 0.45, H - 105, W, H - 70);
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = 'rgba(244, 143, 177, 0.58)';
-    ctx.beginPath();
-    ctx.ellipse(W * 0.76, H - 62, W * 0.28, 22, -0.04, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Мелкие цветные вкрапления-лепестки на лугах
-    for (let i = 0; i < 18; i++) {
-      const fx = W * (0.48 + ((i * 37) % 50) / 100);
-      const row = i % 3;
-      const fy = row === 0 ? H - 180 + (i % 5) * 3 : (row === 1 ? H - 130 + (i % 5) * 3 : H - 64 + (i % 6) * 4);
-      ctx.fillStyle = row === 0 ? '#e1f5fe' : (row === 1 ? '#fff9c4' : '#fce4ec');
+    // Рисуем аккуратные кустики цветов на каждом ярусе справа (голубые, жёлтые, розовые)
+    const drawFlowerPatch = (fx, fy, petalCol, sc) => {
+      ctx.save();
+      ctx.translate(fx, fy);
+      ctx.scale(sc, sc);
+      ctx.fillStyle = petalCol;
       ctx.beginPath();
-      ctx.arc(fx, fy, 2.5, 0, Math.PI * 2);
+      ctx.arc(-3.5, 0, 3.2, 0, Math.PI * 2);
+      ctx.arc(3.5, 0, 3.2, 0, Math.PI * 2);
+      ctx.arc(0, -3, 3.2, 0, Math.PI * 2);
+      ctx.arc(0, 2.5, 3.2, 0, Math.PI * 2);
       ctx.fill();
+      ctx.fillStyle = '#fff59d';
+      ctx.beginPath();
+      ctx.arc(0, 0, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
+
+    ctx.globalAlpha = 0.85;
+    // Голубые цветы на верхнем лугу
+    for (let fx = W * 0.52; fx < W - 10; fx += 28) {
+      drawFlowerPatch(fx, H - 176 - Math.sin(fx * 0.04) * 6, '#81d4fa', 0.85);
+    }
+    // Жёлтые одуванчики на среднем лугу
+    for (let fx = W * 0.46; fx < W - 10; fx += 26) {
+      drawFlowerPatch(fx, H - 126 - Math.cos(fx * 0.04) * 7, '#fff176', 0.95);
+    }
+    // Розовые ветряные астры на ближнем нижнем лугу
+    for (let fx = W * 0.42; fx < W - 8; fx += 24) {
+      drawFlowerPatch(fx, H - 62 - Math.sin(fx * 0.05) * 9, '#f48fb1', 1.1);
+      drawFlowerPatch(fx + 11, H - 38 - Math.cos(fx * 0.05) * 8, '#f8bbd0', 1.15);
     }
 
-    // 4. Огромные крутящиеся лопасти мельницы слева на пол-экрана (как на твоём рисунке!)
-    const mx = W * 0.22;
-    const my = H - 195;
+    // 4. Чёткая, настоящая мельница Мондштадта слева (не призрачная, с широкими решётчатыми крыльями!)
+    const mx = W * 0.23;
+    const my = H - 205;
+    ctx.globalAlpha = 0.92;
 
-    // Небольшой силуэт башни мельницы, уходящий вниз за край
-    ctx.fillStyle = 'rgba(239, 235, 233, 0.55)';
+    // Каменно-белая башня мельницы с деревянными балками, уходящая вниз
+    ctx.fillStyle = '#eceff1';
     ctx.beginPath();
-    ctx.moveTo(mx - 22, H);
-    ctx.lineTo(mx - 14, my - 10);
-    ctx.lineTo(mx + 14, my - 10);
-    ctx.lineTo(mx + 22, H);
+    ctx.moveTo(mx - 28, H);
+    ctx.lineTo(mx - 18, my - 18);
+    ctx.lineTo(mx + 18, my - 18);
+    ctx.lineTo(mx + 28, H);
     ctx.closePath();
     ctx.fill();
 
-    // Крупные 4 лопасти на пол-экрана (полупрозрачные, чтобы не перекрывать препятствия)
-    const bladeLen = Math.min(W * 0.62, 235);
+    // Коричневые деревянные балки фахверка на башне
+    ctx.strokeStyle = '#6d4c41';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(mx - 21, my + 45); ctx.lineTo(mx + 21, my + 45);
+    ctx.moveTo(mx - 24, my + 105); ctx.lineTo(mx + 24, my + 105);
+    ctx.stroke();
+
+    // Красная черепичная конусная крыша мельницы
+    ctx.fillStyle = '#b73e3e';
+    ctx.strokeStyle = '#5d2020';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(mx - 23, my - 18);
+    ctx.lineTo(mx, my - 56);
+    ctx.lineTo(mx + 23, my - 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Широкие, чёткие деревянные лопасти мельницы с решётчатыми парусами (как в Мондштадте!)
+    const bladeLen = Math.min(W * 0.56, 210);
     ctx.save();
-    ctx.translate(mx, my);
-    ctx.rotate(now * 0.00065); // Плавное вращение по часовой стрелке
+    ctx.translate(mx, my - 10);
+    ctx.rotate(now * 0.00065);
 
     for (let b = 0; b < 4; b++) {
       ctx.rotate(Math.PI / 2);
 
-      // Широкий трапециевидный парус лопасти (как на наброске)
-      ctx.fillStyle = 'rgba(255, 253, 240, 0.34)';
-      ctx.strokeStyle = 'rgba(109, 76, 65, 0.42)';
+      // Широкое кремовое полотно паруса (не прозрачное!)
+      ctx.fillStyle = '#fff8e1';
+      ctx.strokeStyle = '#5d4037';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(-14, -bladeLen);
-      ctx.lineTo(36, -bladeLen * 0.92);
-      ctx.lineTo(8, -18);
-      ctx.closePath();
+      ctx.roundRect(2, -bladeLen, 26, bladeLen - 22, 3);
       ctx.fill();
       ctx.stroke();
 
-      // Главная деревянная ось лопасти
-      ctx.strokeStyle = 'rgba(93, 64, 55, 0.55)';
-      ctx.lineWidth = 3.2;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(-14, -bladeLen);
-      ctx.stroke();
+      // Деревянные поперечины-решётка на парусе
+      ctx.strokeStyle = '#8d6e63';
+      ctx.lineWidth = 1.4;
+      for (let ry = -36; ry > -bladeLen + 8; ry -= 22) {
+        ctx.beginPath();
+        ctx.moveTo(2, ry);
+        ctx.lineTo(28, ry);
+        ctx.stroke();
+      }
+
+      // Главная толстая деревянная балка лопасти
+      ctx.fillStyle = '#4e342e';
+      ctx.fillRect(-3, -bladeLen - 4, 6, bladeLen + 4);
     }
 
-    // Круглый центральный узел крепления лопастей (как кружочек на твоём рисунке)
-    ctx.fillStyle = '#6d4c41';
-    ctx.strokeStyle = '#efebe9';
+    // Массивный центральный узел крепления лопастей
+    ctx.fillStyle = '#4e342e';
+    ctx.strokeStyle = '#d7ccc8';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.arc(0, 0, 14, 0, Math.PI * 2);
+    ctx.arc(0, 0, 12, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.restore();
 
     // 5. Летящие по ветру пушинки одуванчиков
-    ctx.globalAlpha = 0.7;
+    ctx.globalAlpha = 0.75;
     ctx.fillStyle = '#ffffff';
     bgSeeds.forEach(s => {
       const sx = (s.x + now * 0.03 * s.spd + Math.sin(now * 0.002 + s.phase) * 16) % W;
