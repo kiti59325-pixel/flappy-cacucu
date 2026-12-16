@@ -1738,6 +1738,133 @@ function drawMoraCoin(x, y) {
   });
 }
 
+let bgSeeds = Array.from({ length: 24 }, (_, i) => ({
+  x: (i * 83) % 540,
+  y: (i * 149) % 700,
+  r: 1.5 + (i % 3) * 0.8,
+  spd: 0.45 + (i % 4) * 0.2,
+  phase: i * 0.9
+}));
+
+function drawRegionBackdrop(reg) {
+  const t = reg.pillarType;
+  const now = Date.now();
+  ctx.save();
+
+  if (t === 'mond') {
+    // 1. Дальние плавные изумрудные холмы
+    ctx.fillStyle = reg.farHill;
+    ctx.globalAlpha = 0.45;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, H - 205);
+    ctx.quadraticCurveTo(W * 0.28, H - 285, W * 0.58, H - 195);
+    ctx.quadraticCurveTo(W * 0.84, H - 255, W, H - 195);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // 2. Далёкий силуэт Собора Барбатоса и городских шпилей на холме справа
+    const cxChurch = W * 0.76;
+    const cyChurch = H - 218;
+    ctx.fillStyle = '#558b2f';
+    ctx.globalAlpha = 0.42;
+    ctx.fillRect(cxChurch - 22, cyChurch - 22, 44, 34);
+    ctx.fillRect(cxChurch - 11, cyChurch - 48, 22, 28);
+    ctx.beginPath();
+    ctx.moveTo(cxChurch - 14, cyChurch - 48);
+    ctx.lineTo(cxChurch, cyChurch - 84);
+    ctx.lineTo(cxChurch + 14, cyChurch - 48);
+    ctx.closePath();
+    ctx.fill();
+    new Array(-20, 20).forEach(bx => {
+      ctx.beginPath();
+      ctx.moveTo(cxChurch + bx - 6, cyChurch - 22);
+      ctx.lineTo(cxChurch + bx, cyChurch - 44);
+      ctx.lineTo(cxChurch + bx + 6, cyChurch - 22);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // 3. Ближние зелёные холмы Мондштадта
+    ctx.fillStyle = reg.nearHill;
+    ctx.globalAlpha = 0.58;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, H - 135);
+    ctx.quadraticCurveTo(W * 0.36, H - 215, W * 0.72, H - 125);
+    ctx.quadraticCurveTo(W * 0.88, H - 165, W, H - 145);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // 4. Ветряная мельница Мондштадта на холме с вращающимися лопастями
+    const mx = W * 0.30;
+    const my = H - 175;
+    ctx.globalAlpha = 0.78;
+
+    ctx.fillStyle = '#eceff1';
+    ctx.beginPath();
+    ctx.moveTo(mx - 14, my + 18);
+    ctx.lineTo(mx - 9, my - 46);
+    ctx.lineTo(mx + 9, my - 46);
+    ctx.lineTo(mx + 14, my + 18);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#c62828';
+    ctx.beginPath();
+    ctx.moveTo(mx - 12, my - 46);
+    ctx.lineTo(mx, my - 65);
+    ctx.lineTo(mx + 12, my - 46);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(mx, my - 44);
+    ctx.rotate(now * 0.0012);
+    for (let b = 0; b < 4; b++) {
+      ctx.rotate(Math.PI / 2);
+      ctx.strokeStyle = '#4e342e';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -36);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 248, 225, 0.85)';
+      ctx.fillRect(1.5, -34, 8, 23);
+    }
+    ctx.fillStyle = '#3e2723';
+    ctx.beginPath();
+    ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 5. Летящие по ветру пушинки одуванчиков
+    ctx.globalAlpha = 0.65;
+    ctx.fillStyle = '#ffffff';
+    bgSeeds.forEach(s => {
+      const sx = (s.x + now * 0.03 * s.spd + Math.sin(now * 0.002 + s.phase) * 16) % W;
+      const sy = (s.y - now * 0.015 * s.spd + Math.cos(now * 0.0025 + s.phase) * 12 + H * 2) % H;
+      ctx.beginPath();
+      ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+  } else {
+    // Стандартные холмы для остальных регионов (будем заменять по очереди)
+    ctx.fillStyle = reg.farHill; ctx.globalAlpha = 0.4;
+    ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, H - 210); ctx.lineTo(W * 0.28, H - 310);
+    ctx.lineTo(W * 0.62, H - 190); ctx.lineTo(W, H - 280); ctx.lineTo(W, H); ctx.fill();
+    ctx.fillStyle = reg.nearHill; ctx.globalAlpha = 0.55;
+    ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, H - 130); ctx.lineTo(W * 0.42, H - 220);
+    ctx.lineTo(W * 0.78, H - 120); ctx.lineTo(W, H - 180); ctx.lineTo(W, H); ctx.fill();
+  }
+
+  ctx.restore();
+}
+
 function draw() {
   const reg = REGIONS.at(regionIdx);
   const grad = ctx.createLinearGradient(0, 0, 0, H);
@@ -1751,12 +1878,7 @@ function draw() {
     ctx.arc(cl.x + 38 * cl.s, cl.y + 2 * cl.s, 18 * cl.s, 0, Math.PI * 2);
     ctx.fill();
   });
-  ctx.fillStyle = reg.farHill; ctx.globalAlpha = 0.4;
-  ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, H - 210); ctx.lineTo(W * 0.28, H - 310);
-  ctx.lineTo(W * 0.62, H - 190); ctx.lineTo(W, H - 280); ctx.lineTo(W, H); ctx.fill();
-  ctx.fillStyle = reg.nearHill; ctx.globalAlpha = 0.55;
-  ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, H - 130); ctx.lineTo(W * 0.42, H - 220);
-  ctx.lineTo(W * 0.78, H - 120); ctx.lineTo(W, H - 180); ctx.lineTo(W, H); ctx.fill();
+  drawRegionBackdrop(reg);
   ctx.globalAlpha = 1;
   portals.forEach(p => {
     ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Date.now() * 0.004);
@@ -1764,7 +1886,7 @@ function draw() {
     ctx.beginPath(); ctx.ellipse(0, 0, 14, p.r, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = 'rgba(124, 77, 255, 0.35)'; ctx.fill(); ctx.restore();
   });
-    drawStyledColumns(reg);
+  drawStyledColumns(reg);
 
   bonuses.forEach(b => {
     const bobY = b.y + Math.sin(Date.now() * 0.006) * 4;
