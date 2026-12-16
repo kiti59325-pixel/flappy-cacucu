@@ -1121,121 +1121,100 @@ function drawMoraCoin(x, y) {
         ctx.fill();
         ctx.stroke();
 
-        } else if (t === 'sumeru_forest') {
-        // Старый, окисленный и потрёпанный временем металл заброшенного Стража руин
-        const plateH = 54;
-        const plates = Math.max(1, Math.round(pt.h / plateH));
-        const pH = pt.h / plates;
+           } else if (t === 'sumeru_forest') {
+        // Гигантские светящиеся грибы джунглей Сумеру и Ванараны
+        const capH = Math.min(26, pt.h * 0.45);
+        const stemTipY = tipY - (capH * 0.7) * dir;
+        const stemTop = Math.min(baseY, stemTipY);
+        const stemBot = Math.max(baseY, stemTipY);
+        const stemH = stemBot - stemTop;
 
         ctx.save();
-        for (let i = 0; i < plates; i++) {
-          const py = pt.y + i * pH;
 
-          // 1. Потемневший старый металл с бронзово-серой патиной (без нового блеска)
-          const g = ctx.createLinearGradient(x, 0, x + w, 0);
-          g.addColorStop(0, '#5a564e');
-          g.addColorStop(0.5, '#46433c');
-          g.addColorStop(1, '#2f2d28');
-          ctx.fillStyle = g;
-          ctx.fillRect(x, py, w, pH);
+        // 1. Ножка гриба с лёгким расширением к основанию и текстурой волокон
+        if (stemH > 2) {
+          const traceStem = () => {
+            ctx.beginPath();
+            ctx.moveTo(x + 8, baseY);
+            ctx.quadraticCurveTo(x + 14, (baseY + stemTipY) * 0.5, x + 13, stemTipY);
+            ctx.lineTo(x + w - 13, stemTipY);
+            ctx.quadraticCurveTo(x + w - 14, (baseY + stemTipY) * 0.5, x + w - 8, baseY);
+            ctx.closePath();
+          };
 
-          // Тёмные пятна окисления и потёртости
-          ctx.fillStyle = 'rgba(30, 28, 24, 0.38)';
-          ctx.fillRect(x + (i % 2 === 0 ? 4 : 26), py + 6, 28, Math.max(6, pH - 14));
-
-          // Глубокая ржавчина и рыжие коррозийные потёки
-          ctx.fillStyle = 'rgba(156, 66, 28, 0.62)';
-          ctx.beginPath();
-          ctx.ellipse(x + (i % 2 === 0 ? 16 : 42), py + pH * 0.34, 13, 7, 0.2, 0, Math.PI * 2);
+          traceStem();
+          const sg = ctx.createLinearGradient(x + 8, 0, x + w - 8, 0);
+          sg.addColorStop(0, '#f5eedc');
+          sg.addColorStop(0.55, '#dfd3b8');
+          sg.addColorStop(1, '#b8a98a');
+          ctx.fillStyle = sg;
           ctx.fill();
-          ctx.fillStyle = 'rgba(122, 48, 18, 0.55)';
-          ctx.fillRect(x + (i % 2 === 0 ? 11 : 38), py + pH * 0.34, 6, Math.min(24, pH * 0.5));
-          ctx.fillRect(x + (i % 2 === 0 ? 21 : 46), py + pH * 0.4, 3, Math.min(18, pH * 0.4));
+          ctx.clip();
 
-          // Царапины и сколы на старой броне
-          ctx.strokeStyle = 'rgba(24, 22, 19, 0.65)';
+          // Продольные волокна на ножке гриба
+          ctx.strokeStyle = 'rgba(138, 121, 93, 0.35)';
           ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.moveTo(x + 12, py + pH * 0.65);
-          ctx.lineTo(x + 28, py + pH * 0.58);
-          ctx.moveTo(x + 34, py + pH * 0.22);
-          ctx.lineTo(x + 48, py + pH * 0.28);
-          ctx.stroke();
-
-          // Грубый тёмный стык между плитами
-          ctx.strokeStyle = '#181613';
-          ctx.lineWidth = 2.4;
-          ctx.strokeRect(x + 0.5, py + 0.5, w - 1, pH - 1);
-
-          // Потемневшие ржавые заклёпки с потёками вниз
-          const rivets = new Array(
-            new Array(x + 7, py + 7),
-            new Array(x + w - 7, py + 7),
-            new Array(x + 7, py + pH - 7),
-            new Array(x + w - 7, py + pH - 7)
-          );
-          rivets.forEach(rv => {
-            ctx.fillStyle = 'rgba(130, 52, 20, 0.5)';
-            ctx.fillRect(rv[0] - 1.5, rv[1], 3, 7);
-            ctx.fillStyle = '#756b5e';
+          for (let lx = x + 16; lx <= x + w - 16; lx += 8) {
             ctx.beginPath();
-            ctx.arc(rv[0], rv[1], 2.2, 0, Math.PI * 2);
-            ctx.fill();
-          });
-
-          // 2. Густой мох, вросший в стыки старых плит
-          if (pH > 20) {
-            const mossY = pt.isTop ? py + pH : py;
-            ctx.fillStyle = '#255c28';
-            const patches = i % 2 === 0 ? new Array(8, 20, 34, 46) : new Array(14, 28, 42, 52);
-            patches.forEach((mx, idx) => {
-              ctx.beginPath();
-              ctx.arc(x + mx, mossY, idx % 2 === 0 ? 6 : 4.5, 0, Math.PI * 2);
-              ctx.fill();
-            });
-            ctx.fillStyle = '#4c8c38';
-            ctx.beginPath();
-            ctx.arc(x + patches[1], mossY - 1.5 * dir, 4, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.moveTo(lx, stemTop);
+            ctx.lineTo(lx + (lx > cx ? 2 : -2), stemBot);
+            ctx.stroke();
           }
-        }
 
-        // 3. Густой мох, травинки и лесные цветы на краю у прохода
-        const edgeY = tipY;
-        ctx.fillStyle = '#1b5e20';
-        for (let mx = x + 4; mx <= x + w - 4; mx += 11) {
-          ctx.beginPath();
-          ctx.arc(mx, edgeY - 3 * dir, 7.5, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.fillStyle = '#388e3c';
-        for (let mx = x + 8; mx <= x + w - 8; mx += 14) {
-          ctx.beginPath();
-          ctx.arc(mx, edgeY - 2 * dir, 5.5, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        ctx.strokeStyle = '#64dd17';
-        ctx.lineWidth = 1.8;
-        ctx.lineCap = 'round';
-        new Array(10, 22, 36, 48).forEach((gx, idx) => {
-          const bend = (idx % 2 === 0 ? -4 : 4);
-          ctx.beginPath();
-          ctx.moveTo(x + gx, edgeY - 3 * dir);
-          ctx.quadraticCurveTo(x + gx + bend, edgeY + 5 * dir, x + gx + bend * 1.4, edgeY + 10 * dir);
+          ctx.restore();
+          ctx.save();
+          ctx.strokeStyle = '#7d6e52';
+          ctx.lineWidth = 1.6;
+          traceStem();
           ctx.stroke();
-        });
+        }
 
-        const flowers = new Array(
-          new Array(x + 16, edgeY - 3 * dir, '#fff59d'),
-          new Array(x + 42, edgeY - 2 * dir, '#f48fb1')
+        // 2. Пышная шляпка гриба-зонтика у прохода (в стиле светящихся грибов Ванараны)
+        const capW = w + 26;
+        const capBaseY = tipY - capH * dir;
+
+        // Пластинки под шляпкой гриба
+        ctx.fillStyle = '#d7ccc8';
+        ctx.beginPath();
+        ctx.ellipse(cx, capBaseY, capW * 0.46, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Купол шляпки с бирюзово-фиолетовым градиентом
+        const cg = ctx.createRadialGradient(cx - 8, tipY - capH * 0.45 * dir, 4, cx, capBaseY, capW * 0.55);
+        cg.addColorStop(0, '#64ffda');
+        cg.addColorStop(0.45, '#00897b');
+        cg.addColorStop(0.85, '#3949ab');
+        cg.addColorStop(1, '#4a148c');
+
+        ctx.fillStyle = cg;
+        ctx.strokeStyle = '#1b3b36';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(cx - capW / 2, capBaseY);
+        ctx.quadraticCurveTo(cx - capW * 0.42, tipY + capH * 0.25 * dir, cx, tipY);
+        ctx.quadraticCurveTo(cx + capW * 0.42, tipY + capH * 0.25 * dir, cx + capW / 2, capBaseY);
+        ctx.quadraticCurveTo(cx, capBaseY - 6 * dir, cx - capW / 2, capBaseY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Светящиеся бирюзово-золотые пятнышки на шляпке гриба
+        const spots = new Array(
+          new Array(-14, 0.45, 3.6),
+          new Array(12, 0.5, 4.0),
+          new Array(0, 0.28, 3.2),
+          new Array(-22, 0.72, 2.6),
+          new Array(21, 0.75, 2.8)
         );
-        flowers.forEach(fl => {
-          ctx.fillStyle = fl[2];
+        ctx.fillStyle = '#e0f7fa';
+        ctx.shadowColor = '#64ffda';
+        ctx.shadowBlur = 6;
+        spots.forEach(sp => {
           ctx.beginPath();
-          ctx.arc(fl[0], fl[1], 2.8, 0, Math.PI * 2);
+          ctx.arc(cx + sp[0], tipY - capH * sp[1] * dir, sp[2], 0, Math.PI * 2);
           ctx.fill();
         });
+        ctx.shadowBlur = 0;
 
         ctx.restore();
 
