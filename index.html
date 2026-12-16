@@ -638,8 +638,29 @@ function update() {
       if (!col.passed && col.x + col.w < player.x) { col.passed = true; score++; updateCounters(); playTone(580, 'sine', 0.08, 0.05); }
       if (!col.broken) {
         const hitR = player.r - 4;
-        const inX = player.x + hitR > col.x + 3 && player.x - hitR < col.x + col.w - 3;
-        if (inX && (player.y - hitR < col.topH || player.y + hitR > col.topH + col.gap)) {
+        const botY = col.topH + col.gap;
+        const isTree = REGIONS.at(regionIdx).pillarType === 'snezhnaya';
+        let hit = false;
+
+        if (isTree) {
+          const cx = col.x + col.w / 2;
+          if (player.y - hitR < col.topH) {
+            const p = Math.max(0, (col.topH - (player.y - hitR)) / Math.max(1, col.topH));
+            const halfW = 8 + p * 38;
+            hit = Math.abs(player.x - cx) < halfW + hitR;
+          } else if (player.y + hitR > botY) {
+            const botH = Math.max(1, H - botY);
+            const p = Math.max(0, ((player.y + hitR) - botY) / botH);
+            const halfW = 8 + p * 38;
+            hit = Math.abs(player.x - cx) < halfW + hitR;
+          }
+        } else {
+          const inX = player.x + hitR > col.x + 5 && player.x - hitR < col.x + col.w - 5;
+          hit = inX && (player.y - hitR < col.topH - 2 || player.y + hitR > botY + 2);
+        }
+
+        if (hit) {
+
           if (player.shield) {
             player.shield = false; col.broken = true;
             addParticles(col.x + col.w / 2, player.y, '#00e5ff', 22);
@@ -1525,20 +1546,20 @@ function drawMoraCoin(x, y) {
 
         ctx.save();
 
-        // 1. Тёмно-коричневый ствол у края экрана (заходит глубоко в хвою)
+        // 1. Ровный тёмно-коричневый ствол у края экрана
         const trunkH = totalH > 45 ? 18 : 0;
         const baseTreeY = groundEdgeY - trunkH * dir;
         if (trunkH > 0) {
-          const tEnd = baseTreeY - 24 * dir;
+          const tEnd = baseTreeY - 22 * dir;
           ctx.fillStyle = '#4e342e';
           ctx.fillRect(cx - 8, Math.min(groundEdgeY, tEnd), 16, Math.abs(tEnd - groundEdgeY));
           ctx.fillStyle = '#3e2723';
           ctx.fillRect(cx + 1, Math.min(groundEdgeY, tEnd), 7, Math.abs(tEnd - groundEdgeY));
         }
 
-        // 2. Симметричные ярусы с аккуратным соединением на макушке (и сверху, и снизу)
+        // 2. Спокойные, цельные ярусы ели без пёстрых чёрных обводок
         const treeH = Math.max(20, Math.abs(tipY - baseTreeY));
-        const tiers = Math.max(3, Math.floor(treeH / 32));
+        const tiers = Math.max(3, Math.floor(treeH / 34));
         const maxHalfW = Math.min(48, 20 + treeH * 0.12);
 
         for (let i = tiers; i >= 1; i--) {
@@ -1546,56 +1567,40 @@ function drawMoraCoin(x, y) {
           const pTop = (i - 1) / tiers;
           const spread = 11 + pBot * (maxHalfW - 11);
 
-          // Строго зеркальные координаты яруса от макушки (tipY) к основанию (baseTreeY)
           const yBot = tipY - treeH * pBot * dir;
-          const overlap = i === 1 ? 0 : (treeH / tiers) * 0.42;
+          const overlap = i === 1 ? 0 : (treeH / tiers) * 0.38;
           const yTop = tipY - Math.max(0, treeH * pTop - overlap) * dir;
           const drop = yBot - yTop;
 
-          const drawPlumpLobe = (xEnd, wCurve, col) => {
-            ctx.fillStyle = col;
-            ctx.strokeStyle = '#0d261f';
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.moveTo(cx, yTop);
-            ctx.quadraticCurveTo(cx + xEnd * 0.62 - wCurve, yTop + drop * 0.52, cx + xEnd, yBot);
-            ctx.quadraticCurveTo(cx + xEnd * 0.45, yBot - 2.5 * dir, cx, yTop + drop * 0.88);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            // Умеренная шапка снега сверху
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.moveTo(cx, yTop + 1 * dir);
-            ctx.quadraticCurveTo(cx + xEnd * 0.65 - wCurve, yTop + drop * 0.48 + 1 * dir, cx + xEnd * 0.9, yBot - 2.5 * dir);
-            ctx.quadraticCurveTo(cx + xEnd * 0.48, yTop + drop * 0.58, cx, yTop + drop * 0.48);
-            ctx.closePath();
-            ctx.fill();
-          };
-
-          drawPlumpLobe(-spread, -3, '#1b4d3e');
-          drawPlumpLobe(spread, 3, '#1b4d3e');
-
-          const midW = 7 + pBot * 10;
-          ctx.fillStyle = '#13382d';
-          ctx.strokeStyle = '#0d261f';
-          ctx.lineWidth = 1.4;
+          // Единый мягкий силуэт хвои яруса (без резких контуров внутри)
+          ctx.fillStyle = i % 2 === 0 ? '#1b4d3e' : '#164033';
           ctx.beginPath();
           ctx.moveTo(cx, yTop);
-          ctx.quadraticCurveTo(cx - midW * 0.85, yTop + drop * 0.58, cx - midW * 0.42, yBot + 2.5 * dir);
-          ctx.quadraticCurveTo(cx, yBot - 3.5 * dir, cx + midW * 0.42, yBot + 2.5 * dir);
-          ctx.quadraticCurveTo(cx + midW * 0.85, yTop + drop * 0.58, cx, yTop);
+          ctx.quadraticCurveTo(cx + spread * 0.65, yTop + drop * 0.55, cx + spread, yBot);
+          ctx.quadraticCurveTo(cx + spread * 0.45, yBot - 3 * dir, cx + spread * 0.28, yBot - 1 * dir);
+          ctx.quadraticCurveTo(cx, yBot + 4 * dir, cx - spread * 0.28, yBot - 1 * dir);
+          ctx.quadraticCurveTo(cx - spread * 0.45, yBot - 3 * dir, cx - spread, yBot);
+          ctx.quadraticCurveTo(cx - spread * 0.65, yTop + drop * 0.55, cx, yTop);
           ctx.closePath();
           ctx.fill();
-          ctx.stroke();
 
-          ctx.fillStyle = '#ffffff';
+          // Мягкая тень на правой половине яруса для объёма
+          ctx.fillStyle = 'rgba(10, 28, 22, 0.25)';
           ctx.beginPath();
-          ctx.moveTo(cx, yTop + 1 * dir);
-          ctx.quadraticCurveTo(cx - midW * 0.78, yTop + drop * 0.5, cx - midW * 0.32, yTop + drop * 0.7);
-          ctx.quadraticCurveTo(cx, yTop + drop * 0.82, cx + midW * 0.32, yTop + drop * 0.7);
-          ctx.quadraticCurveTo(cx + midW * 0.78, yTop + drop * 0.5, cx, yTop + 1 * dir);
+          ctx.moveTo(cx, yTop);
+          ctx.quadraticCurveTo(cx + spread * 0.65, yTop + drop * 0.55, cx + spread, yBot);
+          ctx.lineTo(cx, yBot + 4 * dir);
+          ctx.closePath();
+          ctx.fill();
+
+          // Спокойная снежная шапка на верхней части яруса (без лишних обводок)
+          ctx.fillStyle = '#f4f8fb';
+          ctx.beginPath();
+          ctx.moveTo(cx, yTop);
+          ctx.quadraticCurveTo(cx + spread * 0.55, yTop + drop * 0.42, cx + spread * 0.78, yTop + drop * 0.76);
+          ctx.quadraticCurveTo(cx + spread * 0.32, yTop + drop * 0.55, cx, yTop + drop * 0.72);
+          ctx.quadraticCurveTo(cx - spread * 0.32, yTop + drop * 0.55, cx - spread * 0.78, yTop + drop * 0.76);
+          ctx.quadraticCurveTo(cx - spread * 0.55, yTop + drop * 0.42, cx, yTop);
           ctx.closePath();
           ctx.fill();
         }
@@ -1605,7 +1610,6 @@ function drawMoraCoin(x, y) {
     });
   });
 }
-
 
 function draw() {
   const reg = REGIONS.at(regionIdx);
