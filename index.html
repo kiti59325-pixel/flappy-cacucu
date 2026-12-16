@@ -710,10 +710,10 @@ function drawMoraCoin(x, y) {
       const baseY = pt.isTop ? pt.y : pt.y + pt.h;
       const dir = pt.isTop ? 1 : -1;
 
-      if (t === 'natlan') {
+       if (t === 'natlan') {
         ctx.save();
 
-        // 1. Рыжая скала каньонов Натлана (чистая, без лишних каменных карнизов)
+        // 1. Рыжая скала каньонов Натлана
         const traceCanyonRock = () => {
           ctx.beginPath();
           ctx.moveTo(x - 1, baseY);
@@ -792,65 +792,107 @@ function drawMoraCoin(x, y) {
         traceCanyonRock();
         ctx.stroke();
 
-        // 2. Суккулент «Лапа завриана» на краю скалы у прохода
-        const drawSaurianClaw = (px, py, scale) => {
+        // 2. Настоящая «Лапа завриана» строго по твоему референсу (фиолетовый стебель + сиренево-золотой бутон)
+        const drawPawBud = (bx, by, rot, sc) => {
           ctx.save();
-          ctx.translate(px, py);
-          ctx.scale(scale, scale * dir);
+          ctx.translate(bx, by);
+          ctx.rotate(rot);
+          ctx.scale(sc, sc);
 
-          // 4 пухлых лепестка-коготка веером: бирюзово-зелёное основание + оранжево-красный кончик
-          const petals = new Array(
-            new Array(-0.62, 13, 4.4),
-            new Array(-0.22, 16, 4.8),
-            new Array(0.22, 16, 4.8),
-            new Array(0.62, 13, 4.4)
+          // 4 заострённых сиренево-персиковых «коготка» на верхушке с золотой каймой
+          const claws = new Array(
+            new Array(-5.2, 8.5, 11, -0.35),
+            new Array(-1.8, 10, 13.5, -0.1),
+            new Array(1.8, 10, 13.5, 0.1),
+            new Array(5.2, 8.5, 11, 0.35)
           );
-
-          petals.forEach(p => {
+          claws.forEach(cl => {
             ctx.save();
-            ctx.rotate(p[0]);
-            const len = p[1];
-            const rad = p[2];
-
-            // Градиент пухлого суккулента от сочной зелени к огненно-оранжевому кончику
-            const pg = ctx.createLinearGradient(0, 0, 0, len);
-            pg.addColorStop(0, '#00897b');
-            pg.addColorStop(0.55, '#4db6ac');
-            pg.addColorStop(0.82, '#ff7043');
-            pg.addColorStop(1, '#d84315');
-
-            ctx.fillStyle = pg;
-            ctx.strokeStyle = '#1b3b36';
-            ctx.lineWidth = 1.1;
+            ctx.translate(cl[0], cl[1]);
+            ctx.rotate(cl[3]);
+            const cg = ctx.createLinearGradient(0, 0, 0, cl[2]);
+            cg.addColorStop(0, '#ffcc80');
+            cg.addColorStop(0.55, '#ce93d8');
+            cg.addColorStop(1, '#f48fb1');
+            ctx.fillStyle = cg;
+            ctx.strokeStyle = '#6a384c';
+            ctx.lineWidth = 0.9;
             ctx.beginPath();
-            ctx.moveTo(-rad * 0.65, 0);
-            ctx.quadraticCurveTo(-rad, len * 0.55, 0, len);
-            ctx.quadraticCurveTo(rad, len * 0.55, rad * 0.65, 0);
+            ctx.moveTo(-2.6, 0);
+            ctx.quadraticCurveTo(-2.8, cl[2] * 0.65, 0, cl[2]);
+            ctx.quadraticCurveTo(2.8, cl[2] * 0.65, 2.6, 0);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
-
-            // Светлый сочный блик на пухлом листке
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
-            ctx.beginPath();
-            ctx.ellipse(-rad * 0.25, len * 0.45, rad * 0.22, len * 0.22, 0, 0, Math.PI * 2);
-            ctx.fill();
-
             ctx.restore();
           });
 
-          // Маленькая тёмно-зелёная розетка-чашечка у основания кустика
-          ctx.fillStyle = '#00695c';
+          // Пухлый голубовато-сиреневый низ чашечки бутона
+          const cupGrad = ctx.createLinearGradient(0, 2, 0, 10);
+          cupGrad.addColorStop(0, '#7986cb');
+          cupGrad.addColorStop(1, '#b3e5fc');
+          ctx.fillStyle = cupGrad;
+          ctx.strokeStyle = '#4a2545';
+          ctx.lineWidth = 1.0;
           ctx.beginPath();
-          ctx.ellipse(0, 0, 9, 3.2, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 6.5, 7.5, 5.2, 0, 0, Math.PI * 2);
           ctx.fill();
+          ctx.stroke();
+
+          // Золотисто-жёлтый пухлый «воротничок» посередине (как на картинке)
+          ctx.fillStyle = '#ffe082';
+          ctx.strokeStyle = '#9c640c';
+          ctx.lineWidth = 0.85;
+          new Array(-5.2, -1.8, 1.8, 5.2).forEach(px => {
+            ctx.beginPath();
+            ctx.arc(px, 9.5, 2.6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          });
+
+          // Тёмно-фиолетовые листья-чашелистики у основания бутона
+          ctx.fillStyle = '#3b1c32';
+          new Array(-0.65, 0, 0.65).forEach(ang => {
+            ctx.save();
+            ctx.rotate(ang);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(-2.5, 4, 0, 7.5);
+            ctx.quadraticCurveTo(2.5, 4, 0, 0);
+            ctx.fill();
+            ctx.restore();
+          });
 
           ctx.restore();
         };
 
-        // Главный куст Лапы завриана по центру и маленький боковой росток
-        drawSaurianClaw(cx - 6, tipY - 1 * dir, 1.05);
-        drawSaurianClaw(x + w - 15, tipY - 1 * dir, 0.72);
+        // Рисуем целый кустик Лапы завриана с изогнутым тёмно-фиолетовым стеблем на краю скалы
+        ctx.save();
+        ctx.translate(cx - 2, tipY - 1 * dir);
+        ctx.scale(1, dir);
+
+        // Изогнутый тёмно-фиолетовый стебель со светлой прожилкой
+        ctx.strokeStyle = '#3b1c32';
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(4, 0);
+        ctx.quadraticCurveTo(2, 8, -4, 15);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#e1bee7';
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.moveTo(3.5, 1);
+        ctx.quadraticCurveTo(1.5, 8, -3.5, 14);
+        ctx.stroke();
+
+        // Главный крупный цветок и два маленьких боковых бутона (как на арте)
+        drawPawBud(-5, 14, -0.25, 1.05);
+        drawPawBud(6, 9, 0.35, 0.68);
+        drawPawBud(-7, 6, -0.5, 0.62);
+
+        ctx.restore();
 
       } else if (t === 'mond') {
         const capH = 14;
