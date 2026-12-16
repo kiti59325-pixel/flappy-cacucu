@@ -1121,113 +1121,116 @@ function drawMoraCoin(x, y) {
         ctx.fill();
         ctx.stroke();
 
-        } else if (t === 'sumeru_forest') {
-        // Каскад лесных светящихся грибов Сумеру на тёмном замшелом пне
-        const topCapH = 15;
-        const stemTipY = tipY - (topCapH * 0.65) * dir;
-        const stemTop = Math.min(baseY, stemTipY);
-        const stemBot = Math.max(baseY, stemTipY);
-        const stemH = stemBot - stemTop;
+          } else if (t === 'sumeru_forest') {
+        // Могучий ствол дерева джунглей Сумеру со мхом и светящимися грибами на коре
+        const mossH = Math.min(16, pt.h * 0.3);
+        const woodTipY = tipY - (mossH * 0.5) * dir;
+        const woodTop = Math.min(baseY, woodTipY);
+        const woodBot = Math.max(baseY, woodTipY);
+        const woodH = woodBot - woodTop;
 
         ctx.save();
 
-        // 1. Тёмно-ореховая лесная ножка-основа (не светлая, с мягкой тенью)
-        if (stemH > 2) {
-          const sg = ctx.createLinearGradient(x + 6, 0, x + w - 6, 0);
-          sg.addColorStop(0, '#5d4037');
-          sg.addColorStop(0.5, '#4e342e');
-          sg.addColorStop(1, '#321f1a');
-          ctx.fillStyle = sg;
-          ctx.fillRect(x + 7, stemTop, w - 14, stemH);
+        // 1. Тёмно-шоколадный ствол дерева с фактурной корой
+        if (woodH > 2) {
+          const wg = ctx.createLinearGradient(x, 0, x + w, 0);
+          wg.addColorStop(0, '#5d4037');
+          wg.addColorStop(0.5, '#422922');
+          wg.addColorStop(1, '#261510');
+          ctx.fillStyle = wg;
+          ctx.fillRect(x + 2, woodTop, w - 4, woodH);
 
-          ctx.strokeStyle = '#241410';
-          ctx.lineWidth = 1.6;
-          ctx.strokeRect(x + 7, stemTop, w - 14, stemH);
+          ctx.strokeStyle = '#1b0e0a';
+          ctx.lineWidth = 1.8;
+          ctx.strokeRect(x + 2, woodTop, w - 4, woodH);
 
-          // Мягкие вертикальные тени-складки на ножке
-          ctx.strokeStyle = 'rgba(28, 16, 12, 0.35)';
-          ctx.lineWidth = 1.5;
-          new Array(18, 30, 42).forEach(lx => {
+          // Вертикальные борозды коры
+          ctx.strokeStyle = '#1f110c';
+          ctx.lineWidth = 1.7;
+          ctx.lineCap = 'round';
+          new Array(12, 23, 35, 47).forEach((bx, idx) => {
             ctx.beginPath();
-            ctx.moveTo(x + lx, stemTop + 6);
-            ctx.lineTo(x + lx, stemBot - 6);
+            for (let by = woodTop + 4; by < woodBot - 4; by += 26) {
+              const wave = Math.sin(by * 0.05 + idx) * 2.2;
+              if (by === woodTop + 4) ctx.moveTo(x + bx + wave, by);
+              else ctx.lineTo(x + bx + wave, by);
+            }
             ctx.stroke();
           });
 
-          // 2. Боковые грибные шляпки-полочки, растущие каскадом вдоль столба
-          const drawSideShelf = (sx, sy, sw, sh, side) => {
-            // Светлые пластинки снизу шляпки
-            ctx.fillStyle = '#a7ffeb';
+          // Светлые прожилки коры для объёма
+          ctx.strokeStyle = 'rgba(161, 136, 127, 0.28)';
+          ctx.lineWidth = 1.2;
+          new Array(16, 39).forEach(bx => {
             ctx.beginPath();
-            ctx.ellipse(sx + side * (sw * 0.42), sy + 2 * dir, sw * 0.48, 3.2, 0, 0, Math.PI * 2);
+            ctx.moveTo(x + bx, woodTop + 8);
+            ctx.lineTo(x + bx, woodBot - 8);
+            ctx.stroke();
+          });
+
+          // 2. Светящиеся лесные грибы Ванараны, растущие прямо из коры дерева
+          const drawTreeMushroom = (sx, sy, sw, sh, side) => {
+            // Мягкий мох у корня гриба на стволе
+            ctx.fillStyle = '#2e7d32';
+            ctx.beginPath();
+            ctx.arc(sx, sy + 1 * dir, 4.5, 0, Math.PI * 2);
             ctx.fill();
 
-            // Тёмно-бирюзовый купол бокового гриба
+            // Светящиеся пластинки снизу шляпки
+            ctx.fillStyle = '#a7ffeb';
+            ctx.beginPath();
+            ctx.ellipse(sx + side * (sw * 0.45), sy + 2 * dir, sw * 0.46, 3.2, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Бирюзово-фиолетовый купол гриба
             const cg = ctx.createLinearGradient(sx, sy - sh * dir, sx + side * sw, sy);
-            cg.addColorStop(0, '#00897b');
-            cg.addColorStop(0.65, '#00695c');
-            cg.addColorStop(1, '#1a237e');
+            cg.addColorStop(0, '#1de9b6');
+            cg.addColorStop(0.55, '#00897b');
+            cg.addColorStop(1, '#311b92');
             ctx.fillStyle = cg;
             ctx.strokeStyle = '#0d2622';
             ctx.lineWidth = 1.4;
             ctx.beginPath();
             ctx.moveTo(sx, sy + 2 * dir);
-            ctx.quadraticCurveTo(sx + side * (sw * 0.45), sy - sh * 1.4 * dir, sx + side * sw, sy + 2 * dir);
+            ctx.quadraticCurveTo(sx + side * (sw * 0.48), sy - sh * 1.45 * dir, sx + side * sw, sy + 2 * dir);
             ctx.quadraticCurveTo(sx + side * (sw * 0.5), sy - 1 * dir, sx, sy + 2 * dir);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
 
-            // Светящиеся споры на боковой шляпке
+            // Светящиеся споры-точки на шляпке
             ctx.fillStyle = '#e0f7fa';
             ctx.beginPath();
-            ctx.arc(sx + side * (sw * 0.45), sy - sh * 0.45 * dir, 1.8, 0, Math.PI * 2);
+            ctx.arc(sx + side * (sw * 0.44), sy - sh * 0.48 * dir, 1.9, 0, Math.PI * 2);
             ctx.arc(sx + side * (sw * 0.72), sy - sh * 0.25 * dir, 1.4, 0, Math.PI * 2);
             ctx.fill();
           };
 
-          for (let gy = stemTop + 36; gy < stemBot - 24; gy += 64) {
-            const isLeft = Math.round(gy / 64) % 2 === 0;
-            if (isLeft) drawSideShelf(x + 8, gy, 24, 11, -1);
-            else drawSideShelf(x + w - 8, gy + 24, 24, 11, 1);
+          for (let gy = woodTop + 34; gy < woodBot - 22; gy += 62) {
+            const isLeft = Math.round(gy / 62) % 2 === 0;
+            if (isLeft) {
+              drawTreeMushroom(x + 3, gy, 24, 11, -1);
+              if (gy + 28 < woodBot - 16) drawTreeMushroom(x + w - 3, gy + 28, 18, 8.5, 1);
+            } else {
+              drawTreeMushroom(x + w - 3, gy, 24, 11, 1);
+              if (gy + 28 < woodBot - 16) drawTreeMushroom(x + 3, gy + 28, 18, 8.5, -1);
+            }
           }
         }
 
-        // 3. Аккуратная невысокая шляпка на торце у прохода (без гигантского зонтика)
-        const capW = w + 16;
-        const capBaseY = tipY - topCapH * dir;
-
-        // Пластинки снизу
-        ctx.fillStyle = '#80cbc4';
-        ctx.beginPath();
-        ctx.ellipse(cx, capBaseY, capW * 0.45, 4.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Глубокий изумрудно-бирюзовый купол
-        const topGrad = ctx.createRadialGradient(cx - 6, tipY - topCapH * 0.45 * dir, 3, cx, capBaseY, capW * 0.5);
-        topGrad.addColorStop(0, '#1de9b6');
-        topGrad.addColorStop(0.5, '#00796b');
-        topGrad.addColorStop(1, '#1a237e');
-
-        ctx.fillStyle = topGrad;
-        ctx.strokeStyle = '#0d2622';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(cx - capW / 2, capBaseY);
-        ctx.quadraticCurveTo(cx - capW * 0.35, tipY + topCapH * 0.15 * dir, cx, tipY);
-        ctx.quadraticCurveTo(cx + capW * 0.35, tipY + topCapH * 0.15 * dir, cx + capW / 2, capBaseY);
-        ctx.quadraticCurveTo(cx, capBaseY - 4 * dir, cx - capW / 2, capBaseY);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Мягкие светящиеся точки-споры на верхней шляпке
-        ctx.fillStyle = '#e0f7fa';
-        new Array(new Array(-12, 0.48, 2.4), new Array(10, 0.52, 2.6), new Array(0, 0.3, 2.1)).forEach(sp => {
+        // 3. Пушистая шапка изумрудного мха на торце у прохода
+        ctx.fillStyle = '#1b5e20';
+        for (let mx = x + 3; mx <= x + w - 3; mx += 11) {
           ctx.beginPath();
-          ctx.arc(cx + sp[0], tipY - topCapH * sp[1] * dir, sp[2], 0, Math.PI * 2);
+          ctx.arc(mx, tipY - 3.5 * dir, 7.5, 0, Math.PI * 2);
           ctx.fill();
-        });
+        }
+        ctx.fillStyle = '#388e3c';
+        for (let mx = x + 8; mx <= x + w - 8; mx += 13) {
+          ctx.beginPath();
+          ctx.arc(mx, tipY - 2 * dir, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
 
         ctx.restore();
 
