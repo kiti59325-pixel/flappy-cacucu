@@ -1,6 +1,7 @@
 {
   "name": "Флаппи Какуку",
   "short_name": "Флаппи Какуку",
+ "description": "Игра про полёты Какуку по регионам Тейвата",
   "start_url": "./index.html",
   "display": "fullscreen",
   "orientation": "portrait",
@@ -8,9 +9,10 @@
   "theme_color": "#ff6b35",
   "icons": [
     {
-      "src": "icon.png",
+      "src": "./icon.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
