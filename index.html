@@ -710,10 +710,10 @@ function drawMoraCoin(x, y) {
       const baseY = pt.isTop ? pt.y : pt.y + pt.h;
       const dir = pt.isTop ? 1 : -1;
 
-       if (t === 'natlan') {
+      if (t === 'natlan') {
         ctx.save();
 
-        // 1. Монолитная скала каньонов Натлана с грубыми сколами по краям
+        // 1. Рыжая скала каньонов Натлана без жёсткой чёрной обводки
         const traceCanyonRock = () => {
           ctx.beginPath();
           ctx.moveTo(x - 2, baseY);
@@ -735,18 +735,18 @@ function drawMoraCoin(x, y) {
 
         traceCanyonRock();
         const g = ctx.createLinearGradient(x, 0, x + w, 0);
-        g.addColorStop(0, '#bf360c');
-        g.addColorStop(0.45, '#8d2608');
-        g.addColorStop(1, '#4e1304');
+        g.addColorStop(0, '#d84315');
+        g.addColorStop(0.5, '#bf360c');
+        g.addColorStop(1, '#7f1d06');
         ctx.fillStyle = g;
         ctx.fill();
         ctx.clip();
 
-        // Крупные диагональные пласты красного песчаника (без мелких чешуек!)
+        // Крупные слоистые пласты песчаника
         for (let sy = pt.y; sy < pt.y + pt.h; sy += 46) {
           ctx.fillStyle = (Math.round(sy / 46) % 2 === 0)
-            ? 'rgba(255, 112, 67, 0.24)'
-            : 'rgba(54, 12, 3, 0.38)';
+            ? 'rgba(255, 138, 101, 0.25)'
+            : 'rgba(90, 20, 5, 0.28)';
           ctx.beginPath();
           ctx.moveTo(x - 6, sy);
           ctx.lineTo(x + w + 6, sy + 16);
@@ -756,7 +756,7 @@ function drawMoraCoin(x, y) {
           ctx.fill();
         }
 
-        // 2. Мощный раскалённый разлом лавы по центру скалы (без мелких веточек-шишек)
+        // 2. Светящаяся трещина флогистона (без тёмной обугленной рамки!)
         const offsets = new Array(22, 38, 19, 41, 24, 36);
         const drawMainFissure = () => {
           ctx.beginPath();
@@ -775,34 +775,65 @@ function drawMoraCoin(x, y) {
 
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-
-        // Тёмный обугленный край разлома
-        ctx.strokeStyle = '#2b0902';
-        ctx.lineWidth = 10;
+        ctx.strokeStyle = 'rgba(255, 111, 0, 0.5)';
+        ctx.lineWidth = 6.5;
         drawMainFissure();
 
-        // Красное свечение жара
-        ctx.strokeStyle = '#ff3d00';
-        ctx.lineWidth = 6;
-        drawMainFissure();
-
-        // Оранжевая магма
         ctx.strokeStyle = '#ff9100';
         ctx.lineWidth = 3.2;
         drawMainFissure();
 
-        // Раскалённая жёлтая сердцевина
         ctx.strokeStyle = '#fff59d';
-        ctx.lineWidth = 1.3;
+        ctx.lineWidth = 1.4;
         drawMainFissure();
 
         ctx.restore();
 
-        // Тёмно-бордовый контур скалы
-        ctx.strokeStyle = '#3e0e03';
-        ctx.lineWidth = 2.2;
+        // Мягкий тёплый контур в цвет скалы (не режет глаза)
+        ctx.strokeStyle = '#6d1b06';
+        ctx.lineWidth = 1.6;
         traceCanyonRock();
         ctx.stroke();
+
+        // 3. Друза светящихся кристаллов флогистона на верхушке у прохода
+        const crystals = new Array(
+          new Array(x + 14, -0.35, 11, 4.5, '#ff6d00'),
+          new Array(cx, 0, 15, 6, '#ff9100'),
+          new Array(x + w - 14, 0.35, 11, 4.5, '#ff6d00')
+        );
+        crystals.forEach(cr => {
+          ctx.save();
+          ctx.translate(cr[0], tipY - 2 * dir);
+          ctx.rotate(cr[1] * dir);
+          const ch = cr[2] * dir;
+          const cw = cr[3];
+
+          // Гранёный кристалл флогистона с мягким свечением
+          ctx.fillStyle = cr[4];
+          ctx.shadowColor = '#ff6d00';
+          ctx.shadowBlur = 6;
+          ctx.beginPath();
+          ctx.moveTo(-cw, 0);
+          ctx.lineTo(-cw * 0.7, ch * 0.65);
+          ctx.lineTo(0, ch);
+          ctx.lineTo(cw * 0.7, ch * 0.65);
+          ctx.lineTo(cw, 0);
+          ctx.closePath();
+          ctx.fill();
+
+          // Яркий золотой блик на грани кристалла
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#fff59d';
+          ctx.beginPath();
+          ctx.moveTo(-cw * 0.4, 1 * dir);
+          ctx.lineTo(0, ch * 0.85);
+          ctx.lineTo(cw * 0.15, ch * 0.55);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.restore();
+        });
+
 
 
       } else if (t === 'mond') {
