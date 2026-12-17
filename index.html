@@ -1752,9 +1752,8 @@ function drawRegionBackdrop(reg) {
   ctx.save();
 
   if (t === 'mond') {
-    if (t === 'mond') {
-    const spin = performance.now() * 0.00045; // Более спокойное, плавное вращение
-    ctx.filter = 'blur(2.5px)'; // Мягкий фокус на заднем плане — фон сразу перестаёт отвлекать!
+    const spin = performance.now() * 0.00045;
+    ctx.filter = 'blur(2.5px)';
 
     // 1. Мягкое утреннее солнце
     const sunGrad = ctx.createRadialGradient(W * 0.82, 95, 6, W * 0.82, 95, 85);
@@ -1764,7 +1763,7 @@ function drawRegionBackdrop(reg) {
     ctx.fillStyle = sunGrad;
     ctx.fillRect(0, 0, W, 220);
 
-    // 2. Дальний правый холм с рощей деревьев (никакого города и крыш!)
+    // 2. Дальний правый холм с рощей деревьев
     ctx.globalAlpha = 1;
     ctx.fillStyle = '#8cc28c';
     ctx.beginPath();
@@ -1776,7 +1775,6 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    // Функция аккуратного дерева для правой части холма
     const drawMondTree = (tx, ty, sc) => {
       ctx.save();
       ctx.translate(tx, ty);
@@ -1813,12 +1811,11 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     };
 
-    // Три дерева разного размера справа, чтобы заполнить правую половину естественно
     drawMondTree(W * 0.62, H - 234, 0.78);
     drawMondTree(W * 0.78, H - 244, 1.05);
     drawMondTree(W * 0.93, H - 239, 0.74);
 
-    // 3. Три яруса сочных, но спокойных зелёных лугов с цветочками на всю ширину
+    // 3. Три яруса зелёных лугов с цветочками на всю ширину
     ctx.fillStyle = '#78b576';
     ctx.beginPath();
     ctx.moveTo(0, H);
@@ -1846,7 +1843,6 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    // Цветочки на всю длину каждого холма
     for (let fx = 10; fx < W - 8; fx += 24) {
       const fy1 = H - 176 - Math.sin(fx * 0.04) * 6;
       ctx.fillStyle = '#cce8f7';
@@ -1895,7 +1891,6 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    // 6 широких трапециевидных лопастей-парусов
     const bladeLen = Math.min(W * 0.56, 210);
     ctx.save();
     ctx.translate(mx, my - 12);
@@ -1944,7 +1939,9 @@ function drawRegionBackdrop(reg) {
     ctx.stroke();
     ctx.restore();
 
-    // 5. Совсем лёгкая воздушная дымка (0.16)
+    ctx.filter = 'none';
+
+    // 5. Совсем лёгкая воздушная дымка
     ctx.fillStyle = 'rgba(210, 240, 252, 0.16)';
     ctx.fillRect(0, 0, W, H);
 
@@ -1960,7 +1957,6 @@ function drawRegionBackdrop(reg) {
     });
 
   } else {
-
 
     // Стандартные холмы для остальных регионов (будем заменять по очереди)
     ctx.fillStyle = reg.farHill; ctx.globalAlpha = 0.4;
