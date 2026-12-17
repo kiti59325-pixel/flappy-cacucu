@@ -1752,7 +1752,9 @@ function drawRegionBackdrop(reg) {
   ctx.save();
 
   if (t === 'mond') {
-    const spin = performance.now() * 0.00075;
+    if (t === 'mond') {
+    const spin = performance.now() * 0.00045; // Более спокойное, плавное вращение
+    ctx.filter = 'blur(2.5px)'; // Мягкий фокус на заднем плане — фон сразу перестаёт отвлекать!
 
     // 1. Мягкое утреннее солнце
     const sunGrad = ctx.createRadialGradient(W * 0.82, 95, 6, W * 0.82, 95, 85);
