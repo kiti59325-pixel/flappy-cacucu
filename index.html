@@ -1753,7 +1753,6 @@ function drawRegionBackdrop(reg) {
 
   if (t === 'mond') {
     const spin = performance.now() * 0.00045;
-    ctx.filter = 'blur(2.5px)';
 
     // 1. Мягкое утреннее солнце
     const sunGrad = ctx.createRadialGradient(W * 0.82, 95, 6, W * 0.82, 95, 85);
@@ -1765,7 +1764,7 @@ function drawRegionBackdrop(reg) {
 
     // 2. Дальний правый холм с рощей деревьев
     ctx.globalAlpha = 1;
-    ctx.fillStyle = '#8cc28c';
+    ctx.fillStyle = '#97c797';
     ctx.beginPath();
     ctx.moveTo(0, H);
     ctx.lineTo(0, H - 235);
@@ -1780,7 +1779,7 @@ function drawRegionBackdrop(reg) {
       ctx.translate(tx, ty);
       ctx.scale(sc, sc);
 
-      ctx.fillStyle = '#876d61';
+      ctx.fillStyle = '#967d72';
       ctx.beginPath();
       ctx.moveTo(-9, 6);
       ctx.quadraticCurveTo(-4, -18, -5, -34);
@@ -1789,7 +1788,7 @@ function drawRegionBackdrop(reg) {
       ctx.closePath();
       ctx.fill();
 
-      ctx.fillStyle = '#689c66';
+      ctx.fillStyle = '#79a877';
       ctx.beginPath();
       ctx.moveTo(-38, -32);
       ctx.quadraticCurveTo(-44, -54, -18, -58);
@@ -1799,7 +1798,7 @@ function drawRegionBackdrop(reg) {
       ctx.closePath();
       ctx.fill();
 
-      ctx.fillStyle = '#7eb07a';
+      ctx.fillStyle = '#8cb889';
       ctx.beginPath();
       ctx.moveTo(-28, -38);
       ctx.quadraticCurveTo(-30, -54, -12, -57);
@@ -1815,8 +1814,8 @@ function drawRegionBackdrop(reg) {
     drawMondTree(W * 0.78, H - 244, 1.05);
     drawMondTree(W * 0.93, H - 239, 0.74);
 
-    // 3. Три яруса зелёных лугов с цветочками на всю ширину
-    ctx.fillStyle = '#78b576';
+    // 3. Три яруса спокойных лугов с цветочками
+    ctx.fillStyle = '#85bd83';
     ctx.beginPath();
     ctx.moveTo(0, H);
     ctx.lineTo(0, H - 185);
@@ -1825,7 +1824,7 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = '#68a666';
+    ctx.fillStyle = '#76b074';
     ctx.beginPath();
     ctx.moveTo(0, H);
     ctx.lineTo(0, H - 135);
@@ -1834,7 +1833,7 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = '#589656';
+    ctx.fillStyle = '#67a165';
     ctx.beginPath();
     ctx.moveTo(0, H);
     ctx.lineTo(0, H - 80);
@@ -1845,25 +1844,25 @@ function drawRegionBackdrop(reg) {
 
     for (let fx = 10; fx < W - 8; fx += 24) {
       const fy1 = H - 176 - Math.sin(fx * 0.04) * 6;
-      ctx.fillStyle = '#cce8f7';
+      ctx.fillStyle = '#d2ebf7';
       ctx.beginPath(); ctx.arc(fx, fy1, 2.8, 0, Math.PI * 2); ctx.arc(fx + 4, fy1 + 1.5, 2.2, 0, Math.PI * 2); ctx.fill();
     }
     for (let fx = 12; fx < W - 8; fx += 22) {
       const fy2 = H - 126 - Math.cos(fx * 0.04) * 7;
-      ctx.fillStyle = '#f7ebb9';
+      ctx.fillStyle = '#f5ecc4';
       ctx.beginPath(); ctx.arc(fx, fy2, 3.2, 0, Math.PI * 2); ctx.arc(fx + 4, fy2 + 1.5, 2.4, 0, Math.PI * 2); ctx.fill();
     }
     for (let fx = 10; fx < W - 8; fx += 22) {
       const fy3 = H - 58 - Math.sin(fx * 0.05) * 10;
-      ctx.fillStyle = '#efc7d4';
+      ctx.fillStyle = '#edd0da';
       ctx.beginPath(); ctx.arc(fx, fy3, 3.8, 0, Math.PI * 2); ctx.arc(fx + 5, fy3 + 2, 3.1, 0, Math.PI * 2); ctx.fill();
     }
 
-    // 4. Мельница Мондштадта с 6 широкими парусами
+    // 4. Мельница Мондштадта с 6 широкими парусами (без резких контуров, чтобы не отвлекала)
     const mx = W * 0.23;
     const my = H - 205;
 
-    ctx.fillStyle = '#d6cfc7';
+    ctx.fillStyle = '#ded8d0';
     ctx.beginPath();
     ctx.moveTo(mx - 26, H);
     ctx.lineTo(mx - 17, my - 16);
@@ -1872,18 +1871,17 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle = '#8c756a';
-    ctx.lineWidth = 1.8;
-    ctx.stroke();
+    ctx.strokeStyle = '#a38d82';
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.moveTo(mx - 20, my + 48); ctx.lineTo(mx + 20, my + 48);
     ctx.moveTo(mx - 23, my + 108); ctx.lineTo(mx + 23, my + 108);
     ctx.stroke();
 
-    ctx.fillStyle = '#8c756a';
+    ctx.fillStyle = '#9c867b';
     ctx.fillRect(mx - 21, my - 22, 42, 6);
 
-    ctx.fillStyle = '#b57d75';
+    ctx.fillStyle = '#bf8e86';
     ctx.beginPath();
     ctx.moveTo(mx - 20, my - 22);
     ctx.lineTo(mx, my - 72);
@@ -1899,9 +1897,7 @@ function drawRegionBackdrop(reg) {
     for (let b = 0; b < 6; b++) {
       ctx.rotate((Math.PI * 2) / 6);
 
-      ctx.fillStyle = '#e8e1d5';
-      ctx.strokeStyle = '#856e62';
-      ctx.lineWidth = 1.6;
+      ctx.fillStyle = '#ebe5db';
       ctx.beginPath();
       ctx.moveTo(-10, -22);
       ctx.lineTo(-34, -bladeLen);
@@ -1909,11 +1905,10 @@ function drawRegionBackdrop(reg) {
       ctx.lineTo(10, -22);
       ctx.closePath();
       ctx.fill();
-      ctx.stroke();
 
-      ctx.strokeStyle = '#9e887c';
+      ctx.strokeStyle = '#b39e92';
       ctx.lineWidth = 1.1;
-      for (let ry = -45; ry > -bladeLen + 8; ry -= 26) {
+      for (let ry = -45; ry > -bladeLen + 8; ry -= 28) {
         const p = Math.abs(ry) / bladeLen;
         const hw = 10 + p * 24;
         ctx.beginPath();
@@ -1922,27 +1917,22 @@ function drawRegionBackdrop(reg) {
         ctx.stroke();
       }
 
-      ctx.strokeStyle = '#786155';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#8f796e';
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.lineTo(0, -bladeLen - 3);
+      ctx.lineTo(0, -bladeLen - 2);
       ctx.stroke();
     }
 
-    ctx.fillStyle = '#786155';
-    ctx.strokeStyle = '#d6cfc7';
-    ctx.lineWidth = 2;
+    ctx.fillStyle = '#8f796e';
     ctx.beginPath();
-    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+    ctx.arc(0, 0, 9, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
     ctx.restore();
 
-    ctx.filter = 'none';
-
-    // 5. Совсем лёгкая воздушная дымка
-    ctx.fillStyle = 'rgba(210, 240, 252, 0.16)';
+    // 5. Лёгкая воздушная дымка (без лагов!)
+    ctx.fillStyle = 'rgba(210, 240, 252, 0.22)';
     ctx.fillRect(0, 0, W, H);
 
     // 6. Летящие по ветру пушинки одуванчиков
