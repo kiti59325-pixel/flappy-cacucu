@@ -393,35 +393,51 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
 
         c.restore();
 
-           } else if (id === 'aranara') {
+      } else if (id === 'aranara') {
         c.save();
 
-        // 1. Внутренняя светло-зелёная часть шапочки-листа (развевается назад по полёту)
+        // Мягкое лесное сияние вокруг Аранары, чтобы не сливалась с зелёным фоном
+        const aura = c.createRadialGradient(0, 0, r * 0.6, 0, 0, r + 11);
+        aura.addColorStop(0, 'rgba(255, 249, 196, 0.35)');
+        aura.addColorStop(1, 'rgba(255, 249, 196, 0)');
+        c.fillStyle = aura;
+        c.beginPath();
+        c.arc(0, 0, r + 11, 0, Math.PI * 2);
+        c.fill();
+
+        // 1. Внутренняя светло-зелёная часть шапочки-листа
         c.fillStyle = '#9ccc65';
+        c.strokeStyle = '#2e5714';
+        c.lineWidth = 1.2;
         c.beginPath();
         c.moveTo(-r - 10, 5);
         c.quadraticCurveTo(-r, -r - 2, 2, -r - 2);
         c.quadraticCurveTo(r + 3, -r, r + 4, 2);
         c.quadraticCurveTo(-2, 1, -r - 10, 5);
         c.fill();
+        c.stroke();
 
-        // 2. Пухлое ушко слева и круглая чистая голова
+        // 2. Пухлое ушко слева и круглая голова с чётким контуром
         c.fillStyle = '#dcedc8';
         c.beginPath();
         c.ellipse(-r, 1, 5, 3.5, -0.2, 0, Math.PI * 2);
         c.fill();
+        c.stroke();
 
         const headGrad = c.createRadialGradient(2, -3, 2, 0, 0, r + 1);
-        headGrad.addColorStop(0, '#f1f8e9');
+        headGrad.addColorStop(0, '#f9fbe7');
         headGrad.addColorStop(0.75, '#dcedc8');
         headGrad.addColorStop(1, '#aed581');
         c.fillStyle = headGrad;
         c.beginPath();
         c.arc(0, 0, r, 0, Math.PI * 2);
         c.fill();
+        c.stroke();
 
-        // 3. Аккуратный зелёный капюшон-лист, обтекающий голову по полёту вправо
+        // 3. Аккуратный зелёный капюшон-лист с контуром
         c.fillStyle = '#558b2f';
+        c.strokeStyle = '#1b3d0a';
+        c.lineWidth = 1.3;
         c.beginPath();
         c.moveTo(1, -r - 2);
         c.quadraticCurveTo(-r * 0.85, -r + 1, -r - 11, 4);
@@ -429,9 +445,10 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
         c.quadraticCurveTo(0, -r + 5, r - 1, -2);
         c.quadraticCurveTo(r * 0.8, -r + 1, 1, -r - 2);
         c.fill();
+        c.stroke();
 
         // Светлая прожилка на капюшоне
-        c.strokeStyle = '#aed581';
+        c.strokeStyle = '#c5e1a5';
         c.lineWidth = 1.5;
         c.lineCap = 'round';
         c.beginPath();
@@ -439,8 +456,8 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
         c.quadraticCurveTo(-r * 0.65, -2, -r - 7, 3.5);
         c.stroke();
 
-               // 4. Выразительный круглый глаз в стиле Паймон (лесной тёмно-зелёный + двойной блик)
-        c.fillStyle = '#33691e';
+        // 4. Выразительный круглый глаз в стиле Паймон
+        c.fillStyle = '#254e12';
         c.beginPath();
         c.arc(6.2, -0.8, 3.5, 0, Math.PI * 2);
         c.fill();
@@ -452,13 +469,13 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
         c.fill();
 
         // Нежный румянец
-        c.fillStyle = 'rgba(255, 138, 128, 0.45)';
+        c.fillStyle = 'rgba(255, 138, 128, 0.5)';
         c.beginPath();
         c.ellipse(3.5, 3, 2.6, 1.5, 0, 0, Math.PI * 2);
         c.fill();
 
-        // 5. Стебель-петелька и аккуратный золотой цветок на макушке
-        c.strokeStyle = '#558b2f';
+        // 5. Стебель-петелька и золотой цветок на макушке с контуром
+        c.strokeStyle = '#2e5714';
         c.lineWidth = 2;
         c.beginPath();
         c.ellipse(0, -r - 5.5, 2.6, 4.5, -0.1, 0, Math.PI * 2);
@@ -468,6 +485,8 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
         c.translate(-0.5, -r - 10);
         c.rotate(-0.12 + flap * 0.03);
         c.fillStyle = '#fdd835';
+        c.strokeStyle = '#795500';
+        c.lineWidth = 1.1;
         c.beginPath();
         c.moveTo(0, 0);
         c.quadraticCurveTo(-8, -2, -9, -8);
@@ -477,6 +496,7 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
         c.quadraticCurveTo(3, -6, 9, -8);
         c.quadraticCurveTo(8, -2, 0, 0);
         c.fill();
+        c.stroke();
         c.restore();
 
         c.restore();
