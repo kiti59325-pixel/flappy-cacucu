@@ -795,6 +795,7 @@ function update() {
     if (player.y > H + 40) finishGameOver();
   }
   if (state !== 'paused') {
+    bgScroll += (state === 'playing' ? speed * 0.35 : 0.35);
     for (let i = particles.length - 1; i >= 0; i--) {
       const pt = particles.at(i); pt.x += pt.vx; pt.y += pt.vy; pt.life--;
       if (pt.life <= 0) particles.splice(i, 1);
@@ -802,6 +803,7 @@ function update() {
     if (quoteBubble.timer > 0) quoteBubble.timer--;
   }
 }
+  
 function drawMoraCoin(x, y) {
   ctx.save(); ctx.translate(x, y);
   ctx.fillStyle = '#ffb300'; ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill();
@@ -1738,6 +1740,7 @@ function drawMoraCoin(x, y) {
   });
 }
 
+let bgScroll = 0;
 let bgSeeds = Array.from({ length: 24 }, (_, i) => ({
   x: (i * 83) % 540,
   y: (i * 149) % 700,
@@ -1748,28 +1751,28 @@ let bgSeeds = Array.from({ length: 24 }, (_, i) => ({
 
 function drawRegionBackdrop(reg) {
   const t = reg.pillarType;
-  const now = Date.now();
+  const now = performance.now();
   ctx.save();
 
   if (t === 'mond') {
-    const spin = performance.now() * 0.00045;
+    const spin = now * 0.0005;
 
-    // 1. Мягкое утреннее солнце
-    const sunGrad = ctx.createRadialGradient(W * 0.82, 95, 6, W * 0.82, 95, 85);
-    sunGrad.addColorStop(0, 'rgba(255, 253, 231, 0.72)');
+    // 1. Тёплое мягкое солнце
+    const sunGrad = ctx.createRadialGradient(W * 0.82, 90, 6, W * 0.82, 90, 80);
+    sunGrad.addColorStop(0, 'rgba(255, 253, 231, 0.78)');
     sunGrad.addColorStop(0.45, 'rgba(255, 245, 157, 0.22)');
     sunGrad.addColorStop(1, 'rgba(255, 245, 157, 0)');
     ctx.fillStyle = sunGrad;
-    ctx.fillRect(0, 0, W, 220);
+    ctx.fillRect(0, 0, W, 200);
 
-    // 2. Дальний правый холм с рощей деревьев
+    // 2. Дальний холм с проплывающими деревьями
     ctx.globalAlpha = 1;
-    ctx.fillStyle = '#97c797';
+    ctx.fillStyle = '#7bb87a';
     ctx.beginPath();
     ctx.moveTo(0, H);
-    ctx.lineTo(0, H - 235);
-    ctx.quadraticCurveTo(W * 0.45, H - 215, W * 0.72, H - 245);
-    ctx.quadraticCurveTo(W * 0.88, H - 255, W, H - 238);
+    ctx.lineTo(0, H - 205);
+    ctx.quadraticCurveTo(W * 0.35, H - 235, W * 0.7, H - 195);
+    ctx.quadraticCurveTo(W * 0.88, H - 220, W, H - 205);
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
@@ -1778,177 +1781,210 @@ function drawRegionBackdrop(reg) {
       ctx.save();
       ctx.translate(tx, ty);
       ctx.scale(sc, sc);
-
-      ctx.fillStyle = '#967d72';
+      ctx.fillStyle = '#755c50';
       ctx.beginPath();
-      ctx.moveTo(-9, 6);
-      ctx.quadraticCurveTo(-4, -18, -5, -34);
-      ctx.lineTo(5, -34);
-      ctx.quadraticCurveTo(4, -18, 9, 6);
+      ctx.moveTo(-8, 6);
+      ctx.quadraticCurveTo(-4, -18, -5, -32);
+      ctx.lineTo(5, -32);
+      ctx.quadraticCurveTo(4, -18, 8, 6);
       ctx.closePath();
       ctx.fill();
 
-      ctx.fillStyle = '#79a877';
+      ctx.fillStyle = '#4e8a4c';
       ctx.beginPath();
-      ctx.moveTo(-38, -32);
-      ctx.quadraticCurveTo(-44, -54, -18, -58);
-      ctx.quadraticCurveTo(0, -74, 18, -58);
-      ctx.quadraticCurveTo(44, -54, 38, -32);
-      ctx.quadraticCurveTo(0, -26, -38, -32);
+      ctx.moveTo(-36, -30);
+      ctx.quadraticCurveTo(-42, -52, -16, -56);
+      ctx.quadraticCurveTo(0, -70, 16, -56);
+      ctx.quadraticCurveTo(42, -52, 36, -30);
+      ctx.quadraticCurveTo(0, -24, -36, -30);
       ctx.closePath();
       ctx.fill();
 
-      ctx.fillStyle = '#8cb889';
+      ctx.fillStyle = '#66a364';
       ctx.beginPath();
-      ctx.moveTo(-28, -38);
-      ctx.quadraticCurveTo(-30, -54, -12, -57);
-      ctx.quadraticCurveTo(0, -68, 12, -57);
-      ctx.quadraticCurveTo(30, -54, 28, -38);
-      ctx.quadraticCurveTo(0, -34, -28, -38);
+      ctx.moveTo(-26, -36);
+      ctx.quadraticCurveTo(-28, -52, -11, -55);
+      ctx.quadraticCurveTo(0, -65, 11, -55);
+      ctx.quadraticCurveTo(28, -52, 26, -36);
+      ctx.quadraticCurveTo(0, -32, -26, -36);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
     };
 
-    drawMondTree(W * 0.62, H - 234, 0.78);
-    drawMondTree(W * 0.78, H - 244, 1.05);
-    drawMondTree(W * 0.93, H - 239, 0.74);
+    const treeSpan = 680;
+    const treeShift = (bgScroll * 0.4) % treeSpan;
+    const treeList = new Array(
+      new Array(110, H - 210, 0.85),
+      new Array(290, H - 200, 0.68),
+      new Array(470, H - 212, 0.95),
+      new Array(610, H - 204, 0.75)
+    );
+    for (let rep = -1; rep <= 1; rep++) {
+      treeList.forEach(tr => {
+        const tx = tr[0] - treeShift + rep * treeSpan;
+        if (tx > -60 && tx < W + 60) drawMondTree(tx, tr[1], tr[2]);
+      });
+    }
 
-    // 3. Три яруса спокойных лугов с цветочками
-    ctx.fillStyle = '#85bd83';
+    // 3. Ярус 1 лугов + проплывающие голубые цветы
+    ctx.fillStyle = '#68ab67';
     ctx.beginPath();
     ctx.moveTo(0, H);
-    ctx.lineTo(0, H - 185);
-    ctx.quadraticCurveTo(W * 0.5, H - 205, W, H - 180);
+    ctx.lineTo(0, H - 165);
+    ctx.quadraticCurveTo(W * 0.5, H - 180, W, H - 160);
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = '#76b074';
+    const flSpan = 240;
+    const flShift1 = (bgScroll * 0.65) % flSpan;
+    ctx.fillStyle = '#b3e5fc';
+    for (let fx = -flSpan; fx < W + flSpan; fx += 26) {
+      const px = fx - flShift1;
+      const py = H - 155 - Math.sin(fx * 0.04) * 5;
+      ctx.beginPath(); ctx.arc(px, py, 2.8, 0, Math.PI * 2); ctx.arc(px + 4, py + 1.5, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+    // 4. Ярус 2 лугов + проплывающие мельницы Мондштадта
+    ctx.fillStyle = '#579c56';
     ctx.beginPath();
     ctx.moveTo(0, H);
-    ctx.lineTo(0, H - 135);
-    ctx.quadraticCurveTo(W * 0.48, H - 160, W, H - 125);
+    ctx.lineTo(0, H - 120);
+    ctx.quadraticCurveTo(W * 0.48, H - 140, W, H - 115);
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = '#67a165';
-    ctx.beginPath();
-    ctx.moveTo(0, H);
-    ctx.lineTo(0, H - 80);
-    ctx.quadraticCurveTo(W * 0.45, H - 105, W, H - 70);
-    ctx.lineTo(W, H);
-    ctx.closePath();
-    ctx.fill();
-
-    for (let fx = 10; fx < W - 8; fx += 24) {
-      const fy1 = H - 176 - Math.sin(fx * 0.04) * 6;
-      ctx.fillStyle = '#d2ebf7';
-      ctx.beginPath(); ctx.arc(fx, fy1, 2.8, 0, Math.PI * 2); ctx.arc(fx + 4, fy1 + 1.5, 2.2, 0, Math.PI * 2); ctx.fill();
-    }
-    for (let fx = 12; fx < W - 8; fx += 22) {
-      const fy2 = H - 126 - Math.cos(fx * 0.04) * 7;
-      ctx.fillStyle = '#f5ecc4';
-      ctx.beginPath(); ctx.arc(fx, fy2, 3.2, 0, Math.PI * 2); ctx.arc(fx + 4, fy2 + 1.5, 2.4, 0, Math.PI * 2); ctx.fill();
-    }
-    for (let fx = 10; fx < W - 8; fx += 22) {
-      const fy3 = H - 58 - Math.sin(fx * 0.05) * 10;
-      ctx.fillStyle = '#edd0da';
-      ctx.beginPath(); ctx.arc(fx, fy3, 3.8, 0, Math.PI * 2); ctx.arc(fx + 5, fy3 + 2, 3.1, 0, Math.PI * 2); ctx.fill();
+    const flShift2 = (bgScroll * 0.85) % flSpan;
+    ctx.fillStyle = '#fff59d';
+    for (let fx = -flSpan; fx < W + flSpan; fx += 24) {
+      const px = fx - flShift2;
+      const py = H - 112 - Math.cos(fx * 0.04) * 6;
+      ctx.beginPath(); ctx.arc(px, py, 3.2, 0, Math.PI * 2); ctx.arc(px + 4, py + 1.5, 2.4, 0, Math.PI * 2); ctx.fill();
     }
 
-    // 4. Мельница Мондштадта с 6 широкими парусами (без резких контуров, чтобы не отвлекала)
-    const mx = W * 0.23;
-    const my = H - 205;
+    const drawMill = (mx, my, sc) => {
+      ctx.save();
+      ctx.translate(mx, my);
+      ctx.scale(sc, sc);
 
-    ctx.fillStyle = '#ded8d0';
-    ctx.beginPath();
-    ctx.moveTo(mx - 26, H);
-    ctx.lineTo(mx - 17, my - 16);
-    ctx.lineTo(mx + 17, my - 16);
-    ctx.lineTo(mx + 26, H);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = '#a38d82';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(mx - 20, my + 48); ctx.lineTo(mx + 20, my + 48);
-    ctx.moveTo(mx - 23, my + 108); ctx.lineTo(mx + 23, my + 108);
-    ctx.stroke();
-
-    ctx.fillStyle = '#9c867b';
-    ctx.fillRect(mx - 21, my - 22, 42, 6);
-
-    ctx.fillStyle = '#bf8e86';
-    ctx.beginPath();
-    ctx.moveTo(mx - 20, my - 22);
-    ctx.lineTo(mx, my - 72);
-    ctx.lineTo(mx + 20, my - 22);
-    ctx.closePath();
-    ctx.fill();
-
-    const bladeLen = Math.min(W * 0.56, 210);
-    ctx.save();
-    ctx.translate(mx, my - 12);
-    ctx.rotate(spin);
-
-    for (let b = 0; b < 6; b++) {
-      ctx.rotate((Math.PI * 2) / 6);
-
-      ctx.fillStyle = '#ebe5db';
+      ctx.fillStyle = '#d6cfc7';
       ctx.beginPath();
-      ctx.moveTo(-10, -22);
-      ctx.lineTo(-34, -bladeLen);
-      ctx.lineTo(34, -bladeLen);
-      ctx.lineTo(10, -22);
+      ctx.moveTo(-22, 160);
+      ctx.lineTo(-14, -14);
+      ctx.lineTo(14, -14);
+      ctx.lineTo(22, 160);
       ctx.closePath();
       ctx.fill();
 
-      ctx.strokeStyle = '#b39e92';
-      ctx.lineWidth = 1.1;
-      for (let ry = -45; ry > -bladeLen + 8; ry -= 28) {
-        const p = Math.abs(ry) / bladeLen;
-        const hw = 10 + p * 24;
+      ctx.strokeStyle = '#856e62';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-17, 36); ctx.lineTo(17, 36);
+      ctx.moveTo(-19, 86); ctx.lineTo(19, 86);
+      ctx.stroke();
+
+      ctx.fillStyle = '#856e62';
+      ctx.fillRect(-18, -19, 36, 5);
+
+      ctx.fillStyle = '#b56e65';
+      ctx.beginPath();
+      ctx.moveTo(-17, -19);
+      ctx.lineTo(0, -60);
+      ctx.lineTo(17, -19);
+      ctx.closePath();
+      ctx.fill();
+
+      const bladeLen = 128;
+      ctx.save();
+      ctx.translate(0, -10);
+      ctx.rotate(spin);
+
+      for (let b = 0; b < 6; b++) {
+        ctx.rotate((Math.PI * 2) / 6);
+
+        ctx.fillStyle = '#ece5da';
+        ctx.strokeStyle = '#856e62';
+        ctx.lineWidth = 1.3;
         ctx.beginPath();
-        ctx.moveTo(-hw, ry);
-        ctx.lineTo(hw, ry);
+        ctx.moveTo(-8, -16);
+        ctx.lineTo(-24, -bladeLen);
+        ctx.lineTo(24, -bladeLen);
+        ctx.lineTo(8, -16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = '#a38d82';
+        ctx.lineWidth = 1.0;
+        for (let ry = -34; ry > -bladeLen + 6; ry -= 22) {
+          const p = Math.abs(ry) / bladeLen;
+          const hw = 8 + p * 16;
+          ctx.beginPath();
+          ctx.moveTo(-hw, ry);
+          ctx.lineTo(hw, ry);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = '#6e564a';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -bladeLen - 2);
         ctx.stroke();
       }
 
-      ctx.strokeStyle = '#8f796e';
-      ctx.lineWidth = 2.6;
+      ctx.fillStyle = '#6e564a';
       ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(0, -bladeLen - 2);
-      ctx.stroke();
+      ctx.arc(0, 0, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.restore();
+    };
+
+    const millSpan = 760;
+    const millShift = (bgScroll * 0.85) % millSpan;
+    const mills = new Array(
+      new Array(140, H - 142, 1.0),
+      new Array(540, H - 135, 0.82)
+    );
+    for (let rep = -1; rep <= 1; rep++) {
+      mills.forEach(ml => {
+        const mx = ml[0] - millShift + rep * millSpan;
+        if (mx > -160 && mx < W + 160) drawMill(mx, ml[1], ml[2]);
+      });
     }
 
-    ctx.fillStyle = '#8f796e';
+    // 5. Ближний ярус лугов + проплывающие розовые ветряные астры
+    ctx.fillStyle = '#468a45';
     ctx.beginPath();
-    ctx.arc(0, 0, 9, 0, Math.PI * 2);
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, H - 72);
+    ctx.quadraticCurveTo(W * 0.45, H - 90, W, H - 68);
+    ctx.lineTo(W, H);
+    ctx.closePath();
     ctx.fill();
-    ctx.restore();
 
-    // 5. Лёгкая воздушная дымка (без лагов!)
-    ctx.fillStyle = 'rgba(210, 240, 252, 0.22)';
-    ctx.fillRect(0, 0, W, H);
+    const flShift3 = (bgScroll * 1.1) % flSpan;
+    ctx.fillStyle = '#f8bbd0';
+    for (let fx = -flSpan; fx < W + flSpan; fx += 24) {
+      const px = fx - flShift3;
+      const py = H - 52 - Math.sin(fx * 0.05) * 8;
+      ctx.beginPath(); ctx.arc(px, py, 3.6, 0, Math.PI * 2); ctx.arc(px + 5, py + 2, 2.9, 0, Math.PI * 2); ctx.fill();
+    }
 
     // 6. Летящие по ветру пушинки одуванчиков
     ctx.globalAlpha = 0.65;
     ctx.fillStyle = '#ffffff';
     bgSeeds.forEach(s => {
-      const sx = (s.x + spin * 38 * s.spd + Math.sin(spin * 2.5 + s.phase) * 16) % W;
+      const sx = (s.x - bgScroll * 0.5 * s.spd + Math.sin(spin * 2.5 + s.phase) * 16 + W * 10) % W;
       const sy = (s.y - spin * 18 * s.spd + Math.cos(spin * 3 + s.phase) * 12 + H * 2) % H;
       ctx.beginPath();
       ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
       ctx.fill();
     });
-
   } else {
-
-    // Стандартные холмы для остальных регионов (будем заменять по очереди)
     ctx.fillStyle = reg.farHill; ctx.globalAlpha = 0.4;
     ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, H - 210); ctx.lineTo(W * 0.28, H - 310);
     ctx.lineTo(W * 0.62, H - 190); ctx.lineTo(W, H - 280); ctx.lineTo(W, H); ctx.fill();
