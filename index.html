@@ -795,7 +795,7 @@ function update() {
     if (player.y > H + 40) finishGameOver();
   }
   if (state !== 'paused') {
-    bgScroll += (state === 'playing' ? speed * 0.35 : 0.35);
+      if (state === 'playing') bgScroll += speed * 0.35;
     for (let i = particles.length - 1; i >= 0; i--) {
       const pt = particles.at(i); pt.x += pt.vx; pt.y += pt.vy; pt.life--;
       if (pt.life <= 0) particles.splice(i, 1);
@@ -1946,9 +1946,10 @@ function drawRegionBackdrop(reg) {
     const millSpan = 760;
     const millShift = (bgScroll * 0.85) % millSpan;
     const mills = new Array(
-      new Array(140, H - 142, 1.0),
-      new Array(540, H - 135, 0.82)
+      new Array(140, H - 188, 1.0),
+      new Array(540, H - 176, 0.82)
     );
+    
     for (let rep = -1; rep <= 1; rep++) {
       mills.forEach(ml => {
         const mx = ml[0] - millShift + rep * millSpan;
