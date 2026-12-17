@@ -1762,7 +1762,7 @@ function drawRegionBackdrop(reg) {
     ctx.fillStyle = sunGrad;
     ctx.fillRect(0, 0, W, 220);
 
-    // 2. Дальний правый холм + силуэт городка Мондштадта с собором и двумя деревьями (убираем пустоту справа!)
+    // 2. Дальний правый холм с рощей деревьев (никакого города и крыш!)
     ctx.globalAlpha = 1;
     ctx.fillStyle = '#8cc28c';
     ctx.beginPath();
@@ -1773,39 +1773,6 @@ function drawRegionBackdrop(reg) {
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
-
-    // Силуэт крыш Мондштадта и собора Барбатоса на холме справа (в мягком дымчатом тоне)
-    const cxTown = W * 0.63;
-    const cyTown = H - 236;
-    ctx.fillStyle = '#92b5a8';
-    // Главная башня и шпиль собора
-    ctx.fillRect(cxTown - 10, cyTown - 38, 20, 42);
-    ctx.beginPath();
-    ctx.moveTo(cxTown - 13, cyTown - 38);
-    ctx.lineTo(cxTown, cyTown - 72);
-    ctx.lineTo(cxTown + 13, cyTown - 38);
-    ctx.closePath();
-    ctx.fill();
-
-    // Несколько уютных городских домиков с острыми крышами рядом
-    const houses = new Array(
-      new Array(-28, 18, 22, 14),
-      new Array(-14, 15, 18, 11),
-      new Array(18, 20, 24, 15),
-      new Array(34, 16, 18, 12)
-    );
-    houses.forEach(hs => {
-      const hx = cxTown + hs[0], hw = hs[1], hh = hs[2], rh = hs[3];
-      ctx.fillStyle = '#a6bfb5';
-      ctx.fillRect(hx - hw / 2, cyTown - hh + 6, hw, hh);
-      ctx.fillStyle = '#b88b82';
-      ctx.beginPath();
-      ctx.moveTo(hx - hw / 2 - 2, cyTown - hh + 6);
-      ctx.lineTo(hx, cyTown - hh - rh + 6);
-      ctx.lineTo(hx + hw / 2 + 2, cyTown - hh + 6);
-      ctx.closePath();
-      ctx.fill();
-    });
 
     // Функция аккуратного дерева для правой части холма
     const drawMondTree = (tx, ty, sc) => {
@@ -1844,11 +1811,12 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     };
 
-    // Два дерева разного размера справа, чтобы композиция была живой
-    drawMondTree(W * 0.84, H - 243, 1.0);
-    drawMondTree(W * 0.94, H - 238, 0.72);
+    // Три дерева разного размера справа, чтобы заполнить правую половину естественно
+    drawMondTree(W * 0.62, H - 234, 0.78);
+    drawMondTree(W * 0.78, H - 244, 1.05);
+    drawMondTree(W * 0.93, H - 239, 0.74);
 
-    // 3. Три яруса сочных, но спокойных зелёных лугов (без лишней белизны)
+    // 3. Три яруса сочных, но спокойных зелёных лугов с цветочками на всю ширину
     ctx.fillStyle = '#78b576';
     ctx.beginPath();
     ctx.moveTo(0, H);
@@ -1974,7 +1942,7 @@ function drawRegionBackdrop(reg) {
     ctx.stroke();
     ctx.restore();
 
-    // 5. Совсем лёгкая дымка (0.16 вместо 0.38 — чтобы фон не был белым, но оставался мягким!)
+    // 5. Совсем лёгкая воздушная дымка (0.16)
     ctx.fillStyle = 'rgba(210, 240, 252, 0.16)';
     ctx.fillRect(0, 0, W, H);
 
@@ -1990,6 +1958,7 @@ function drawRegionBackdrop(reg) {
     });
 
   } else {
+
 
     // Стандартные холмы для остальных регионов (будем заменять по очереди)
     ctx.fillStyle = reg.farHill; ctx.globalAlpha = 0.4;
