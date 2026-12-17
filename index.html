@@ -186,7 +186,7 @@ const CHARACTERS = new Array(
   { id: 'ajaw', name: 'Ахав', price: 60, desc: 'Всемогущий Владыка Драконов. 8-бит шлейф.', trailColor: '#76ff03', trailShape: 'pixel',
     quotes: { mora: new Array('Вся мора мира — моя!', 'Дань Великому Ахаву!'), shield: new Array('Жалкий щит, но сойдёт!', 'Неуязвимый дракон!'), portal: new Array('Покоряем измерение!', 'Склонитесь перед Ахавом!'), hit: new Array('КТО ПОСТАВИЛ СТОЛБ?!', 'ЭТО НЕ СЧИТАЕТСЯ!') } },
   { id: 'dottoresh', name: 'Дотторыш', price: 75, desc: 'Срез Дотторе. Ледяные искры.', trailColor: '#b3e5fc', trailShape: 'spark',
-    quotes: { mora: new Array('Любопытный образец!', 'Пойдёт на опыты!'), shield: new Array('Защитный барьер активирован!', 'Неплохая защита!'), portal: new Array('Новый полигон для тестов!', 'Интересная аномалия...'), hit: new Array('Неудачный эксперимент!', 'Дотторыш повреждён!') } }
+    quotes: { mora: new Array('Любопытный образец!', 'Пойдёт на опыты!'), shield: new Array('Защитный барьер активирован!', 'Неплохая защита!'), portal: new Array('Новый полигон для тестов!', 'Интересная аномалия...'), hit: new Array('Неудачный эксперимент!', 'Сегмент повреждён!') } }
 
 );
 
@@ -2005,18 +2005,72 @@ function drawRegionBackdrop(reg) {
       ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
       ctx.fill();
     });
-   } else if (t === 'liyue') {
+    
+  } else if (t === 'liyue') {
     const now = performance.now();
 
-    // 1. Тёплое золотистое солнце в дымке Заоблачного предела
-    const sunGrad = ctx.createRadialGradient(W * 0.78, 105, 8, W * 0.78, 105, 95);
-    sunGrad.addColorStop(0, 'rgba(255, 248, 225, 0.8)');
+    // 1. Тёплое золотистое солнце и мягкий свет в облаках
+    const sunGrad = ctx.createRadialGradient(W * 0.78, 100, 8, W * 0.78, 100, 100);
+    sunGrad.addColorStop(0, 'rgba(255, 248, 225, 0.85)');
     sunGrad.addColorStop(0.45, 'rgba(255, 224, 130, 0.25)');
     sunGrad.addColorStop(1, 'rgba(255, 224, 130, 0)');
     ctx.fillStyle = sunGrad;
     ctx.fillRect(0, 0, W, 230);
 
-    // Функция отрисовки высокого каменного пика Ли Юэ (в стиле Улин)
+    // 2. Парящий в небе Нефритовый дворец (Jade Chamber) с золотыми крышами (медленный параллакс 0.2x)
+    const jcSpan = 900;
+    const jcX = 320 - ((bgScroll * 0.2) % jcSpan);
+    const jcY = 148 + Math.sin(now * 0.0018) * 5;
+    if (jcX > -120 && jcX < W + 120) {
+      ctx.save();
+      ctx.translate(jcX, jcY);
+      ctx.globalAlpha = 0.78;
+
+      // Парящая скала-основание дворца с бирюзовым сиянием снизу
+      ctx.fillStyle = '#8d735b';
+      ctx.beginPath();
+      ctx.moveTo(-36, 6);
+      ctx.lineTo(36, 6);
+      ctx.lineTo(18, 26);
+      ctx.lineTo(0, 34);
+      ctx.lineTo(-18, 26);
+      ctx.closePath();
+      ctx.fill();
+
+      // Сияние камня Плаустрайт
+      ctx.fillStyle = '#64ffda';
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath();
+      ctx.arc(0, 22, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Золотые павильоны и изогнутые крыши Нефритового дворца
+      ctx.globalAlpha = 0.85;
+      ctx.fillStyle = '#f5e6c8';
+      ctx.fillRect(-24, -8, 48, 14);
+      ctx.fillRect(-13, -20, 26, 12);
+
+      ctx.fillStyle = '#d4a017';
+      // Нижняя крыша
+      ctx.beginPath();
+      ctx.moveTo(-34, -8);
+      ctx.quadraticCurveTo(0, -14, 34, -8);
+      ctx.lineTo(22, -16);
+      ctx.lineTo(-22, -16);
+      ctx.closePath();
+      ctx.fill();
+      // Верхняя крыша со шпилем
+      ctx.beginPath();
+      ctx.moveTo(-21, -20);
+      ctx.quadraticCurveTo(0, -25, 21, -20);
+      ctx.lineTo(0, -32);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // Функция отрисовки высокого каменного пика Ли Юэ (в стиле Улин / Чэньюй)
     const drawLiyuePeak = (px, topY, pw, mainCol, shadeCol, hasPavilion) => {
       ctx.beginPath();
       ctx.moveTo(px - pw, H);
@@ -2029,7 +2083,7 @@ function drawRegionBackdrop(reg) {
       ctx.fillStyle = mainCol;
       ctx.fill();
 
-      // Правая теневая грань скалы для объёма
+      // Правая теневая грань скалы
       ctx.beginPath();
       ctx.moveTo(px, topY + 2);
       ctx.lineTo(px + pw * 0.35, topY + 4);
@@ -2040,11 +2094,9 @@ function drawRegionBackdrop(reg) {
       ctx.fillStyle = shadeCol;
       ctx.fill();
 
-      // Сосна на уступе скалы или беседка-павильон на вершине
       if (hasPavilion) {
         ctx.fillStyle = shadeCol;
         ctx.fillRect(px - 9, topY - 11, 18, 12);
-        // Изогнутая китайская крыша павильона
         ctx.beginPath();
         ctx.moveTo(px - 18, topY - 10);
         ctx.quadraticCurveTo(px, topY - 15, px + 18, topY - 10);
@@ -2052,17 +2104,18 @@ function drawRegionBackdrop(reg) {
         ctx.closePath();
         ctx.fill();
       } else {
-        // Маленькая горная сосна на краю пика
-        const sx = px - pw * 0.25;
+        // Зелёная горная сосна на вершине скалы
+        const sx = px - pw * 0.22;
         ctx.fillStyle = shadeCol;
         ctx.fillRect(sx - 1.5, topY - 10, 3, 11);
+        ctx.fillStyle = '#557a5c';
         ctx.beginPath();
-        ctx.ellipse(sx, topY - 11, 9, 4, -0.15, 0, Math.PI * 2);
+        ctx.ellipse(sx, topY - 11, 10, 4.2, -0.15, 0, Math.PI * 2);
         ctx.fill();
       }
     };
 
-    // 2. Дальний ряд высоких каменных столбов-пиков (медленный параллакс 0.35x)
+    // 3. Дальний ряд высоких гор в бирюзово-дымчатой гамме (как в долине Чэньюй)
     const farSpan = 620;
     const farShift = (bgScroll * 0.35) % farSpan;
     const farPeaks = new Array(
@@ -2075,20 +2128,20 @@ function drawRegionBackdrop(reg) {
       farPeaks.forEach(pk => {
         const px = pk[0] - farShift + rep * farSpan;
         if (px > -80 && px < W + 80) {
-          drawLiyuePeak(px, pk[1], pk[2], '#d4c1ab', '#bfa88e', pk[3]);
+          drawLiyuePeak(px, pk[1], pk[2], '#b5c2b8', '#98a89d', pk[3]);
         }
       });
     }
 
-    // 3. Полоса мягкого горного тумана между дальними и средними скалами
-    const mistGrad = ctx.createLinearGradient(0, H - 210, 0, H - 140);
+    // 4. Мягкий горный туман между ярусами гор
+    const mistGrad = ctx.createLinearGradient(0, H - 215, 0, H - 145);
     mistGrad.addColorStop(0, 'rgba(255, 248, 232, 0)');
-    mistGrad.addColorStop(0.5, 'rgba(255, 248, 232, 0.45)');
+    mistGrad.addColorStop(0.5, 'rgba(255, 248, 232, 0.52)');
     mistGrad.addColorStop(1, 'rgba(255, 248, 232, 0)');
     ctx.fillStyle = mistGrad;
-    ctx.fillRect(0, H - 210, W, 70);
+    ctx.fillRect(0, H - 215, W, 70);
 
-    // 4. Средний ряд скал и пиков (параллакс 0.65x)
+    // 5. Средний ряд тёплых скал Ли Юэ (параллакс 0.65x)
     const midSpan = 660;
     const midShift = (bgScroll * 0.65) % midSpan;
     const midPeaks = new Array(
@@ -2100,24 +2153,56 @@ function drawRegionBackdrop(reg) {
       midPeaks.forEach(pk => {
         const px = pk[0] - midShift + rep * midSpan;
         if (px > -90 && px < W + 90) {
-          drawLiyuePeak(px, pk[1], pk[2], '#b59a7e', '#997e63', pk[3]);
+          drawLiyuePeak(px, pk[1], pk[2], '#c49e74', '#a17c54', pk[3]);
         }
       });
     }
 
-    // 5. Ближние холмы и тёплые золотистые террасы в самом низу (параллакс 0.95x)
-    ctx.fillStyle = '#8f7358';
-    ctx.beginPath();
-    ctx.moveTo(0, H);
-    ctx.lineTo(0, H - 90);
-    ctx.quadraticCurveTo(W * 0.35, H - 125, W * 0.7, H - 85);
-    ctx.quadraticCurveTo(W * 0.88, H - 105, W, H - 90);
-    ctx.lineTo(W, H);
-    ctx.closePath();
-    ctx.fill();
+    // 6. Изумрудная река / озеро у подножия гор (тростниковые острова Ли Юэ!) + золотой камыш
+    const waterTop = H - 72;
+    const waterGrad = ctx.createLinearGradient(0, waterTop, 0, H);
+    waterGrad.addColorStop(0, '#5ea39c');
+    waterGrad.addColorStop(1, '#3b736e');
+    ctx.fillStyle = waterGrad;
+    ctx.fillRect(0, waterTop, W, 72);
 
-    // 6. Лёгкие золотые искры Гео в воздухе
-    ctx.globalAlpha = 0.6;
+    // Лёгкие солнечные блики на воде
+    ctx.strokeStyle = 'rgba(255, 248, 225, 0.35)';
+    ctx.lineWidth = 1.5;
+    const waveShift = (bgScroll * 0.9) % 120;
+    for (let wx = -120; wx < W + 120; wx += 120) {
+      ctx.beginPath();
+      ctx.moveTo(wx - waveShift, waterTop + 18);
+      ctx.lineTo(wx - waveShift + 38, waterTop + 18);
+      ctx.moveTo(wx - waveShift + 55, waterTop + 42);
+      ctx.lineTo(wx - waveShift + 95, waterTop + 42);
+      ctx.stroke();
+    }
+
+    // Островки с золотистым тростником у берега (параллакс 1.05x)
+    const reedSpan = 340;
+    const reedShift = (bgScroll * 1.05) % reedSpan;
+    for (let rx = -reedSpan; rx < W + reedSpan; rx += reedSpan) {
+      const bx = rx - reedShift + 90;
+      ctx.fillStyle = '#8c6d46';
+      ctx.beginPath();
+      ctx.ellipse(bx, H - 18, 48, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Золотистые стебли тростника
+      ctx.strokeStyle = '#e6b85c';
+      ctx.lineWidth = 2;
+      new Array(-22, -14, -5, 6, 16, 24).forEach((ox, idx) => {
+        const sway = Math.sin(now * 0.002 + idx) * 2.5;
+        ctx.beginPath();
+        ctx.moveTo(bx + ox, H - 22);
+        ctx.lineTo(bx + ox + sway, H - 44 - (idx % 3) * 6);
+        ctx.stroke();
+      });
+    }
+
+    // 7. Тёплые золотые искры Гео в воздухе
+    ctx.globalAlpha = 0.65;
     ctx.fillStyle = '#ffe082';
     bgSeeds.forEach(s => {
       const sx = (s.x - bgScroll * 0.45 * s.spd + Math.sin(now * 0.0015 + s.phase) * 14 + W * 10) % W;
@@ -2128,6 +2213,7 @@ function drawRegionBackdrop(reg) {
     });
 
   } else {
+
 
     ctx.fillStyle = reg.farHill; ctx.globalAlpha = 0.4;
     ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, H - 210); ctx.lineTo(W * 0.28, H - 310);
