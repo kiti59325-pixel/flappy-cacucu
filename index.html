@@ -2263,12 +2263,38 @@ function drawRegionBackdrop(reg) {
     });
 
   } else if (t === 'inazuma') {
+    // 1. Мерцающие Электро-звёзды и созвездия в верхней части неба (заполняем пустоту наверху!)
+    for (let i = 0; i < 36; i++) {
+      const sx = ((i * 137 + 41) % Math.max(W, 400));
+      const sy = 18 + ((i * 79) % Math.floor(H * 0.44));
+      const twinkle = 0.25 + 0.65 * Math.abs(Math.sin(now * 0.0022 + i * 1.4));
+      ctx.globalAlpha = twinkle;
+      ctx.fillStyle = i % 3 === 0 ? '#e1bee7' : (i % 3 === 1 ? '#fce4ec' : '#ffffff');
+      const sr = i % 5 === 0 ? 2.1 : 1.3;
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Далёкая мягкая грозовая вспышка в облаках (редкое сиреневое свечение на горизонте)
+    const flash = Math.pow(Math.max(0, Math.sin(now * 0.0011) * Math.sin(now * 0.0037)), 12);
+    if (flash > 0.02) {
+      const boltGlow = ctx.createRadialGradient(W * 0.32, H * 0.28, 10, W * 0.32, H * 0.28, 160);
+      boltGlow.addColorStop(0, `rgba(224, 64, 251, ${0.32 * flash})`);
+      boltGlow.addColorStop(1, 'rgba(224, 64, 251, 0)');
+      ctx.fillStyle = boltGlow;
+      ctx.globalAlpha = 1;
+      ctx.fillRect(0, 0, W, H * 0.55);
+    }
+
+    // Луна Инадзумы
     const moonX = W * 0.78;
     const moonY = H * 0.16;
     const moonGlow = ctx.createRadialGradient(moonX, moonY, 10, moonX, moonY, 95);
     moonGlow.addColorStop(0, 'rgba(252, 228, 236, 0.9)');
     moonGlow.addColorStop(0.4, 'rgba(225, 190, 231, 0.25)');
     moonGlow.addColorStop(1, 'rgba(225, 190, 231, 0)');
+    ctx.globalAlpha = 1;
     ctx.fillStyle = moonGlow;
     ctx.fillRect(0, 0, W, H * 0.36);
 
@@ -2524,7 +2550,6 @@ function drawRegionBackdrop(reg) {
         ctx.quadraticCurveTo(rivX + 95, groundY + 63, rivX + 135, groundY + 66);
         ctx.stroke();
 
-        // Полукруглый японский мост, упирающийся в оба берега, с короткими сваями у воды
         const bx = rivX + rivW / 2, arcCy = groundY + 104, arcR = 128;
         const startA = Math.PI * 1.24, endA = Math.PI * 1.76;
 
