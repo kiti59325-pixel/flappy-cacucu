@@ -2382,7 +2382,7 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
     }
 
-    // 5. Детализированная Сакура на переднем берегу (в обведённой области!)
+     // 5. Детализированная Сакура с пышной нижней листвой и плавным естественным светом
     const drawBigSakura = (tx, ty, treeH) => {
       const sc = treeH / 180;
       ctx.save();
@@ -2407,68 +2407,72 @@ function drawRegionBackdrop(reg) {
       ctx.closePath();
       ctx.fill();
 
-      // Задний глубокий сиренево-пурпурный объём кроны (пышные соцветия)
+      // Единый градиент освещения сверху вниз (без странных светлых пятен-кругов!)
+      const crownGrad = ctx.createLinearGradient(0, -155, 0, -56);
+      crownGrad.addColorStop(0, '#ffd6e8');
+      crownGrad.addColorStop(0.38, '#f48fb1');
+      crownGrad.addColorStop(0.75, '#c95b93');
+      crownGrad.addColorStop(1, '#7a2b6b');
+
+      // Задний глубокий теневой слой кроны (включая нижнюю густую зону вокруг ствола!)
       const backPuffs = new Array(
-        new Array(-56, -92, 24),
-        new Array(54, -90, 24),
-        new Array(-34, -112, 28),
-        new Array(32, -110, 28),
-        new Array(0, -124, 32),
-        new Array(-72, -80, 17),
-        new Array(70, -78, 17)
+        new Array(-56, -92, 25),
+        new Array(54, -90, 25),
+        new Array(-34, -112, 29),
+        new Array(32, -110, 29),
+        new Array(0, -124, 33),
+        new Array(-72, -80, 18),
+        new Array(70, -78, 18),
+        // Нижние пушистые гроздья в обведённой зоне вокруг веток и ствола
+        new Array(-48, -74, 18),
+        new Array(-24, -72, 19),
+        new Array(0, -74, 18),
+        new Array(24, -72, 19),
+        new Array(48, -74, 18)
       );
-      ctx.fillStyle = '#8e357c';
+      ctx.fillStyle = '#6e2360';
       backPuffs.forEach(p => {
         ctx.beginPath();
-        ctx.arc(p[0], p[1], p[2], 0, Math.PI * 2);
+        ctx.arc(p[0], p[1] + 4, p[2], 0, Math.PI * 2);
         ctx.fill();
       });
 
-      // Средний насыщенный розовый слой кроны
-      const midPuffs = new Array(
-        new Array(-52, -96, 21),
-        new Array(50, -94, 21),
-        new Array(-28, -114, 25),
-        new Array(28, -112, 25),
-        new Array(0, -126, 29),
-        new Array(-18, -94, 20),
-        new Array(18, -94, 20)
+      // Основной объём цветущей кроны с плавным верхним светом
+      const mainPuffs = new Array(
+        new Array(-54, -95, 23),
+        new Array(52, -93, 23),
+        new Array(-30, -114, 27),
+        new Array(30, -112, 27),
+        new Array(0, -126, 31),
+        new Array(-68, -82, 16),
+        new Array(66, -80, 16),
+        new Array(-44, -76, 16),
+        new Array(-20, -75, 17),
+        new Array(2, -77, 16),
+        new Array(22, -75, 17),
+        new Array(44, -76, 16)
       );
-      ctx.fillStyle = '#e066a1';
-      midPuffs.forEach(p => {
+      ctx.fillStyle = crownGrad;
+      mainPuffs.forEach(p => {
         ctx.beginPath();
         ctx.arc(p[0], p[1], p[2], 0, Math.PI * 2);
         ctx.fill();
       });
 
-      // Верхние нежно-розовые соцветия
-      const topPuffs = new Array(
-        new Array(-44, -102, 16),
-        new Array(42, -100, 16),
-        new Array(-20, -118, 19),
-        new Array(20, -116, 19),
-        new Array(0, -130, 22),
-        new Array(0, -102, 16)
-      );
-      ctx.fillStyle = '#f8bbd0';
-      topPuffs.forEach(p => {
-        ctx.beginPath();
-        ctx.arc(p[0], p[1], p[2], 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      // Светлые сияющие блики лепестков и свисающие веточки снизу
-      ctx.fillStyle = '#ffe6f2';
+      // Мягкие полупрозрачные волнистые дуги-лепестки по верхнему краю кроны (естественный свет от луны)
+      ctx.strokeStyle = 'rgba(255, 240, 247, 0.55)';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
       new Array(
-        new Array(-22, -122, 10),
-        new Array(18, -120, 10),
-        new Array(0, -134, 13),
-        new Array(-42, -105, 8),
-        new Array(40, -103, 8)
-      ).forEach(h => {
+        new Array(-28, -118, 22, Math.PI * 1.15, Math.PI * 1.75),
+        new Array(0, -128, 26, Math.PI * 1.2, Math.PI * 1.8),
+        new Array(28, -116, 22, Math.PI * 1.25, Math.PI * 1.85),
+        new Array(-52, -98, 18, Math.PI * 1.15, Math.PI * 1.65),
+        new Array(50, -96, 18, Math.PI * 1.35, Math.PI * 1.85)
+      ).forEach(arc => {
         ctx.beginPath();
-        ctx.arc(h[0], h[1], h[2], 0, Math.PI * 2);
-        ctx.fill();
+        ctx.arc(arc[0], arc[1], arc[2], arc[3], arc[4]);
+        ctx.stroke();
       });
 
       ctx.restore();
