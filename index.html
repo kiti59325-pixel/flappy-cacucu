@@ -2262,7 +2262,7 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
     });
 
-   } else if (t === 'inazuma') {
+  } else if (t === 'inazuma') {
     const moonX = W * 0.78;
     const moonY = H * 0.16;
     const moonGlow = ctx.createRadialGradient(moonX, moonY, 10, moonX, moonY, 95);
@@ -2524,16 +2524,19 @@ function drawRegionBackdrop(reg) {
         ctx.quadraticCurveTo(rivX + 95, groundY + 63, rivX + 135, groundY + 66);
         ctx.stroke();
 
-        // Полукруглый японский мост на берегах и сваях в воде
-        const bx = rivX + rivW / 2, arcCy = groundY + 86, arcR = 118;
+        // Полукруглый японский мост, упирающийся в оба берега, с короткими сваями у воды
+        const bx = rivX + rivW / 2, arcCy = groundY + 104, arcR = 128;
         const startA = Math.PI * 1.24, endA = Math.PI * 1.76;
 
         ctx.fillStyle = '#2b0909';
-        for (let ang = 1.36; ang <= 1.65; ang += 0.14) {
+        for (let ang = 1.38; ang <= 1.63; ang += 0.12) {
           const a = Math.PI * ang;
           const px = bx + Math.cos(a) * arcR;
           const py = arcCy + Math.sin(a) * arcR;
-          ctx.fillRect(px - 3, py, 6, groundY + 34 - py);
+          const waterTouchY = groundY + 18;
+          if (waterTouchY > py) {
+            ctx.fillRect(px - 2.5, py, 5, waterTouchY - py);
+          }
         }
 
         ctx.strokeStyle = '#3e0e0e';
