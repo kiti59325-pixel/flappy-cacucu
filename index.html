@@ -2262,8 +2262,205 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
     });
 
-  } else {
+  } else if (t === 'inazuma') {
+    const now = performance.now();
 
+    // 1. Большая бледно-сиреневая луна Инадзумы в небе
+    const moonX = W * 0.78;
+    const moonY = H * 0.16;
+    const moonGlow = ctx.createRadialGradient(moonX, moonY, 12, moonX, moonY, 95);
+    moonGlow.addColorStop(0, 'rgba(252, 228, 236, 0.88)');
+    moonGlow.addColorStop(0.4, 'rgba(225, 190, 231, 0.25)');
+    moonGlow.addColorStop(1, 'rgba(225, 190, 231, 0)');
+    ctx.fillStyle = moonGlow;
+    ctx.fillRect(0, 0, W, H * 0.36);
+
+    ctx.fillStyle = '#fce4ec';
+    ctx.globalAlpha = 0.78;
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // 2. Дальний силуэт горы Ёго и японского храма-пагоды (медленный параллакс 0.3x)
+    const farSpan = 640;
+    const farShift = (bgScroll * 0.3) % farSpan;
+    for (let rep = -1; rep <= 1; rep++) {
+      const baseX = rep * farSpan - farShift;
+
+      // Плавный склон горы Ёго
+      ctx.fillStyle = '#6a359c';
+      ctx.beginPath();
+      ctx.moveTo(baseX - 40, H);
+      ctx.lineTo(baseX - 40, H * 0.62);
+      ctx.quadraticCurveTo(baseX + farSpan * 0.38, H * 0.44, baseX + farSpan * 0.75, H * 0.60);
+      ctx.lineTo(baseX + farSpan + 40, H * 0.56);
+      ctx.lineTo(baseX + farSpan + 40, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Японский трёхъярусный храм-пагода на склоне горы
+      const px = baseX + 240;
+      const py = H * 0.51;
+      if (px > -80 && px < W + 80) {
+        // Каменный фундамент храма
+        ctx.fillStyle = '#4a2073';
+        ctx.fillRect(px - 22, py - 4, 44, 14);
+
+        for (let tier = 0; tier < 3; tier++) {
+          const ty = py - 4 - tier * 16;
+          const tw = 24 - tier * 4.5;
+          // Стены яруса
+          ctx.fillStyle = '#7b3fa8';
+          ctx.fillRect(px - tw * 0.55, ty - 11, tw * 1.1, 11);
+          // Изогнутая японская крыша с загнутыми вверх краями
+          ctx.fillStyle = '#3b155e';
+          ctx.beginPath();
+          ctx.moveTo(px - tw, ty - 11);
+          ctx.quadraticCurveTo(px, ty - 14, px + tw, ty - 11);
+          ctx.lineTo(px + tw * 0.65, ty - 16);
+          ctx.lineTo(px, ty - 21);
+          ctx.lineTo(px - tw * 0.65, ty - 16);
+          ctx.closePath();
+          ctx.fill();
+        }
+        // Шпиль сорин на макушке храма
+        ctx.strokeStyle = '#3b155e';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(px, py - 55);
+        ctx.lineTo(px, py - 68);
+        ctx.stroke();
+      }
+    }
+
+    // 3. Средний ярус тёмно-фиолетовых холмов и огромные Священные сакуры (параллакс 0.65x)
+    ctx.fillStyle = '#4f227a';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, H * 0.70);
+    ctx.quadraticCurveTo(W * 0.45, H * 0.64, W, H * 0.71);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Функция отрисовки огромной раскидистой Сакуры
+    const drawGiantSakura = (sx, sy, sc) => {
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.scale(sc, sc);
+
+      // Могучий изогнутый тёмный ствол и ветви
+      ctx.fillStyle = '#2d1247';
+      ctx.beginPath();
+      ctx.moveTo(-18, 22);
+      ctx.quadraticCurveTo(-8, -28, -14, -75);
+      ctx.lineTo(-42, -108);
+      ctx.lineTo(-32, -114);
+      ctx.lineTo(-4, -84);
+      ctx.lineTo(14, -118);
+      ctx.lineTo(24, -112);
+      ctx.lineTo(6, -78);
+      ctx.lineTo(44, -98);
+      ctx.lineTo(48, -90);
+      ctx.lineTo(10, -64);
+      ctx.quadraticCurveTo(8, -24, 18, 22);
+      ctx.closePath();
+      ctx.fill();
+
+      // Пышные многоярусные облака розовых цветов сакуры (нижний более насыщенный слой)
+      const puffs = new Array(
+        new Array(-48, -102, 30),
+        new Array(48, -96, 30),
+        new Array(-24, -124, 34),
+        new Array(24, -122, 34),
+        new Array(0, -135, 38),
+        new Array(-64, -88, 22),
+        new Array(64, -84, 22)
+      );
+
+      ctx.fillStyle = '#d86fa3';
+      puffs.forEach(pf => {
+        ctx.beginPath();
+        ctx.arc(pf[0], pf[1], pf[2], 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Верхний нежно-розовый слой цветущей кроны
+      ctx.fillStyle = '#f49ac2';
+      puffs.forEach(pf => {
+        ctx.beginPath();
+        ctx.arc(pf[0] * 0.92, pf[1] - 4, pf[2] * 0.86, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Светлые сияющие блики лепестков на макушке
+      ctx.fillStyle = '#ffd6e8';
+      new Array(new Array(-22, -130, 18), new Array(20, -128, 18), new Array(0, -142, 22)).forEach(hl => {
+        ctx.beginPath();
+        ctx.arc(hl[0], hl[1], hl[2], 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.restore();
+    };
+
+    // Огромные сакуры проплывают по холмам по ходу полёта
+    const sakSpan = 680;
+    const sakShift = (bgScroll * 0.65) % sakSpan;
+    const sakuras = new Array(
+      new Array(150, H * 0.72, 1.05),
+      new Array(490, H * 0.74, 0.85)
+    );
+    for (let rep = -1; rep <= 1; rep++) {
+      sakuras.forEach(sk => {
+        const sx = sk[0] - sakShift + rep * sakSpan;
+        if (sx > -140 && sx < W + 140) {
+          drawGiantSakura(sx, sk[1], sk[2]);
+        }
+      });
+    }
+
+    // 4. Ближний тёмно-сиреневый берег в самом низу с опавшими розовыми лепестками
+    ctx.fillStyle = '#331254';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, H - 64);
+    ctx.quadraticCurveTo(W * 0.45, H - 82, W, H - 60);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Розовый ковёр опавших лепестков сакуры на земле
+    const petSpan = 240;
+    const petShift = (bgScroll * 1.05) % petSpan;
+    ctx.fillStyle = 'rgba(244, 143, 177, 0.48)';
+    for (let px = -petSpan; px < W + petSpan; px += 28) {
+      const rx = px - petShift;
+      const ry = H - 44 - Math.sin(px * 0.05) * 8;
+      ctx.beginPath();
+      ctx.ellipse(rx, ry, 7, 2.5, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 5. Сыплющиеся и кружащиеся лепестки сакуры по всему экрану
+    ctx.globalAlpha = 0.78;
+    bgSeeds.forEach((s, idx) => {
+      const fall = state === 'playing' ? now * 0.03 * s.spd : now * 0.012 * s.spd;
+      const drift = state === 'playing' ? bgScroll * 0.75 * s.spd : now * 0.015 * s.spd;
+      const lx = (s.x - drift + Math.sin(now * 0.002 + s.phase) * 18 + W * 20) % W;
+      const ly = (s.y + fall) % H;
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(now * 0.002 + s.phase);
+      ctx.fillStyle = idx % 2 === 0 ? '#ffc1e3' : '#f48fb1';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, s.r + 1.8, s.r * 0.75, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+  } else {
 
     ctx.fillStyle = reg.farHill; ctx.globalAlpha = 0.4;
     ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, H - 210); ctx.lineTo(W * 0.28, H - 310);
