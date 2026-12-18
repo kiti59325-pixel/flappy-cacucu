@@ -2744,7 +2744,7 @@ function drawRegionBackdrop(reg) {
         ctx.closePath();
         ctx.fill();
 
-        // Пышная многослойная крона Священного Древа (на месте!)
+        // Пышная многослойная крона Священного Древа
         ctx.fillStyle = '#387d59';
         const puffs = [
           { dx: -108, dy: -210, r: 46 }, { dx: 108, dy: -208, r: 46 },
@@ -2757,7 +2757,7 @@ function drawRegionBackdrop(reg) {
           ctx.fill();
         });
 
-        // Спиральные пандусы-дороги в цвет ствола, только темнее (БЕЗ золотой полоски!)
+        // Спиральные пандусы-дороги в цвет ствола, только темнее
         ctx.strokeStyle = '#173324';
         ctx.lineWidth = 7;
         ctx.lineCap = 'round';
@@ -2768,9 +2768,15 @@ function drawRegionBackdrop(reg) {
         ctx.quadraticCurveTo(gx - 8, gy - 94, gx - 56, gy - 114);
         ctx.stroke();
 
-        // Нижний ярус городских зданий
-        drawAcademyPavilion(gx - 38, gy - 78, 28, 14, false);
-        drawAcademyPavilion(gx + 34, gy - 96, 30, 15, false);
+        // Нижние городские здания с балконными опорами прямо в ствол (не висят в воздухе!)
+        ctx.fillStyle = '#a5d6a7';
+        ctx.beginPath();
+        ctx.ellipse(gx - 26, gy - 64, 22, 6, 0, 0, Math.PI);
+        ctx.ellipse(gx + 28, gy - 82, 22, 6, 0, 0, Math.PI);
+        ctx.fill();
+
+        drawAcademyPavilion(gx - 26, gy - 78, 28, 14, false);
+        drawAcademyPavilion(gx + 28, gy - 96, 30, 15, false);
 
         // Средняя широкая терраса-мост Академии
         ctx.fillStyle = '#c8e6c9';
