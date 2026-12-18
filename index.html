@@ -2262,10 +2262,10 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
     });
 
-   } else if (t === 'inazuma') {
+  } else if (t === 'inazuma') {
     const now = performance.now();
 
-    // 1. Луна Инадзумы
+    // 1. Луна Инадзумы в небе
     const moonX = W * 0.78;
     const moonY = H * 0.16;
     const moonGlow = ctx.createRadialGradient(moonX, moonY, 10, moonX, moonY, 95);
@@ -2282,12 +2282,32 @@ function drawRegionBackdrop(reg) {
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    // 2. Дальний план: гора Ёго и храм
-    const farSpan = Math.max(820, W + 300);
+    // Функция отрисовки японского домика (используем и на дальнем фоне, и в поселении)
+    const drawJapanHouse = (hx, hy, hw, hh, wallCol, roofCol, hasLight) => {
+      ctx.fillStyle = wallCol;
+      ctx.fillRect(hx - hw / 2, hy - hh, hw, hh);
+
+      if (hasLight) {
+        ctx.fillStyle = '#ffe082';
+        ctx.fillRect(hx - hw * 0.22, hy - hh * 0.68, hw * 0.44, hh * 0.42);
+      }
+
+      ctx.fillStyle = roofCol;
+      ctx.beginPath();
+      ctx.moveTo(hx - hw * 0.72, hy - hh + 1);
+      ctx.quadraticCurveTo(hx, hy - hh - 4, hx + hw * 0.72, hy - hh + 1);
+      ctx.lineTo(hx + hw * 0.45, hy - hh - 8);
+      ctx.lineTo(hx - hw * 0.45, hy - hh - 8);
+      ctx.closePath();
+      ctx.fill();
+    };
+
+    // 2. Дальний план (медленный параллакс 0.32x): гора Ёго, храм и далёкие домики сзади
+    const farSpan = 960;
     const farShift = (bgScroll * 0.32) % farSpan;
     for (let rep = -1; rep <= 1; rep++) {
       const baseX = rep * farSpan - farShift;
-      const hx = baseX + farSpan * 0.65;
+      const hx = baseX + 260;
       const hy = H * 0.54;
 
       ctx.fillStyle = '#6a359c';
@@ -2296,11 +2316,13 @@ function drawRegionBackdrop(reg) {
       ctx.lineTo(baseX - 40, H * 0.68);
       ctx.lineTo(hx - 65, hy);
       ctx.lineTo(hx + 65, hy);
-      ctx.lineTo(baseX + farSpan + 40, H * 0.66);
+      ctx.lineTo(baseX + farSpan * 0.65, H * 0.63);
+      ctx.lineTo(baseX + farSpan + 40, H * 0.67);
       ctx.lineTo(baseX + farSpan + 40, H);
       ctx.closePath();
       ctx.fill();
 
+      // Храм на горе
       if (hx > -110 && hx < W + 110) {
         ctx.fillStyle = '#4a2073';
         ctx.beginPath();
@@ -2311,18 +2333,12 @@ function drawRegionBackdrop(reg) {
         ctx.closePath();
         ctx.fill();
 
-        const tiers = new Array(
-          new Array(62, 14, 4),
-          new Array(44, 12, 20),
-          new Array(28, 11, 34)
-        );
+        const tiers = new Array(new Array(62, 14, 4), new Array(44, 12, 20), new Array(28, 11, 34));
         tiers.forEach(tr => {
           const tw = tr[0], th = tr[1], offY = tr[2];
           const ty = hy - offY;
-
           ctx.fillStyle = '#f3e5f5';
           ctx.fillRect(hx - tw * 0.38, ty - th, tw * 0.76, th);
-
           ctx.fillStyle = '#2d0e4a';
           ctx.beginPath();
           ctx.moveTo(hx - tw * 0.58, ty - th + 1);
@@ -2341,14 +2357,21 @@ function drawRegionBackdrop(reg) {
         ctx.lineTo(hx, topY - 14);
         ctx.closePath();
         ctx.fill();
-
-        ctx.strokeStyle = '#ffd54f';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(hx, topY - 14);
-        ctx.lineTo(hx, topY - 24);
-        ctx.stroke();
       }
+
+      // Далёкие японские домики на заднем холме справа от горы
+      const farHouses = new Array(
+        new Array(540, H * 0.65, 28, 16),
+        new Array(585, H * 0.64, 34, 20),
+        new Array(635, H * 0.65, 26, 15),
+        new Array(710, H * 0.66, 30, 18)
+      );
+      farHouses.forEach(fh => {
+        const fx = baseX + fh[0];
+        if (fx > -60 && fx < W + 60) {
+          drawJapanHouse(fx, fh[1] + 6, fh[2], fh[3], '#b388eb', '#3b155e', true);
+        }
+      });
     }
 
     // 3. Средний ярус холмов
@@ -2361,35 +2384,18 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    // 4. Ближний тёмно-сиреневый берег с опавшими лепестками
+    // 4. Передний план (длинная лента 1450px: Большая Сакура -> Речка с мостиком -> Поселение -> Пауза!)
+    const groundY = H * 0.84;
     ctx.fillStyle = '#38145c';
-    ctx.beginPath();
-    ctx.moveTo(0, H);
-    ctx.lineTo(0, H * 0.84);
-    ctx.quadraticCurveTo(W * 0.45, H * 0.80, W, H * 0.85);
-    ctx.lineTo(W, H);
-    ctx.closePath();
-    ctx.fill();
+    ctx.fillRect(0, groundY, W, H - groundY);
 
-    const petSpan = 240;
-    const petShift = (bgScroll * 1.05) % petSpan;
-    ctx.fillStyle = 'rgba(244, 143, 177, 0.5)';
-    for (let px = -petSpan; px < W + petSpan; px += 28) {
-      const rx = px - petShift;
-      const ry = H * 0.88 - Math.sin(px * 0.05) * 8;
-      ctx.beginPath();
-      ctx.ellipse(rx, ry, 7, 2.5, 0.1, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-     // 5. Детализированная Сакура с пышной нижней листвой и плавным естественным светом
+    // Функция отрисовки Большой Сакуры (без «грустного смайлика» посередине!)
     const drawBigSakura = (tx, ty, treeH) => {
       const sc = treeH / 180;
       ctx.save();
       ctx.translate(tx, ty);
       ctx.scale(sc, sc);
 
-      // Ствол с корнями и разветвлёнными ветвями
       ctx.fillStyle = '#240a3d';
       ctx.beginPath();
       ctx.moveTo(-18, 6);
@@ -2407,59 +2413,39 @@ function drawRegionBackdrop(reg) {
       ctx.closePath();
       ctx.fill();
 
-      // Единый градиент освещения сверху вниз (без странных светлых пятен-кругов!)
       const crownGrad = ctx.createLinearGradient(0, -155, 0, -56);
       crownGrad.addColorStop(0, '#ffd6e8');
       crownGrad.addColorStop(0.38, '#f48fb1');
       crownGrad.addColorStop(0.75, '#c95b93');
       crownGrad.addColorStop(1, '#7a2b6b');
 
-         // Задний глубокий теневой слой кроны (без дыры посередине!)
       const backPuffs = new Array(
-        new Array(-56, -92, 25),
-        new Array(54, -90, 25),
-        new Array(-34, -112, 29),
-        new Array(32, -110, 29),
-        new Array(0, -124, 33),
-        new Array(-72, -80, 18),
-        new Array(70, -78, 18),
-        new Array(-48, -74, 18),
-        new Array(-24, -72, 19),
-        new Array(24, -72, 19),
+        new Array(-56, -92, 25), new Array(54, -90, 25),
+        new Array(-34, -112, 29), new Array(32, -110, 29),
+        new Array(0, -124, 33), new Array(-72, -80, 18),
+        new Array(70, -78, 18), new Array(-48, -74, 18),
+        new Array(-24, -72, 19), new Array(24, -72, 19),
         new Array(48, -74, 18)
       );
       ctx.fillStyle = '#6e2360';
       backPuffs.forEach(p => {
-        ctx.beginPath();
-        ctx.arc(p[0], p[1] + 4, p[2], 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(p[0], p[1] + 4, p[2], 0, Math.PI * 2); ctx.fill();
       });
 
-      // Основной объём цветущей кроны с плавным верхним светом
       const mainPuffs = new Array(
-        new Array(-54, -95, 23),
-        new Array(52, -93, 23),
-        new Array(-30, -114, 27),
-        new Array(30, -112, 27),
-        new Array(0, -126, 31),
-        new Array(0, -94, 26),
-        new Array(-68, -82, 16),
-        new Array(66, -80, 16),
-        new Array(-44, -76, 16),
-        new Array(-20, -75, 17),
-        new Array(2, -77, 16),
-        new Array(22, -75, 17),
+        new Array(-54, -95, 23), new Array(52, -93, 23),
+        new Array(-30, -114, 27), new Array(30, -112, 27),
+        new Array(0, -126, 31), new Array(0, -94, 26),
+        new Array(-68, -82, 16), new Array(66, -80, 16),
+        new Array(-44, -76, 16), new Array(-20, -75, 17),
+        new Array(2, -77, 16), new Array(22, -75, 17),
         new Array(44, -76, 16)
       );
-
       ctx.fillStyle = crownGrad;
       mainPuffs.forEach(p => {
-        ctx.beginPath();
-        ctx.arc(p[0], p[1], p[2], 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(p[0], p[1], p[2], 0, Math.PI * 2); ctx.fill();
       });
 
-      // Мягкие полупрозрачные волнистые дуги-лепестки по верхнему краю кроны (естественный свет от луны)
       ctx.strokeStyle = 'rgba(255, 240, 247, 0.55)';
       ctx.lineWidth = 3.2;
       ctx.lineCap = 'round';
@@ -2470,24 +2456,75 @@ function drawRegionBackdrop(reg) {
         new Array(-52, -98, 18, Math.PI * 1.15, Math.PI * 1.65),
         new Array(50, -96, 18, Math.PI * 1.35, Math.PI * 1.85)
       ).forEach(arc => {
-        ctx.beginPath();
-        ctx.arc(arc[0], arc[1], arc[2], arc[3], arc[4]);
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(arc[0], arc[1], arc[2], arc[3], arc[4]); ctx.stroke();
       });
 
       ctx.restore();
     };
+    const cycleW = 1450;
+    const fgShift = (bgScroll * 0.65) % cycleW;
 
-    const sakSpan = Math.max(820, W + 300);
-    const sakShift = (bgScroll * 0.58) % sakSpan;
     for (let rep = -1; rep <= 1; rep++) {
-      const sx = W * 0.52 - sakShift + rep * sakSpan;
-      if (sx > -220 && sx < W + 220) {
-        drawBigSakura(sx, H * 0.86, H * 0.62);
+      const ox = rep * cycleW - fgShift;
+
+      // ЭТАП 1 (x = 180): Огромная Священная Сакура
+      const sakX = ox + 180;
+      if (sakX > -240 && sakX < W + 240) {
+        drawBigSakura(sakX, groundY + 14, H * 0.62);
       }
+
+      // ЭТАП 2 (x = 430..650): Речка после сакуры + алый японский мостик
+      const rivX = ox + 430;
+      const rivW = 220;
+      if (rivX + rivW > -40 && rivX < W + 40) {
+        const rivGrad = ctx.createLinearGradient(0, groundY, 0, H);
+        rivGrad.addColorStop(0, '#5c6bc0');
+        rivGrad.addColorStop(1, '#283593');
+        ctx.fillStyle = rivGrad;
+        ctx.fillRect(rivX, groundY, rivW, H - groundY);
+
+        ctx.strokeStyle = 'rgba(252, 228, 236, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(rivX + 28, groundY + 22); ctx.lineTo(rivX + 85, groundY + 22);
+        ctx.moveTo(rivX + 110, groundY + 46); ctx.lineTo(rivX + 175, groundY + 46);
+        ctx.stroke();
+
+        const bx = rivX + rivW / 2;
+        ctx.strokeStyle = '#d32f2f';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(bx, groundY + 26, 56, Math.PI * 1.18, Math.PI * 1.82);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ff8a80';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(bx, groundY + 18, 56, Math.PI * 1.18, Math.PI * 1.82);
+        ctx.stroke();
+      }
+
+      // ЭТАП 3 (x = 710..1180): Поселение жителей Инадзумы за речкой
+      const vilX = ox + 710;
+      if (vilX + 480 > -60 && vilX < W + 60) {
+        const tx = vilX + 35;
+        ctx.fillStyle = '#c62828';
+        ctx.fillRect(tx - 16, groundY - 34, 4, 36);
+        ctx.fillRect(tx + 12, groundY - 34, 4, 36);
+        ctx.fillRect(tx - 22, groundY - 36, 44, 5);
+        ctx.fillRect(tx - 18, groundY - 26, 36, 3.5);
+
+        drawJapanHouse(vilX + 115, groundY + 4, 54, 30, '#e1bee7', '#240a3d', true);
+        drawJapanHouse(vilX + 195, groundY + 4, 68, 38, '#f3e5f5', '#1d0733', true);
+        drawJapanHouse(vilX + 280, groundY + 4, 50, 28, '#e1bee7', '#240a3d', true);
+        drawJapanHouse(vilX + 365, groundY + 4, 62, 34, '#f3e5f5', '#1d0733', true);
+        drawJapanHouse(vilX + 440, groundY + 4, 48, 26, '#e1bee7', '#240a3d', true);
+      }
+
+      // ЭТАП 4 (x = 1190..1450): Небольшая спокойная полянка перед следующей Сакурой
     }
 
-    // 6. Сыплющиеся лепестки сакуры
+    // 5. Сыплющиеся лепестки сакуры по небу
     ctx.globalAlpha = 0.85;
     bgSeeds.forEach((s, idx) => {
       const fall = state === 'playing' ? now * 0.03 * s.spd : now * 0.012 * s.spd;
