@@ -2282,7 +2282,7 @@ function drawRegionBackdrop(reg) {
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    // Функция отрисовки инадзумского двухъярусного дома (используется и сзади, и в поселении)
+    // Функция отрисовки инадзумского двухъярусного дома
     const drawInazumaBuilding = (hx, hy, hw, hh) => {
       ctx.save();
       ctx.translate(hx, hy);
@@ -2339,7 +2339,7 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     };
 
-    // 2. Дальний план: гора Ёго, храм и такие же двухъярусные домики сзади
+    // 2. Дальний план: гора Ёго, храм и далёкие домики
     const farSpan = 960;
     const farShift = (bgScroll * 0.32) % farSpan;
     for (let rep = -1; rep <= 1; rep++) {
@@ -2510,7 +2510,7 @@ function drawRegionBackdrop(reg) {
         drawBigSakura(sakX, groundY + 14, H * 0.62);
       }
 
-      // ЭТАП 2: Плавная извилистая речка + японский мостик со стойками перил
+      // ЭТАП 2: Речка + плоский деревянный мост на сваях от берега до берега
       const rivX = ox + 410;
       const rivW = 240;
       if (rivX + rivW > -50 && rivX < W + 50) {
@@ -2545,24 +2545,21 @@ function drawRegionBackdrop(reg) {
         ctx.moveTo(rivX + 55, groundY + 66); ctx.quadraticCurveTo(rivX + 95, groundY + 63, rivX + 135, groundY + 66);
         ctx.stroke();
 
-              // Перспективный дощатый мост поперёк речки (соединяет оба берега без «радуги» в воздухе!)
+        // Плоский дощатый мост с опорами-сваями в воде
         const bridgeY = groundY + 14;
         const leftBankX = rivX + 12;
         const rightBankX = rivX + rivW - 12;
 
-        // Тёмные опоры-сваи, уходящие в воду
         ctx.fillStyle = '#2b0909';
         new Array(leftBankX + 26, rivX + rivW * 0.5, rightBankX - 26).forEach(px => {
           ctx.fillRect(px - 3, bridgeY + 6, 6, 18);
         });
 
-        // Деревянный настил моста от берега до берега
         ctx.fillStyle = '#5d1919';
         ctx.fillRect(leftBankX, bridgeY, rightBankX - leftBankX, 9);
         ctx.fillStyle = '#8e2424';
         ctx.fillRect(leftBankX, bridgeY, rightBankX - leftBankX, 4);
 
-        // Поперечные дощечки на настиле
         ctx.strokeStyle = '#3e0e0e';
         ctx.lineWidth = 1.4;
         for (let dx = leftBankX + 8; dx < rightBankX - 4; dx += 12) {
@@ -2572,7 +2569,6 @@ function drawRegionBackdrop(reg) {
           ctx.stroke();
         }
 
-        // Алые перила и столбики вдоль моста
         ctx.fillStyle = '#d32f2f';
         ctx.fillRect(leftBankX - 2, bridgeY - 12, rightBankX - leftBankX + 4, 3);
         ctx.fillRect(leftBankX - 2, bridgeY - 6, rightBankX - leftBankX + 4, 2);
@@ -2580,10 +2576,10 @@ function drawRegionBackdrop(reg) {
         for (let px = leftBankX + 4; px <= rightBankX - 4; px += 24) {
           ctx.fillStyle = '#b71c1c';
           ctx.fillRect(px - 2, bridgeY - 14, 4, 15);
-          // Золотые навершия на столбиках перил
           ctx.fillStyle = '#ffd54f';
           ctx.fillRect(px - 2.5, bridgeY - 16, 5, 2.5);
         }
+      }
 
       // ЭТАП 3: Поселение жителей за речкой
       const vilX = ox + 710;
