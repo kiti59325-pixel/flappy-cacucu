@@ -194,7 +194,7 @@ const CHARACTERS = new Array(
 const REGIONS = new Array(
   { name: '🌋 Натлан', pillarType: 'natlan', skyTop: '#ff6e40', skyBot: '#ffd180', farHill: '#c74b2a', nearHill: '#8f2d14', colTop: '#3e2723', colMid: '#261612', colBot: '#1a0e0b', cap: '#ff6d00', ground: '#3e180c' },
   { name: '🍃 Мондштадт', pillarType: 'mond', skyTop: '#29b6f6', skyBot: '#e1f5fe', farHill: '#81c784', nearHill: '#4caf50', colTop: '#d7ccc8', colMid: '#bcaaa4', colBot: '#8d6e63', cap: '#4e342e', ground: '#388e3c' },
-  { name: '🪨 Ли Юэ', pillarType: 'liyue', skyTop: '#d4845a', skyBot: '#f7e1c6', farHill: '#bcaaa4', nearHill: '#8d6e63', colTop: '#d4a017', colMid: '#a67c00', colBot: '#6e5000', cap: '#ffe082', ground: '#5d4037' },
+  { name: '🪨 Ли Юэ', pillarType: 'liyue', skyTop: '#38a3a5', skyBot: '#e0f7fa', farHill: '#90a4ae', nearHill: '#607d8b', colTop: '#d4a017', colMid: '#a67c00', colBot: '#6e5000', cap: '#ffe082', ground: '#5d4037' },
   { name: '⚡ Инадзума', pillarType: 'inazuma', skyTop: '#4a148c', skyBot: '#ce93d8', farHill: '#6a1b9a', nearHill: '#38006b', colTop: '#4a148c', colMid: '#311b92', colBot: '#1a0033', cap: '#e040fb', ground: '#240046' },
   { name: '🌿 Сумеру: Лес', pillarType: 'sumeru_forest', skyTop: '#26a69a', skyBot: '#e0f2f1', farHill: '#66bb6a', nearHill: '#2e7d32', colTop: '#795548', colMid: '#5d4037', colBot: '#3e2723', cap: '#64dd17', ground: '#1b5e20' },
   { name: '🏜️ Сумеру: Пустыня', pillarType: 'sumeru_desert', skyTop: '#ffa726', skyBot: '#ffe0b2', farHill: '#e6a15c', nearHill: '#c67c3b', colTop: '#f5c77e', colMid: '#d99b43', colBot: '#a66b1e', cap: '#ffd54f', ground: '#8c5319' },
@@ -2009,15 +2009,15 @@ function drawRegionBackdrop(reg) {
   } else if (t === 'liyue') {
     const now = performance.now();
 
-    // 1. Тёплое рассветное солнце в облаках Заоблачного предела
+    // 1. Чистое утреннее солнце в свежем небе Ли Юэ
     const sunGrad = ctx.createRadialGradient(W * 0.78, H * 0.16, 8, W * 0.78, H * 0.16, 105);
-    sunGrad.addColorStop(0, 'rgba(255, 250, 235, 0.88)');
-    sunGrad.addColorStop(0.45, 'rgba(255, 224, 160, 0.28)');
-    sunGrad.addColorStop(1, 'rgba(255, 224, 160, 0)');
+    sunGrad.addColorStop(0, 'rgba(255, 255, 245, 0.9)');
+    sunGrad.addColorStop(0.45, 'rgba(255, 249, 196, 0.28)');
+    sunGrad.addColorStop(1, 'rgba(255, 249, 196, 0)');
     ctx.fillStyle = sunGrad;
     ctx.fillRect(0, 0, W, H * 0.36);
 
-    // 2. Парящий Нефритовый дворец — ровно 1 в кадре, зациклен по кругу
+    // 2. Парящий Нефритовый дворец — ровно 1 в кадре
     const jcSpan = Math.max(760, W + 240);
     const jcShift = (bgScroll * 0.30) % jcSpan;
     for (let rep = -1; rep <= 1; rep++) {
@@ -2026,9 +2026,9 @@ function drawRegionBackdrop(reg) {
         const jcY = H * 0.23 + Math.sin(now * 0.0018) * 5;
         ctx.save();
         ctx.translate(jcX, jcY);
-        ctx.globalAlpha = 0.85;
+        ctx.globalAlpha = 0.88;
 
-        ctx.fillStyle = '#8c6d53';
+        ctx.fillStyle = '#78909c';
         ctx.beginPath();
         ctx.moveTo(-36, 6);
         ctx.lineTo(36, 6);
@@ -2039,17 +2039,17 @@ function drawRegionBackdrop(reg) {
         ctx.fill();
 
         ctx.fillStyle = '#64ffda';
-        ctx.globalAlpha = 0.6;
+        ctx.globalAlpha = 0.7;
         ctx.beginPath();
         ctx.arc(0, 22, 8, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.globalAlpha = 0.9;
-        ctx.fillStyle = '#f5e6c8';
+        ctx.globalAlpha = 0.92;
+        ctx.fillStyle = '#fffdf5';
         ctx.fillRect(-24, -8, 48, 15);
         ctx.fillRect(-13, -19, 26, 12);
 
-        ctx.fillStyle = '#d4a017';
+        ctx.fillStyle = '#f5b014';
         ctx.beginPath();
         ctx.moveTo(-34, -8);
         ctx.quadraticCurveTo(0, -13, 34, -8);
@@ -2096,10 +2096,10 @@ function drawRegionBackdrop(reg) {
         ctx.fillStyle = shadeCol;
         ctx.fillRect(px - 14, topY - 4, 28, 6);
 
-        ctx.fillStyle = '#f2e4ce';
+        ctx.fillStyle = '#fff8eb';
         ctx.fillRect(px - 9, topY - 14, 18, 10);
 
-        ctx.fillStyle = '#b88228';
+        ctx.fillStyle = '#d4942a';
         ctx.beginPath();
         ctx.moveTo(px - 17, topY - 13);
         ctx.quadraticCurveTo(px, topY - 17, px + 17, topY - 13);
@@ -2112,14 +2112,14 @@ function drawRegionBackdrop(reg) {
         const sx = px - pw * 0.18;
         ctx.fillStyle = shadeCol;
         ctx.fillRect(sx - 1.5, topY - 10, 3, 12);
-        ctx.fillStyle = '#5c7554';
+        ctx.fillStyle = '#388e3c';
         ctx.beginPath();
         ctx.ellipse(sx, topY - 11, 10, 4.2, -0.12, 0, Math.PI * 2);
         ctx.fill();
       }
     };
 
-    // 3. Дальний ряд величественных гор (высота привязана к H, чтобы на телефоне горы были высокими!)
+    // 3. Дальний ряд гор в чистой прохладной туманной дымке
     const farSpan = 620;
     const farShift = (bgScroll * 0.35) % farSpan;
     const farPeaks = new Array(
@@ -2132,21 +2132,21 @@ function drawRegionBackdrop(reg) {
       farPeaks.forEach(pk => {
         const px = pk[0] - farShift + rep * farSpan;
         if (px > -80 && px < W + 80) {
-          drawLiyuePeak(px, pk[1], pk[2], '#c4a68a', '#a6876a', pk[3]);
+          drawLiyuePeak(px, pk[1], pk[2], '#9eb5bd', '#819ca6', pk[3]);
         }
       });
     }
 
-    // 4. Тёплый облачный туман между горами
+    // 4. Лёгкий белый облачный туман между горами
     const mistY = H * 0.62;
     const mistGrad = ctx.createLinearGradient(0, mistY, 0, mistY + 75);
-    mistGrad.addColorStop(0, 'rgba(252, 240, 222, 0)');
-    mistGrad.addColorStop(0.5, 'rgba(252, 240, 222, 0.52)');
-    mistGrad.addColorStop(1, 'rgba(252, 240, 222, 0)');
+    mistGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+    mistGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.55)');
+    mistGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
     ctx.fillStyle = mistGrad;
     ctx.fillRect(0, mistY, W, 75);
 
-    // 5. Средний ряд тёплых бронзово-терракотовых скал (идеально в тон колоннам!)
+    // 5. Средний ряд чистых золотисто-песочных скал Ли Юэ (без грязи!)
     const midSpan = 660;
     const midShift = (bgScroll * 0.65) % midSpan;
     const midPeaks = new Array(
@@ -2158,20 +2158,20 @@ function drawRegionBackdrop(reg) {
       midPeaks.forEach(pk => {
         const px = pk[0] - midShift + rep * midSpan;
         if (px > -90 && px < W + 90) {
-          drawLiyuePeak(px, pk[1], pk[2], '#ab835c', '#8a6440', pk[3]);
+          drawLiyuePeak(px, pk[1], pk[2], '#d4ad72', '#b3884d', pk[3]);
         }
       });
     }
 
-    // 6. Тёплая речная заводь у подножия скал с золотистым тростником (Тростниковые острова)
+    // 6. Чистая изумрудно-бирюзовая вода у подножия гор + золотой тростник
     const waterTop = H - 72;
     const waterGrad = ctx.createLinearGradient(0, waterTop, 0, H);
-    waterGrad.addColorStop(0, '#5d968a');
-    waterGrad.addColorStop(1, '#3b6e64');
+    waterGrad.addColorStop(0, '#26a69a');
+    waterGrad.addColorStop(1, '#00796b');
     ctx.fillStyle = waterGrad;
     ctx.fillRect(0, waterTop, W, 72);
 
-    ctx.strokeStyle = 'rgba(255, 244, 214, 0.38)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
     ctx.lineWidth = 1.5;
     const waveShift = (bgScroll * 0.9) % 120;
     for (let wx = -120; wx < W + 120; wx += 120) {
@@ -2187,12 +2187,12 @@ function drawRegionBackdrop(reg) {
     const reedShift = (bgScroll * 1.05) % reedSpan;
     for (let rx = -reedSpan; rx < W + reedSpan; rx += reedSpan) {
       const bx = rx - reedShift + 90;
-      ctx.fillStyle = '#7d5c38';
+      ctx.fillStyle = '#8c6239';
       ctx.beginPath();
       ctx.ellipse(bx, H - 18, 48, 14, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = '#eab859';
+      ctx.strokeStyle = '#ffd54f';
       ctx.lineWidth = 2;
       new Array(-22, -14, -5, 6, 16, 24).forEach((ox, idx) => {
         const sway = Math.sin(now * 0.002 + idx) * 2.5;
@@ -2203,8 +2203,8 @@ function drawRegionBackdrop(reg) {
       });
     }
 
-    // 7. Золотые искры Гео в воздухе
-    ctx.globalAlpha = 0.65;
+    // 7. Чистые золотые искры Гео в воздухе
+    ctx.globalAlpha = 0.7;
     ctx.fillStyle = '#ffe082';
     bgSeeds.forEach(s => {
       const sx = (s.x - bgScroll * 0.45 * s.spd + Math.sin(now * 0.0015 + s.phase) * 14 + W * 10) % W;
@@ -2215,6 +2215,7 @@ function drawRegionBackdrop(reg) {
     });
 
   } else {
+
 
     ctx.fillStyle = reg.farHill; ctx.globalAlpha = 0.4;
     ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, H - 210); ctx.lineTo(W * 0.28, H - 310);
