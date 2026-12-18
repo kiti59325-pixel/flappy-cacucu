@@ -1311,10 +1311,10 @@ function drawMoraCoin(x, y) {
             ctx.stroke();
           });
 
-          // 2. Тёмные древесные грибы-трутовики (глубокий каштаново-ореховый оттенок)
+          // 2. Древесные грибы-трутовики в средней тёпло-ореховой гамме (золотая середина!)
           const drawTreeMushroom = (sx, sy, sw, sh, side) => {
-            // Тёмно-шоколадное основание у коры
-            ctx.fillStyle = '#3e2415';
+            // Ореховое основание у коры
+            ctx.fillStyle = '#5c3c22';
             ctx.beginPath();
             ctx.moveTo(sx - side * 2, sy + sh * 0.55 * mDir);
             ctx.quadraticCurveTo(sx + side * 6, sy, sx + side * 4, sy - 6 * mDir);
@@ -1322,20 +1322,20 @@ function drawMoraCoin(x, y) {
             ctx.closePath();
             ctx.fill();
 
-            // Приглушённая бежево-ореховая нижняя сторона шляпки
-            ctx.fillStyle = '#c4a882';
+            // Мягкая кремово-песочная нижняя сторона шляпки
+            ctx.fillStyle = '#dfd0b8';
             ctx.beginPath();
             ctx.ellipse(sx + side * (sw * 0.5), sy - 2.5 * mDir, sw * 0.46, 3.2, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Тёмный каштаново-кофейный купол трутовика
+            // Тёплый медово-ореховый купол трутовика
             const cg = ctx.createLinearGradient(sx, sy + sh * mDir, sx + side * sw, sy);
-            cg.addColorStop(0, '#5c3a21');
-            cg.addColorStop(0.55, '#7a5233');
-            cg.addColorStop(1, '#3b2110');
+            cg.addColorStop(0, '#855c34');
+            cg.addColorStop(0.55, '#ad8354');
+            cg.addColorStop(1, '#5e3d1e');
             ctx.fillStyle = cg;
-            ctx.strokeStyle = '#241207';
-            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = '#331d0c';
+            ctx.lineWidth = 1.4;
             ctx.beginPath();
             ctx.moveTo(sx, sy - 2.5 * mDir);
             ctx.quadraticCurveTo(sx + side * (sw * 0.45), sy + sh * 1.45 * mDir, sx + side * sw, sy - 2.5 * mDir);
@@ -1344,8 +1344,8 @@ function drawMoraCoin(x, y) {
             ctx.fill();
             ctx.stroke();
 
-            // Тонкие тёплые дуги-кольца на шляпке
-            ctx.strokeStyle = 'rgba(214, 184, 148, 0.35)';
+            // Тонкие светло-бежевые дуги-кольца на шляпке
+            ctx.strokeStyle = 'rgba(235, 218, 192, 0.45)';
             ctx.lineWidth = 1.1;
             ctx.beginPath();
             ctx.arc(sx + side * (sw * 0.48), sy + sh * 0.35 * mDir, sw * 0.24, 0, Math.PI);
@@ -1410,7 +1410,6 @@ function drawMoraCoin(x, y) {
         });
 
         ctx.restore();
-
 
             } else if (t === 'sumeru_desert') {
         const rows = Math.max(1, Math.round(pt.h / 36));
