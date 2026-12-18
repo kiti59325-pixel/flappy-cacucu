@@ -2461,52 +2461,138 @@ function drawRegionBackdrop(reg) {
 
       ctx.restore();
     };
-    const cycleW = 1450;
+        // Функция отрисовки настоящего инадзумского дома с двухъярусной крышей и фонариками
+    const drawInazumaBuilding = (hx, hy, hw, hh) => {
+      ctx.save();
+      ctx.translate(hx, hy);
+
+      // Каменный цоколь дома
+      ctx.fillStyle = '#240a3d';
+      ctx.fillRect(-hw * 0.52, -5, hw * 1.04, 7);
+
+      // Светлые стены первого этажа + деревянные колонны
+      ctx.fillStyle = '#f3e5f5';
+      ctx.fillRect(-hw * 0.46, -hh, hw * 0.92, hh - 5);
+
+      ctx.fillStyle = '#3b155e';
+      ctx.fillRect(-hw * 0.46, -hh, 3.5, hh - 5);
+      ctx.fillRect(hw * 0.46 - 3.5, -hh, 3.5, hh - 5);
+      ctx.fillRect(-1.5, -hh, 3, hh - 5);
+
+      // Тёплые светящиеся сёдзи-окна
+      ctx.fillStyle = '#ffe082';
+      ctx.fillRect(-hw * 0.34, -hh * 0.72, hw * 0.26, hh * 0.42);
+      ctx.fillRect(hw * 0.08, -hh * 0.72, hw * 0.26, hh * 0.42);
+
+      // Нижняя широкая изогнутая инадзумская крыша с алым подбоем
+      ctx.fillStyle = '#c62828';
+      ctx.fillRect(-hw * 0.56, -hh - 2, hw * 1.12, 2.5);
+
+      ctx.fillStyle = '#1e0836';
+      ctx.beginPath();
+      ctx.moveTo(-hw * 0.68, -hh);
+      ctx.quadraticCurveTo(0, -hh - 5, hw * 0.68, -hh);
+      ctx.lineTo(hw * 0.42, -hh - 10);
+      ctx.lineTo(-hw * 0.42, -hh - 10);
+      ctx.closePath();
+      ctx.fill();
+
+      // Второй этаж (надстройка) и верхняя острая японская крыша
+      const topH = hh * 0.46;
+      const topY = -hh - 10;
+      ctx.fillStyle = '#f3e5f5';
+      ctx.fillRect(-hw * 0.28, topY - topH, hw * 0.56, topH);
+
+      ctx.fillStyle = '#ffe082';
+      ctx.fillRect(-hw * 0.12, topY - topH * 0.75, hw * 0.24, topH * 0.48);
+
+      ctx.fillStyle = '#1e0836';
+      ctx.beginPath();
+      ctx.moveTo(-hw * 0.44, topY - topH + 1);
+      ctx.quadraticCurveTo(0, topY - topH - 3, hw * 0.44, topY - topH + 1);
+      ctx.lineTo(0, topY - topH - 12);
+      ctx.closePath();
+      ctx.fill();
+
+      // Маленькие светящиеся фонарики под карнизом
+      ctx.fillStyle = '#ff8a80';
+      ctx.beginPath();
+      ctx.arc(-hw * 0.48, -hh + 3, 2.2, 0, Math.PI * 2);
+      ctx.arc(hw * 0.48, -hh + 3, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    };
+
+    const cycleW = 1480;
     const fgShift = (bgScroll * 0.65) % cycleW;
 
     for (let rep = -1; rep <= 1; rep++) {
       const ox = rep * cycleW - fgShift;
 
-      // ЭТАП 1 (x = 180): Огромная Священная Сакура
-      const sakX = ox + 180;
+      // ЭТАП 1: Огромная Священная Сакура
+      const sakX = ox + 175;
       if (sakX > -240 && sakX < W + 240) {
         drawBigSakura(sakX, groundY + 14, H * 0.62);
       }
 
-      // ЭТАП 2 (x = 430..650): Речка после сакуры + алый японский мостик
-      const rivX = ox + 430;
-      const rivW = 220;
-      if (rivX + rivW > -40 && rivX < W + 40) {
-        const rivGrad = ctx.createLinearGradient(0, groundY, 0, H);
-        rivGrad.addColorStop(0, '#5c6bc0');
-        rivGrad.addColorStop(1, '#283593');
-        ctx.fillStyle = rivGrad;
-        ctx.fillRect(rivX, groundY, rivW, H - groundY);
-
-        ctx.strokeStyle = 'rgba(252, 228, 236, 0.45)';
-        ctx.lineWidth = 2;
+      // ЭТАП 2: Плавная извилистая речка с мягкими берегами и отражениями (не квадрат!)
+      const rivX = ox + 410;
+      const rivW = 240;
+      if (rivX + rivW > -50 && rivX < W + 50) {
+        // Светло-сиреневый песчано-каменный берег вокруг русла
+        ctx.fillStyle = '#4a1c78';
         ctx.beginPath();
-        ctx.moveTo(rivX + 28, groundY + 22); ctx.lineTo(rivX + 85, groundY + 22);
-        ctx.moveTo(rivX + 110, groundY + 46); ctx.lineTo(rivX + 175, groundY + 46);
+        ctx.moveTo(rivX - 18, groundY);
+        ctx.quadraticCurveTo(rivX + 20, groundY + 14, rivX + 12, H);
+        ctx.lineTo(rivX + rivW - 12, H);
+        ctx.quadraticCurveTo(rivX + rivW - 20, groundY + 14, rivX + rivW + 18, groundY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Плавная гладь воды, уходящая в перспективу
+        const rivGrad = ctx.createLinearGradient(0, groundY, 0, H);
+        rivGrad.addColorStop(0, '#7986cb');
+        rivGrad.addColorStop(0.5, '#3f51b5');
+        rivGrad.addColorStop(1, '#1a237e');
+        ctx.fillStyle = rivGrad;
+        ctx.beginPath();
+        ctx.moveTo(rivX + 18, groundY);
+        ctx.bezierCurveTo(rivX + 45, groundY + 28, rivX + 5, groundY + 58, rivX + 22, H);
+        ctx.lineTo(rivX + rivW - 22, H);
+        ctx.bezierCurveTo(rivX + rivW - 5, groundY + 58, rivX + rivW - 45, groundY + 28, rivX + rivW - 18, groundY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Мягкие волны и блики луны на речке
+        ctx.strokeStyle = 'rgba(252, 228, 236, 0.5)';
+        ctx.lineWidth = 1.8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(rivX + 45, groundY + 18); ctx.quadraticCurveTo(rivX + 75, groundY + 15, rivX + 105, groundY + 18);
+        ctx.moveTo(rivX + 95, groundY + 42); ctx.quadraticCurveTo(rivX + 135, groundY + 39, rivX + 175, groundY + 42);
+        ctx.moveTo(rivX + 55, groundY + 66); ctx.quadraticCurveTo(rivX + 95, groundY + 63, rivX + 135, groundY + 66);
         ctx.stroke();
 
+        // Изящный алый японский мостик через речку
         const bx = rivX + rivW / 2;
         ctx.strokeStyle = '#d32f2f';
         ctx.lineWidth = 5;
         ctx.beginPath();
-        ctx.arc(bx, groundY + 26, 56, Math.PI * 1.18, Math.PI * 1.82);
+        ctx.arc(bx, groundY + 24, 62, Math.PI * 1.18, Math.PI * 1.82);
         ctx.stroke();
 
         ctx.strokeStyle = '#ff8a80';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(bx, groundY + 18, 56, Math.PI * 1.18, Math.PI * 1.82);
+        ctx.arc(bx, groundY + 16, 62, Math.PI * 1.18, Math.PI * 1.82);
         ctx.stroke();
       }
 
-      // ЭТАП 3 (x = 710..1180): Поселение жителей Инадзумы за речкой
+      // ЭТАП 3: Настоящее инадзумское поселение за речкой
       const vilX = ox + 710;
-      if (vilX + 480 > -60 && vilX < W + 60) {
+      if (vilX + 520 > -60 && vilX < W + 60) {
+        // Алые ворота тории на входе в поселение
         const tx = vilX + 35;
         ctx.fillStyle = '#c62828';
         ctx.fillRect(tx - 16, groundY - 34, 4, 36);
@@ -2514,14 +2600,14 @@ function drawRegionBackdrop(reg) {
         ctx.fillRect(tx - 22, groundY - 36, 44, 5);
         ctx.fillRect(tx - 18, groundY - 26, 36, 3.5);
 
-        drawJapanHouse(vilX + 115, groundY + 4, 54, 30, '#e1bee7', '#240a3d', true);
-        drawJapanHouse(vilX + 195, groundY + 4, 68, 38, '#f3e5f5', '#1d0733', true);
-        drawJapanHouse(vilX + 280, groundY + 4, 50, 28, '#e1bee7', '#240a3d', true);
-        drawJapanHouse(vilX + 365, groundY + 4, 62, 34, '#f3e5f5', '#1d0733', true);
-        drawJapanHouse(vilX + 440, groundY + 4, 48, 26, '#e1bee7', '#240a3d', true);
+        // Двухъярусные японские дома с фонариками и сёдзи
+        drawInazumaBuilding(vilX + 125, groundY + 2, 64, 28);
+        drawInazumaBuilding(vilX + 225, groundY + 2, 78, 36);
+        drawInazumaBuilding(vilX + 325, groundY + 2, 60, 26);
+        drawInazumaBuilding(vilX + 425, groundY + 2, 72, 32);
       }
 
-      // ЭТАП 4 (x = 1190..1450): Небольшая спокойная полянка перед следующей Сакурой
+      // ЭТАП 4: Небольшая спокойная полянка (пустота) перед следующей Сакурой
     }
 
     // 5. Сыплющиеся лепестки сакуры по небу
