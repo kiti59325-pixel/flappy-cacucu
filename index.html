@@ -2354,75 +2354,76 @@ function drawRegionBackdrop(reg) {
       }
     }
 
-    // 3. Средний ярус холмов с красивыми раскидистыми Сакурами (как деревья в Мондштадте!)
+    // 3. Средний ярус холмов и одна большая, красивая сакура
     ctx.fillStyle = '#532582';
     ctx.beginPath();
     ctx.moveTo(0, H);
-    ctx.lineTo(0, H * 0.68);
-    ctx.quadraticCurveTo(W * 0.45, H * 0.63, W, H * 0.69);
+    ctx.lineTo(0, H * 0.72);
+    ctx.quadraticCurveTo(W * 0.45, H * 0.67, W, H * 0.73);
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
 
-    // Аккуратная, пышная сакура (чистый контур кроны без «шариков-чупа-чупсов»!)
-    const drawSakuraTree = (tx, ty, sc) => {
+    // Большая, естественная сакура с плавным стволом и пышной многослойной кроной
+    const drawBigSakura = (tx, ty, sc) => {
       ctx.save();
       ctx.translate(tx, ty);
       ctx.scale(sc, sc);
 
-      // Изящный тёмный ствол с корнями и ветвями
+      // Плавный ствол дерева с мягким изгибом и корнями
       ctx.fillStyle = '#2d0e4a';
       ctx.beginPath();
-      ctx.moveTo(-14, 18);
-      ctx.quadraticCurveTo(-6, -24, -10, -52);
-      ctx.lineTo(-28, -72);
-      ctx.lineTo(-20, -76);
-      ctx.lineTo(-2, -56);
-      ctx.lineTo(24, -74);
-      ctx.lineTo(30, -68);
-      ctx.lineTo(8, -48);
-      ctx.quadraticCurveTo(6, -22, 14, 18);
+      ctx.moveTo(-14, 14);
+      ctx.quadraticCurveTo(-5, -24, -7, -50);
+      ctx.lineTo(7, -50);
+      ctx.quadraticCurveTo(5, -24, 14, 14);
       ctx.closePath();
       ctx.fill();
 
-      // Единый плавный силуэт розовой кроны сакуры (нижний слой — тень)
+      // Задний тёмно-розовый слой кроны (мягкий, округлый, пышный контур)
       ctx.fillStyle = '#c95b93';
       ctx.beginPath();
-      ctx.moveTo(-64, -56);
-      ctx.quadraticCurveTo(-72, -88, -32, -96);
-      ctx.quadraticCurveTo(0, -122, 32, -96);
-      ctx.quadraticCurveTo(72, -88, 64, -56);
-      ctx.quadraticCurveTo(0, -46, -64, -56);
+      ctx.moveTo(-58, -46);
+      ctx.quadraticCurveTo(-66, -78, -28, -86);
+      ctx.quadraticCurveTo(0, -112, 28, -86);
+      ctx.quadraticCurveTo(66, -78, 58, -46);
+      ctx.quadraticCurveTo(0, -38, -58, -46);
       ctx.closePath();
       ctx.fill();
 
-      // Верхний нежно-розовый цветущий слой
-      ctx.fillStyle = '#f8bbd0';
+      // Средний нежно-розовый слой цветущей листвы
+      ctx.fillStyle = '#f48fb1';
       ctx.beginPath();
-      ctx.moveTo(-50, -64);
-      ctx.quadraticCurveTo(-54, -90, -22, -96);
-      ctx.quadraticCurveTo(0, -115, 22, -96);
-      ctx.quadraticCurveTo(54, -90, 50, -64);
-      ctx.quadraticCurveTo(0, -58, -50, -64);
+      ctx.moveTo(-48, -52);
+      ctx.quadraticCurveTo(-54, -80, -22, -88);
+      ctx.quadraticCurveTo(0, -108, 22, -88);
+      ctx.quadraticCurveTo(54, -80, 48, -52);
+      ctx.quadraticCurveTo(0, -45, -48, -52);
+      ctx.closePath();
+      ctx.fill();
+
+      // Светлые сияющие макушки лепестков сверху
+      ctx.fillStyle = '#ffd6e8';
+      ctx.beginPath();
+      ctx.moveTo(-34, -62);
+      ctx.quadraticCurveTo(-36, -82, -14, -88);
+      ctx.quadraticCurveTo(0, -102, 14, -88);
+      ctx.quadraticCurveTo(36, -82, 34, -62);
+      ctx.quadraticCurveTo(0, -56, -34, -62);
       ctx.closePath();
       ctx.fill();
 
       ctx.restore();
     };
 
-    const sakSpan = 680;
-    const sakShift = (bgScroll * 0.65) % sakSpan;
-    const sakuras = new Array(
-      new Array(130, H * 0.69, 1.05),
-      new Array(470, H * 0.68, 0.85)
-    );
+    // Одна большая сакура проплывает по холму слева, оставляя храм справа открытым
+    const sakSpan = Math.max(760, W + 260);
+    const sakShift = (bgScroll * 0.58) % sakSpan;
     for (let rep = -1; rep <= 1; rep++) {
-      sakuras.forEach(sk => {
-        const sx = sk[0] - sakShift + rep * sakSpan;
-        if (sx > -110 && sx < W + 110) {
-          drawSakuraTree(sx, sk[1], sk[2]);
-        }
-      });
+      const sx = 120 - sakShift + rep * sakSpan;
+      if (sx > -160 && sx < W + 160) {
+        drawBigSakura(sx, H * 0.74, 1.85);
+      }
     }
 
     // 4. Ближний тёмно-сиреневый берег с опавшими розовыми лепестками
