@@ -2334,69 +2334,94 @@ function drawRegionBackdrop(reg) {
       }
     }
 
-    // 3. Средний ярус тёмно-фиолетовых холмов и огромные Священные сакуры (параллакс 0.65x)
+    // 3. Средний ярус тёмно-фиолетовых холмов и ГИГАНТСКАЯ Священная сакура на весь экран!
     ctx.fillStyle = '#4f227a';
     ctx.beginPath();
     ctx.moveTo(0, H);
-    ctx.lineTo(0, H * 0.70);
-    ctx.quadraticCurveTo(W * 0.45, H * 0.64, W, H * 0.71);
+    ctx.lineTo(0, H * 0.72);
+    ctx.quadraticCurveTo(W * 0.45, H * 0.66, W, H * 0.73);
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
 
-    // Функция отрисовки огромной раскидистой Сакуры
-    const drawGiantSakura = (sx, sy, sc) => {
+    // Функция отрисовки по-настоящему ОГРОМНОЙ Священной сакуры (от низа экрана до самого неба!)
+    const drawGiantSakura = (sx, baseGroundY, treeH) => {
+      const sc = treeH / 320;
       ctx.save();
-      ctx.translate(sx, sy);
+      ctx.translate(sx, baseGroundY);
       ctx.scale(sc, sc);
 
-      // Могучий изогнутый тёмный ствол и ветви
-      ctx.fillStyle = '#2d1247';
+      // Могучий, толстый витой ствол Великой сакуры с мощными корнями
+      ctx.fillStyle = '#260e3d';
       ctx.beginPath();
-      ctx.moveTo(-18, 22);
-      ctx.quadraticCurveTo(-8, -28, -14, -75);
-      ctx.lineTo(-42, -108);
-      ctx.lineTo(-32, -114);
-      ctx.lineTo(-4, -84);
-      ctx.lineTo(14, -118);
-      ctx.lineTo(24, -112);
-      ctx.lineTo(6, -78);
-      ctx.lineTo(44, -98);
-      ctx.lineTo(48, -90);
-      ctx.lineTo(10, -64);
-      ctx.quadraticCurveTo(8, -24, 18, 22);
+      ctx.moveTo(-42, 10);
+      ctx.quadraticCurveTo(-18, -35, -24, -110);
+      ctx.quadraticCurveTo(-28, -170, -14, -220);
+      // Левая главная ветвь
+      ctx.lineTo(-95, -265);
+      ctx.lineTo(-82, -278);
+      ctx.lineTo(-12, -238);
+      // Центральная высокая ветвь
+      ctx.lineTo(-6, -295);
+      ctx.lineTo(12, -295);
+      ctx.lineTo(8, -236);
+      // Правая главная ветвь
+      ctx.lineTo(98, -260);
+      ctx.lineTo(88, -274);
+      ctx.lineTo(16, -222);
+      // Спуск по правой стороне ствола
+      ctx.quadraticCurveTo(26, -155, 22, -100);
+      ctx.quadraticCurveTo(20, -35, 44, 10);
       ctx.closePath();
       ctx.fill();
 
-      // Пышные многоярусные облака розовых цветов сакуры (нижний более насыщенный слой)
+      // Светлый сиреневый блик коры на стволе для объёма
+      ctx.strokeStyle = 'rgba(156, 100, 196, 0.35)';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-10, -15);
+      ctx.quadraticCurveTo(-14, -110, -4, -210);
+      ctx.stroke();
+
+      // Огромная раскидистая крона из пышных облаков лепестков на пол-неба
       const puffs = new Array(
-        new Array(-48, -102, 30),
-        new Array(48, -96, 30),
-        new Array(-24, -124, 34),
-        new Array(24, -122, 34),
-        new Array(0, -135, 38),
-        new Array(-64, -88, 22),
-        new Array(64, -84, 22)
+        new Array(-115, -255, 58),
+        new Array(115, -250, 58),
+        new Array(-72, -288, 68),
+        new Array(72, -285, 68),
+        new Array(0, -305, 78),
+        new Array(-148, -228, 44),
+        new Array(148, -224, 44),
+        new Array(-36, -250, 52),
+        new Array(38, -248, 52)
       );
 
-      ctx.fillStyle = '#d86fa3';
+      // Нижний насыщенный розовый слой кроны (тень)
+      ctx.fillStyle = '#c95b93';
       puffs.forEach(pf => {
         ctx.beginPath();
         ctx.arc(pf[0], pf[1], pf[2], 0, Math.PI * 2);
         ctx.fill();
       });
 
-      // Верхний нежно-розовый слой цветущей кроны
-      ctx.fillStyle = '#f49ac2';
+      // Основной нежно-розовый цветущий слой
+      ctx.fillStyle = '#f28ebf';
       puffs.forEach(pf => {
         ctx.beginPath();
-        ctx.arc(pf[0] * 0.92, pf[1] - 4, pf[2] * 0.86, 0, Math.PI * 2);
+        ctx.arc(pf[0] * 0.94, pf[1] - 7, pf[2] * 0.88, 0, Math.PI * 2);
         ctx.fill();
       });
 
-      // Светлые сияющие блики лепестков на макушке
-      ctx.fillStyle = '#ffd6e8';
-      new Array(new Array(-22, -130, 18), new Array(20, -128, 18), new Array(0, -142, 22)).forEach(hl => {
+      // Сияющие светло-розовые верхушки кроны
+      ctx.fillStyle = '#ffd1e6';
+      new Array(
+        new Array(-68, -298, 36),
+        new Array(68, -295, 36),
+        new Array(0, -318, 46),
+        new Array(-112, -264, 28),
+        new Array(112, -260, 28)
+      ).forEach(hl => {
         ctx.beginPath();
         ctx.arc(hl[0], hl[1], hl[2], 0, Math.PI * 2);
         ctx.fill();
@@ -2405,21 +2430,17 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     };
 
-    // Огромные сакуры проплывают по холмам по ходу полёта
-    const sakSpan = 680;
-    const sakShift = (bgScroll * 0.65) % sakSpan;
-    const sakuras = new Array(
-      new Array(150, H * 0.72, 1.05),
-      new Array(490, H * 0.74, 0.85)
-    );
+    // Гигантская Священная сакура проплывает в полный рост от земли до верхнего неба!
+    const sakSpan = Math.max(820, W + 320);
+    const sakShift = (bgScroll * 0.55) % sakSpan;
     for (let rep = -1; rep <= 1; rep++) {
-      sakuras.forEach(sk => {
-        const sx = sk[0] - sakShift + rep * sakSpan;
-        if (sx > -140 && sx < W + 140) {
-          drawGiantSakura(sx, sk[1], sk[2]);
-        }
-      });
+      const sx = 230 - sakShift + rep * sakSpan;
+      if (sx > -260 && sx < W + 260) {
+        drawGiantSakura(sx, H - 52, H * 0.68);
+      }
     }
+
+
 
     // 4. Ближний тёмно-сиреневый берег в самом низу с опавшими розовыми лепестками
     ctx.fillStyle = '#331254';
