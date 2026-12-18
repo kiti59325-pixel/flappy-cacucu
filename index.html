@@ -2545,42 +2545,45 @@ function drawRegionBackdrop(reg) {
         ctx.moveTo(rivX + 55, groundY + 66); ctx.quadraticCurveTo(rivX + 95, groundY + 63, rivX + 135, groundY + 66);
         ctx.stroke();
 
-        // Аккуратный японский деревянный мостик через речку со стойками перил
-        const bx = rivX + rivW / 2;
-        const bSpan = 64;
+              // Перспективный дощатый мост поперёк речки (соединяет оба берега без «радуги» в воздухе!)
+        const bridgeY = groundY + 14;
+        const leftBankX = rivX + 12;
+        const rightBankX = rivX + rivW - 12;
 
-        ctx.strokeStyle = '#3e1212';
-        ctx.lineWidth = 7;
-        ctx.lineCap = 'butt';
-        ctx.beginPath();
-        ctx.arc(bx, groundY + 34, bSpan, Math.PI * 1.24, Math.PI * 1.76);
-        ctx.stroke();
-
-        ctx.strokeStyle = '#c62828';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(bx, groundY + 34, bSpan, Math.PI * 1.24, Math.PI * 1.76);
-        ctx.stroke();
-
-        ctx.strokeStyle = '#e53935';
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.arc(bx, groundY + 25, bSpan, Math.PI * 1.24, Math.PI * 1.76);
-        ctx.stroke();
-
-        ctx.strokeStyle = '#b71c1c';
-        ctx.lineWidth = 2;
-        new Array(1.26, 1.38, 1.5, 1.62, 1.74).forEach(ang => {
-          const a = Math.PI * ang;
-          const x1 = bx + Math.cos(a) * bSpan;
-          const y1 = groundY + 34 + Math.sin(a) * bSpan;
-          const y2 = groundY + 23 + Math.sin(a) * bSpan;
-          ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(x1, y2);
-          ctx.stroke();
+        // Тёмные опоры-сваи, уходящие в воду
+        ctx.fillStyle = '#2b0909';
+        new Array(leftBankX + 26, rivX + rivW * 0.5, rightBankX - 26).forEach(px => {
+          ctx.fillRect(px - 3, bridgeY + 6, 6, 18);
         });
-      }
+
+        // Деревянный настил моста от берега до берега
+        ctx.fillStyle = '#5d1919';
+        ctx.fillRect(leftBankX, bridgeY, rightBankX - leftBankX, 9);
+        ctx.fillStyle = '#8e2424';
+        ctx.fillRect(leftBankX, bridgeY, rightBankX - leftBankX, 4);
+
+        // Поперечные дощечки на настиле
+        ctx.strokeStyle = '#3e0e0e';
+        ctx.lineWidth = 1.4;
+        for (let dx = leftBankX + 8; dx < rightBankX - 4; dx += 12) {
+          ctx.beginPath();
+          ctx.moveTo(dx, bridgeY);
+          ctx.lineTo(dx, bridgeY + 9);
+          ctx.stroke();
+        }
+
+        // Алые перила и столбики вдоль моста
+        ctx.fillStyle = '#d32f2f';
+        ctx.fillRect(leftBankX - 2, bridgeY - 12, rightBankX - leftBankX + 4, 3);
+        ctx.fillRect(leftBankX - 2, bridgeY - 6, rightBankX - leftBankX + 4, 2);
+
+        for (let px = leftBankX + 4; px <= rightBankX - 4; px += 24) {
+          ctx.fillStyle = '#b71c1c';
+          ctx.fillRect(px - 2, bridgeY - 14, 4, 15);
+          // Золотые навершия на столбиках перил
+          ctx.fillStyle = '#ffd54f';
+          ctx.fillRect(px - 2.5, bridgeY - 16, 5, 2.5);
+        }
 
       // ЭТАП 3: Поселение жителей за речкой
       const vilX = ox + 710;
