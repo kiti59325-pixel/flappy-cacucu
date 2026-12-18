@@ -2262,10 +2262,7 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
     });
 
-  } else if (t === 'inazuma') {
-    const now = performance.now();
-
-    // 1. Луна Инадзумы в небе
+   } else if (t === 'inazuma') {
     const moonX = W * 0.78;
     const moonY = H * 0.16;
     const moonGlow = ctx.createRadialGradient(moonX, moonY, 10, moonX, moonY, 95);
@@ -2282,29 +2279,22 @@ function drawRegionBackdrop(reg) {
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    // Функция отрисовки инадзумского двухъярусного дома
     const drawInazumaBuilding = (hx, hy, hw, hh) => {
       ctx.save();
       ctx.translate(hx, hy);
-
       ctx.fillStyle = '#240a3d';
       ctx.fillRect(-hw * 0.52, -5, hw * 1.04, 7);
-
       ctx.fillStyle = '#f3e5f5';
       ctx.fillRect(-hw * 0.46, -hh, hw * 0.92, hh - 5);
-
       ctx.fillStyle = '#3b155e';
       ctx.fillRect(-hw * 0.46, -hh, 3.5, hh - 5);
       ctx.fillRect(hw * 0.46 - 3.5, -hh, 3.5, hh - 5);
       ctx.fillRect(-1.5, -hh, 3, hh - 5);
-
       ctx.fillStyle = '#ffe082';
       ctx.fillRect(-hw * 0.34, -hh * 0.72, hw * 0.26, hh * 0.42);
       ctx.fillRect(hw * 0.08, -hh * 0.72, hw * 0.26, hh * 0.42);
-
       ctx.fillStyle = '#c62828';
       ctx.fillRect(-hw * 0.56, -hh - 2, hw * 1.12, 2.5);
-
       ctx.fillStyle = '#1e0836';
       ctx.beginPath();
       ctx.moveTo(-hw * 0.68, -hh);
@@ -2314,14 +2304,11 @@ function drawRegionBackdrop(reg) {
       ctx.closePath();
       ctx.fill();
 
-      const topH = hh * 0.46;
-      const topY = -hh - 10;
+      const topH = hh * 0.46, topY = -hh - 10;
       ctx.fillStyle = '#f3e5f5';
       ctx.fillRect(-hw * 0.28, topY - topH, hw * 0.56, topH);
-
       ctx.fillStyle = '#ffe082';
       ctx.fillRect(-hw * 0.12, topY - topH * 0.75, hw * 0.24, topH * 0.48);
-
       ctx.fillStyle = '#1e0836';
       ctx.beginPath();
       ctx.moveTo(-hw * 0.44, topY - topH + 1);
@@ -2335,17 +2322,14 @@ function drawRegionBackdrop(reg) {
       ctx.arc(-hw * 0.48, -hh + 3, 2.2, 0, Math.PI * 2);
       ctx.arc(hw * 0.48, -hh + 3, 2.2, 0, Math.PI * 2);
       ctx.fill();
-
       ctx.restore();
     };
 
-    // 2. Дальний план: гора Ёго, храм и далёкие домики
     const farSpan = 960;
     const farShift = (bgScroll * 0.32) % farSpan;
     for (let rep = -1; rep <= 1; rep++) {
       const baseX = rep * farSpan - farShift;
-      const hx = baseX + 260;
-      const hy = H * 0.54;
+      const hx = baseX + 260, hy = H * 0.54;
 
       ctx.fillStyle = '#6a359c';
       ctx.beginPath();
@@ -2369,18 +2353,17 @@ function drawRegionBackdrop(reg) {
         ctx.closePath();
         ctx.fill();
 
-        const tiers = new Array(new Array(62, 14, 4), new Array(44, 12, 20), new Array(28, 11, 34));
+        const tiers = [{ w: 62, h: 14, off: 4 }, { w: 44, h: 12, off: 20 }, { w: 28, h: 11, off: 34 }];
         tiers.forEach(tr => {
-          const tw = tr[0], th = tr[1], offY = tr[2];
-          const ty = hy - offY;
+          const ty = hy - tr.off;
           ctx.fillStyle = '#f3e5f5';
-          ctx.fillRect(hx - tw * 0.38, ty - th, tw * 0.76, th);
+          ctx.fillRect(hx - tr.w * 0.38, ty - tr.h, tr.w * 0.76, tr.h);
           ctx.fillStyle = '#2d0e4a';
           ctx.beginPath();
-          ctx.moveTo(hx - tw * 0.58, ty - th + 1);
-          ctx.quadraticCurveTo(hx, ty - th - 4, hx + tw * 0.58, ty - th + 1);
-          ctx.lineTo(hx + tw * 0.38, ty - th - 7);
-          ctx.lineTo(hx - tw * 0.38, ty - th - 7);
+          ctx.moveTo(hx - tr.w * 0.58, ty - tr.h + 1);
+          ctx.quadraticCurveTo(hx, ty - tr.h - 4, hx + tr.w * 0.58, ty - tr.h + 1);
+          ctx.lineTo(hx + tr.w * 0.38, ty - tr.h - 7);
+          ctx.lineTo(hx - tr.w * 0.38, ty - tr.h - 7);
           ctx.closePath();
           ctx.fill();
         });
@@ -2395,24 +2378,23 @@ function drawRegionBackdrop(reg) {
         ctx.fill();
       }
 
-      const farHouses = new Array(
-        new Array(540, H * 0.65, 38, 17),
-        new Array(595, H * 0.64, 46, 21),
-        new Array(655, H * 0.65, 36, 16),
-        new Array(725, H * 0.66, 42, 19)
-      );
+      const farHouses = [
+        { dx: 540, y: H * 0.65, w: 38, h: 17 },
+        { dx: 595, y: H * 0.64, w: 46, h: 21 },
+        { dx: 655, y: H * 0.65, w: 36, h: 16 },
+        { dx: 725, y: H * 0.66, w: 42, h: 19 }
+      ];
       farHouses.forEach(fh => {
-        const fx = baseX + fh[0];
+        const fx = baseX + fh.dx;
         if (fx > -60 && fx < W + 60) {
           ctx.save();
           ctx.globalAlpha = 0.75;
-          drawInazumaBuilding(fx, fh[1] + 6, fh[2], fh[3]);
+          drawInazumaBuilding(fx, fh.y + 6, fh.w, fh.h);
           ctx.restore();
         }
       });
     }
 
-    // 3. Средний ярус холмов
     ctx.fillStyle = '#532582';
     ctx.beginPath();
     ctx.moveTo(0, H);
@@ -2422,7 +2404,6 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    // 4. Передний план: Большая Сакура
     const groundY = H * 0.84;
     ctx.fillStyle = '#38145c';
     ctx.fillRect(0, groundY, W, H - groundY);
@@ -2432,7 +2413,6 @@ function drawRegionBackdrop(reg) {
       ctx.save();
       ctx.translate(tx, ty);
       ctx.scale(sc, sc);
-
       ctx.fillStyle = '#240a3d';
       ctx.beginPath();
       ctx.moveTo(-18, 6);
@@ -2456,46 +2436,45 @@ function drawRegionBackdrop(reg) {
       crownGrad.addColorStop(0.75, '#c95b93');
       crownGrad.addColorStop(1, '#7a2b6b');
 
-      const backPuffs = new Array(
-        new Array(-56, -92, 25), new Array(54, -90, 25),
-        new Array(-34, -112, 29), new Array(32, -110, 29),
-        new Array(0, -124, 33), new Array(-72, -80, 18),
-        new Array(70, -78, 18), new Array(-48, -74, 18),
-        new Array(-24, -72, 19), new Array(24, -72, 19),
-        new Array(48, -74, 18)
-      );
+      const backPuffs = [
+        { x: -56, y: -92, r: 25 }, { x: 54, y: -90, r: 25 }, { x: -34, y: -112, r: 29 }, { x: 32, y: -110, r: 29 },
+        { x: 0, y: -124, r: 33 }, { x: -72, y: -80, r: 18 }, { x: 70, y: -78, r: 18 }, { x: -48, y: -74, r: 18 },
+        { x: -24, y: -72, r: 19 }, { x: 24, y: -72, r: 19 }, { x: 48, y: -74, r: 18 }
+      ];
       ctx.fillStyle = '#6e2360';
       backPuffs.forEach(p => {
-        ctx.beginPath(); ctx.arc(p[0], p[1] + 4, p[2], 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.arc(p.x, p.y + 4, p.r, 0, Math.PI * 2);
+        ctx.fill();
       });
 
-      const mainPuffs = new Array(
-        new Array(-54, -95, 23), new Array(52, -93, 23),
-        new Array(-30, -114, 27), new Array(30, -112, 27),
-        new Array(0, -126, 31), new Array(0, -94, 26),
-        new Array(-68, -82, 16), new Array(66, -80, 16),
-        new Array(-44, -76, 16), new Array(-20, -75, 17),
-        new Array(2, -77, 16), new Array(22, -75, 17),
-        new Array(44, -76, 16)
-      );
+      const mainPuffs = [
+        { x: -54, y: -95, r: 23 }, { x: 52, y: -93, r: 23 }, { x: -30, y: -114, r: 27 }, { x: 30, y: -112, r: 27 },
+        { x: 0, y: -126, r: 31 }, { x: 0, y: -94, r: 26 }, { x: -68, y: -82, r: 16 }, { x: 66, y: -80, r: 16 },
+        { x: -44, y: -76, r: 16 }, { x: -20, y: -75, r: 17 }, { x: 2, y: -77, r: 16 }, { x: 22, y: -75, r: 17 }, { x: 44, y: -76, r: 16 }
+      ];
       ctx.fillStyle = crownGrad;
       mainPuffs.forEach(p => {
-        ctx.beginPath(); ctx.arc(p[0], p[1], p[2], 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
       });
 
       ctx.strokeStyle = 'rgba(255, 240, 247, 0.55)';
       ctx.lineWidth = 3.2;
       ctx.lineCap = 'round';
-      new Array(
-        new Array(-28, -118, 22, Math.PI * 1.15, Math.PI * 1.75),
-        new Array(0, -128, 26, Math.PI * 1.2, Math.PI * 1.8),
-        new Array(28, -116, 22, Math.PI * 1.25, Math.PI * 1.85),
-        new Array(-52, -98, 18, Math.PI * 1.15, Math.PI * 1.65),
-        new Array(50, -96, 18, Math.PI * 1.35, Math.PI * 1.85)
-      ).forEach(arc => {
-        ctx.beginPath(); ctx.arc(arc[0], arc[1], arc[2], arc[3], arc[4]); ctx.stroke();
+      const arcs = [
+        { x: -28, y: -118, r: 22, a1: Math.PI * 1.15, a2: Math.PI * 1.75 },
+        { x: 0, y: -128, r: 26, a1: Math.PI * 1.2, a2: Math.PI * 1.8 },
+        { x: 28, y: -116, r: 22, a1: Math.PI * 1.25, a2: Math.PI * 1.85 },
+        { x: -52, y: -98, r: 18, a1: Math.PI * 1.15, a2: Math.PI * 1.65 },
+        { x: 50, y: -96, r: 18, a1: Math.PI * 1.35, a2: Math.PI * 1.85 }
+      ];
+      arcs.forEach(a => {
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.r, a.a1, a.a2);
+        ctx.stroke();
       });
-
       ctx.restore();
     };
     const cycleW = 1480;
@@ -2504,15 +2483,12 @@ function drawRegionBackdrop(reg) {
     for (let rep = -1; rep <= 1; rep++) {
       const ox = rep * cycleW - fgShift;
 
-      // ЭТАП 1: Огромная Священная Сакура
       const sakX = ox + 175;
       if (sakX > -240 && sakX < W + 240) {
         drawBigSakura(sakX, groundY + 14, H * 0.62);
       }
 
-      // ЭТАП 2: Речка + плоский деревянный мост на сваях от берега до берега
-      const rivX = ox + 410;
-      const rivW = 240;
+      const rivX = ox + 410, rivW = 240;
       if (rivX + rivW > -50 && rivX < W + 50) {
         ctx.fillStyle = '#4a1c78';
         ctx.beginPath();
@@ -2540,28 +2516,26 @@ function drawRegionBackdrop(reg) {
         ctx.lineWidth = 1.8;
         ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(rivX + 45, groundY + 18); ctx.quadraticCurveTo(rivX + 75, groundY + 15, rivX + 105, groundY + 18);
-        ctx.moveTo(rivX + 95, groundY + 42); ctx.quadraticCurveTo(rivX + 135, groundY + 39, rivX + 175, groundY + 42);
-        ctx.moveTo(rivX + 55, groundY + 66); ctx.quadraticCurveTo(rivX + 95, groundY + 63, rivX + 135, groundY + 66);
+        ctx.moveTo(rivX + 45, groundY + 18);
+        ctx.quadraticCurveTo(rivX + 75, groundY + 15, rivX + 105, groundY + 18);
+        ctx.moveTo(rivX + 95, groundY + 42);
+        ctx.quadraticCurveTo(rivX + 135, groundY + 39, rivX + 175, groundY + 42);
+        ctx.moveTo(rivX + 55, groundY + 66);
+        ctx.quadraticCurveTo(rivX + 95, groundY + 63, rivX + 135, groundY + 66);
         ctx.stroke();
 
-             // Классический полукруглый японский мост, опирающийся прямо на оба берега и сваи в воде
-        const bx = rivX + rivW / 2;
-        const arcCy = groundY + 86;
-        const arcR = 118;
-        const startA = Math.PI * 1.24;
-        const endA = Math.PI * 1.76;
+        // Полукруглый японский мост на берегах и сваях в воде
+        const bx = rivX + rivW / 2, arcCy = groundY + 86, arcR = 118;
+        const startA = Math.PI * 1.24, endA = Math.PI * 1.76;
 
-        // Опоры-сваи, уходящие от дуги моста прямо в воду
         ctx.fillStyle = '#2b0909';
-        new Array(1.36, 1.5, 1.64).forEach(ang => {
+        for (let ang = 1.36; ang <= 1.65; ang += 0.14) {
           const a = Math.PI * ang;
           const px = bx + Math.cos(a) * arcR;
           const py = arcCy + Math.sin(a) * arcR;
           ctx.fillRect(px - 3, py, 6, groundY + 34 - py);
-        });
+        }
 
-        // Тёмная балка-основание полукруглого моста
         ctx.strokeStyle = '#3e0e0e';
         ctx.lineWidth = 9;
         ctx.lineCap = 'butt';
@@ -2569,41 +2543,36 @@ function drawRegionBackdrop(reg) {
         ctx.arc(bx, arcCy, arcR, startA, endA);
         ctx.stroke();
 
-        // Алая дуга настила моста
         ctx.strokeStyle = '#c62828';
         ctx.lineWidth = 5;
         ctx.beginPath();
         ctx.arc(bx, arcCy, arcR, startA, endA);
         ctx.stroke();
 
-        // Верхний поручень алых перил
         ctx.strokeStyle = '#e53935';
         ctx.lineWidth = 2.6;
         ctx.beginPath();
         ctx.arc(bx, arcCy - 11, arcR, startA, endA);
         ctx.stroke();
 
-        // Вертикальные столбики перил с золотыми навершиями вдоль всей дуги
-        new Array(1.26, 1.34, 1.42, 1.5, 1.58, 1.66, 1.74).forEach(ang => {
+        for (let ang = 1.26; ang <= 1.75; ang += 0.08) {
           const a = Math.PI * ang;
           const px = bx + Math.cos(a) * arcR;
           const yBot = arcCy + Math.sin(a) * arcR;
           const yTop = arcCy - 12 + Math.sin(a) * arcR;
-
           ctx.strokeStyle = '#b71c1c';
           ctx.lineWidth = 2.2;
           ctx.beginPath();
           ctx.moveTo(px, yBot);
           ctx.lineTo(px, yTop);
           ctx.stroke();
-
           ctx.fillStyle = '#ffd54f';
           ctx.beginPath();
           ctx.arc(px, yTop - 1.5, 1.8, 0, Math.PI * 2);
           ctx.fill();
-        });
+        }
+      }
 
-      // ЭТАП 3: Поселение жителей за речкой
       const vilX = ox + 710;
       if (vilX + 520 > -60 && vilX < W + 60) {
         const tx = vilX + 35;
@@ -2618,11 +2587,8 @@ function drawRegionBackdrop(reg) {
         drawInazumaBuilding(vilX + 325, groundY + 2, 60, 26);
         drawInazumaBuilding(vilX + 425, groundY + 2, 72, 32);
       }
-
-      // ЭТАП 4: Небольшая спокойная полянка перед следующей Сакурой
     }
 
-    // 5. Сыплющиеся лепестки сакуры по небу
     ctx.globalAlpha = 0.85;
     bgSeeds.forEach((s, idx) => {
       const fall = state === 'playing' ? now * 0.03 * s.spd : now * 0.012 * s.spd;
