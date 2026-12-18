@@ -2633,7 +2633,7 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     });
 
-   } else if (t === 'sumeru_forest') {
+  } else if (t === 'sumeru_forest') {
     // 1. Тёплые утренние солнечные лучи сквозь листву
     ctx.save();
     const rayGrad = ctx.createLinearGradient(W * 0.72, 0, W * 0.32, H * 0.72);
@@ -2649,22 +2649,18 @@ function drawRegionBackdrop(reg) {
     ctx.fill();
     ctx.restore();
 
-    // Детализированный павильон Академии с резным куполом, колоннами и золотым шпилем
+    // Детализированный павильон Академии
     const drawAcademyPavilion = (dx, dy, dw, dh, hasSpire) => {
-      // Каменный цоколь
       ctx.fillStyle = '#a5d6a7';
       ctx.fillRect(dx - dw * 0.5, dy + dh - 2, dw, 4);
 
-      // Светлые стены с арочными окнами и колоннами
       ctx.fillStyle = '#f9fbe7';
       ctx.fillRect(dx - dw * 0.44, dy, dw * 0.88, dh);
 
-      // Вертикальные пилястры-колонны
       ctx.fillStyle = '#c5e1a5';
       ctx.fillRect(dx - dw * 0.44, dy, 2.5, dh);
       ctx.fillRect(dx + dw * 0.44 - 2.5, dy, 2.5, dh);
 
-      // Светящиеся золотые арочные окна
       ctx.fillStyle = '#ffca28';
       const winCount = dw > 40 ? 3 : 2;
       for (let i = 0; i < winCount; i++) {
@@ -2675,11 +2671,9 @@ function drawRegionBackdrop(reg) {
         ctx.fill();
       }
 
-      // Двойной золотой карниз под куполом
       ctx.fillStyle = '#d4a017';
       ctx.fillRect(dx - dw * 0.52, dy - 3, dw * 1.04, 3.5);
 
-      // Луковичный изумрудный купол Академии с золотым ребром
       const domeR = dw * 0.44;
       const domeGrad = ctx.createLinearGradient(dx - domeR, dy - domeR, dx + domeR, dy);
       domeGrad.addColorStop(0, '#4db6ac');
@@ -2693,7 +2687,6 @@ function drawRegionBackdrop(reg) {
       ctx.closePath();
       ctx.fill();
 
-      // Золотая центральная прожилка на куполе
       ctx.strokeStyle = 'rgba(255, 224, 130, 0.65)';
       ctx.lineWidth = 1.4;
       ctx.beginPath();
@@ -2715,7 +2708,7 @@ function drawRegionBackdrop(reg) {
       }
     };
 
-    // 2. Дальний план: идеально ровный горизонт без ступеньки + проработанная Академия на Древе
+    // 2. Дальний план: ровный горизонт + Древо и Академия Сумеру
     const treeSpan = Math.max(780, W + 280);
     const treeShift = (bgScroll * 0.38) % treeSpan;
     const edgeY = H * 0.62;
@@ -2723,7 +2716,6 @@ function drawRegionBackdrop(reg) {
     for (let rep = -1; rep <= 1; rep++) {
       const baseX = rep * treeSpan - treeShift;
 
-      // Плавный холм с одинаковой высотой на стыках (никаких ступенек!)
       ctx.fillStyle = '#2d6649';
       ctx.beginPath();
       ctx.moveTo(baseX - 2, H);
@@ -2733,11 +2725,10 @@ function drawRegionBackdrop(reg) {
       ctx.closePath();
       ctx.fill();
 
-      // Величественное Древо и город-Академия Сумеру
       const gx = baseX + treeSpan * 0.48;
       const gy = H * 0.68;
       if (gx > -260 && gx < W + 260) {
-        // Могучий закрученный ствол с мощными корнями и ветвями
+        // Ствол и ветви Священного Древа
         ctx.fillStyle = '#224734';
         ctx.beginPath();
         ctx.moveTo(gx - 74, gy + 30);
@@ -2753,7 +2744,20 @@ function drawRegionBackdrop(reg) {
         ctx.closePath();
         ctx.fill();
 
-          // Спиральные пандусы-дороги города в цвет ствола, только темнее
+        // Пышная многослойная крона Священного Древа (на месте!)
+        ctx.fillStyle = '#387d59';
+        const puffs = [
+          { dx: -108, dy: -210, r: 46 }, { dx: 108, dy: -208, r: 46 },
+          { dx: -52, dy: -232, r: 54 }, { dx: 52, dy: -230, r: 54 },
+          { dx: 0, dy: -246, r: 64 }
+        ];
+        puffs.forEach(p => {
+          ctx.beginPath();
+          ctx.arc(gx + p.dx, gy + p.dy, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Спиральные пандусы-дороги в цвет ствола, только темнее (БЕЗ золотой полоски!)
         ctx.strokeStyle = '#173324';
         ctx.lineWidth = 7;
         ctx.lineCap = 'round';
@@ -2764,27 +2768,7 @@ function drawRegionBackdrop(reg) {
         ctx.quadraticCurveTo(gx - 8, gy - 94, gx - 56, gy - 114);
         ctx.stroke();
 
-        // Тонкий приглушённый контур вдоль спиральных дорог
-        ctx.strokeStyle = '#2d5c43';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(gx - 46, gy - 32);
-        ctx.quadraticCurveTo(gx + 10, gy - 48, gx + 48, gy - 72);
-        ctx.moveTo(gx + 44, gy - 80);
-        ctx.quadraticCurveTo(gx - 8, gy - 98, gx - 56, gy - 118);
-        ctx.stroke();
-
-        // Золотые перила вдоль спиральных дорог города
-        ctx.strokeStyle = '#d4a017';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(gx - 46, gy - 32);
-        ctx.quadraticCurveTo(gx + 10, gy - 48, gx + 48, gy - 72);
-        ctx.moveTo(gx + 44, gy - 80);
-        ctx.quadraticCurveTo(gx - 8, gy - 98, gx - 56, gy - 118);
-        ctx.stroke();
-
-        // Нижний ярус городских зданий у корней и на первой террасе
+        // Нижний ярус городских зданий
         drawAcademyPavilion(gx - 38, gy - 78, 28, 14, false);
         drawAcademyPavilion(gx + 34, gy - 96, 30, 15, false);
 
@@ -2801,7 +2785,7 @@ function drawRegionBackdrop(reg) {
         drawAcademyPavilion(gx, gy - 138, 36, 18, false);
         drawAcademyPavilion(gx + 44, gy - 134, 30, 15, false);
 
-        // Верхняя главная терраса и величественное Святилище Сурастаны
+        // Верхняя главная терраса и Святилище Сурастаны
         ctx.fillStyle = '#c8e6c9';
         ctx.beginPath();
         ctx.ellipse(gx, gy - 168, 98, 11, 0, 0, Math.PI);
@@ -2959,6 +2943,7 @@ function drawRegionBackdrop(reg) {
       ctx.arc(sx, sy, s.r * 0.9, 0, Math.PI * 2);
       ctx.fill();
     });
+
 
   } else {
 
