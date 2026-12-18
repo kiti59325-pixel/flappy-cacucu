@@ -2353,8 +2353,8 @@ function drawRegionBackdrop(reg) {
         ctx.stroke();
       }
     }
-
-    // 3. Средний ярус холмов и одна большая, красивая сакура
+    
+    // 3. Средний ярус холмов и стройная, раскидистая Сакура (по твоим скриншотам!)
     ctx.fillStyle = '#532582';
     ctx.beginPath();
     ctx.moveTo(0, H);
@@ -2364,67 +2364,88 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    // Большая, естественная сакура с плавным стволом и пышной многослойной кроной
-    const drawBigSakura = (tx, ty, sc) => {
+    // Высокая стройная сакура с разветвлёнными ветвями и воздушными ярусами цветов
+    const drawBigSakura = (tx, ty, treeH) => {
+      const sc = treeH / 240;
       ctx.save();
       ctx.translate(tx, ty);
       ctx.scale(sc, sc);
 
-      // Плавный ствол дерева с мягким изгибом и корнями
-      ctx.fillStyle = '#2d0e4a';
+      // Высокий стройный, плавно изогнутый ствол с корнями и ветками (как на 1-м скрине)
+      ctx.fillStyle = '#260d3b';
       ctx.beginPath();
-      ctx.moveTo(-14, 14);
-      ctx.quadraticCurveTo(-5, -24, -7, -50);
-      ctx.lineTo(7, -50);
-      ctx.quadraticCurveTo(5, -24, 14, 14);
+      ctx.moveTo(-16, 12);
+      ctx.quadraticCurveTo(-6, -12, -8, -65);
+      // Нижняя левая ветка
+      ctx.lineTo(-48, -96);
+      ctx.lineTo(-44, -102);
+      ctx.lineTo(-7, -76);
+      // Средняя левая ветка
+      ctx.lineTo(-6, -135);
+      ctx.lineTo(-56, -165);
+      ctx.lineTo(-50, -172);
+      ctx.lineTo(-4, -146);
+      // Верхушка ствола
+      ctx.lineTo(-2, -195);
+      ctx.lineTo(6, -195);
+      ctx.lineTo(5, -155);
+      // Высокая правая ветка
+      ctx.lineTo(58, -182);
+      ctx.lineTo(62, -174);
+      ctx.lineTo(6, -142);
+      // Нижняя правая ветка
+      ctx.lineTo(7, -108);
+      ctx.lineTo(46, -128);
+      ctx.lineTo(50, -121);
+      ctx.lineTo(7, -96);
+      // Плавный спуск ствола вниз
+      ctx.quadraticCurveTo(6, -25, 16, 12);
       ctx.closePath();
       ctx.fill();
 
-      // Задний тёмно-розовый слой кроны (мягкий, округлый, пышный контур)
-      ctx.fillStyle = '#c95b93';
-      ctx.beginPath();
-      ctx.moveTo(-58, -46);
-      ctx.quadraticCurveTo(-66, -78, -28, -86);
-      ctx.quadraticCurveTo(0, -112, 28, -86);
-      ctx.quadraticCurveTo(66, -78, 58, -46);
-      ctx.quadraticCurveTo(0, -38, -58, -46);
-      ctx.closePath();
-      ctx.fill();
+      // Функция воздушного соцветия-облачка на кончике ветки (пурпурная тень + розовый верх)
+      const drawBlossomCluster = (bx, by, rx, ry) => {
+        // Глубокий сиренево-пурпурный низ кроны (как на 2-м скрине)
+        ctx.fillStyle = '#8e3b8e';
+        ctx.beginPath();
+        ctx.ellipse(bx, by + 5, rx, ry * 0.85, 0, 0, Math.PI * 2);
+        ctx.fill();
 
-      // Средний нежно-розовый слой цветущей листвы
-      ctx.fillStyle = '#f48fb1';
-      ctx.beginPath();
-      ctx.moveTo(-48, -52);
-      ctx.quadraticCurveTo(-54, -80, -22, -88);
-      ctx.quadraticCurveTo(0, -108, 22, -88);
-      ctx.quadraticCurveTo(54, -80, 48, -52);
-      ctx.quadraticCurveTo(0, -45, -48, -52);
-      ctx.closePath();
-      ctx.fill();
+        // Основной насыщенный розовый слой
+        ctx.fillStyle = '#d96ba8';
+        ctx.beginPath();
+        ctx.ellipse(bx - rx * 0.25, by + 1, rx * 0.72, ry * 0.82, 0, 0, Math.PI * 2);
+        ctx.ellipse(bx + rx * 0.25, by + 1, rx * 0.72, ry * 0.82, 0, 0, Math.PI * 2);
+        ctx.ellipse(bx, by - 2, rx * 0.85, ry * 0.9, 0, 0, Math.PI * 2);
+        ctx.fill();
 
-      // Светлые сияющие макушки лепестков сверху
-      ctx.fillStyle = '#ffd6e8';
-      ctx.beginPath();
-      ctx.moveTo(-34, -62);
-      ctx.quadraticCurveTo(-36, -82, -14, -88);
-      ctx.quadraticCurveTo(0, -102, 14, -88);
-      ctx.quadraticCurveTo(36, -82, 34, -62);
-      ctx.quadraticCurveTo(0, -56, -34, -62);
-      ctx.closePath();
-      ctx.fill();
+        // Нежно-розовая подсвеченная верхушка лепестков
+        ctx.fillStyle = '#f8bbd0';
+        ctx.beginPath();
+        ctx.ellipse(bx, by - ry * 0.35, rx * 0.68, ry * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+      };
+
+      // Размещаем пышные соцветия строго на кончиках веток на разной высоте
+      drawBlossomCluster(-52, -102, 34, 15);
+      drawBlossomCluster(52, -128, 36, 16);
+      drawBlossomCluster(-58, -172, 42, 18);
+      drawBlossomCluster(62, -182, 44, 19);
+      drawBlossomCluster(2, -206, 54, 23);
 
       ctx.restore();
     };
 
-    // Одна большая сакура проплывает по холму слева, оставляя храм справа открытым
+    // Одна высокая стройная сакура проплывает слева, оставляя храм справа открытым
     const sakSpan = Math.max(760, W + 260);
     const sakShift = (bgScroll * 0.58) % sakSpan;
     for (let rep = -1; rep <= 1; rep++) {
-      const sx = 120 - sakShift + rep * sakSpan;
+      const sx = 125 - sakShift + rep * sakSpan;
       if (sx > -160 && sx < W + 160) {
-        drawBigSakura(sx, H * 0.74, 1.85);
+        drawBigSakura(sx, H * 0.74, H * 0.46);
       }
     }
+
 
     // 4. Ближний тёмно-сиреневый берег с опавшими розовыми лепестками
     ctx.fillStyle = '#38145c';
