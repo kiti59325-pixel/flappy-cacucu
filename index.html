@@ -2163,7 +2163,7 @@ function drawRegionBackdrop(reg) {
       });
     }
 
-    // 6. Чистая изумрудно-бирюзовая вода у подножия гор + золотой тростник
+    // 6. Чистая изумрудно-бирюзовая вода у подножия гор + кувшинки с лотосами Ли Юэ
     const waterTop = H - 72;
     const waterGrad = ctx.createLinearGradient(0, waterTop, 0, H);
     waterGrad.addColorStop(0, '#26a69a');
@@ -2183,25 +2183,73 @@ function drawRegionBackdrop(reg) {
       ctx.stroke();
     }
 
-    const reedSpan = 340;
-    const reedShift = (bgScroll * 1.05) % reedSpan;
-    for (let rx = -reedSpan; rx < W + reedSpan; rx += reedSpan) {
-      const bx = rx - reedShift + 90;
-      ctx.fillStyle = '#8c6239';
+    // Функция отрисовки листа кувшинки и цветка лотоса на воде
+    const drawLotus = (lx, ly, sc, hasFlower, petalCol) => {
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.scale(sc, sc);
+
+      // Круглый зелёный лист кувшинки с характерным треугольным вырезом
+      ctx.fillStyle = '#43a047';
       ctx.beginPath();
-      ctx.ellipse(bx, H - 18, 48, 14, 0, 0, Math.PI * 2);
+      ctx.moveTo(0, 0);
+      ctx.ellipse(0, 0, 20, 7.5, 0, 0.25, Math.PI * 2 - 0.25);
+      ctx.closePath();
       ctx.fill();
 
-      ctx.strokeStyle = '#ffd54f';
-      ctx.lineWidth = 2;
-      new Array(-22, -14, -5, 6, 16, 24).forEach((ox, idx) => {
-        const sway = Math.sin(now * 0.002 + idx) * 2.5;
+      // Светлая прожилка на листе кувшинки
+      ctx.strokeStyle = '#81c784';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-14, 0);
+      ctx.lineTo(0, 0);
+      ctx.stroke();
+
+      // Распустившийся цветок лотоса на листе
+      if (hasFlower) {
+        // Боковые лепестки лотоса
+        ctx.fillStyle = petalCol;
         ctx.beginPath();
-        ctx.moveTo(bx + ox, H - 22);
-        ctx.lineTo(bx + ox + sway, H - 44 - (idx % 3) * 6);
-        ctx.stroke();
+        ctx.ellipse(-5.5, -2.5, 5.5, 2.6, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(5.5, -2.5, 5.5, 2.6, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Верхние центральные лепестки
+        ctx.fillStyle = '#fff5f8';
+        ctx.beginPath();
+        ctx.ellipse(-2.5, -4.5, 4.2, 2.4, -0.15, 0, Math.PI * 2);
+        ctx.ellipse(2.5, -4.5, 4.2, 2.4, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Золотистая серединка лотоса
+        ctx.fillStyle = '#ffd54f';
+        ctx.beginPath();
+        ctx.arc(0, -3.2, 2.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    };
+
+    // Проплывающие кувшинки и лотосы на воде (параллакс 1.05x)
+    const lotusSpan = 360;
+    const lotusShift = (bgScroll * 1.05) % lotusSpan;
+    const lotuses = new Array(
+      new Array(55, H - 48, 0.85, true, '#f48fb1'),
+      new Array(86, H - 42, 0.65, false, '#f8bbd0'),
+      new Array(175, H - 24, 1.05, true, '#f8bbd0'),
+      new Array(275, H - 52, 0.80, false, '#f48fb1'),
+      new Array(305, H - 30, 0.95, true, '#f48fb1')
+    );
+    for (let rep = -1; rep <= 1; rep++) {
+      lotuses.forEach(lt => {
+        const lx = lt[0] - lotusShift + rep * lotusSpan;
+        if (lx > -40 && lx < W + 40) {
+          drawLotus(lx, lt[1], lt[2], lt[3], lt[4]);
+        }
       });
     }
+
 
     // 7. Чистые золотые искры Гео в воздухе
     ctx.globalAlpha = 0.7;
