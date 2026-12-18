@@ -2633,12 +2633,12 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     });
 
-      } else if (t === 'sumeru_forest') {
-    // 1. Мягкие солнечные лучи сквозь кроны тропического леса
+   } else if (t === 'sumeru_forest') {
+    // 1. Мягкие солнечные лучи сквозь листву
     ctx.save();
     const rayGrad = ctx.createLinearGradient(W * 0.72, 0, W * 0.32, H * 0.72);
-    rayGrad.addColorStop(0, 'rgba(232, 245, 233, 0.24)');
-    rayGrad.addColorStop(1, 'rgba(232, 245, 233, 0)');
+    rayGrad.addColorStop(0, 'rgba(255, 253, 231, 0.28)');
+    rayGrad.addColorStop(1, 'rgba(255, 253, 231, 0)');
     ctx.fillStyle = rayGrad;
     ctx.beginPath();
     ctx.moveTo(W * 0.56, 0);
@@ -2649,21 +2649,28 @@ function drawRegionBackdrop(reg) {
     ctx.fill();
     ctx.restore();
 
-    // Функция отрисовки зелёно-золотого купола Академии Сумеру
+    // Функция отрисовки изящного купола Академии с золотым ободом
     const drawAcademyDome = (dx, dy, dw, dh, hasSpire) => {
-      ctx.fillStyle = '#e8f5e9';
+      // Светлые каменные стены с арочными окнами
+      ctx.fillStyle = '#f1f8e9';
       ctx.fillRect(dx - dw * 0.42, dy, dw * 0.84, dh);
 
       ctx.fillStyle = '#ffd54f';
-      ctx.fillRect(dx - dw * 0.24, dy + dh * 0.25, dw * 0.16, dh * 0.5);
-      ctx.fillRect(dx + dw * 0.08, dy + dh * 0.25, dw * 0.16, dh * 0.5);
+      ctx.beginPath();
+      ctx.arc(dx - dw * 0.16, dy + dh * 0.55, dw * 0.08, Math.PI, Math.PI * 2);
+      ctx.fillRect(dx - dw * 0.24, dy + dh * 0.55, dw * 0.16, dh * 0.35);
+      ctx.arc(dx + dw * 0.16, dy + dh * 0.55, dw * 0.08, Math.PI, Math.PI * 2);
+      ctx.fillRect(dx + dw * 0.08, dy + dh * 0.55, dw * 0.16, dh * 0.35);
+      ctx.fill();
 
+      // Золотой обод-карниз
       ctx.fillStyle = '#d4a017';
       ctx.fillRect(dx - dw * 0.48, dy - 2.5, dw * 0.96, 3);
 
+      // Изумрудный купол Академии
       const domeGrad = ctx.createLinearGradient(dx - dw * 0.45, dy - dw * 0.45, dx + dw * 0.45, dy);
       domeGrad.addColorStop(0, '#4db6ac');
-      domeGrad.addColorStop(0.5, '#2e7d5b');
+      domeGrad.addColorStop(0.55, '#2e7d5b');
       domeGrad.addColorStop(1, '#1b4d38');
       ctx.fillStyle = domeGrad;
       ctx.beginPath();
@@ -2681,13 +2688,14 @@ function drawRegionBackdrop(reg) {
       }
     };
 
-    // 2. Дальний план: джунгли и гигантское Древо-город с Академией Сумеру
-    const treeSpan = Math.max(1150, W + 450);
-    const treeShift = (bgScroll * 0.30) % treeSpan;
+    // 2. Дальний план: джунгли и Древо с Академией (появляется чаще — каждые ~760px!)
+    const treeSpan = Math.max(760, W + 260);
+    const treeShift = (bgScroll * 0.38) % treeSpan;
     for (let rep = -1; rep <= 1; rep++) {
       const baseX = rep * treeSpan - treeShift;
 
-      ctx.fillStyle = '#3b7a57';
+      // Глубокие изумрудно-хвойные дальние холмы (контрастны для светлой Аранары)
+      ctx.fillStyle = '#2d6649';
       ctx.beginPath();
       ctx.moveTo(baseX - 40, H);
       ctx.lineTo(baseX - 40, H * 0.64);
@@ -2697,29 +2705,32 @@ function drawRegionBackdrop(reg) {
       ctx.closePath();
       ctx.fill();
 
-      const gx = baseX + 340;
+      // Гигантское Древо и Академия Сумеру
+      const gx = baseX + 240;
       const gy = H * 0.68;
       if (gx > -260 && gx < W + 260) {
-        ctx.fillStyle = '#2a523c';
+        // Могучий закрученный ствол с корнями и ветвями
+        ctx.fillStyle = '#224734';
         ctx.beginPath();
         ctx.moveTo(gx - 68, gy + 30);
-        ctx.quadraticCurveTo(gx - 36, gy - 55, gx - 46, gy - 145);
-        ctx.lineTo(gx - 125, gy - 190);
-        ctx.lineTo(gx - 105, gy - 205);
+        ctx.quadraticCurveTo(gx - 34, gy - 55, gx - 46, gy - 145);
+        ctx.lineTo(gx - 122, gy - 188);
+        ctx.lineTo(gx - 102, gy - 204);
         ctx.lineTo(gx - 22, gy - 160);
         ctx.lineTo(gx + 22, gy - 160);
-        ctx.lineTo(gx + 108, gy - 204);
-        ctx.lineTo(gx + 125, gy - 188);
+        ctx.lineTo(gx + 104, gy - 202);
+        ctx.lineTo(gx + 122, gy - 186);
         ctx.lineTo(gx + 46, gy - 144);
-        ctx.quadraticCurveTo(gx + 36, gy - 55, gx + 68, gy + 30);
+        ctx.quadraticCurveTo(gx + 34, gy - 55, gx + 68, gy + 30);
         ctx.closePath();
         ctx.fill();
 
-        ctx.fillStyle = '#438a63';
+        // Пышная верхняя крона Великого Древа
+        ctx.fillStyle = '#387d59';
         const puffs = [
-          { dx: -102, dy: -206, r: 44 }, { dx: 102, dy: -204, r: 44 },
-          { dx: -48, dy: -225, r: 52 }, { dx: 48, dy: -223, r: 52 },
-          { dx: 0, dy: -238, r: 60 }
+          { dx: -100, dy: -204, r: 44 }, { dx: 100, dy: -202, r: 44 },
+          { dx: -48, dy: -224, r: 52 }, { dx: 48, dy: -222, r: 52 },
+          { dx: 0, dy: -236, r: 60 }
         ];
         puffs.forEach(p => {
           ctx.beginPath();
@@ -2727,19 +2738,31 @@ function drawRegionBackdrop(reg) {
           ctx.fill();
         });
 
-        ctx.fillStyle = '#c8e6c9';
-        ctx.fillRect(gx - 88, gy - 162, 176, 6);
-        ctx.fillRect(gx - 54, gy - 104, 108, 5);
+        // Плавные ярусные террасы Академии, обвивающие ствол (вместо прямых «полок»!)
+        ctx.fillStyle = '#a5d6a7';
+        ctx.beginPath();
+        ctx.ellipse(gx, gy - 160, 88, 10, 0, 0, Math.PI);
+        ctx.fill();
+        ctx.strokeStyle = '#d4a017';
+        ctx.lineWidth = 2;
+        ctx.stroke();
 
-        drawAcademyDome(gx, gy - 186, 54, 24, true);
-        drawAcademyDome(gx - 66, gy - 178, 34, 16, false);
-        drawAcademyDome(gx + 66, gy - 178, 34, 16, false);
-        drawAcademyDome(gx - 30, gy - 120, 30, 16, false);
-        drawAcademyDome(gx + 30, gy - 120, 30, 16, false);
+        ctx.fillStyle = '#a5d6a7';
+        ctx.beginPath();
+        ctx.ellipse(gx, gy - 102, 56, 8, 0, 0, Math.PI);
+        ctx.fill();
+        ctx.stroke();
+
+        // Павильоны и купола Академии на террасах
+        drawAcademyDome(gx, gy - 184, 52, 24, true);
+        drawAcademyDome(gx - 62, gy - 174, 32, 15, false);
+        drawAcademyDome(gx + 62, gy - 174, 32, 15, false);
+        drawAcademyDome(gx - 28, gy - 118, 28, 15, false);
+        drawAcademyDome(gx + 28, gy - 118, 28, 15, false);
       }
     }
-    // 3. Средний ярус тропического леса с раскидистыми деревьями джунглей и фонариками
-    ctx.fillStyle = '#255c3e';
+    // 3. Средний ярус леса: зонтичные деревья + фонарики, висящие прямо с их веток!
+    ctx.fillStyle = '#1f5237';
     ctx.beginPath();
     ctx.moveTo(0, H);
     ctx.lineTo(0, H * 0.72);
@@ -2748,14 +2771,14 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    // Силуэты раскидистых тропических деревьев в глубине леса
-    const drawJungleTree = (jx, jy, sc) => {
+    // Функция отрисовки тропического дерева со светящимся бутоном-фонариком под кроной
+    const drawJungleTree = (jx, jy, sc, hasLantern) => {
       ctx.save();
       ctx.translate(jx, jy);
       ctx.scale(sc, sc);
 
-      // Ствол с корнями-подпорками
-      ctx.fillStyle = '#1b452e';
+      // Ствол с корнями
+      ctx.fillStyle = '#163d28';
       ctx.beginPath();
       ctx.moveTo(-14, 12);
       ctx.quadraticCurveTo(-5, -35, -6, -78);
@@ -2764,15 +2787,44 @@ function drawRegionBackdrop(reg) {
       ctx.closePath();
       ctx.fill();
 
-      // Широкая зонтичная крона джунглей
-      ctx.fillStyle = '#2e6f4b';
+      // Светящийся фонарик Ванараны, свисающий прямо с ветки под кроной!
+      if (hasLantern) {
+        const sway = Math.sin(now * 0.0022 + jx * 0.05) * 4;
+        const lx = 34;
+        const lyTop = -74;
+        const lyBot = -42;
+
+        ctx.strokeStyle = '#163d28';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(lx, lyTop);
+        ctx.quadraticCurveTo(lx + sway * 0.5, (lyTop + lyBot) * 0.5, lx + sway, lyBot);
+        ctx.stroke();
+
+        const glow = ctx.createRadialGradient(lx + sway, lyBot + 2, 2, lx + sway, lyBot + 2, 18);
+        glow.addColorStop(0, 'rgba(230, 255, 160, 0.95)');
+        glow.addColorStop(0.5, 'rgba(174, 213, 129, 0.35)');
+        glow.addColorStop(1, 'rgba(174, 213, 129, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(lx + sway, lyBot + 2, 18, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#f0f4c3';
+        ctx.beginPath();
+        ctx.ellipse(lx + sway, lyBot + 2, 4.5, 6.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Широкая зонтичная крона
+      ctx.fillStyle = '#276141';
       ctx.beginPath();
       ctx.ellipse(0, -84, 54, 18, 0, 0, Math.PI * 2);
       ctx.ellipse(-28, -78, 34, 14, -0.1, 0, Math.PI * 2);
       ctx.ellipse(28, -78, 34, 14, 0.1, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#3d8a5f';
+      ctx.fillStyle = '#347852';
       ctx.beginPath();
       ctx.ellipse(0, -90, 42, 13, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -2783,50 +2835,21 @@ function drawRegionBackdrop(reg) {
     const jSpan = 720;
     const jShift = (bgScroll * 0.52) % jSpan;
     const jTrees = [
-      { x: 90, y: H * 0.73, s: 1.0 },
-      { x: 260, y: H * 0.71, s: 0.78 },
-      { x: 470, y: H * 0.72, s: 1.1 },
-      { x: 630, y: H * 0.74, s: 0.85 }
+      { x: 90, y: H * 0.73, s: 1.0, lan: true },
+      { x: 260, y: H * 0.71, s: 0.78, lan: false },
+      { x: 470, y: H * 0.72, s: 1.1, lan: true },
+      { x: 630, y: H * 0.74, s: 0.85, lan: false }
     ];
     for (let rep = -1; rep <= 1; rep++) {
       jTrees.forEach(jt => {
         const jx = jt.x - jShift + rep * jSpan;
-        if (jx > -90 && jx < W + 90) drawJungleTree(jx, jt.y, jt.s);
+        if (jx > -90 && jx < W + 90) drawJungleTree(jx, jt.y, jt.s, jt.lan);
       });
     }
 
-    // Висячие светящиеся бутоны-фонарики Ванараны
-    const lanSpan = 380;
-    const lanShift = (bgScroll * 0.65) % lanSpan;
-    for (let lx = -lanSpan; lx < W + lanSpan; lx += 190) {
-      const px = lx - lanShift + 70;
-      const topY = H * 0.69;
-      const sway = Math.sin(now * 0.002 + lx) * 4;
-
-      ctx.strokeStyle = '#1b472f';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(px, topY);
-      ctx.quadraticCurveTo(px + sway * 0.5, topY + 18, px + sway, topY + 34);
-      ctx.stroke();
-
-      const glow = ctx.createRadialGradient(px + sway, topY + 36, 2, px + sway, topY + 36, 18);
-      glow.addColorStop(0, 'rgba(230, 255, 160, 0.95)');
-      glow.addColorStop(0.5, 'rgba(174, 213, 129, 0.35)');
-      glow.addColorStop(1, 'rgba(174, 213, 129, 0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(px + sway, topY + 36, 18, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#f0f4c3';
-      ctx.beginPath();
-      ctx.ellipse(px + sway, topY + 36, 4.5, 6.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
     // 4. Ближний тёмно-изумрудный склон внизу с папоротниками и светящимися грибами Ванараны
     const groundY = H * 0.84;
-    ctx.fillStyle = '#163d28';
+    ctx.fillStyle = '#123321';
     ctx.beginPath();
     ctx.moveTo(0, H);
     ctx.lineTo(0, groundY);
@@ -2835,17 +2858,15 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    // Светящиеся бирюзово-золотые грибы Ванараны и кусты папоротников вдоль земли
     const fgSpan = 420;
     const fgShift = (bgScroll * 0.95) % fgSpan;
     for (let fx = -fgSpan; fx < W + fgSpan; fx += fgSpan) {
       const bx = fx - fgShift;
 
-      // Папоротники
       [55, 240, 360].forEach(off => {
         const px = bx + off;
         const py = groundY + 4;
-        ctx.fillStyle = '#1f5236';
+        ctx.fillStyle = '#1a472f';
         ctx.beginPath();
         ctx.ellipse(px - 13, py - 4, 17, 5.5, -0.45, 0, Math.PI * 2);
         ctx.ellipse(px + 13, py - 4, 17, 5.5, 0.45, 0, Math.PI * 2);
@@ -2853,11 +2874,9 @@ function drawRegionBackdrop(reg) {
         ctx.fill();
       });
 
-      // Семейка маленьких светящихся грибов Ванараны у корней
       const mx = bx + 145;
       const my = groundY + 2;
       if (mx > -40 && mx < W + 40) {
-        // Большой гриб
         ctx.fillStyle = '#c8e6c9';
         ctx.fillRect(mx - 2.5, my - 16, 5, 18);
         ctx.fillStyle = '#26a69a';
@@ -2870,7 +2889,6 @@ function drawRegionBackdrop(reg) {
         ctx.arc(mx + 4, my - 19, 1.6, 0, Math.PI * 2);
         ctx.fill();
 
-        // Маленький гриб рядом
         ctx.fillStyle = '#c8e6c9';
         ctx.fillRect(mx + 12, my - 10, 3.5, 12);
         ctx.fillStyle = '#4db6ac';
@@ -2880,7 +2898,7 @@ function drawRegionBackdrop(reg) {
       }
     }
 
-    // 5. Парящие золотисто-зелёные споры Дендро по всему лесу
+    // 5. Парящие золотисто-зелёные споры Дендро
     ctx.globalAlpha = 0.82;
     bgSeeds.forEach((s, idx) => {
       const drift = state === 'playing' ? bgScroll * 0.55 * s.spd : now * 0.015 * s.spd;
