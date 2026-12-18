@@ -2633,8 +2633,266 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     });
 
-  } else {
+      } else if (t === 'sumeru_forest') {
+    // 1. Мягкие солнечные лучи сквозь кроны тропического леса
+    ctx.save();
+    const rayGrad = ctx.createLinearGradient(W * 0.72, 0, W * 0.32, H * 0.72);
+    rayGrad.addColorStop(0, 'rgba(232, 245, 233, 0.24)');
+    rayGrad.addColorStop(1, 'rgba(232, 245, 233, 0)');
+    ctx.fillStyle = rayGrad;
+    ctx.beginPath();
+    ctx.moveTo(W * 0.56, 0);
+    ctx.lineTo(W * 0.94, 0);
+    ctx.lineTo(W * 0.56, H * 0.75);
+    ctx.lineTo(W * 0.14, H * 0.75);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
 
+    // Функция отрисовки зелёно-золотого купола Академии Сумеру
+    const drawAcademyDome = (dx, dy, dw, dh, hasSpire) => {
+      ctx.fillStyle = '#e8f5e9';
+      ctx.fillRect(dx - dw * 0.42, dy, dw * 0.84, dh);
+
+      ctx.fillStyle = '#ffd54f';
+      ctx.fillRect(dx - dw * 0.24, dy + dh * 0.25, dw * 0.16, dh * 0.5);
+      ctx.fillRect(dx + dw * 0.08, dy + dh * 0.25, dw * 0.16, dh * 0.5);
+
+      ctx.fillStyle = '#d4a017';
+      ctx.fillRect(dx - dw * 0.48, dy - 2.5, dw * 0.96, 3);
+
+      const domeGrad = ctx.createLinearGradient(dx - dw * 0.45, dy - dw * 0.45, dx + dw * 0.45, dy);
+      domeGrad.addColorStop(0, '#4db6ac');
+      domeGrad.addColorStop(0.5, '#2e7d5b');
+      domeGrad.addColorStop(1, '#1b4d38');
+      ctx.fillStyle = domeGrad;
+      ctx.beginPath();
+      ctx.arc(dx, dy - 2, dw * 0.44, Math.PI, Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
+
+      if (hasSpire) {
+        ctx.strokeStyle = '#ffd54f';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(dx, dy - dw * 0.44 - 2);
+        ctx.lineTo(dx, dy - dw * 0.44 - 14);
+        ctx.stroke();
+      }
+    };
+
+    // 2. Дальний план: джунгли и гигантское Древо-город с Академией Сумеру
+    const treeSpan = Math.max(1150, W + 450);
+    const treeShift = (bgScroll * 0.30) % treeSpan;
+    for (let rep = -1; rep <= 1; rep++) {
+      const baseX = rep * treeSpan - treeShift;
+
+      ctx.fillStyle = '#3b7a57';
+      ctx.beginPath();
+      ctx.moveTo(baseX - 40, H);
+      ctx.lineTo(baseX - 40, H * 0.64);
+      ctx.quadraticCurveTo(baseX + treeSpan * 0.35, H * 0.52, baseX + treeSpan * 0.72, H * 0.62);
+      ctx.lineTo(baseX + treeSpan + 40, H * 0.60);
+      ctx.lineTo(baseX + treeSpan + 40, H);
+      ctx.closePath();
+      ctx.fill();
+
+      const gx = baseX + 340;
+      const gy = H * 0.68;
+      if (gx > -260 && gx < W + 260) {
+        ctx.fillStyle = '#2a523c';
+        ctx.beginPath();
+        ctx.moveTo(gx - 68, gy + 30);
+        ctx.quadraticCurveTo(gx - 36, gy - 55, gx - 46, gy - 145);
+        ctx.lineTo(gx - 125, gy - 190);
+        ctx.lineTo(gx - 105, gy - 205);
+        ctx.lineTo(gx - 22, gy - 160);
+        ctx.lineTo(gx + 22, gy - 160);
+        ctx.lineTo(gx + 108, gy - 204);
+        ctx.lineTo(gx + 125, gy - 188);
+        ctx.lineTo(gx + 46, gy - 144);
+        ctx.quadraticCurveTo(gx + 36, gy - 55, gx + 68, gy + 30);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#438a63';
+        const puffs = [
+          { dx: -102, dy: -206, r: 44 }, { dx: 102, dy: -204, r: 44 },
+          { dx: -48, dy: -225, r: 52 }, { dx: 48, dy: -223, r: 52 },
+          { dx: 0, dy: -238, r: 60 }
+        ];
+        puffs.forEach(p => {
+          ctx.beginPath();
+          ctx.arc(gx + p.dx, gy + p.dy, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.fillStyle = '#c8e6c9';
+        ctx.fillRect(gx - 88, gy - 162, 176, 6);
+        ctx.fillRect(gx - 54, gy - 104, 108, 5);
+
+        drawAcademyDome(gx, gy - 186, 54, 24, true);
+        drawAcademyDome(gx - 66, gy - 178, 34, 16, false);
+        drawAcademyDome(gx + 66, gy - 178, 34, 16, false);
+        drawAcademyDome(gx - 30, gy - 120, 30, 16, false);
+        drawAcademyDome(gx + 30, gy - 120, 30, 16, false);
+      }
+    }
+    // 3. Средний ярус тропического леса с раскидистыми деревьями джунглей и фонариками
+    ctx.fillStyle = '#255c3e';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, H * 0.72);
+    ctx.quadraticCurveTo(W * 0.45, H * 0.66, W, H * 0.73);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Силуэты раскидистых тропических деревьев в глубине леса
+    const drawJungleTree = (jx, jy, sc) => {
+      ctx.save();
+      ctx.translate(jx, jy);
+      ctx.scale(sc, sc);
+
+      // Ствол с корнями-подпорками
+      ctx.fillStyle = '#1b452e';
+      ctx.beginPath();
+      ctx.moveTo(-14, 12);
+      ctx.quadraticCurveTo(-5, -35, -6, -78);
+      ctx.lineTo(6, -78);
+      ctx.quadraticCurveTo(5, -35, 14, 12);
+      ctx.closePath();
+      ctx.fill();
+
+      // Широкая зонтичная крона джунглей
+      ctx.fillStyle = '#2e6f4b';
+      ctx.beginPath();
+      ctx.ellipse(0, -84, 54, 18, 0, 0, Math.PI * 2);
+      ctx.ellipse(-28, -78, 34, 14, -0.1, 0, Math.PI * 2);
+      ctx.ellipse(28, -78, 34, 14, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#3d8a5f';
+      ctx.beginPath();
+      ctx.ellipse(0, -90, 42, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    };
+
+    const jSpan = 720;
+    const jShift = (bgScroll * 0.52) % jSpan;
+    const jTrees = [
+      { x: 90, y: H * 0.73, s: 1.0 },
+      { x: 260, y: H * 0.71, s: 0.78 },
+      { x: 470, y: H * 0.72, s: 1.1 },
+      { x: 630, y: H * 0.74, s: 0.85 }
+    ];
+    for (let rep = -1; rep <= 1; rep++) {
+      jTrees.forEach(jt => {
+        const jx = jt.x - jShift + rep * jSpan;
+        if (jx > -90 && jx < W + 90) drawJungleTree(jx, jt.y, jt.s);
+      });
+    }
+
+    // Висячие светящиеся бутоны-фонарики Ванараны
+    const lanSpan = 380;
+    const lanShift = (bgScroll * 0.65) % lanSpan;
+    for (let lx = -lanSpan; lx < W + lanSpan; lx += 190) {
+      const px = lx - lanShift + 70;
+      const topY = H * 0.69;
+      const sway = Math.sin(now * 0.002 + lx) * 4;
+
+      ctx.strokeStyle = '#1b472f';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(px, topY);
+      ctx.quadraticCurveTo(px + sway * 0.5, topY + 18, px + sway, topY + 34);
+      ctx.stroke();
+
+      const glow = ctx.createRadialGradient(px + sway, topY + 36, 2, px + sway, topY + 36, 18);
+      glow.addColorStop(0, 'rgba(230, 255, 160, 0.95)');
+      glow.addColorStop(0.5, 'rgba(174, 213, 129, 0.35)');
+      glow.addColorStop(1, 'rgba(174, 213, 129, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(px + sway, topY + 36, 18, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#f0f4c3';
+      ctx.beginPath();
+      ctx.ellipse(px + sway, topY + 36, 4.5, 6.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // 4. Ближний тёмно-изумрудный склон внизу с папоротниками и светящимися грибами Ванараны
+    const groundY = H * 0.84;
+    ctx.fillStyle = '#163d28';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, groundY);
+    ctx.quadraticCurveTo(W * 0.45, groundY - 18, W, groundY + 4);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Светящиеся бирюзово-золотые грибы Ванараны и кусты папоротников вдоль земли
+    const fgSpan = 420;
+    const fgShift = (bgScroll * 0.95) % fgSpan;
+    for (let fx = -fgSpan; fx < W + fgSpan; fx += fgSpan) {
+      const bx = fx - fgShift;
+
+      // Папоротники
+      [55, 240, 360].forEach(off => {
+        const px = bx + off;
+        const py = groundY + 4;
+        ctx.fillStyle = '#1f5236';
+        ctx.beginPath();
+        ctx.ellipse(px - 13, py - 4, 17, 5.5, -0.45, 0, Math.PI * 2);
+        ctx.ellipse(px + 13, py - 4, 17, 5.5, 0.45, 0, Math.PI * 2);
+        ctx.ellipse(px, py - 9, 5.5, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Семейка маленьких светящихся грибов Ванараны у корней
+      const mx = bx + 145;
+      const my = groundY + 2;
+      if (mx > -40 && mx < W + 40) {
+        // Большой гриб
+        ctx.fillStyle = '#c8e6c9';
+        ctx.fillRect(mx - 2.5, my - 16, 5, 18);
+        ctx.fillStyle = '#26a69a';
+        ctx.beginPath();
+        ctx.arc(mx, my - 16, 11, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e0f2f1';
+        ctx.beginPath();
+        ctx.arc(mx - 3, my - 20, 2, 0, Math.PI * 2);
+        ctx.arc(mx + 4, my - 19, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Маленький гриб рядом
+        ctx.fillStyle = '#c8e6c9';
+        ctx.fillRect(mx + 12, my - 10, 3.5, 12);
+        ctx.fillStyle = '#4db6ac';
+        ctx.beginPath();
+        ctx.arc(mx + 13.5, my - 10, 7.5, Math.PI, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 5. Парящие золотисто-зелёные споры Дендро по всему лесу
+    ctx.globalAlpha = 0.82;
+    bgSeeds.forEach((s, idx) => {
+      const drift = state === 'playing' ? bgScroll * 0.55 * s.spd : now * 0.015 * s.spd;
+      const sx = (s.x - drift + Math.sin(now * 0.002 + s.phase) * 18 + W * 20) % W;
+      const sy = (s.y - now * 0.014 * s.spd + Math.cos(now * 0.0025 + s.phase) * 14 + H * 2) % H;
+      ctx.fillStyle = idx % 2 === 0 ? '#ccff90' : '#fff59d';
+      ctx.beginPath();
+      ctx.arc(sx, sy, s.r * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+  } else {
 
     ctx.fillStyle = reg.farHill; ctx.globalAlpha = 0.4;
     ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, H - 210); ctx.lineTo(W * 0.28, H - 310);
