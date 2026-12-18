@@ -2753,21 +2753,8 @@ function drawRegionBackdrop(reg) {
         ctx.closePath();
         ctx.fill();
 
-        // Пышная многослойная крона Священного Древа
-        ctx.fillStyle = '#387d59';
-        const puffs = [
-          { dx: -108, dy: -210, r: 46 }, { dx: 108, dy: -208, r: 46 },
-          { dx: -52, dy: -232, r: 54 }, { dx: 52, dy: -230, r: 54 },
-          { dx: 0, dy: -246, r: 64 }
-        ];
-        puffs.forEach(p => {
-          ctx.beginPath();
-          ctx.arc(gx + p.dx, gy + p.dy, p.r, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        // Спиральные каменные пандусы-дороги города, обвивающие ствол
-        ctx.strokeStyle = '#c8e6c9';
+          // Спиральные пандусы-дороги города в цвет ствола, только темнее
+        ctx.strokeStyle = '#173324';
         ctx.lineWidth = 7;
         ctx.lineCap = 'round';
         ctx.beginPath();
@@ -2775,6 +2762,16 @@ function drawRegionBackdrop(reg) {
         ctx.quadraticCurveTo(gx + 10, gy - 44, gx + 48, gy - 68);
         ctx.moveTo(gx + 44, gy - 76);
         ctx.quadraticCurveTo(gx - 8, gy - 94, gx - 56, gy - 114);
+        ctx.stroke();
+
+        // Тонкий приглушённый контур вдоль спиральных дорог
+        ctx.strokeStyle = '#2d5c43';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(gx - 46, gy - 32);
+        ctx.quadraticCurveTo(gx + 10, gy - 48, gx + 48, gy - 72);
+        ctx.moveTo(gx + 44, gy - 80);
+        ctx.quadraticCurveTo(gx - 8, gy - 98, gx - 56, gy - 118);
         ctx.stroke();
 
         // Золотые перила вдоль спиральных дорог города
