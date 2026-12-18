@@ -2414,7 +2414,7 @@ function drawRegionBackdrop(reg) {
       crownGrad.addColorStop(0.75, '#c95b93');
       crownGrad.addColorStop(1, '#7a2b6b');
 
-      // Задний глубокий теневой слой кроны (включая нижнюю густую зону вокруг ствола!)
+         // Задний глубокий теневой слой кроны (без дыры посередине!)
       const backPuffs = new Array(
         new Array(-56, -92, 25),
         new Array(54, -90, 25),
@@ -2423,10 +2423,8 @@ function drawRegionBackdrop(reg) {
         new Array(0, -124, 33),
         new Array(-72, -80, 18),
         new Array(70, -78, 18),
-        // Нижние пушистые гроздья в обведённой зоне вокруг веток и ствола
         new Array(-48, -74, 18),
         new Array(-24, -72, 19),
-        new Array(0, -74, 18),
         new Array(24, -72, 19),
         new Array(48, -74, 18)
       );
@@ -2444,6 +2442,7 @@ function drawRegionBackdrop(reg) {
         new Array(-30, -114, 27),
         new Array(30, -112, 27),
         new Array(0, -126, 31),
+        new Array(0, -94, 26),
         new Array(-68, -82, 16),
         new Array(66, -80, 16),
         new Array(-44, -76, 16),
@@ -2452,6 +2451,7 @@ function drawRegionBackdrop(reg) {
         new Array(22, -75, 17),
         new Array(44, -76, 16)
       );
+
       ctx.fillStyle = crownGrad;
       mainPuffs.forEach(p => {
         ctx.beginPath();
