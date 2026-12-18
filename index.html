@@ -2262,10 +2262,10 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
     });
 
-  } else if (t === 'inazuma') {
+   } else if (t === 'inazuma') {
     const now = performance.now();
 
-    // 1. Большая нежно-розовая луна Инадзумы
+    // 1. Луна Инадзумы
     const moonX = W * 0.78;
     const moonY = H * 0.16;
     const moonGlow = ctx.createRadialGradient(moonX, moonY, 10, moonX, moonY, 95);
@@ -2282,12 +2282,12 @@ function drawRegionBackdrop(reg) {
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    // 2. Дальний план: гора Ёго и японский храм на плато
+    // 2. Дальний план: гора Ёго и храм
     const farSpan = Math.max(820, W + 300);
     const farShift = (bgScroll * 0.32) % farSpan;
     for (let rep = -1; rep <= 1; rep++) {
       const baseX = rep * farSpan - farShift;
-      const hx = baseX + farSpan * 0.62;
+      const hx = baseX + farSpan * 0.65;
       const hy = H * 0.54;
 
       ctx.fillStyle = '#6a359c';
@@ -2351,7 +2351,7 @@ function drawRegionBackdrop(reg) {
       }
     }
 
-    // 3. Средний ярус холмов и огромная асимметричная Сакура
+    // 3. Средний ярус холмов
     ctx.fillStyle = '#532582';
     ctx.beginPath();
     ctx.moveTo(0, H);
@@ -2360,64 +2360,6 @@ function drawRegionBackdrop(reg) {
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
-
-    const drawBigSakura = (tx, ty, treeH) => {
-      const sc = treeH / 160;
-      ctx.save();
-      ctx.translate(tx, ty);
-      ctx.scale(sc, sc);
-
-      // Изогнутый ствол с корнями
-      ctx.fillStyle = '#2d0e4a';
-      ctx.beginPath();
-      ctx.moveTo(-16, 12);
-      ctx.quadraticCurveTo(-8, -32, -10, -76);
-      ctx.lineTo(6, -76);
-      ctx.quadraticCurveTo(4, -32, 16, 12);
-      ctx.closePath();
-      ctx.fill();
-
-      // Нижний широкий слой кроны
-      ctx.fillStyle = '#b84b8e';
-      ctx.beginPath();
-      ctx.moveTo(-88, -68);
-      ctx.bezierCurveTo(-96, -104, -52, -124, -14, -122);
-      ctx.bezierCurveTo(22, -136, 78, -118, 74, -74);
-      ctx.bezierCurveTo(48, -56, -42, -56, -88, -68);
-      ctx.closePath();
-      ctx.fill();
-
-      // Основной нежно-розовый слой цветущей кроны
-      ctx.fillStyle = '#f48fb1';
-      ctx.beginPath();
-      ctx.moveTo(-78, -74);
-      ctx.bezierCurveTo(-84, -106, -46, -122, -10, -120);
-      ctx.bezierCurveTo(22, -132, 68, -114, 64, -78);
-      ctx.bezierCurveTo(40, -64, -38, -64, -78, -74);
-      ctx.closePath();
-      ctx.fill();
-
-      // Светло-розовый блик сверху
-      ctx.fillStyle = '#ffd6e8';
-      ctx.beginPath();
-      ctx.moveTo(-54, -90);
-      ctx.bezierCurveTo(-56, -112, -26, -120, 0, -118);
-      ctx.bezierCurveTo(24, -124, 48, -110, 44, -88);
-      ctx.bezierCurveTo(20, -82, -30, -82, -54, -90);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.restore();
-    };
-
-    const sakSpan = Math.max(820, W + 300);
-    const sakShift = (bgScroll * 0.58) % sakSpan;
-    for (let rep = -1; rep <= 1; rep++) {
-      const sx = 125 - sakShift + rep * sakSpan;
-      if (sx > -220 && sx < W + 220) {
-        drawBigSakura(sx, H * 0.74, H * 0.65);
-      }
-    }
 
     // 4. Ближний тёмно-сиреневый берег с опавшими лепестками
     ctx.fillStyle = '#38145c';
@@ -2440,7 +2382,108 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
     }
 
-    // 5. Сыплющиеся лепестки сакуры
+    // 5. Детализированная Сакура на переднем берегу (в обведённой области!)
+    const drawBigSakura = (tx, ty, treeH) => {
+      const sc = treeH / 180;
+      ctx.save();
+      ctx.translate(tx, ty);
+      ctx.scale(sc, sc);
+
+      // Ствол с корнями и разветвлёнными ветвями
+      ctx.fillStyle = '#240a3d';
+      ctx.beginPath();
+      ctx.moveTo(-18, 6);
+      ctx.quadraticCurveTo(-8, -36, -9, -82);
+      ctx.lineTo(-34, -104);
+      ctx.lineTo(-27, -109);
+      ctx.lineTo(-5, -88);
+      ctx.lineTo(-2, -114);
+      ctx.lineTo(6, -114);
+      ctx.lineTo(4, -88);
+      ctx.lineTo(28, -106);
+      ctx.lineTo(34, -100);
+      ctx.lineTo(8, -78);
+      ctx.quadraticCurveTo(6, -34, 18, 6);
+      ctx.closePath();
+      ctx.fill();
+
+      // Задний глубокий сиренево-пурпурный объём кроны (пышные соцветия)
+      const backPuffs = new Array(
+        new Array(-56, -92, 24),
+        new Array(54, -90, 24),
+        new Array(-34, -112, 28),
+        new Array(32, -110, 28),
+        new Array(0, -124, 32),
+        new Array(-72, -80, 17),
+        new Array(70, -78, 17)
+      );
+      ctx.fillStyle = '#8e357c';
+      backPuffs.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p[0], p[1], p[2], 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Средний насыщенный розовый слой кроны
+      const midPuffs = new Array(
+        new Array(-52, -96, 21),
+        new Array(50, -94, 21),
+        new Array(-28, -114, 25),
+        new Array(28, -112, 25),
+        new Array(0, -126, 29),
+        new Array(-18, -94, 20),
+        new Array(18, -94, 20)
+      );
+      ctx.fillStyle = '#e066a1';
+      midPuffs.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p[0], p[1], p[2], 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Верхние нежно-розовые соцветия
+      const topPuffs = new Array(
+        new Array(-44, -102, 16),
+        new Array(42, -100, 16),
+        new Array(-20, -118, 19),
+        new Array(20, -116, 19),
+        new Array(0, -130, 22),
+        new Array(0, -102, 16)
+      );
+      ctx.fillStyle = '#f8bbd0';
+      topPuffs.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p[0], p[1], p[2], 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Светлые сияющие блики лепестков и свисающие веточки снизу
+      ctx.fillStyle = '#ffe6f2';
+      new Array(
+        new Array(-22, -122, 10),
+        new Array(18, -120, 10),
+        new Array(0, -134, 13),
+        new Array(-42, -105, 8),
+        new Array(40, -103, 8)
+      ).forEach(h => {
+        ctx.beginPath();
+        ctx.arc(h[0], h[1], h[2], 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.restore();
+    };
+
+    const sakSpan = Math.max(820, W + 300);
+    const sakShift = (bgScroll * 0.58) % sakSpan;
+    for (let rep = -1; rep <= 1; rep++) {
+      const sx = W * 0.52 - sakShift + rep * sakSpan;
+      if (sx > -220 && sx < W + 220) {
+        drawBigSakura(sx, H * 0.86, H * 0.62);
+      }
+    }
+
+    // 6. Сыплющиеся лепестки сакуры
     ctx.globalAlpha = 0.85;
     bgSeeds.forEach((s, idx) => {
       const fall = state === 'playing' ? now * 0.03 * s.spd : now * 0.012 * s.spd;
@@ -2458,6 +2501,7 @@ function drawRegionBackdrop(reg) {
     });
 
   } else {
+
 
     ctx.fillStyle = reg.farHill; ctx.globalAlpha = 0.4;
     ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, H - 210); ctx.lineTo(W * 0.28, H - 310);
