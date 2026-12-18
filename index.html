@@ -2757,24 +2757,26 @@ function drawRegionBackdrop(reg) {
           ctx.fill();
         });
 
-        // Спиральные пандусы-дороги в цвет ствола, только темнее
+        // Спиральные пандусы-дороги + единая ломаная линия-дорожка под нижними домиками (как на твоём рисунке!)
         ctx.strokeStyle = '#173324';
-        ctx.lineWidth = 7;
+        ctx.lineWidth = 6.5;
         ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
         ctx.beginPath();
+        // Нижняя дорожка у корней
         ctx.moveTo(gx - 46, gy - 28);
         ctx.quadraticCurveTo(gx + 10, gy - 44, gx + 48, gy - 68);
-        ctx.moveTo(gx + 44, gy - 76);
-        ctx.quadraticCurveTo(gx - 8, gy - 94, gx - 56, gy - 114);
+        // Ломаная линия: горизонталь под левым домиком -> наклонный переход -> горизонталь под правым домиком
+        ctx.moveTo(gx - 44, gy - 63);
+        ctx.lineTo(gx - 10, gy - 63);
+        ctx.lineTo(gx + 12, gy - 80);
+        ctx.lineTo(gx + 46, gy - 80);
+        // Верхний отрезок дорожки ко второй террасе
+        ctx.moveTo(gx + 12, gy - 80);
+        ctx.lineTo(gx - 52, gy - 112);
         ctx.stroke();
 
-        // Тёмно-зелёные древесные уступы под нижними домиками (в цвет дорожек #173324)
-        ctx.fillStyle = '#173324';
-        ctx.beginPath();
-        ctx.ellipse(gx - 26, gy - 64, 21, 5.5, 0, 0, Math.PI);
-        ctx.ellipse(gx + 28, gy - 82, 22, 5.5, 0, 0, Math.PI);
-        ctx.fill();
-
+        // Нижние городские здания прямо на этой линии-дорожке
         drawAcademyPavilion(gx - 26, gy - 78, 28, 14, false);
         drawAcademyPavilion(gx + 28, gy - 96, 30, 15, false);
 
@@ -2807,6 +2809,7 @@ function drawRegionBackdrop(reg) {
         drawAcademyPavilion(gx + 72, gy - 184, 32, 15, false);
       }
     }
+
     // 3. Средний ярус леса: зонтичные деревья + фонарики на ветках
     ctx.fillStyle = '#1f5237';
     ctx.beginPath();
