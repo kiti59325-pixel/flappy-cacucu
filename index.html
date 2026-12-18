@@ -1266,7 +1266,7 @@ function drawMoraCoin(x, y) {
         ctx.fill();
         ctx.stroke();
 
-         } else if (t === 'sumeru_forest') {
+      } else if (t === 'sumeru_forest') {
         const crownH = Math.min(34, pt.h * 0.5);
         const woodTipY = tipY - (crownH * 0.55) * dir;
         const woodTop = Math.min(baseY, woodTipY);
@@ -1292,7 +1292,7 @@ function drawMoraCoin(x, y) {
           ctx.strokeStyle = '#1f110c';
           ctx.lineWidth = 1.7;
           ctx.lineCap = 'round';
-          new Array(11, 23, 35, 47).forEach((bx, idx) => {
+          [11, 23, 35, 47].forEach((bx, idx) => {
             ctx.beginPath();
             for (let by = woodTop + 18; by < woodBot; by += 22) {
               const wave = Math.sin(by * 0.05 + idx) * 2.2;
@@ -1304,16 +1304,17 @@ function drawMoraCoin(x, y) {
 
           ctx.strokeStyle = 'rgba(161, 136, 127, 0.25)';
           ctx.lineWidth = 1.2;
-          new Array(16, 40).forEach(bx => {
+          [16, 40].forEach(bx => {
             ctx.beginPath();
             ctx.moveTo(x + bx, woodTop);
             ctx.lineTo(x + bx, woodBot);
             ctx.stroke();
           });
 
-          // 2. Светящиеся грибы Ванараны на толстом основании
+          // 2. Натуральные древесные грибы-трутовики на стволе (тёплые бежево-карамельные тона)
           const drawTreeMushroom = (sx, sy, sw, sh, side) => {
-            ctx.fillStyle = '#00695c';
+            // Тёмно-охристое основание гриба у коры
+            ctx.fillStyle = '#7c5330';
             ctx.beginPath();
             ctx.moveTo(sx - side * 2, sy + sh * 0.55 * mDir);
             ctx.quadraticCurveTo(sx + side * 6, sy, sx + side * 4, sy - 6 * mDir);
@@ -1321,17 +1322,19 @@ function drawMoraCoin(x, y) {
             ctx.closePath();
             ctx.fill();
 
-            ctx.fillStyle = '#a7ffeb';
+            // Светло-кремовая пористая нижняя сторона шляпки
+            ctx.fillStyle = '#f5ead6';
             ctx.beginPath();
             ctx.ellipse(sx + side * (sw * 0.5), sy - 2.5 * mDir, sw * 0.46, 3.2, 0, 0, Math.PI * 2);
             ctx.fill();
 
+            // Карамельно-охристый верхний купол трутовика
             const cg = ctx.createLinearGradient(sx, sy + sh * mDir, sx + side * sw, sy);
-            cg.addColorStop(0, '#1de9b6');
-            cg.addColorStop(0.55, '#00897b');
-            cg.addColorStop(1, '#311b92');
+            cg.addColorStop(0, '#a87948');
+            cg.addColorStop(0.55, '#d6b282');
+            cg.addColorStop(1, '#7a5230');
             ctx.fillStyle = cg;
-            ctx.strokeStyle = '#0d2622';
+            ctx.strokeStyle = '#3b2412';
             ctx.lineWidth = 1.4;
             ctx.beginPath();
             ctx.moveTo(sx, sy - 2.5 * mDir);
@@ -1341,42 +1344,43 @@ function drawMoraCoin(x, y) {
             ctx.fill();
             ctx.stroke();
 
-            ctx.fillStyle = '#e0f7fa';
+            // Тонкие светло-кремовые годичные дуги на шляпке
+            ctx.strokeStyle = 'rgba(247, 236, 217, 0.55)';
+            ctx.lineWidth = 1.1;
             ctx.beginPath();
-            ctx.arc(sx + side * (sw * 0.44), sy + sh * 0.48 * mDir, 1.9, 0, Math.PI * 2);
-            ctx.arc(sx + side * (sw * 0.72), sy + sh * 0.25 * mDir, 1.4, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.arc(sx + side * (sw * 0.48), sy + sh * 0.35 * mDir, sw * 0.24, 0, Math.PI);
+            ctx.stroke();
           };
 
-          const spots = new Array(
-            new Array(0.20, -1, 25, 11.5),
-            new Array(0.42, 1, 19, 9),
-            new Array(0.60, 1, 26, 12),
-            new Array(0.80, -1, 21, 9.5)
-          );
+          const spots = [
+            { pos: 0.20, side: -1, w: 25, h: 11.5 },
+            { pos: 0.42, side: 1, w: 19, h: 9 },
+            { pos: 0.60, side: 1, w: 26, h: 12 },
+            { pos: 0.80, side: -1, w: 21, h: 9.5 }
+          ];
           spots.forEach(sp => {
-            const gy = woodTop + woodH * sp[0];
+            const gy = woodTop + woodH * sp.pos;
             if (gy > woodTop + 18 && gy < woodBot - 18) {
-              const sx = sp[1] === -1 ? x + 3 : x + w - 3;
-              drawTreeMushroom(sx, gy, sp[2], sp[3], sp[1]);
+              const sx = sp.side === -1 ? x + 3 : x + w - 3;
+              drawTreeMushroom(sx, gy, sp.w, sp.h, sp.side);
             }
           });
         }
 
         // 3. Массивная, раскидистая многоярусная крона дерева Сумеру
-        const puffs = new Array(
-          new Array(-36, -20, 18),
-          new Array(36, -20, 18),
-          new Array(-22, -13, 21),
-          new Array(22, -13, 21),
-          new Array(0, -15, 24)
-        );
+        const puffs = [
+          { dx: -36, dy: -20, r: 18 },
+          { dx: 36, dy: -20, r: 18 },
+          { dx: -22, dy: -13, r: 21 },
+          { dx: 22, dy: -13, r: 21 },
+          { dx: 0, dy: -15, r: 24 }
+        ];
 
         // Внешний тёмно-лесной контур кроны
         ctx.fillStyle = '#0d3311';
         puffs.forEach(pf => {
           ctx.beginPath();
-          ctx.arc(cx + pf[0], tipY + pf[1] * dir, pf[2] + 2.2, 0, Math.PI * 2);
+          ctx.arc(cx + pf.dx, tipY + pf.dy * dir, pf.r + 2.2, 0, Math.PI * 2);
           ctx.fill();
         });
 
@@ -1384,7 +1388,7 @@ function drawMoraCoin(x, y) {
         ctx.fillStyle = '#1b5e20';
         puffs.forEach(pf => {
           ctx.beginPath();
-          ctx.arc(cx + pf[0], tipY + pf[1] * dir, pf[2], 0, Math.PI * 2);
+          ctx.arc(cx + pf.dx, tipY + pf.dy * dir, pf.r, 0, Math.PI * 2);
           ctx.fill();
         });
 
@@ -1392,19 +1396,20 @@ function drawMoraCoin(x, y) {
         ctx.fillStyle = '#2e7d32';
         puffs.forEach(pf => {
           ctx.beginPath();
-          ctx.arc(cx + pf[0] * 0.9, tipY + (pf[1] + 3) * dir, pf[2] * 0.88, 0, Math.PI * 2);
+          ctx.arc(cx + pf.dx * 0.9, tipY + (pf.dy + 3) * dir, pf.r * 0.88, 0, Math.PI * 2);
           ctx.fill();
         });
 
         // Светлые салатовые акценты на макушках листвы
         ctx.fillStyle = '#4caf50';
-        new Array(
-          new Array(-20, -10, 11),
-          new Array(20, -11, 10.5),
-          new Array(0, -7, 13)
-        ).forEach(hl => {
+        const highlights = [
+          { dx: -20, dy: -10, r: 11 },
+          { dx: 20, dy: -11, r: 10.5 },
+          { dx: 0, dy: -7, r: 13 }
+        ];
+        highlights.forEach(hl => {
           ctx.beginPath();
-          ctx.arc(cx + hl[0], tipY + hl[1] * dir, hl[2], 0, Math.PI * 2);
+          ctx.arc(cx + hl.dx, tipY + hl.dy * dir, hl.r, 0, Math.PI * 2);
           ctx.fill();
         });
 
