@@ -4109,7 +4109,7 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
     }
 
-    // 4. Ближний план: тёмный берег + робо-зайцы + жёлтые цветочки и лесные духи с кристаллами
+       // 4. Ближний план: тёмный берег + робо-зайцы + воины Дикой Охоты с фиолетовыми кристаллами + лесные духи
     const groundY = H * 0.84;
     ctx.fillStyle = '#101224';
     ctx.beginPath();
@@ -4171,17 +4171,144 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     };
 
-    const fgSpan = 620;
+    // Функция отрисовки воинов Дикой Охоты (как на твоём арте: массивный кристальный воин с фиолетовыми шипами на плече и светящимися разломами!)
+    const drawWildHuntGroup = (wx, wy) => {
+      const pulse = 0.82 + 0.18 * Math.sin(now * 0.005);
+
+      // Неоново-малиновая лужа-разлом энергии на земле под ними
+      const poolGlow = ctx.createRadialGradient(wx, wy + 5, 4, wx, wy + 5, 48);
+      poolGlow.addColorStop(0, 'rgba(224, 64, 251, 0.55)');
+      poolGlow.addColorStop(1, 'rgba(170, 0, 255, 0)');
+      ctx.fillStyle = poolGlow;
+      ctx.beginPath();
+      ctx.ellipse(wx, wy + 5, 48, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#ea80fc';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(wx - 28, wy + 5);
+      ctx.lineTo(wx - 8, wy + 3);
+      ctx.lineTo(wx + 12, wy + 6);
+      ctx.lineTo(wx + 32, wy + 4);
+      ctx.stroke();
+
+      // 1) Главный массивный кристальный воин Дикой Охоты слева
+      const bx = wx - 16;
+      ctx.save();
+      ctx.translate(bx, wy + 4);
+
+      // Мощный торс и ноги в тёмной броне
+      ctx.fillStyle = '#18142b';
+      ctx.beginPath();
+      ctx.moveTo(-11, 0);
+      ctx.lineTo(-9, -28);
+      ctx.lineTo(8, -30);
+      ctx.lineTo(12, 0);
+      ctx.lineTo(5, 0);
+      ctx.lineTo(2, -14);
+      ctx.lineTo(-4, -14);
+      ctx.lineTo(-6, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Огромные острые фиолетово-малиновые кристаллы-шипы на правом плече (как на арте!)
+      ctx.fillStyle = '#aa00ff';
+      ctx.beginPath();
+      ctx.moveTo(2, -26);
+      ctx.lineTo(12, -46);
+      ctx.lineTo(14, -34);
+      ctx.lineTo(22, -42);
+      ctx.lineTo(18, -28);
+      ctx.lineTo(24, -26);
+      ctx.lineTo(11, -18);
+      ctx.closePath();
+      ctx.fill();
+
+      // Яркая неоновая жила на груди и кристаллах
+      ctx.strokeStyle = '#f50057';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(1, -22);
+      ctx.lineTo(12, -36);
+      ctx.moveTo(1, -22);
+      ctx.lineTo(-4, -15);
+      ctx.stroke();
+
+      // Светящийся белый разлом в центре груди
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(2, -22, 2.6 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Фиолетовый огонёк пламени над плечом/головой
+      const fl = Math.sin(now * 0.01) * 1.6;
+      ctx.fillStyle = '#ea80fc';
+      ctx.beginPath();
+      ctx.moveTo(-6, -30);
+      ctx.quadraticCurveTo(-8, -37, -4 + fl * 0.5, -42);
+      ctx.quadraticCurveTo(-1, -37, -2, -30);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+
+      // 2) Второй воин-призрак с пылающей фиолетовой головой чуть правее в глубине
+      const gx = wx + 22;
+      ctx.save();
+      ctx.translate(gx, wy + 2);
+      ctx.fillStyle = '#1c1833';
+      ctx.beginPath();
+      ctx.moveTo(-5, 0);
+      ctx.lineTo(-4, -22);
+      ctx.lineTo(4, -22);
+      ctx.lineTo(5, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Светящаяся трещина на груди
+      ctx.fillStyle = '#ea80fc';
+      ctx.beginPath();
+      ctx.arc(0, -15, 2.2 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Пылающее розово-фиолетовое пламя вместо головы
+      const hGlow = ctx.createRadialGradient(0, -25, 1, 0, -25, 10);
+      hGlow.addColorStop(0, 'rgba(234, 128, 252, 0.92)');
+      hGlow.addColorStop(1, 'rgba(170, 0, 255, 0)');
+      ctx.fillStyle = hGlow;
+      ctx.beginPath();
+      ctx.arc(0, -25, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#f48fb1';
+      ctx.beginPath();
+      ctx.moveTo(-3.5, -22);
+      ctx.quadraticCurveTo(-4, -29, fl * 0.4, -33);
+      ctx.quadraticCurveTo(4, -29, 3.5, -22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    };
+
+    const fgSpan = 880;
     const fgShift = (bgScroll * 0.92) % fgSpan;
     for (let fx0 = -fgSpan; fx0 <= W + fgSpan; fx0 += fgSpan) {
       const bx = fx0 - fgShift;
 
+      // 1. Пара милых робо-зайцев
       if (bx + 180 > -60 && bx + 180 < W + 60) {
-        drawCuteBot(bx + 145, groundY - 4, 0, 0);
-        drawCuteBot(bx + 180, groundY - 2, 1, 1.4);
+        drawCuteBot(bx + 135, groundY - 4, 0, 0);
+        drawCuteBot(bx + 170, groundY - 2, 1, 1.4);
       }
 
-      const flX = bx + 410, flY = groundY + 2;
+      // 2. Воины Дикой Охоты с фиолетовыми кристаллами (как на новом арте!)
+      if (bx + 420 > -90 && bx + 420 < W + 90) {
+        drawWildHuntGroup(bx + 420, groundY);
+      }
+
+      // 3. Жёлтые ушастые цветы и лесной дух с кристаллом
+      const flX = bx + 660, flY = groundY + 2;
       if (flX > -80 && flX < W + 80) {
         ctx.strokeStyle = '#43a047';
         ctx.lineWidth = 2;
