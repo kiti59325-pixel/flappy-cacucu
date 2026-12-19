@@ -3397,7 +3397,7 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     };
 
-    // 3. Сплошной подводный хребет + комплекс Крепости Меропид с шестернёй и мостом-галереей
+    // 3. Сплошной подводный хребет + редкая Крепость Меропид и затопленные руины Ремурии
     ctx.fillStyle = '#1c6396';
     ctx.beginPath();
     ctx.moveTo(0, H);
@@ -3408,13 +3408,15 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    const merSpan = 560;
-    const merShift = (bgScroll * 0.32) % merSpan;
+    const merSpan = 1060;
+    const merShift = (bgScroll * 0.22) % merSpan;
 
     for (let rep = -1; rep <= 2; rep++) {
-      const mx = rep * merSpan - merShift + 110;
+      const baseM = rep * merSpan - merShift;
+
+      // Комплекс Крепости Меропид
+      const mx = baseM + 140;
       if (mx > -220 && mx < W + 220) {
-        // Вращающаяся бронзовая шестерня на центральной галерее между башнями
         const gx = mx + 82, gy = H * 0.58;
         ctx.save();
         ctx.translate(gx, gy);
@@ -3433,7 +3435,6 @@ function drawRegionBackdrop(reg) {
         ctx.fill();
         ctx.restore();
 
-        // Подводная галерея-переход с жёлтыми иллюминаторами между двумя башнями
         ctx.fillStyle = '#1b2c3a';
         ctx.fillRect(mx + 18, H * 0.57, 130, 14);
         ctx.fillStyle = '#ffca28';
@@ -3446,6 +3447,40 @@ function drawRegionBackdrop(reg) {
         drawMeropideTower(mx, H * 0.67, 1.0);
         drawMeropideTower(mx + 165, H * 0.69, 0.74);
       }
+
+      // Античные руины древней Ремурии между крепостями
+      const rx = baseM + 640;
+      const ry = H * 0.63;
+      if (rx > -180 && rx < W + 180) {
+        ctx.save();
+        ctx.globalAlpha = 0.62;
+
+        ctx.fillStyle = '#64b5f6';
+        ctx.fillRect(rx - 75, ry - 6, 150, 36);
+
+        ctx.fillStyle = '#bbdefb';
+        ctx.fillRect(rx - 64, ry - 48, 9, 42);
+        ctx.fillRect(rx - 30, ry - 48, 9, 42);
+        ctx.fillRect(rx - 70, ry - 54, 55, 7);
+        ctx.beginPath();
+        ctx.arc(rx - 42.5, ry - 47, 14, 0, Math.PI);
+        ctx.fill();
+
+        ctx.fillRect(rx + 18, ry - 36, 10, 30);
+        ctx.fillRect(rx + 15, ry - 40, 16, 5);
+        ctx.fillRect(rx + 46, ry - 20, 10, 14);
+
+        ctx.fillStyle = '#80deea';
+        ctx.beginPath();
+        ctx.moveTo(rx - 42.5, ry - 24);
+        ctx.lineTo(rx - 37, ry - 14);
+        ctx.lineTo(rx - 42.5, ry - 6);
+        ctx.lineTo(rx - 48, ry - 14);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+      }
     }
     // 4. Средний ярус подводного дна + светящиеся медузы Фонтейна + рыбки
     ctx.fillStyle = '#15507d';
@@ -3457,14 +3492,12 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    // Функция отрисовки полупрозрачной светящейся медузы
     const drawJellyfish = (jx, jy, sc, phase) => {
       const pulse = Math.sin(now * 0.003 + phase);
       ctx.save();
       ctx.translate(jx, jy + pulse * 5);
       ctx.scale(sc * (1 + pulse * 0.06), sc * (1 - pulse * 0.05));
 
-      // Мягкое свечение вокруг медузы
       const jGlow = ctx.createRadialGradient(0, -4, 2, 0, -4, 22);
       jGlow.addColorStop(0, 'rgba(128, 222, 234, 0.45)');
       jGlow.addColorStop(1, 'rgba(128, 222, 234, 0)');
@@ -3473,14 +3506,12 @@ function drawRegionBackdrop(reg) {
       ctx.arc(0, -4, 22, 0, Math.PI * 2);
       ctx.fill();
 
-      // Купол медузы
       ctx.fillStyle = 'rgba(178, 235, 242, 0.65)';
       ctx.beginPath();
       ctx.arc(0, 0, 12, Math.PI, Math.PI * 2);
       ctx.quadraticCurveTo(0, 3, -12, 0);
       ctx.fill();
 
-      // Тонкие щупальца
       ctx.strokeStyle = 'rgba(224, 247, 250, 0.55)';
       ctx.lineWidth = 1.4;
       [-6, -2, 2, 6].forEach((tx, idx) => {
@@ -3494,7 +3525,6 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     };
 
-    // Медузы плавают в средней толще воды
     const jelSpan = 480;
     const jelShift = (bgScroll * 0.48) % jelSpan;
     for (let rep = -1; rep <= 1; rep++) {
@@ -3605,7 +3635,6 @@ function drawRegionBackdrop(reg) {
     for (let rx = -reefSpan; rx <= W + reefSpan; rx += reefSpan) {
       const bx = rx - reefShift;
 
-      // Морские камни на дне для рельефа
       ctx.fillStyle = '#092a45';
       ctx.beginPath();
       ctx.arc(bx + 85, groundY + 8, 18, Math.PI, Math.PI * 2);
@@ -3613,7 +3642,6 @@ function drawRegionBackdrop(reg) {
       ctx.arc(bx + 310, groundY + 10, 16, Math.PI, Math.PI * 2);
       ctx.fill();
 
-      // Покачивающиеся водоросли (два куста на цикл)
       [42, 265].forEach((off, idx) => {
         const wx = bx + off;
         const wy = groundY + 6;
@@ -3629,7 +3657,6 @@ function drawRegionBackdrop(reg) {
         });
       });
 
-      // Пышный коралловый риф (розовый + оранжевый + бирюзовый анемон)
       const cx = bx + 145, cy = groundY + 4;
       if (cx > -60 && cx < W + 60) {
         ctx.strokeStyle = '#f48fb1';
@@ -3654,12 +3681,10 @@ function drawRegionBackdrop(reg) {
         ctx.fill();
       }
 
-      // Второй коралловый кустик и ракушки с морской звездой
       if (bx + 215 > -40 && bx + 215 < W + 40) {
         drawShell(bx + 215, groundY + 12, true);
         drawShell(bx + 355, groundY + 14, false);
 
-        // Оранжевая морская звезда на песке
         const stX = bx + 312, stY = groundY + 16;
         ctx.fillStyle = '#ff7043';
         ctx.beginPath();
@@ -3693,7 +3718,7 @@ function drawRegionBackdrop(reg) {
       ctx.arc(bx - br * 0.35, by - br * 0.35, br * 0.28, 0, Math.PI * 2);
       ctx.fill();
     });
-  
+
   } else {
 
     ctx.fillStyle = reg.farHill; ctx.globalAlpha = 0.4;
