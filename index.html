@@ -4069,7 +4069,7 @@ function drawRegionBackdrop(reg) {
       }
     }
 
-    // 3. Средний ярус холмов с тёплыми уличными фонарями
+    // 3. Средний ярус холмов с тёплыми уличными фонарями и лунными оленями Нод-Края
     ctx.fillStyle = '#1b1e38';
     ctx.beginPath();
     ctx.moveTo(0, H);
@@ -4079,12 +4079,71 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    const lampSpan = 480;
+    // Функция отрисовки лунного оленя с ветвистыми голубыми рогами (как на арте!)
+    const drawMoonDeer = (dx, dy, sc, flip) => {
+      ctx.save();
+      ctx.translate(dx, dy);
+      ctx.scale(flip ? -sc : sc, sc);
+
+      // Стройные ноги
+      ctx.strokeStyle = '#121429';
+      ctx.lineWidth = 2.0;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-7, -14); ctx.lineTo(-8, 3);
+      ctx.moveTo(-3.5, -14); ctx.lineTo(-2.5, 3);
+      ctx.moveTo(5, -14); ctx.lineTo(4, 3);
+      ctx.moveTo(8.5, -14); ctx.lineTo(10, 3);
+      ctx.stroke();
+
+      // Корпус, вытянутая шея и голова
+      ctx.fillStyle = '#14172e';
+      ctx.beginPath();
+      ctx.ellipse(0, -15, 10, 4.5, -0.05, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(-5, -15);
+      ctx.lineTo(-10, -29);
+      ctx.lineTo(-16.5, -28);
+      ctx.lineTo(-15.5, -24.5);
+      ctx.lineTo(-8, -22);
+      ctx.lineTo(-2, -13);
+      ctx.closePath();
+      ctx.fill();
+
+      // Светлая серебристо-голубая грудка (отсылка к белому меху оленя с арта)
+      ctx.fillStyle = '#90caf9';
+      ctx.beginPath();
+      ctx.moveTo(-9, -24);
+      ctx.quadraticCurveTo(-11, -16, -5, -13);
+      ctx.lineTo(-7, -21);
+      ctx.closePath();
+      ctx.fill();
+
+      // Ветвистые светящиеся голубые рога (как на твоём скрине!)
+      ctx.strokeStyle = '#4fc3f7';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-10, -29);
+      ctx.quadraticCurveTo(-12, -37, -15, -44);
+      ctx.moveTo(-11, -34);
+      ctx.quadraticCurveTo(-5, -39, -3, -46);
+      ctx.moveTo(-7, -38);
+      ctx.lineTo(-2, -41);
+      ctx.stroke();
+
+      ctx.restore();
+    };
+
+    const lampSpan = 640;
     const lampShift = (bgScroll * 0.58) % lampSpan;
     for (let lx0 = -lampSpan; lx0 <= W + lampSpan; lx0 += lampSpan) {
-      const lx = lx0 - lampShift + 220;
-      const ty = H * 0.73;
+      const bx = lx0 - lampShift;
+      const ty = H * 0.72;
 
+      // Уличный фонарь
+      const lx = bx + 160;
       ctx.strokeStyle = '#0e1021';
       ctx.lineWidth = 2.4;
       ctx.beginPath();
@@ -4100,6 +4159,14 @@ function drawRegionBackdrop(reg) {
       ctx.beginPath();
       ctx.arc(lx + 6, ty - 19, 16, 0, Math.PI * 2);
       ctx.fill();
+
+      // Олени, раскиданные по холмам среднего плана (один покрупнее, другой чуть дальше)
+      if (bx + 360 > -60 && bx + 360 < W + 60) {
+        drawMoonDeer(bx + 360, ty - 1, 1.05, false);
+      }
+      if (bx + 540 > -60 && bx + 540 < W + 60) {
+        drawMoonDeer(bx + 540, ty + 1, 0.82, true);
+      }
     }
 
     // 4. Ближний план: тёмный берег + робо-зайцы + Дикая Охота + лесные духи
