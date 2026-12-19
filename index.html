@@ -3800,7 +3800,116 @@ function drawRegionBackdrop(reg) {
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    // 2. Дальний план: северные фьорды + Маяк + Расколотый столб + Робо-рука
+    // 2. Дальний план: расколотый монумент за горами, затем сами горы, маяк и робо-рука
+    const span = 1280;
+    const shift = (bgScroll * 0.30) % span;
+
+    // Сначала рисуем расколотый столб НА ЗАДНЕМ ПЛАНЕ (чтобы его низ красиво прятался за горами!)
+    for (let rep = -1; rep <= 2; rep++) {
+      const bx = rep * span - shift;
+      const px = bx + 540;
+      const py = H * 0.62;
+      if (px > -240 && px < W + 240) {
+        const pulse = 0.85 + 0.15 * Math.sin(now * 0.003);
+        const floatTop = Math.sin(now * 0.0022) * 3.5;
+        const midY = H * 0.34;
+
+        ctx.save();
+        ctx.globalAlpha = 0.72; // лёгкая воздушная перспектива, чтобы столб был частью фона
+        ctx.translate(px, midY);
+        ctx.rotate(-0.12);
+
+        const botH = (py - midY) + 50; // уходит глубоко за линию дальних гор
+        const topH = midY + 90;
+
+        // Мягкое глубокое свечение разлома в цветах неба
+        const riftGlow = ctx.createRadialGradient(0, 0, 6, 0, 0, 115);
+        riftGlow.addColorStop(0, 'rgba(200, 235, 255, 0.85)');
+        riftGlow.addColorStop(0.35, 'rgba(92, 107, 192, 0.38)');
+        riftGlow.addColorStop(1, 'rgba(63, 81, 181, 0)');
+        ctx.fillStyle = riftGlow;
+        ctx.beginPath();
+        ctx.arc(0, 0, 115, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Нижняя половина столба (приглушённые цвета дальнего плана)
+        ctx.fillStyle = '#39406b';
+        ctx.beginPath();
+        ctx.moveTo(-15, botH);
+        ctx.lineTo(-11, 16);
+        ctx.lineTo(0, 10);
+        ctx.lineTo(0, botH);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#556099';
+        ctx.beginPath();
+        ctx.moveTo(0, botH);
+        ctx.lineTo(0, 10);
+        ctx.lineTo(11, 18);
+        ctx.lineTo(15, botH);
+        ctx.closePath();
+        ctx.fill();
+
+        // Верхняя парящая половина столба
+        ctx.save();
+        ctx.translate(0, -18 + floatTop);
+        ctx.fillStyle = '#333a61';
+        ctx.beginPath();
+        ctx.moveTo(-11, 0);
+        ctx.lineTo(-8, -topH);
+        ctx.lineTo(0, -topH);
+        ctx.lineTo(0, -6);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#4b558a';
+        ctx.beginPath();
+        ctx.moveTo(0, -6);
+        ctx.lineTo(0, -topH);
+        ctx.lineTo(8, -topH);
+        ctx.lineTo(11, 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Тонкие полупрозрачные кольца-вихри вокруг разлома
+        ctx.strokeStyle = 'rgba(144, 202, 249, 0.42)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 74, 13, 0.12, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(225, 245, 254, 0.24)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 98, 18, 0.08, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Мягкий блик в месте разлома
+        const flareGrad = ctx.createLinearGradient(-72, 0, 72, 0);
+        flareGrad.addColorStop(0, 'rgba(225, 245, 254, 0)');
+        flareGrad.addColorStop(0.5, `rgba(255, 255, 255, ${0.88 * pulse})`);
+        flareGrad.addColorStop(1, 'rgba(225, 245, 254, 0)');
+        ctx.fillStyle = flareGrad;
+        ctx.beginPath();
+        ctx.moveTo(-72, 0);
+        ctx.lineTo(0, -3.5);
+        ctx.lineTo(72, 0);
+        ctx.lineTo(0, 3.5);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#e3f2fd';
+        ctx.beginPath();
+        ctx.arc(0, 0, 6.5 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+    }
+
+    // Теперь рисуем сами дальние горы — они аккуратно закроют нижний край столба!
     ctx.fillStyle = '#252847';
     ctx.beginPath();
     ctx.moveTo(0, H);
@@ -3811,12 +3920,10 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    const span = 1280;
-    const shift = (bgScroll * 0.30) % span;
-
     for (let rep = -1; rep <= 2; rep++) {
       const bx = rep * span - shift;
       const by = H * 0.62;
+
 
       // А) Детализированный маяк Хранителей света слева
       const lx = bx + 170;
@@ -3903,119 +4010,7 @@ function drawRegionBackdrop(reg) {
         ctx.closePath();
         ctx.fill();
       }
-          // Б) ГИГАНТСКИЙ расколотый на 2 части столб от земли до самого верха экрана со вспышкой посередине
-      const px = bx + 540;
-      const py = H * 0.62;
-      if (px > -240 && px < W + 240) {
-        const pulse = 0.85 + 0.15 * Math.sin(now * 0.003);
-        const floatTop = Math.sin(now * 0.0022) * 4;
-        const midY = H * 0.36; // точка разлома ровно посередине высоты видимого неба
-
-        // Ледяная чаша / полумесяц у подножия на земле
-        ctx.fillStyle = '#3b4978';
-        ctx.beginPath();
-        ctx.moveTo(px - 88, py + 24);
-        ctx.quadraticCurveTo(px - 46, py - 32, px - 16, py - 14);
-        ctx.lineTo(px + 26, py - 14);
-        ctx.quadraticCurveTo(px + 62, py - 52, px + 94, py - 66);
-        ctx.quadraticCurveTo(px + 70, py - 6, px + 44, py + 24);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.save();
-        ctx.translate(px, midY);
-        ctx.rotate(-0.13); // характерный лёгкий наклон столба
-
-        const botH = (py - midY) + 35; // уходит глубоко в горы у земли
-        const topH = midY + 90;         // уходит за самый верхний край экрана
-
-        // Мощное сине-голубое сияние вокруг разлома в центре
-        const riftGlow = ctx.createRadialGradient(0, 0, 6, 0, 0, 125);
-        riftGlow.addColorStop(0, 'rgba(225, 245, 254, 0.96)');
-        riftGlow.addColorStop(0.32, 'rgba(64, 196, 255, 0.48)');
-        riftGlow.addColorStop(0.72, 'rgba(124, 77, 255, 0.18)');
-        riftGlow.addColorStop(1, 'rgba(64, 196, 255, 0)');
-        ctx.fillStyle = riftGlow;
-        ctx.beginPath();
-        ctx.arc(0, 0, 125, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Нижняя половина гигантского столба (от разлома до земли)
-        ctx.fillStyle = '#7986cb';
-        ctx.beginPath();
-        ctx.moveTo(-16, botH);
-        ctx.lineTo(-12, 16);
-        ctx.lineTo(0, 10);
-        ctx.lineTo(0, botH);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#c5cae9';
-        ctx.beginPath();
-        ctx.moveTo(0, botH);
-        ctx.lineTo(0, 10);
-        ctx.lineTo(12, 18);
-        ctx.lineTo(16, botH);
-        ctx.closePath();
-        ctx.fill();
-
-        // Верхняя половина гигантского столба (парит над разломом и уходит за верхний край экрана!)
-        ctx.save();
-        ctx.translate(0, -18 + floatTop);
-        ctx.fillStyle = '#5c6bc0';
-        ctx.beginPath();
-        ctx.moveTo(-12, 0);
-        ctx.lineTo(-9, -topH);
-        ctx.lineTo(0, -topH);
-        ctx.lineTo(0, -6);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#9fa8da';
-        ctx.beginPath();
-        ctx.moveTo(0, -6);
-        ctx.lineTo(0, -topH);
-        ctx.lineTo(9, -topH);
-        ctx.lineTo(12, 2);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-
-        // Широкие энергетические кольца-вихри вокруг разлома
-        ctx.strokeStyle = 'rgba(129, 212, 250, 0.58)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 82, 15, 0.13, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.strokeStyle = 'rgba(225, 245, 254, 0.35)';
-        ctx.lineWidth = 1.3;
-        ctx.beginPath();
-        ctx.ellipse(0, 2, 110, 21, 0.09, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Ослепительная белая вспышка и длинный горизонтальный луч прямо в месте разлома
-        const flareGrad = ctx.createLinearGradient(-85, 0, 85, 0);
-        flareGrad.addColorStop(0, 'rgba(225, 245, 254, 0)');
-        flareGrad.addColorStop(0.5, `rgba(255, 255, 255, ${0.96 * pulse})`);
-        flareGrad.addColorStop(1, 'rgba(225, 245, 254, 0)');
-        ctx.fillStyle = flareGrad;
-        ctx.beginPath();
-        ctx.moveTo(-85, 0);
-        ctx.lineTo(0, -4);
-        ctx.lineTo(85, 0);
-        ctx.lineTo(0, 4);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(0, 0, 8.5 * pulse, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.restore();
-      }
-
+   
       // В) Большая робо-рука справа, перекладывающая металл слева направо
       const rx = bx + 940;
       const ry = by + 4;
