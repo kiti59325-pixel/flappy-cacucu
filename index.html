@@ -3286,6 +3286,318 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
     });
 
+  } else if (t === 'fontaine') {
+    // 1. Солнечные лучи-каустики, пробивающиеся сверху сквозь толщу воды
+    ctx.save();
+    for (let r = 0; r < 4; r++) {
+      const rx = W * (0.18 + r * 0.22) + Math.sin(now * 0.0012 + r) * 18;
+      const rayGrad = ctx.createLinearGradient(rx, 0, rx - 50, H * 0.78);
+      rayGrad.addColorStop(0, 'rgba(224, 247, 250, 0.22)');
+      rayGrad.addColorStop(1, 'rgba(224, 247, 250, 0)');
+      ctx.fillStyle = rayGrad;
+      ctx.beginPath();
+      ctx.moveTo(rx - 22, 0);
+      ctx.lineTo(rx + 28, 0);
+      ctx.lineTo(rx - 20, H * 0.78);
+      ctx.lineTo(rx - 85, H * 0.78);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 2. Дальний план: подводные скалы и Тюрьма Крепость Меропид с шестернями и прожекторами
+    const merSpan = Math.max(920, W + 340);
+    const merShift = (bgScroll * 0.30) % merSpan;
+    const edgeY = H * 0.64;
+
+    for (let rep = -1; rep <= 1; rep++) {
+      const baseX = rep * merSpan - merShift;
+
+      // Плавный глубоководный рельеф
+      ctx.fillStyle = '#104a8e';
+      ctx.globalAlpha = 0.6;
+      ctx.beginPath();
+      ctx.moveTo(baseX - 2, H);
+      ctx.lineTo(baseX - 2, edgeY);
+      ctx.quadraticCurveTo(baseX + merSpan * 0.5, H * 0.53, baseX + merSpan + 2, edgeY);
+      ctx.lineTo(baseX + merSpan + 2, H);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Подводная тюрьма Меропид в глубине
+      const mx = baseX + merSpan * 0.48;
+      const my = H * 0.66;
+      if (mx > -200 && mx < W + 200) {
+        ctx.save();
+        ctx.globalAlpha = 0.78;
+
+        // Огромная вращающаяся бронзовая шестерня позади главного купола тюрьмы
+        const gearX = mx + 52;
+        const gearY = my - 68;
+        const gearR = 34;
+        ctx.save();
+        ctx.translate(gearX, gearY);
+        ctx.rotate(now * 0.0004);
+        ctx.fillStyle = '#5d4037';
+        ctx.beginPath();
+        ctx.arc(0, 0, gearR, 0, Math.PI * 2);
+        ctx.fill();
+        for (let g = 0; g < 10; g++) {
+          ctx.rotate((Math.PI * 2) / 10);
+          ctx.fillRect(-4, -gearR - 6, 8, 8);
+        }
+        ctx.fillStyle = '#1565c0';
+        ctx.beginPath();
+        ctx.arc(0, 0, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Мощные металлические трубы и опоры Меропида, уходящие в дно
+        ctx.fillStyle = '#263238';
+        ctx.fillRect(mx - 88, my - 42, 176, 62);
+        ctx.fillRect(mx - 64, my - 82, 128, 44);
+
+        // Бронзовые ребра жёсткости и индустриальные башни
+        ctx.fillStyle = '#6d4c41';
+        ctx.fillRect(mx - 92, my - 46, 184, 5);
+        ctx.fillRect(mx - 68, my - 84, 136, 5);
+        ctx.fillRect(mx - 82, my - 72, 14, 30);
+        ctx.fillRect(mx + 68, my - 72, 14, 30);
+
+        // Главный бронированный купол Крепости Меропид
+        ctx.fillStyle = '#37474f';
+        ctx.beginPath();
+        ctx.arc(mx, my - 82, 46, Math.PI, Math.PI * 2);
+        ctx.fill();
+
+        // Светящиеся жёлто-оранжевые иллюминаторы тюремных блоков
+        ctx.fillStyle = '#ffb74d';
+        [-44, -22, 0, 22, 44].forEach(wx => {
+          ctx.beginPath();
+          ctx.arc(mx + wx, my - 62, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        [-64, -32, 0, 32, 64].forEach(wx => {
+          ctx.beginPath();
+          ctx.arc(mx + wx, my - 26, 3.8, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Двигающийся луч подводного прожектора охраны Меропида!
+        const beamAng = -Math.PI * 0.65 + Math.sin(now * 0.0014) * 0.28;
+        ctx.save();
+        ctx.translate(mx - 12, my - 102);
+        ctx.rotate(beamAng);
+        const beamGrad = ctx.createLinearGradient(0, 0, 170, 0);
+        beamGrad.addColorStop(0, 'rgba(255, 224, 130, 0.36)');
+        beamGrad.addColorStop(1, 'rgba(255, 224, 130, 0)');
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, -3);
+        ctx.lineTo(170, -28);
+        ctx.lineTo(170, 28);
+        ctx.lineTo(0, 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.restore();
+      }
+    }
+    // 3. Средний ярус дна + оживлённые стайки рыбок на разной глубине
+    ctx.fillStyle = '#0d47a1';
+    ctx.globalAlpha = 0.62;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, H * 0.73);
+    ctx.quadraticCurveTo(W * 0.45, H * 0.68, W, H * 0.74);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // Функция отрисовки рыбки с шевелящимся хвостиком
+    const drawFish = (fx, fy, sc, bodyCol, finCol, phase) => {
+      const wag = Math.sin(now * 0.012 + phase) * 2.5;
+      ctx.save();
+      ctx.translate(fx, fy);
+      ctx.scale(sc, sc);
+
+      ctx.fillStyle = bodyCol;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 8, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Хвостик и плавник
+      ctx.fillStyle = finCol;
+      ctx.beginPath();
+      ctx.moveTo(6, 0);
+      ctx.lineTo(13, -4.5 + wag);
+      ctx.lineTo(13, 4.5 + wag);
+      ctx.closePath();
+      ctx.fill();
+
+      // Глазик
+      ctx.fillStyle = '#1a237e';
+      ctx.beginPath();
+      ctx.arc(-4.5, -1, 1.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    };
+
+    // Две стайки рыбок плавают в толще воды
+    const fishSpan = 560;
+    const fishShift1 = (bgScroll * 0.55 + now * 0.032) % fishSpan;
+    const fishShift2 = (bgScroll * 0.72 + now * 0.022) % fishSpan;
+
+    for (let rep = -1; rep <= 1; rep++) {
+      const x1 = rep * fishSpan - fishShift1 + 160;
+      const y1 = H * 0.36 + Math.sin(now * 0.002) * 7;
+      if (x1 > -90 && x1 < W + 90) {
+        drawFish(x1, y1, 1.0, '#ffd54f', '#ff8f00', 0);
+        drawFish(x1 + 22, y1 - 10, 0.85, '#80deea', '#00acc1', 1);
+        drawFish(x1 + 28, y1 + 9, 0.9, '#ffd54f', '#ff8f00', 2);
+        drawFish(x1 + 48, y1 - 2, 0.78, '#f48fb1', '#ec407a', 3);
+      }
+
+      const x2 = rep * fishSpan - fishShift2 + 420;
+      const y2 = H * 0.56 + Math.cos(now * 0.0022) * 6;
+      if (x2 > -90 && x2 < W + 90) {
+        drawFish(x2, y2, 1.1, '#80deea', '#0097a7', 1.5);
+        drawFish(x2 + 24, y2 + 8, 0.85, '#ffe082', '#ffb300', 2.5);
+        drawFish(x2 + 34, y2 - 7, 0.8, '#80deea', '#0097a7', 3.5);
+      }
+    }
+
+    // 4. Ближнее морское дно + кораллы, ракушки с жемчужинами и водоросли
+    const groundY = H * 0.84;
+    ctx.fillStyle = '#082d6b';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, groundY);
+    ctx.quadraticCurveTo(W * 0.45, groundY - 16, W, groundY + 4);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Функция отрисовки красивой морской ракушки (веерной или с жемчужиной!)
+    const drawShell = (sx, sy, hasPearl) => {
+      ctx.save();
+      ctx.translate(sx, sy);
+
+      // Нижняя створка ракушки
+      ctx.fillStyle = '#f8bbd0';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 12, 5, 0, 0, Math.PI);
+      ctx.fill();
+
+      if (hasPearl) {
+        // Верхняя приоткрытая створка и сияющая жемчужина внутри
+        ctx.fillStyle = '#f48fb1';
+        ctx.beginPath();
+        ctx.ellipse(0, -5, 11, 5.5, -0.15, Math.PI, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(0, -2.5, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Цельная веерная ракушка-гребешок с лучиками
+        ctx.fillStyle = '#ffcc80';
+        ctx.beginPath();
+        ctx.arc(0, 1, 11, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ef6c00';
+        ctx.lineWidth = 1;
+        [-6, 0, 6].forEach(lx => {
+          ctx.beginPath();
+          ctx.moveTo(0, 1);
+          ctx.lineTo(lx, -8);
+          ctx.stroke();
+        });
+      }
+      ctx.restore();
+    };
+
+    const reefSpan = 520;
+    const reefShift = (bgScroll * 0.95) % reefSpan;
+    for (let rx = -reefSpan; rx <= W + reefSpan; rx += reefSpan) {
+      const bx = rx - reefShift;
+
+      // Покачивающиеся водоросли
+      [50, 320, 455].forEach((off, idx) => {
+        const wx = bx + off;
+        const wy = groundY + 6;
+        ctx.strokeStyle = '#26a69a';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        [-7, 0, 7].forEach((st, sIdx) => {
+          const sway = Math.sin(now * 0.0025 + idx + sIdx) * 6;
+          ctx.beginPath();
+          ctx.moveTo(wx + st, wy);
+          ctx.quadraticCurveTo(wx + st + sway, wy - 20, wx + st - sway * 0.5, wy - 38 - sIdx * 5);
+          ctx.stroke();
+        });
+      });
+
+      // Богатый коралловый куст (розовый + кораллово-оранжевый + бирюзовый анемон)
+      const cx = bx + 150, cy = groundY + 4;
+      if (cx > -60 && cx < W + 60) {
+        // Розовый ветвистый коралл
+        ctx.strokeStyle = '#f48fb1';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - 28);
+        ctx.moveTo(cx, cy - 12); ctx.lineTo(cx - 15, cy - 25);
+        ctx.moveTo(cx, cy - 16); ctx.lineTo(cx + 16, cy - 29);
+        ctx.stroke();
+
+        // Оранжевый олений коралл рядом
+        ctx.strokeStyle = '#ff8a65';
+        ctx.lineWidth = 4.2;
+        ctx.beginPath();
+        ctx.moveTo(cx + 26, cy); ctx.lineTo(cx + 26, cy - 22);
+        ctx.moveTo(cx + 26, cy - 11); ctx.lineTo(cx + 37, cy - 21);
+        ctx.stroke();
+
+        // Голубой морской анемон
+        ctx.fillStyle = '#4dd0e1';
+        ctx.beginPath();
+        ctx.arc(cx - 22, cy, 9.5, Math.PI, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Ракушки на песке (одна с жемчужиной, одна веерная)
+      if (bx + 235 > -40 && bx + 235 < W + 40) {
+        drawShell(bx + 235, groundY + 12, true);
+        drawShell(bx + 390, groundY + 14, false);
+      }
+    }
+
+    // 5. Поднимающиеся вверх воздушные пузырьки Гидро с белыми бликами
+    ctx.globalAlpha = 0.72;
+    bgSeeds.forEach(s => {
+      const drift = state === 'playing' ? bgScroll * 0.45 * s.spd : 0;
+      const bx = (s.x - drift + Math.sin(now * 0.0025 + s.phase) * 14 + W * 20) % W;
+      const by = (s.y - now * 0.032 * s.spd + H * 20) % H;
+      const br = s.r + 1.2;
+
+      ctx.strokeStyle = '#e0f7fa';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(bx, by, br, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(bx - br * 0.35, by - br * 0.35, br * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    
   } else {
 
     ctx.fillStyle = reg.farHill; ctx.globalAlpha = 0.4;
