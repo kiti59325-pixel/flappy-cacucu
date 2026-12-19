@@ -3770,6 +3770,252 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
     });
 
+      } else if (t === 'nodkrai') {
+    // 1. Северные звёзды в верхней части неба Нод-Края
+    for (let i = 0; i < 34; i++) {
+      const sx = ((i * 149 + 29) % Math.max(W, 400));
+      const sy = 16 + ((i * 73) % Math.floor(H * 0.42));
+      const twinkle = 0.25 + 0.65 * Math.abs(Math.sin(now * 0.002 + i * 1.3));
+      ctx.globalAlpha = twinkle;
+      ctx.fillStyle = i % 3 === 0 ? '#64ffda' : '#e0f7fa';
+      ctx.beginPath();
+      ctx.arc(sx, sy, i % 5 === 0 ? 2.0 : 1.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 2. Огромная таинственная Луна Нод-Края в холодной дымке
+    const moonX = W * 0.76;
+    const moonY = H * 0.17;
+    const moonGlow = ctx.createRadialGradient(moonX, moonY, 12, moonX, moonY, 110);
+    moonGlow.addColorStop(0, 'rgba(224, 247, 250, 0.85)');
+    moonGlow.addColorStop(0.45, 'rgba(100, 255, 218, 0.22)');
+    moonGlow.addColorStop(1, 'rgba(100, 255, 218, 0)');
+    ctx.fillStyle = moonGlow;
+    ctx.fillRect(0, 0, W, H * 0.38);
+
+    ctx.fillStyle = '#e0f2f1';
+    ctx.globalAlpha = 0.88;
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, 26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // 3. Дальний план: скалистые фьорды + индустриальная верфь и бюро Куувяки
+    ctx.fillStyle = '#263445';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, H * 0.63);
+    ctx.quadraticCurveTo(W * 0.32, H * 0.54, W * 0.68, H * 0.61);
+    ctx.quadraticCurveTo(W * 0.88, H * 0.64, W, H * 0.59);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    const yardSpan = 920;
+    const yardShift = (bgScroll * 0.28) % yardSpan;
+
+    for (let rep = -1; rep <= 2; rep++) {
+      const bx = rep * yardSpan - yardShift;
+      const by = H * 0.63;
+
+      // Гигантское индустриальное здание / реактор Куувяки с трубами и кранами
+      const fx = bx + 160;
+      if (fx > -220 && fx < W + 220) {
+        // Высокие заводские трубы с лёгким дымом
+        ctx.fillStyle = '#1b2633';
+        ctx.fillRect(fx - 46, by - 95, 11, 95);
+        ctx.fillRect(fx - 26, by - 82, 10, 82);
+
+        // Дымок из труб
+        ctx.fillStyle = 'rgba(176, 190, 197, 0.22)';
+        const driftSmoke = (now * 0.015) % 40;
+        ctx.beginPath();
+        ctx.arc(fx - 40 - driftSmoke * 0.5, by - 104 - driftSmoke * 0.3, 10, 0, Math.PI * 2);
+        ctx.arc(fx - 54 - driftSmoke * 0.7, by - 114 - driftSmoke * 0.4, 14, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Главный ангар-корпус из тёмной стали
+        ctx.fillStyle = '#1f2d3d';
+        ctx.fillRect(fx - 58, by - 54, 116, 62);
+        ctx.fillRect(fx - 34, by - 76, 68, 24);
+
+        // Бирюзовые светящиеся окна-щели энергии Куувяки
+        ctx.fillStyle = '#64ffda';
+        ctx.fillRect(fx - 22, by - 66, 44, 4);
+        [-40, -14, 14, 40].forEach(wx => {
+          ctx.fillRect(fx + wx - 4, by - 38, 8, 12);
+        });
+
+        // Портальный портовый кран справа от ангара
+        const cx = fx + 82;
+        ctx.strokeStyle = '#1b2633';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(cx, by + 6);
+        ctx.lineTo(cx + 8, by - 88);
+        ctx.lineTo(cx + 58, by - 106);
+        ctx.moveTo(cx + 8, by - 88);
+        ctx.lineTo(cx - 18, by - 80);
+        ctx.stroke();
+
+        // Трос крана с грузом
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(cx + 48, by - 102);
+        ctx.lineTo(cx + 48, by - 66);
+        ctx.stroke();
+        ctx.fillStyle = '#37474f';
+        ctx.fillRect(cx + 41, by - 66, 14, 10);
+      }
+
+      // На второй половине цикла — скалистый утёс со старым маяком Нод-Края
+      const lx = bx + 620;
+      const ly = H * 0.61;
+      if (lx > -120 && lx < W + 120) {
+        ctx.fillStyle = '#1c2836';
+        ctx.beginPath();
+        ctx.moveTo(lx - 42, ly + 18);
+        ctx.lineTo(lx - 18, ly - 24);
+        ctx.lineTo(lx + 18, ly - 24);
+        ctx.lineTo(lx + 44, ly + 18);
+        ctx.closePath();
+        ctx.fill();
+
+        // Башня маяка
+        ctx.fillStyle = '#2c3e50';
+        ctx.fillRect(lx - 9, ly - 68, 18, 46);
+        ctx.fillStyle = '#64ffda';
+        ctx.fillRect(lx - 6, ly - 76, 12, 8);
+
+        // Вращающийся бирюзовый луч маяка в тумане
+        const beamAlpha = 0.25 + 0.2 * Math.sin(now * 0.002);
+        const beamGrad = ctx.createLinearGradient(lx, ly - 72, lx - 140, ly - 55);
+        beamGrad.addColorStop(0, `rgba(100, 255, 218, ${beamAlpha})`);
+        beamGrad.addColorStop(1, 'rgba(100, 255, 218, 0)');
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(lx, ly - 74);
+        ctx.lineTo(lx - 140, ly - 88);
+        ctx.lineTo(lx - 140, ly - 42);
+        ctx.lineTo(lx, ly - 70);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+    // 4. Средний ярус: тёмные северные скалы и портовые огни Нашгорода
+    ctx.fillStyle = '#182230';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, H * 0.73);
+    ctx.quadraticCurveTo(W * 0.45, H * 0.68, W, H * 0.74);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Силуэты портовых складов и тёплых уличных фонарей вдоль берега
+    const townSpan = 460;
+    const townShift = (bgScroll * 0.58) % townSpan;
+    for (let tx = -townSpan; tx <= W + townSpan; tx += townSpan) {
+      const bx = tx - townShift;
+      const ty = H * 0.73;
+
+      // Небольшие портовые домики с двускатными крышами
+      ctx.fillStyle = '#111822';
+      ctx.fillRect(bx + 70, ty - 18, 36, 22);
+      ctx.beginPath();
+      ctx.moveTo(bx + 66, ty - 18);
+      ctx.lineTo(bx + 88, ty - 30);
+      ctx.lineTo(bx + 110, ty - 18);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillRect(bx + 114, ty - 14, 28, 18);
+
+      // Тёплые янтарные окна и фонарь на пирсе
+      ctx.fillStyle = '#ffb74d';
+      ctx.fillRect(bx + 78, ty - 12, 6, 6);
+      ctx.fillRect(bx + 92, ty - 12, 6, 6);
+      ctx.fillRect(bx + 124, ty - 9, 5, 5);
+
+      // Портовый фонарный столб с тёплым свечением
+      const lx = bx + 290;
+      ctx.strokeStyle = '#0e141c';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(lx, ty + 6);
+      ctx.lineTo(lx, ty - 24);
+      ctx.lineTo(lx + 7, ty - 24);
+      ctx.stroke();
+
+      const lampGlow = ctx.createRadialGradient(lx + 7, ty - 21, 1, lx + 7, ty - 21, 16);
+      lampGlow.addColorStop(0, 'rgba(255, 213, 79, 0.85)');
+      lampGlow.addColorStop(1, 'rgba(255, 213, 79, 0)');
+      ctx.fillStyle = lampGlow;
+      ctx.beginPath();
+      ctx.arc(lx + 7, ty - 21, 16, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 5. Ближний план: тёмный индустриальный берег с железными балками, шестернями и бочками
+    const groundY = H * 0.84;
+    ctx.fillStyle = '#0e141d';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, groundY);
+    ctx.quadraticCurveTo(W * 0.45, groundY - 14, W, groundY + 4);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    const scrapSpan = 420;
+    const scrapShift = (bgScroll * 0.95) % scrapSpan;
+    for (let sx = -scrapSpan; sx <= W + scrapSpan; sx += scrapSpan) {
+      const bx = sx - scrapShift;
+
+      // Торчащая из земли стальная двутавровая балка с заклёпками (в стиле столбов Нод-Края!)
+      const px = bx + 110, py = groundY + 4;
+      if (px > -50 && px < W + 50) {
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(-0.28);
+        ctx.fillStyle = '#37474f';
+        ctx.fillRect(-5, -34, 10, 40);
+        ctx.fillStyle = '#546e7a';
+        ctx.fillRect(-7, -34, 14, 4);
+        ctx.restore();
+      }
+
+      // Наполовину вкопанная в грунт ржавая шестерня и металлические бочки
+      const gx = bx + 275, gy = groundY + 6;
+      if (gx > -50 && gx < W + 50) {
+        ctx.fillStyle = '#263238';
+        ctx.beginPath();
+        ctx.arc(gx, gy, 15, Math.PI, Math.PI * 2);
+        ctx.fill();
+
+        // Две железные бочки рядом
+        ctx.fillStyle = '#455a64';
+        ctx.fillRect(gx + 22, gy - 14, 11, 16);
+        ctx.fillRect(gx + 36, gy - 12, 11, 14);
+        ctx.fillStyle = '#64ffda';
+        ctx.fillRect(gx + 24, gy - 8, 7, 2);
+      }
+    }
+
+    // 6. Парящие бирюзовые искры энергии Куувяки
+    ctx.globalAlpha = 0.78;
+    bgSeeds.forEach((s, idx) => {
+      const drift = state === 'playing' ? bgScroll * 0.55 * s.spd : now * 0.015 * s.spd;
+      const sx = (s.x - drift + Math.sin(now * 0.0022 + s.phase) * 16 + W * 20) % W;
+      const sy = (s.y - now * 0.018 * s.spd + Math.cos(now * 0.0025 + s.phase) * 12 + H * 2) % H;
+      ctx.fillStyle = idx % 2 === 0 ? '#64ffda' : '#b2dfdb';
+      ctx.beginPath();
+      ctx.arc(sx, sy, s.r * 0.85, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+
   } else {
 
     ctx.fillStyle = reg.farHill; ctx.globalAlpha = 0.4;
