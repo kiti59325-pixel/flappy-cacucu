@@ -3771,7 +3771,7 @@ function drawRegionBackdrop(reg) {
     });
 
   } else if (t === 'nodkrai') {
-    // 1. Звёздное небо и большая Луна Нод-Края
+    // 1. Звёздное небо и Луна Нод-Края
     for (let i = 0; i < 36; i++) {
       const sx = ((i * 149 + 29) % Math.max(W, 400));
       const sy = 16 + ((i * 73) % Math.floor(H * 0.42));
@@ -3784,23 +3784,23 @@ function drawRegionBackdrop(reg) {
     }
     ctx.globalAlpha = 1;
 
-    const moonX = W * 0.78;
-    const moonY = H * 0.16;
-    const moonGlow = ctx.createRadialGradient(moonX, moonY, 10, moonX, moonY, 105);
-    moonGlow.addColorStop(0, 'rgba(227, 242, 253, 0.92)');
-    moonGlow.addColorStop(0.45, 'rgba(179, 157, 219, 0.25)');
+    const moonX = W * 0.84;
+    const moonY = H * 0.14;
+    const moonGlow = ctx.createRadialGradient(moonX, moonY, 8, moonX, moonY, 85);
+    moonGlow.addColorStop(0, 'rgba(227, 242, 253, 0.88)');
+    moonGlow.addColorStop(0.45, 'rgba(179, 157, 219, 0.22)');
     moonGlow.addColorStop(1, 'rgba(179, 157, 219, 0)');
     ctx.fillStyle = moonGlow;
-    ctx.fillRect(0, 0, W, H * 0.38);
+    ctx.fillRect(0, 0, W, H * 0.34);
 
     ctx.fillStyle = '#e3f2fd';
-    ctx.globalAlpha = 0.9;
+    ctx.globalAlpha = 0.88;
     ctx.beginPath();
-    ctx.arc(moonX, moonY, 23, 0, Math.PI * 2);
+    ctx.arc(moonX, moonY, 19, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    // 2. Дальний план: суровые северные фьорды + Детальный маяк + Робо-рука
+    // 2. Дальний план: северные фьорды + Маяк + Расколотый столб + Робо-рука
     ctx.fillStyle = '#252847';
     ctx.beginPath();
     ctx.moveTo(0, H);
@@ -3811,15 +3811,15 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    const span = 1040;
+    const span = 1280;
     const shift = (bgScroll * 0.30) % span;
 
     for (let rep = -1; rep <= 2; rep++) {
       const bx = rep * span - shift;
       const by = H * 0.62;
 
-      // А) Детализированный маяк Хранителей света на высоком скалистом мысу
-      const lx = bx + 200;
+      // А) Детализированный маяк Хранителей света слева
+      const lx = bx + 170;
       const ly = H * 0.61;
       if (lx > -190 && lx < W + 190) {
         ctx.fillStyle = '#161930';
@@ -3848,7 +3848,6 @@ function drawRegionBackdrop(reg) {
         ctx.closePath();
         ctx.fill();
 
-        // Наружная лестница сбоку башни
         ctx.strokeStyle = '#121526';
         ctx.lineWidth = 1.4;
         ctx.beginPath();
@@ -3860,7 +3859,6 @@ function drawRegionBackdrop(reg) {
         }
         ctx.stroke();
 
-        // Площадка с перилами и жёлтый фонарь со шпилем
         ctx.fillStyle = '#161930';
         ctx.fillRect(lx - 13, ly - 90, 26, 3.5);
         ctx.strokeStyle = '#5c6bc0';
@@ -3880,7 +3878,6 @@ function drawRegionBackdrop(reg) {
         ctx.fill();
         ctx.fillRect(lx - 1, fy - 25, 2, 8);
 
-        // Два широких мягких жёлтых луча влево и вправо
         const beamAlpha = 0.36 + 0.14 * Math.sin(now * 0.002);
         const beamLeft = ctx.createLinearGradient(lx - 6, fy, lx - 165, fy);
         beamLeft.addColorStop(0, `rgba(255, 236, 179, ${beamAlpha})`);
@@ -3906,9 +3903,111 @@ function drawRegionBackdrop(reg) {
         ctx.closePath();
         ctx.fill();
       }
+      // Б) Расколотый на 2 части столб в небе со свечением посередине и кольцами-вихрями
+      const px = bx + 540;
+      const py = H * 0.60;
+      if (px > -200 && px < W + 200) {
+        const pulse = 0.85 + 0.15 * Math.sin(now * 0.003);
+        const floatTop = Math.sin(now * 0.0022) * 3.5;
 
-      // Б) Большая робо-рука с медными трубками, перекладывающая металл слева направо
-      const rx = bx + 680;
+        ctx.fillStyle = '#3b4978';
+        ctx.beginPath();
+        ctx.moveTo(px - 68, py + 16);
+        ctx.quadraticCurveTo(px - 36, py - 24, px - 12, py - 10);
+        ctx.lineTo(px + 20, py - 10);
+        ctx.quadraticCurveTo(px + 48, py - 38, px + 72, py - 48);
+        ctx.quadraticCurveTo(px + 54, py - 4, px + 34, py + 16);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(px, py - 78);
+        ctx.rotate(-0.14);
+
+        const riftGlow = ctx.createRadialGradient(0, -18, 4, 0, -18, 86);
+        riftGlow.addColorStop(0, 'rgba(225, 245, 254, 0.95)');
+        riftGlow.addColorStop(0.35, 'rgba(64, 196, 255, 0.45)');
+        riftGlow.addColorStop(0.75, 'rgba(124, 77, 255, 0.16)');
+        riftGlow.addColorStop(1, 'rgba(64, 196, 255, 0)');
+        ctx.fillStyle = riftGlow;
+        ctx.beginPath();
+        ctx.arc(0, -18, 86, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#7986cb';
+        ctx.beginPath();
+        ctx.moveTo(-11, 78);
+        ctx.lineTo(-9, -6);
+        ctx.lineTo(0, -11);
+        ctx.lineTo(0, 78);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#c5cae9';
+        ctx.beginPath();
+        ctx.moveTo(0, 78);
+        ctx.lineTo(0, -11);
+        ctx.lineTo(9, -4);
+        ctx.lineTo(11, 78);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(0, -32 + floatTop);
+        ctx.fillStyle = '#5c6bc0';
+        ctx.beginPath();
+        ctx.moveTo(-8.5, 4);
+        ctx.lineTo(-6.5, -56);
+        ctx.lineTo(0, -56);
+        ctx.lineTo(0, -1);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#9fa8da';
+        ctx.beginPath();
+        ctx.moveTo(0, -1);
+        ctx.lineTo(0, -56);
+        ctx.lineTo(6.5, -56);
+        ctx.lineTo(8.5, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.strokeStyle = 'rgba(129, 212, 250, 0.55)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(0, -18, 56, 11, 0.14, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(225, 245, 254, 0.35)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.ellipse(0, -16, 74, 15, 0.10, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const flareGrad = ctx.createLinearGradient(-58, -18, 58, -18);
+        flareGrad.addColorStop(0, 'rgba(225, 245, 254, 0)');
+        flareGrad.addColorStop(0.5, `rgba(255, 255, 255, ${0.95 * pulse})`);
+        flareGrad.addColorStop(1, 'rgba(225, 245, 254, 0)');
+        ctx.fillStyle = flareGrad;
+        ctx.beginPath();
+        ctx.moveTo(-58, -18);
+        ctx.lineTo(0, -21);
+        ctx.lineTo(58, -18);
+        ctx.lineTo(0, -15);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(0, -18, 6.5 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // В) Большая робо-рука справа, перекладывающая металл слева направо
+      const rx = bx + 940;
       const ry = by + 4;
       if (rx > -150 && rx < W + 150) {
         const phase = (now * 0.00025) % 1;
@@ -4072,13 +4171,11 @@ function drawRegionBackdrop(reg) {
     for (let fx0 = -fgSpan; fx0 <= W + fgSpan; fx0 += fgSpan) {
       const bx = fx0 - fgShift;
 
-      // Пара милых робо-зайцев
       if (bx + 180 > -60 && bx + 180 < W + 60) {
         drawCuteBot(bx + 145, groundY - 4, 0, 0);
         drawCuteBot(bx + 180, groundY - 2, 1, 1.4);
       }
 
-      // Жёлтые ушастые цветы и лесной дух с кристаллом
       const flX = bx + 410, flY = groundY + 2;
       if (flX > -80 && flX < W + 80) {
         ctx.strokeStyle = '#43a047';
