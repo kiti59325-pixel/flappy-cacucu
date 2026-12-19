@@ -3771,38 +3771,37 @@ function drawRegionBackdrop(reg) {
     });
 
   } else if (t === 'nodkrai') {
-    // 1. Северные звёзды в небе Нод-Края
+    // 1. Звёзды и Луна в ночном небе Нод-Края
     for (let i = 0; i < 34; i++) {
       const sx = ((i * 149 + 29) % Math.max(W, 400));
       const sy = 16 + ((i * 73) % Math.floor(H * 0.42));
       const twinkle = 0.25 + 0.65 * Math.abs(Math.sin(now * 0.002 + i * 1.3));
       ctx.globalAlpha = twinkle;
-      ctx.fillStyle = i % 3 === 0 ? '#64ffda' : '#e0f7fa';
+      ctx.fillStyle = i % 3 === 0 ? '#90caf9' : '#ffffff';
       ctx.beginPath();
       ctx.arc(sx, sy, i % 5 === 0 ? 2.0 : 1.2, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
 
-    // 2. Большая Луна Нод-Края
     const moonX = W * 0.78;
     const moonY = H * 0.16;
-    const moonGlow = ctx.createRadialGradient(moonX, moonY, 12, moonX, moonY, 105);
-    moonGlow.addColorStop(0, 'rgba(224, 247, 250, 0.85)');
-    moonGlow.addColorStop(0.45, 'rgba(100, 255, 218, 0.20)');
-    moonGlow.addColorStop(1, 'rgba(100, 255, 218, 0)');
+    const moonGlow = ctx.createRadialGradient(moonX, moonY, 10, moonX, moonY, 95);
+    moonGlow.addColorStop(0, 'rgba(227, 242, 253, 0.9)');
+    moonGlow.addColorStop(0.45, 'rgba(144, 202, 249, 0.22)');
+    moonGlow.addColorStop(1, 'rgba(144, 202, 249, 0)');
     ctx.fillStyle = moonGlow;
     ctx.fillRect(0, 0, W, H * 0.36);
 
-    ctx.fillStyle = '#e0f2f1';
-    ctx.globalAlpha = 0.88;
+    ctx.fillStyle = '#e3f2fd';
+    ctx.globalAlpha = 0.9;
     ctx.beginPath();
-    ctx.arc(moonX, moonY, 24, 0, Math.PI * 2);
+    ctx.arc(moonX, moonY, 21, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    // 3. Дальний план: фьорды, гигантская сфера Фатуи (остров Паха), робо-рука и маяк с жёлтым светом
-    ctx.fillStyle = '#263445';
+    // 2. Дальний план: скалистые острова + База Фатуи + Робо-рука + Маяк с жёлтыми лучами
+    ctx.fillStyle = '#24334a';
     ctx.beginPath();
     ctx.moveTo(0, H);
     ctx.lineTo(0, H * 0.63);
@@ -3812,184 +3811,199 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    const yardSpan = 1040;
+    const yardSpan = 1080;
     const yardShift = (bgScroll * 0.28) % yardSpan;
 
     for (let rep = -1; rep <= 2; rep++) {
       const bx = rep * yardSpan - yardShift;
       const by = H * 0.63;
 
-      // А) Гигантское круглое сооружение Фатуи с острова Паха (Конструкторское бюро Куувяки)
-      const sx = bx + 170;
-      const sy = by - 58;
-      if (sx > -160 && sx < W + 160) {
-        // Опорные башни-пилоны по бокам, держащие сферу Фатуи
-        ctx.fillStyle = '#1b2633';
-        ctx.beginPath();
-        ctx.moveTo(sx - 68, by + 16);
-        ctx.lineTo(sx - 44, sy - 10);
-        ctx.lineTo(sx - 30, sy - 10);
-        ctx.lineTo(sx - 46, by + 16);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.moveTo(sx + 68, by + 16);
-        ctx.lineTo(sx + 44, sy - 10);
-        ctx.lineTo(sx + 30, sy - 10);
-        ctx.lineTo(sx + 46, by + 16);
-        ctx.closePath();
-        ctx.fill();
-
-        // Нижняя опора-колонна под сферой
-        ctx.fillRect(sx - 16, sy + 28, 32, by + 16 - (sy + 28));
-
-        // Сияние энергии Куувяки вокруг сферического купола
-        const coreGlow = ctx.createRadialGradient(sx, sy, 8, sx, sy, 68);
-        coreGlow.addColorStop(0, 'rgba(100, 255, 218, 0.45)');
-        coreGlow.addColorStop(1, 'rgba(100, 255, 218, 0)');
+      // А) База Фатуи (как на 3-й и 5-й фотках: огромный приплюснутый купол на ногах с малиново-фиолетовым ядром!)
+      const sx = bx + 185;
+      const sy = by - 52;
+      if (sx > -180 && sx < W + 180) {
+        // Неоново-малиновое и фиолетовое свечение реактора под сводом базы
+        const coreGlow = ctx.createRadialGradient(sx, sy + 18, 6, sx, sy + 18, 64);
+        coreGlow.addColorStop(0, 'rgba(255, 64, 129, 0.75)');
+        coreGlow.addColorStop(0.55, 'rgba(170, 0, 255, 0.32)');
+        coreGlow.addColorStop(1, 'rgba(170, 0, 255, 0)');
         ctx.fillStyle = coreGlow;
         ctx.beginPath();
-        ctx.arc(sx, sy, 68, 0, Math.PI * 2);
+        ctx.arc(sx, sy + 18, 64, 0, Math.PI * 2);
         ctx.fill();
 
-        // Сама огромная металлическая сфера Фатуи
-        const sphGrad = ctx.createRadialGradient(sx - 12, sy - 12, 6, sx, sy, 42);
-        sphGrad.addColorStop(0, '#455a64');
-        sphGrad.addColorStop(0.65, '#263238');
-        sphGrad.addColorStop(1, '#101820');
-        ctx.fillStyle = sphGrad;
+        // Мощные наклонные опоры-ноги по бокам базы
+        ctx.fillStyle = '#182232';
         ctx.beginPath();
-        ctx.arc(sx, sy, 42, 0, Math.PI * 2);
+        ctx.moveTo(sx - 92, by + 16);
+        ctx.lineTo(sx - 56, sy - 8);
+        ctx.lineTo(sx - 36, sy - 8);
+        ctx.lineTo(sx - 62, by + 16);
+        ctx.closePath();
         ctx.fill();
 
-        // Светящееся бирюзовое ядро и силовые кольца-обручи вокруг сферы Фатуи
-        ctx.strokeStyle = '#64ffda';
-        ctx.lineWidth = 2.4;
         ctx.beginPath();
-        ctx.ellipse(sx, sy, 56, 14, -0.22, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.strokeStyle = '#37474f';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(sx, sy, 43, -0.3, Math.PI + 0.3);
-        ctx.stroke();
-
-        ctx.fillStyle = '#64ffda';
-        ctx.beginPath();
-        ctx.arc(sx, sy, 10 + Math.sin(now * 0.004) * 1.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Б) Большая анимированная робо-рука (манипулятор), которая перекладывает металл!
-      const rx = bx + 440;
-      const ry = by + 4;
-      if (rx > -140 && rx < W + 140) {
-        const cycle = Math.sin(now * 0.0018); // плавно ходит влево-вправо
-        const shoulderAng = -1.15 + cycle * 0.48;
-        const elbowAng = 1.45 - cycle * 0.35;
-
-        // Массивная платформа-основание робо-руки + стопки металла по бокам
-        ctx.fillStyle = '#1b2633';
-        ctx.fillRect(rx - 22, ry - 14, 44, 22);
-        // Стопка металлических листов слева и справа (откуда и куда перекладывает)
-        ctx.fillStyle = '#455a64';
-        ctx.fillRect(rx - 68, ry - 8, 34, 14);
-        ctx.fillRect(rx + 36, ry - 6, 34, 12);
-
-        // Первое плечо робо-руки
-        const len1 = 56;
-        const j1x = rx + Math.cos(shoulderAng) * len1;
-        const j1y = ry - 12 + Math.sin(shoulderAng) * len1;
-
-        ctx.strokeStyle = '#37474f';
-        ctx.lineWidth = 9;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(rx, ry - 12);
-        ctx.lineTo(j1x, j1y);
-        ctx.stroke();
-
-        // Второе предплечье робо-руки
-        const len2 = 48;
-        const arm2Ang = shoulderAng + elbowAng;
-        const j2x = j1x + Math.cos(arm2Ang) * len2;
-        const j2y = j1y + Math.sin(arm2Ang) * len2;
-
-        ctx.strokeStyle = '#546e7a';
-        ctx.lineWidth = 7;
-        ctx.beginPath();
-        ctx.moveTo(j1x, j1y);
-        ctx.lineTo(j2x, j2y);
-        ctx.stroke();
-
-        // Шарниры с подсветкой Куувяки
-        ctx.fillStyle = '#263238';
-        ctx.beginPath();
-        ctx.arc(rx, ry - 12, 7, 0, Math.PI * 2);
-        ctx.arc(j1x, j1y, 6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#64ffda';
-        ctx.beginPath();
-        ctx.arc(j1x, j1y, 2.5, 0, Math.PI * 2);
+        ctx.moveTo(sx + 92, by + 16);
+        ctx.lineTo(sx + 56, sy - 8);
+        ctx.lineTo(sx + 36, sy - 8);
+        ctx.lineTo(sx + 62, by + 16);
+        ctx.closePath();
         ctx.fill();
 
-        // Клешня-захват и металлический блок, который робо-рука переносит по воздуху!
-        ctx.strokeStyle = '#263238';
+        // Светящееся оранжево-красное кольцо реактора внутри под куполом
+        ctx.strokeStyle = '#ff5252';
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(j2x, j2y);
-        ctx.lineTo(j2x - 8, j2y + 11);
-        ctx.moveTo(j2x, j2y);
-        ctx.lineTo(j2x + 8, j2y + 11);
+        ctx.arc(sx, sy + 20, 14, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Сам переносимый металлический слиток/балка в клешне
-        ctx.fillStyle = '#78909c';
-        ctx.fillRect(j2x - 14, j2y + 8, 28, 8);
-        ctx.strokeStyle = '#101820';
-        ctx.lineWidth = 1.2;
-        ctx.strokeRect(j2x - 14, j2y + 8, 28, 8);
-      }
-
-      // В) Маяк Нод-Края на утёсе, светящий тёплым ЖЁЛТЫМ лучом!
-      const lx = bx + 760;
-      const ly = H * 0.61;
-      if (lx > -160 && lx < W + 160) {
-        ctx.fillStyle = '#1c2836';
+        // Огромный бронированный купол-тарелка базы Фатуи сверху
+        ctx.fillStyle = '#1e2a3d';
         ctx.beginPath();
-        ctx.moveTo(lx - 42, ly + 18);
-        ctx.lineTo(lx - 18, ly - 24);
-        ctx.lineTo(lx + 18, ly - 24);
-        ctx.lineTo(lx + 44, ly + 18);
+        ctx.moveTo(sx - 78, sy + 4);
+        ctx.quadraticCurveTo(sx - 58, sy - 26, sx, sy - 28);
+        ctx.quadraticCurveTo(sx + 58, sy - 26, sx + 78, sy + 4);
+        ctx.quadraticCurveTo(sx, sy - 4, sx - 78, sy + 4);
         ctx.closePath();
         ctx.fill();
 
-        // Башня маяка
-        ctx.fillStyle = '#2c3e50';
-        ctx.fillRect(lx - 9, ly - 68, 18, 46);
-        // Жёлтый фонарь маяка
-        ctx.fillStyle = '#ffd54f';
-        ctx.fillRect(lx - 6, ly - 76, 12, 8);
-
-        // Тёплый ЖЁЛТЫЙ луч маяка в ночном небе
-        const beamAlpha = 0.34 + 0.18 * Math.sin(now * 0.002);
-        const beamGrad = ctx.createLinearGradient(lx, ly - 72, lx - 165, ly - 52);
-        beamGrad.addColorStop(0, `rgba(255, 224, 130, ${beamAlpha})`);
-        beamGrad.addColorStop(1, 'rgba(255, 224, 130, 0)');
-        ctx.fillStyle = beamGrad;
+        // Верхняя рубка и антенны на куполе + красные сигнальные огни
+        ctx.fillStyle = '#141d2b';
+        ctx.fillRect(sx - 16, sy - 38, 32, 12);
+        ctx.fillStyle = '#ff5252';
         ctx.beginPath();
-        ctx.moveTo(lx, ly - 75);
-        ctx.lineTo(lx - 165, ly - 92);
-        ctx.lineTo(lx - 165, ly - 38);
-        ctx.lineTo(lx, ly - 69);
+        ctx.arc(sx - 24, sy - 24, 2.2, 0, Math.PI * 2);
+        ctx.arc(sx + 24, sy - 24, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Б) Большая робо-рука (как на 6-й фотке): берёт металл СЛЕВА, поднимает и перекладывает НАПРАВО!
+      const rx = bx + 475;
+      const ry = by + 4;
+      if (rx > -150 && rx < W + 150) {
+        // Цикл 0..1: 0..0.5 — везёт груз слева направо по дуге; 0.5..1 — пустая возвращается обратно налево
+        const phase = (now * 0.00025) % 1;
+        const carrying = phase < 0.5;
+        const tMove = carrying ? (phase * 2) : ((1 - phase) * 2); // 0 = слева, 1 = справа
+        const liftArc = Math.sin(tMove * Math.PI); // 1 в верхней точке переноса
+
+        // Целевая точка захвата (от левой стопки металла x=-52 до правой x=+52)
+        const grabX = rx + (-52 + tMove * 104);
+        const grabY = (ry - 14) - liftArc * 38;
+
+        // Башня-основание робо-руки с оранжевыми огнями + две стопки металла слева и справа
+        ctx.fillStyle = '#182232';
+        ctx.fillRect(rx - 18, ry - 26, 36, 34);
+        ctx.fillStyle = '#ff9800';
+        ctx.fillRect(rx - 10, ry - 20, 6, 4);
+        ctx.fillRect(rx + 4, ry - 20, 6, 4);
+
+        // Левая и правая платформы со стопками металла
+        ctx.fillStyle = '#37474f';
+        ctx.fillRect(rx - 72, ry - 6, 38, 12);
+        ctx.fillRect(rx + 34, ry - 6, 38, 12);
+        ctx.fillStyle = '#607d8b';
+        ctx.fillRect(rx - 68, ry - 11, 30, 5);
+        ctx.fillRect(rx + 38, ry - 11, 30, 5);
+
+        // Вычисляем локоть манипулятора так, чтобы рука красиво сгибалась вверх
+        const baseX = rx;
+        const baseY = ry - 26;
+        const midX = (baseX + grabX) * 0.5;
+        const midY = Math.min(baseY, grabY) - 34;
+
+        // Первое и второе звенья робо-руки
+        ctx.strokeStyle = '#263547';
+        ctx.lineWidth = 8.5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(baseX, baseY);
+        ctx.lineTo(midX, midY);
+        ctx.lineTo(grabX, grabY);
+        ctx.stroke();
+
+        // Шарниры и круглый магнитный захват (как на 6-й фотке!)
+        ctx.fillStyle = '#141d2b';
+        ctx.beginPath();
+        ctx.arc(baseX, baseY, 6, 0, Math.PI * 2);
+        ctx.arc(midX, midY, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#37474f';
+        ctx.fillRect(grabX - 11, grabY - 3, 22, 6);
+
+        // Если рука сейчас переносит груз — рисуем металлический блок под захватом
+        if (carrying) {
+          ctx.fillStyle = '#90a4ae';
+          ctx.fillRect(grabX - 14, grabY + 3, 28, 7);
+          ctx.strokeStyle = '#141d2b';
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(grabX - 14, grabY + 3, 28, 7);
+        }
+      }
+
+      // В) Маяк Нод-Края на скалистом мысу (как на 1-й и 2-й фотках: яркий жёлтый маяк и длинные лучи-блики!)
+      const lx = bx + 810;
+      const ly = H * 0.60;
+      if (lx > -160 && lx < W + 160) {
+        // Острый скалистый утёс под маяком
+        ctx.fillStyle = '#182232';
+        ctx.beginPath();
+        ctx.moveTo(lx - 52, ly + 22);
+        ctx.lineTo(lx - 22, ly - 26);
+        ctx.lineTo(lx + 20, ly - 26);
+        ctx.lineTo(lx + 56, ly + 22);
         ctx.closePath();
+        ctx.fill();
+
+        // Высокая башня маяка с галереей наверху
+        ctx.fillStyle = '#2c3e55';
+        ctx.beginPath();
+        ctx.moveTo(lx - 11, ly - 26);
+        ctx.lineTo(lx - 7, ly - 78);
+        ctx.lineTo(lx + 7, ly - 78);
+        ctx.lineTo(lx + 11, ly - 26);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#182232';
+        ctx.fillRect(lx - 11, ly - 80, 22, 4);
+
+        // Яркое жёлтое сияние и длинные горизонтальные лучи-звезда маяка (как на твоих первых двух фото!)
+        const fy = ly - 86;
+        const pulse = 0.88 + 0.12 * Math.sin(now * 0.003);
+        const starGlow = ctx.createRadialGradient(lx, fy, 2, lx, fy, 36);
+        starGlow.addColorStop(0, 'rgba(255, 249, 196, 0.98)');
+        starGlow.addColorStop(0.4, 'rgba(255, 213, 79, 0.45)');
+        starGlow.addColorStop(1, 'rgba(255, 213, 79, 0)');
+        ctx.fillStyle = starGlow;
+        ctx.beginPath();
+        ctx.arc(lx, fy, 36, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Длинные узкие лучи-блики маяка влево и вправо
+        const rayGrad = ctx.createLinearGradient(lx - 145, fy, lx + 145, fy);
+        rayGrad.addColorStop(0, 'rgba(255, 236, 179, 0)');
+        rayGrad.addColorStop(0.5, `rgba(255, 245, 157, ${0.85 * pulse})`);
+        rayGrad.addColorStop(1, 'rgba(255, 236, 179, 0)');
+        ctx.fillStyle = rayGrad;
+        ctx.beginPath();
+        ctx.moveTo(lx - 145, fy);
+        ctx.lineTo(lx, fy - 5);
+        ctx.lineTo(lx + 145, fy);
+        ctx.lineTo(lx, fy + 5);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#fffde7';
+        ctx.beginPath();
+        ctx.arc(lx, fy, 5, 0, Math.PI * 2);
         ctx.fill();
       }
     }
-    // 4. Средний ярус: северные скалы и портовые огни Нашгорода
-    ctx.fillStyle = '#182230';
+    // 4. Средний ярус: суровые сине-фиолетовые северные холмы Нод-Края (как на 2-й и 4-й фотках!)
+    ctx.fillStyle = '#252b4a';
     ctx.beginPath();
     ctx.moveTo(0, H);
     ctx.lineTo(0, H * 0.73);
@@ -3998,49 +4012,52 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    const townSpan = 460;
-    const townShift = (bgScroll * 0.58) % townSpan;
-    for (let tx = -townSpan; tx <= W + townSpan; tx += townSpan) {
-      const bx = tx - townShift;
-      const ty = H * 0.73;
+    // Пасхалка с 4-й фотки: благородный лунный олень с ветвистыми светящимися голубыми рогами на холме!
+    const deerSpan = 880;
+    const deerShift = (bgScroll * 0.55) % deerSpan;
+    for (let rep = -1; rep <= 2; rep++) {
+      const dx = rep * deerSpan - deerShift + 320;
+      const dy = H * 0.71;
+      if (dx > -70 && dx < W + 70) {
+        ctx.save();
+        ctx.translate(dx, dy);
+        // Силуэт оленя
+        ctx.fillStyle = '#15192e';
+        ctx.fillRect(-7, -14, 2.2, 16);
+        ctx.fillRect(-3, -14, 2.2, 16);
+        ctx.fillRect(4, -14, 2.2, 16);
+        ctx.fillRect(8, -14, 2.2, 16);
+        ctx.beginPath();
+        ctx.ellipse(0, -16, 11, 5.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Шея и голова
+        ctx.beginPath();
+        ctx.moveTo(-8, -16);
+        ctx.lineTo(-13, -29);
+        ctx.lineTo(-18, -28);
+        ctx.lineTo(-12, -23);
+        ctx.lineTo(-5, -14);
+        ctx.closePath();
+        ctx.fill();
 
-      ctx.fillStyle = '#111822';
-      ctx.fillRect(bx + 70, ty - 18, 36, 22);
-      ctx.beginPath();
-      ctx.moveTo(bx + 66, ty - 18);
-      ctx.lineTo(bx + 88, ty - 30);
-      ctx.lineTo(bx + 110, ty - 18);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillRect(bx + 114, ty - 14, 28, 18);
-
-      ctx.fillStyle = '#ffb74d';
-      ctx.fillRect(bx + 78, ty - 12, 6, 6);
-      ctx.fillRect(bx + 92, ty - 12, 6, 6);
-      ctx.fillRect(bx + 124, ty - 9, 5, 5);
-
-      const lx = bx + 290;
-      ctx.strokeStyle = '#0e141c';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(lx, ty + 6);
-      ctx.lineTo(lx, ty - 24);
-      ctx.lineTo(lx + 7, ty - 24);
-      ctx.stroke();
-
-      const lampGlow = ctx.createRadialGradient(lx + 7, ty - 21, 1, lx + 7, ty - 21, 16);
-      lampGlow.addColorStop(0, 'rgba(255, 213, 79, 0.85)');
-      lampGlow.addColorStop(1, 'rgba(255, 213, 79, 0)');
-      ctx.fillStyle = lampGlow;
-      ctx.beginPath();
-      ctx.arc(lx + 7, ty - 21, 16, 0, Math.PI * 2);
-      ctx.fill();
+        // Светящиеся голубые ветвистые рога (как на твоём 4-м скрине!)
+        ctx.strokeStyle = '#4fc3f7';
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-12, -29);
+        ctx.lineTo(-10, -44);
+        ctx.lineTo(-14, -52);
+        ctx.moveTo(-10, -38);
+        ctx.lineTo(-4, -46);
+        ctx.stroke();
+        ctx.restore();
+      }
     }
 
-    // 5. Ближний берег + светящиеся линии-потоки Куувяки (энергетические трассы!)
+    // 5. Ближний план: тёмная земля и Лунный путь Куувяки (пучок тонких светящихся голубых нитей, как на 7-й фотке!)
     const groundY = H * 0.84;
-    ctx.fillStyle = '#0e141d';
+    ctx.fillStyle = '#111726';
     ctx.beginPath();
     ctx.moveTo(0, H);
     ctx.lineTo(0, groundY);
@@ -4049,83 +4066,60 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    // Плавные неоново-бирюзовые линии-потоки Куувяки с бегущими импульсами энергии
-    const flowSpan = 600;
-    const flowShift = (bgScroll * 0.85) % flowSpan;
+    // Изящный пучок тонких светящихся бело-голубых нитей Лунного пути (как на последнем скрине!)
+    const flowSpan = 680;
+    const flowShift = (bgScroll * 0.82) % flowSpan;
     ctx.save();
     for (let fx = -flowSpan; fx <= W + flowSpan; fx += flowSpan) {
       const x0 = fx - flowShift;
 
-      // Широкое мягкое свечение линии Куувяки
-      ctx.strokeStyle = 'rgba(100, 255, 218, 0.22)';
-      ctx.lineWidth = 8;
+      // Мягкое широкое голубое сияние вдоль Лунного пути
+      ctx.strokeStyle = 'rgba(79, 195, 247, 0.22)';
+      ctx.lineWidth = 14;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(x0, groundY + 12);
-      ctx.bezierCurveTo(x0 + 160, groundY - 24, x0 + 280, groundY + 26, x0 + 430, groundY - 14);
-      ctx.bezierCurveTo(x0 + 510, groundY - 32, x0 + 560, groundY + 18, x0 + flowSpan, groundY + 12);
+      ctx.moveTo(x0, groundY + 14);
+      ctx.bezierCurveTo(x0 + 180, groundY - 26, x0 + 360, groundY + 24, x0 + flowSpan, groundY + 14);
       ctx.stroke();
 
-      // Яркая тонкая сердцевина линии Куувяки
-      ctx.strokeStyle = '#64ffda';
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
+      // Пучок из 4 тонких переплетающихся светящихся нитей Лунного пути
+      [-4, -1.5, 1.5, 4].forEach((off, idx) => {
+        ctx.strokeStyle = idx === 1 || idx === 2 ? 'rgba(225, 245, 254, 0.92)' : 'rgba(129, 212, 250, 0.65)';
+        ctx.lineWidth = idx === 1 ? 1.8 : 1.0;
+        ctx.beginPath();
+        ctx.moveTo(x0, groundY + 14 + off);
+        ctx.bezierCurveTo(
+          x0 + 180, groundY - 26 + off * 1.4,
+          x0 + 360, groundY + 24 - off * 1.2,
+          x0 + flowSpan, groundY + 14 + off
+        );
+        ctx.stroke();
+      });
 
-      // Вторая параллельная тонкая нить Куувяки для объёма
-      ctx.strokeStyle = 'rgba(178, 235, 242, 0.55)';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(x0, groundY + 18);
-      ctx.bezierCurveTo(x0 + 160, groundY - 18, x0 + 280, groundY + 32, x0 + 430, groundY - 8);
-      ctx.bezierCurveTo(x0 + 510, groundY - 26, x0 + 560, groundY + 24, x0 + flowSpan, groundY + 18);
-      ctx.stroke();
+      // Золотисто-голубые искорки вдоль Лунного пути
+      ctx.fillStyle = '#fff59d';
+      [110, 240, 390, 530].forEach((dx, idx) => {
+        const px = x0 + dx;
+        const py = groundY + Math.sin(dx * 0.015 + idx) * 14;
+        ctx.beginPath();
+        ctx.arc(px, py, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      });
     }
     ctx.restore();
 
-    // Железные балки и шестерни вдоль берега
-    const scrapSpan = 420;
-    const scrapShift = (bgScroll * 0.95) % scrapSpan;
-    for (let sx = -scrapSpan; sx <= W + scrapSpan; sx += scrapSpan) {
-      const bx = sx - scrapShift;
-
-      const px = bx + 110, py = groundY + 4;
-      if (px > -50 && px < W + 50) {
-        ctx.save();
-        ctx.translate(px, py);
-        ctx.rotate(-0.28);
-        ctx.fillStyle = '#37474f';
-        ctx.fillRect(-5, -34, 10, 40);
-        ctx.fillStyle = '#546e7a';
-        ctx.fillRect(-7, -34, 14, 4);
-        ctx.restore();
-      }
-
-      const gx = bx + 275, gy = groundY + 6;
-      if (gx > -50 && gx < W + 50) {
-        ctx.fillStyle = '#263238';
-        ctx.beginPath();
-        ctx.arc(gx, gy, 15, Math.PI, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#455a64';
-        ctx.fillRect(gx + 22, gy - 14, 11, 16);
-        ctx.fillRect(gx + 36, gy - 12, 11, 14);
-        ctx.fillStyle = '#64ffda';
-        ctx.fillRect(gx + 24, gy - 8, 7, 2);
-      }
-    }
-
-    // 6. Парящие искры энергии Куувяки
+    // 6. Парящие лунные искорки в воздухе
     ctx.globalAlpha = 0.78;
     bgSeeds.forEach((s, idx) => {
       const drift = state === 'playing' ? bgScroll * 0.55 * s.spd : now * 0.015 * s.spd;
       const sx = (s.x - drift + Math.sin(now * 0.0022 + s.phase) * 16 + W * 20) % W;
       const sy = (s.y - now * 0.018 * s.spd + Math.cos(now * 0.0025 + s.phase) * 12 + H * 2) % H;
-      ctx.fillStyle = idx % 2 === 0 ? '#64ffda' : '#b2dfdb';
+      ctx.fillStyle = idx % 2 === 0 ? '#81d4fa' : '#fff59d';
       ctx.beginPath();
       ctx.arc(sx, sy, s.r * 0.85, 0, Math.PI * 2);
       ctx.fill();
     });
+
 
   } else {
 
