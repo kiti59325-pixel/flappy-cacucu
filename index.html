@@ -3800,7 +3800,7 @@ function drawRegionBackdrop(reg) {
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    // 2. Дальний план: северные скалы + Детальный маяк + Робо-рука + Лунный полумесяц острова Хийси
+    // 2. Дальний план: северные скалы + Детальный маяк + Робо-рука + Домики Нашгорода
     ctx.fillStyle = '#24334a';
     ctx.beginPath();
     ctx.moveTo(0, H);
@@ -3811,18 +3811,17 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    const yardSpan = 1060;
+    const yardSpan = 1040;
     const yardShift = (bgScroll * 0.28) % yardSpan;
 
     for (let rep = -1; rep <= 2; rep++) {
       const bx = rep * yardSpan - yardShift;
       const by = H * 0.63;
 
-      // А) Детализированный маяк Нод-Края на скалистом мысу с двумя широкими жёлтыми лучами
+      // А) Детализированный маяк Нод-Края с двумя широкими жёлтыми лучами в обе стороны
       const lx = bx + 175;
       const ly = H * 0.61;
       if (lx > -190 && lx < W + 190) {
-        // Ступенчатый скалистый утёс
         ctx.fillStyle = '#182232';
         ctx.beginPath();
         ctx.moveTo(lx - 48, ly + 20);
@@ -3834,13 +3833,11 @@ function drawRegionBackdrop(reg) {
         ctx.closePath();
         ctx.fill();
 
-        // Каменный цоколь башни маяка с тёплым окошком у входа
         ctx.fillStyle = '#263547';
         ctx.fillRect(lx - 14, ly - 40, 28, 16);
         ctx.fillStyle = '#ffb74d';
         ctx.fillRect(lx - 3, ly - 35, 6, 7);
 
-        // Сужающийся стальной корпус маяка с поясами и перекрёстными балками
         ctx.fillStyle = '#33465c';
         ctx.beginPath();
         ctx.moveTo(lx - 11, ly - 40);
@@ -3850,7 +3847,6 @@ function drawRegionBackdrop(reg) {
         ctx.closePath();
         ctx.fill();
 
-        // Решётчатые пояса и диагональные рёбра жёсткости на башне маяка
         ctx.strokeStyle = '#182232';
         ctx.lineWidth = 1.6;
         ctx.beginPath();
@@ -3860,14 +3856,12 @@ function drawRegionBackdrop(reg) {
         ctx.moveTo(lx + 10, ly - 40); ctx.lineTo(lx - 9, ly - 68);
         ctx.stroke();
 
-        // Смотровая площадка с перилами вокруг фонаря
         ctx.fillStyle = '#182232';
         ctx.fillRect(lx - 13, ly - 86, 26, 3.5);
         ctx.strokeStyle = '#546e7a';
         ctx.lineWidth = 1.2;
         ctx.strokeRect(lx - 12, ly - 90, 24, 4);
 
-        // Ярко-жёлтый фонарь и островерхая крыша маяка
         const fy = ly - 94;
         ctx.fillStyle = '#fff59d';
         ctx.fillRect(lx - 6, fy - 5, 12, 9);
@@ -3881,7 +3875,6 @@ function drawRegionBackdrop(reg) {
         ctx.fill();
         ctx.fillRect(lx - 1, fy - 21, 2, 7);
 
-        // Два широких мягких жёлтых луча прожектора в обе стороны!
         const beamAlpha = 0.36 + 0.14 * Math.sin(now * 0.002);
 
         const beamLeft = ctx.createLinearGradient(lx - 6, fy, lx - 165, fy);
@@ -3967,39 +3960,46 @@ function drawRegionBackdrop(reg) {
         }
       }
 
-      // В) Величественная каменная лунная арка острова Хийси со светящимся синим кристаллом (2-я и 4-я фотки!)
-      const hx = bx + 815;
-      const hy = H * 0.61;
-      if (hx > -140 && hx < W + 140) {
-        // Сияние лунного монумента Хийси
-        const hiisiGlow = ctx.createRadialGradient(hx, hy - 36, 4, hx, hy - 36, 56);
-        hiisiGlow.addColorStop(0, 'rgba(129, 212, 250, 0.55)');
-        hiisiGlow.addColorStop(1, 'rgba(129, 212, 250, 0)');
-        ctx.fillStyle = hiisiGlow;
+      // В) Уютные портовые домики и башня Нашгорода с тёплыми окнами (вместо странной палочки Хийси)
+      const tx = bx + 795;
+      const ty = H * 0.62;
+      if (tx > -140 && tx < W + 140) {
+        ctx.fillStyle = '#182232';
+        ctx.fillRect(tx - 48, ty - 28, 34, 38);
         ctx.beginPath();
-        ctx.arc(hx, hy - 36, 56, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Огромный каменный полумесяц-арка Хийси
-        ctx.fillStyle = '#354866';
-        ctx.beginPath();
-        ctx.arc(hx, hy - 42, 44, 0.15 * Math.PI, 0.85 * Math.PI);
-        ctx.quadraticCurveTo(hx, hy - 14, hx + Math.cos(0.15 * Math.PI) * 44, hy - 42 + Math.sin(0.15 * Math.PI) * 44);
+        ctx.moveTo(tx - 53, ty - 28);
+        ctx.lineTo(tx - 31, ty - 50);
+        ctx.lineTo(tx - 9, ty - 28);
         ctx.closePath();
         ctx.fill();
 
-        // Светящийся голубой лунный столб-кристалл внутри полумесяца
-        ctx.fillStyle = '#b3e5fc';
+        ctx.fillRect(tx - 8, ty - 48, 24, 58);
         ctx.beginPath();
-        ctx.moveTo(hx - 4, hy - 10);
-        ctx.lineTo(hx - 2, hy - 68);
-        ctx.lineTo(hx + 2, hy - 68);
-        ctx.lineTo(hx + 4, hy - 10);
+        ctx.moveTo(tx - 11, ty - 48);
+        ctx.lineTo(tx + 4, ty - 68);
+        ctx.lineTo(tx + 19, ty - 48);
         ctx.closePath();
         ctx.fill();
+
+        ctx.fillRect(tx + 20, ty - 22, 36, 32);
+        ctx.beginPath();
+        ctx.moveTo(tx + 17, ty - 22);
+        ctx.lineTo(tx + 38, ty - 38);
+        ctx.lineTo(tx + 59, ty - 22);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#ffca28';
+        ctx.fillRect(tx - 38, ty - 18, 5, 7);
+        ctx.fillRect(tx - 28, ty - 18, 5, 7);
+        ctx.beginPath();
+        ctx.arc(tx + 4, ty - 34, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(tx + 28, ty - 13, 6, 6);
+        ctx.fillRect(tx + 40, ty - 13, 6, 6);
       }
     }
-    // 3. Средний ярус: сине-фиолетовые лунные холмы (как на фотках острова Хийси)
+    // 3. Средний ярус: спокойные сине-фиолетовые северные холмы с уличными фонарями
     ctx.fillStyle = '#232b4d';
     ctx.beginPath();
     ctx.moveTo(0, H);
@@ -4009,30 +4009,30 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    // Полянки светящихся голубых лунных цветов (как на 3-й фотке!)
-    const flSpan = 360;
-    const flShift = (bgScroll * 0.58) % flSpan;
-    for (let fx = -flSpan; fx <= W + flSpan; fx += flSpan) {
-      const bx = fx - flShift;
-      const fy = H * 0.74;
+    const lampSpan = 460;
+    const lampShift = (bgScroll * 0.58) % lampSpan;
+    for (let lx0 = -lampSpan; lx0 <= W + lampSpan; lx0 += lampSpan) {
+      const lx = lx0 - lampShift + 220;
+      const ty = H * 0.73;
 
-      const glowFl = ctx.createRadialGradient(bx + 150, fy, 2, bx + 150, fy, 38);
-      glowFl.addColorStop(0, 'rgba(79, 195, 247, 0.38)');
-      glowFl.addColorStop(1, 'rgba(79, 195, 247, 0)');
-      ctx.fillStyle = glowFl;
+      ctx.strokeStyle = '#0e141c';
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.arc(bx + 150, fy, 38, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(lx, ty + 6);
+      ctx.lineTo(lx, ty - 22);
+      ctx.lineTo(lx + 6, ty - 22);
+      ctx.stroke();
 
-      ctx.fillStyle = '#4fc3f7';
-      [126, 138, 150, 162, 174].forEach((dx, idx) => {
-        ctx.beginPath();
-        ctx.arc(bx + dx, fy + (idx % 2) * 3, 2.6, 0, Math.PI * 2);
-        ctx.fill();
-      });
+      const lampGlow = ctx.createRadialGradient(lx + 6, ty - 19, 1, lx + 6, ty - 19, 15);
+      lampGlow.addColorStop(0, 'rgba(255, 224, 130, 0.85)');
+      lampGlow.addColorStop(1, 'rgba(255, 224, 130, 0)');
+      ctx.fillStyle = lampGlow;
+      ctx.beginPath();
+      ctx.arc(lx + 6, ty - 19, 15, 0, Math.PI * 2);
+      ctx.fill();
     }
 
-    // 4. Ближний план: тёмный берег + милые квадратные роботы (с 6-й фотки!) + мягкий Лунный путь
+    // 4. Ближний план: чистый тёмный берег (без пути куувяки!) + милые квадратные роботы
     const groundY = H * 0.84;
     ctx.fillStyle = '#111726';
     ctx.beginPath();
@@ -4043,49 +4043,17 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    // Мягкий Лунный путь Куувяки
-    const flowSpan = 680;
-    const flowShift = (bgScroll * 0.82) % flowSpan;
-    ctx.save();
-    for (let fx = -flowSpan; fx <= W + flowSpan; fx += flowSpan) {
-      const x0 = fx - flowShift;
-
-      ctx.strokeStyle = 'rgba(129, 212, 250, 0.16)';
-      ctx.lineWidth = 10;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(x0, groundY + 16);
-      ctx.bezierCurveTo(x0 + 180, groundY - 18, x0 + 360, groundY + 22, x0 + flowSpan, groundY + 16);
-      ctx.stroke();
-
-      [-3, 0, 3].forEach((off, idx) => {
-        ctx.strokeStyle = idx === 1 ? 'rgba(225, 245, 254, 0.72)' : 'rgba(129, 212, 250, 0.42)';
-        ctx.lineWidth = idx === 1 ? 1.5 : 0.9;
-        ctx.beginPath();
-        ctx.moveTo(x0, groundY + 16 + off);
-        ctx.bezierCurveTo(
-          x0 + 180, groundY - 18 + off * 1.2,
-          x0 + 360, groundY + 22 - off,
-          x0 + flowSpan, groundY + 16 + off
-        );
-        ctx.stroke();
-      });
-    }
-    ctx.restore();
-
-    // Функция отрисовки милого кубического робота Нод-Края (с 6-й фотки: ушки/крылышки и жёлтые глазки!)
+    // Функция отрисовки милого кубического робота Нод-Края
     const drawCuteBot = (rx, ry, hasEars, phase) => {
       const bob = Math.sin(now * 0.004 + phase) * 2.5;
       ctx.save();
       ctx.translate(rx, ry + bob);
 
-      // Маленькие ножки
       ctx.fillStyle = '#3e2723';
       ctx.fillRect(-7, 8, 4, 5);
       ctx.fillRect(3, 8, 4, 5);
 
       if (hasEars) {
-        // Два металлических ушка сверху (левый робот на 6-й фотке!)
         ctx.fillStyle = '#b0bec5';
         ctx.fillRect(-7, -19, 4, 9);
         ctx.fillRect(3, -19, 4, 9);
@@ -4093,14 +4061,12 @@ function drawRegionBackdrop(reg) {
         ctx.fillRect(-6, -13, 2, 3);
         ctx.fillRect(4, -13, 2, 3);
       } else {
-        // Боковые крылышки-створки (правый робот на 6-й фотке!)
         const flapW = Math.sin(now * 0.006 + phase) * 2;
         ctx.fillStyle = '#8d6e63';
         ctx.fillRect(-17, -6 + flapW, 6, 4);
         ctx.fillRect(11, -6 + flapW, 6, 4);
       }
 
-      // Бежево-металлический кубический корпус со скруглёнными углами
       ctx.fillStyle = '#d7ccc8';
       ctx.strokeStyle = '#5d4037';
       ctx.lineWidth = 1.6;
@@ -4109,13 +4075,11 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
       ctx.stroke();
 
-      // Тёмный экранчик-мордочка
       ctx.fillStyle = '#141418';
       ctx.beginPath();
       ctx.roundRect(-8.5, -8.5, 17, 15, 3);
       ctx.fill();
 
-      // Два вертикальных светящихся жёлтых глазка (иногда мигают!)
       const blink = Math.sin(now * 0.002 + phase * 3) > 0.96;
       ctx.fillStyle = '#ffca28';
       if (blink) {
@@ -4131,7 +4095,6 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     };
 
-    // Пара милых робо-ботов на берегу Нод-Края
     const botSpan = 520;
     const botShift = (bgScroll * 0.92) % botSpan;
     for (let bx0 = -botSpan; bx0 <= W + botSpan; bx0 += botSpan) {
@@ -4153,7 +4116,6 @@ function drawRegionBackdrop(reg) {
       ctx.arc(sx, sy, s.r * 0.85, 0, Math.PI * 2);
       ctx.fill();
     });
-
 
   } else {
 
