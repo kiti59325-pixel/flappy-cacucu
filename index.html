@@ -3427,51 +3427,7 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     };
 
-    // Функция отрисовки пышного дальнего кораллового куста (закрывает пустые участки на дальнем хребте!)
-    const drawFarReefCluster = (rx, ry, seed) => {
-      // Подводные камни в основании рифа
-      ctx.fillStyle = '#154e78';
-      ctx.beginPath();
-      ctx.arc(rx - 22, ry + 14, 22, Math.PI, Math.PI * 2);
-      ctx.arc(rx + 18, ry + 14, 18, Math.PI, Math.PI * 2);
-      ctx.fill();
-
-      // Высокие ленты ламинарии
-      ctx.strokeStyle = '#1b828f';
-      ctx.lineWidth = 4.2;
-      ctx.lineCap = 'round';
-      [-48, -36, 38, 50].forEach((dx, idx) => {
-        const sway = Math.sin(now * 0.002 + idx + seed) * 6;
-        ctx.beginPath();
-        ctx.moveTo(rx + dx, ry + 16);
-        ctx.quadraticCurveTo(rx + dx + sway, ry - 18, rx + dx - sway * 0.6, ry - 48 - (idx % 3) * 9);
-        ctx.stroke();
-      });
-
-      // Большой розовый ветвистый коралл
-      ctx.strokeStyle = '#d46a88';
-      ctx.lineWidth = 4.8;
-      ctx.beginPath();
-      ctx.moveTo(rx - 4, ry + 12); ctx.lineTo(rx - 4, ry - 28);
-      ctx.moveTo(rx - 4, ry - 10); ctx.lineTo(rx - 20, ry - 24);
-      ctx.moveTo(rx - 4, ry - 14); ctx.lineTo(rx + 12, ry - 27);
-      ctx.stroke();
-
-      // Кораллово-оранжевый куст и бирюзовый анемон
-      ctx.strokeStyle = '#e07a5f';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(rx + 22, ry + 12); ctx.lineTo(rx + 22, ry - 20);
-      ctx.moveTo(rx + 22, ry - 9); ctx.lineTo(rx + 33, ry - 18);
-      ctx.stroke();
-
-      ctx.fillStyle = '#26a69a';
-      ctx.beginPath();
-      ctx.arc(rx - 24, ry + 10, 13, Math.PI, Math.PI * 2);
-      ctx.fill();
-    };
-
-    // 3. Сплошной подводный хребет + Крепость Меропид + ДВА пышных рифа между крепостями
+    // 3. Сплошной подводный хребет + Крепость Меропид (с «воздухом» вокруг) + один аккуратный риф посередине
     ctx.fillStyle = '#1c6396';
     ctx.beginPath();
     ctx.moveTo(0, H);
@@ -3482,14 +3438,14 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    const merSpan = 960;
-    const merShift = (bgScroll * 0.25) % merSpan;
+    const merSpan = 1040;
+    const merShift = (bgScroll * 0.24) % merSpan;
 
     for (let rep = -1; rep <= 2; rep++) {
       const baseM = rep * merSpan - merShift;
 
-      // Комплекс Крепости Меропид
-      const mx = baseM + 130;
+      // Комплекс Крепости Меропид (вокруг него чисто, ничего не нагромождено)
+      const mx = baseM + 140;
       if (mx > -220 && mx < W + 220) {
         const gx = mx + 82, gy = H * 0.58;
         ctx.save();
@@ -3522,15 +3478,37 @@ function drawRegionBackdrop(reg) {
         drawMeropideTower(mx + 165, H * 0.69, 0.74);
       }
 
-      // Два богатых коралловых рифа на дальнем склоне (полностью закрывают правую пустоту!)
-      const r1x = baseM + 500;
-      if (r1x > -140 && r1x < W + 140) drawFarReefCluster(r1x, H * 0.60, 0);
+      // Один спокойный коралловый островок ровно на дистанции от крепости (baseM + 640)
+      const rx = baseM + 640;
+      const ry = H * 0.61;
+      if (rx > -140 && rx < W + 140) {
+        ctx.fillStyle = '#154e78';
+        ctx.beginPath();
+        ctx.arc(rx - 16, ry + 14, 18, Math.PI, Math.PI * 2);
+        ctx.arc(rx + 16, ry + 14, 14, Math.PI, Math.PI * 2);
+        ctx.fill();
 
-      const r2x = baseM + 755;
-      if (r2x > -140 && r2x < W + 140) drawFarReefCluster(r2x, H * 0.62, 1.8);
+        ctx.strokeStyle = '#1b828f';
+        ctx.lineWidth = 3.8;
+        ctx.lineCap = 'round';
+        [-34, -24, 30, 40].forEach((dx, idx) => {
+          const sway = Math.sin(now * 0.002 + idx) * 5;
+          ctx.beginPath();
+          ctx.moveTo(rx + dx, ry + 15);
+          ctx.quadraticCurveTo(rx + dx + sway, ry - 14, rx + dx - sway * 0.5, ry - 38 - (idx % 2) * 8);
+          ctx.stroke();
+        });
+
+        ctx.strokeStyle = '#d46a88';
+        ctx.lineWidth = 4.4;
+        ctx.beginPath();
+        ctx.moveTo(rx, ry + 12); ctx.lineTo(rx, ry - 22);
+        ctx.moveTo(rx, ry - 7); ctx.lineTo(rx - 13, ry - 19);
+        ctx.moveTo(rx, ry - 10); ctx.lineTo(rx + 13, ry - 21);
+        ctx.stroke();
+      }
     }
-
-    // 4. Средний ярус подводного дна + коралловые сады среднего плана + медузы + рыбки
+    // 4. Средний ярус подводного дна + лёгкие акценты (без перегруза!) + медузы + рыбки
     ctx.fillStyle = '#15507d';
     ctx.beginPath();
     ctx.moveTo(0, H);
@@ -3540,47 +3518,29 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    // Заполняем средний тёмно-синий ярус кораллами, камнями и водорослями (убираем пустой овал!)
-    const midReefSpan = 340;
+    // Лёгкие камни и редкая морская трава на среднем ярусе (чтобы не спорить с передним рифом)
+    const midReefSpan = 440;
     const midReefShift = (bgScroll * 0.55) % midReefSpan;
     for (let mx = -midReefSpan; mx <= W + midReefSpan; mx += midReefSpan) {
       const bx = mx - midReefShift;
       const my = H * 0.73;
 
-      // Тёмно-синие камни на среднем ярусе
       ctx.fillStyle = '#103e63';
       ctx.beginPath();
-      ctx.arc(bx + 70, my + 12, 16, Math.PI, Math.PI * 2);
-      ctx.arc(bx + 88, my + 12, 11, Math.PI, Math.PI * 2);
-      ctx.arc(bx + 245, my + 14, 15, Math.PI, Math.PI * 2);
+      ctx.arc(bx + 120, my + 12, 15, Math.PI, Math.PI * 2);
+      ctx.arc(bx + 138, my + 12, 10, Math.PI, Math.PI * 2);
       ctx.fill();
 
-      // Куст водорослей среднего плана
       ctx.strokeStyle = '#1f8a85';
-      ctx.lineWidth = 3.5;
+      ctx.lineWidth = 3.2;
       ctx.lineCap = 'round';
-      [42, 50, 215, 223].forEach((dx, idx) => {
-        const sway = Math.sin(now * 0.0022 + idx) * 5;
+      [290, 298, 306].forEach((dx, idx) => {
+        const sway = Math.sin(now * 0.0022 + idx) * 4.5;
         ctx.beginPath();
-        ctx.moveTo(bx + dx, my + 10);
-        ctx.quadraticCurveTo(bx + dx + sway, my - 10, bx + dx - sway * 0.5, my - 28 - (idx % 2) * 8);
+        ctx.moveTo(bx + dx, my + 11);
+        ctx.quadraticCurveTo(bx + dx + sway, my - 6, bx + dx - sway * 0.5, my - 22 - (idx % 2) * 6);
         ctx.stroke();
       });
-
-      // Ветвистый розовый и бирюзовый кораллы на среднем ярусе
-      ctx.strokeStyle = '#d87093';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(bx + 145, my + 10); ctx.lineTo(bx + 145, my - 16);
-      ctx.moveTo(bx + 145, my - 4); ctx.lineTo(bx + 133, my - 14);
-      ctx.moveTo(bx + 145, my - 6); ctx.lineTo(bx + 157, my - 15);
-      ctx.stroke();
-
-      ctx.fillStyle = '#26a69a';
-      ctx.beginPath();
-      ctx.arc(bx + 168, my + 10, 8.5, Math.PI, Math.PI * 2);
-      ctx.arc(bx + 295, my + 12, 9.5, Math.PI, Math.PI * 2);
-      ctx.fill();
     }
 
     const drawJellyfish = (jx, jy, sc, phase) => {
@@ -3616,12 +3576,12 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     };
 
-    const jelSpan = 420;
+    const jelSpan = 480;
     const jelShift = (bgScroll * 0.48) % jelSpan;
     for (let rep = -1; rep <= 2; rep++) {
       const jBase = rep * jelSpan - jelShift;
-      if (jBase + 110 > -50 && jBase + 110 < W + 50) drawJellyfish(jBase + 110, H * 0.65, 0.95, 0);
-      if (jBase + 290 > -50 && jBase + 290 < W + 50) drawJellyfish(jBase + 290, H * 0.61, 0.82, 2.1);
+      if (jBase + 130 > -50 && jBase + 130 < W + 50) drawJellyfish(jBase + 130, H * 0.66, 0.92, 0);
+      if (jBase + 340 > -50 && jBase + 340 < W + 50) drawJellyfish(jBase + 340, H * 0.62, 0.80, 2.1);
     }
 
     const drawFish = (fx, fy, sc, bodyCol, finCol, phase) => {
@@ -3651,12 +3611,12 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     };
 
-    const fishSpan = 460;
+    const fishSpan = 500;
     const fishShift1 = (bgScroll * 0.55 + now * 0.032) % fishSpan;
     const fishShift2 = (bgScroll * 0.72 + now * 0.022) % fishSpan;
 
     for (let rep = -1; rep <= 2; rep++) {
-      const x1 = rep * fishSpan - fishShift1 + 120;
+      const x1 = rep * fishSpan - fishShift1 + 130;
       const y1 = H * 0.34 + Math.sin(now * 0.002) * 7;
       if (x1 > -90 && x1 < W + 90) {
         drawFish(x1, y1, 1.0, '#ffd54f', '#ff8f00', 0);
@@ -3665,8 +3625,8 @@ function drawRegionBackdrop(reg) {
         drawFish(x1 + 48, y1 - 2, 0.78, '#f48fb1', '#ec407a', 3);
       }
 
-      const x2 = rep * fishSpan - fishShift2 + 340;
-      const y2 = H * 0.49 + Math.cos(now * 0.0022) * 6;
+      const x2 = rep * fishSpan - fishShift2 + 370;
+      const y2 = H * 0.50 + Math.cos(now * 0.0022) * 6;
       if (x2 > -90 && x2 < W + 90) {
         drawFish(x2, y2, 1.1, '#ff8a65', '#d84315', 1.5);
         drawFish(x2 + 24, y2 + 8, 0.85, '#ffe082', '#ffb300', 2.5);
@@ -3674,7 +3634,7 @@ function drawRegionBackdrop(reg) {
       }
     }
 
-    // 5. Насыщенное ближнее морское дно: камни, густые кораллы, ракушки, морские звёзды и водоросли
+    // 5. Ближнее морское дно: кораллы, ракушки, морские звёзды и водоросли
     const groundY = H * 0.83;
     ctx.fillStyle = '#0e3f66';
     ctx.beginPath();
@@ -3721,19 +3681,19 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     };
 
-    const reefSpan = 360;
+    const reefSpan = 420;
     const reefShift = (bgScroll * 0.95) % reefSpan;
     for (let rx = -reefSpan; rx <= W + reefSpan; rx += reefSpan) {
       const bx = rx - reefShift;
 
       ctx.fillStyle = '#092a45';
       ctx.beginPath();
-      ctx.arc(bx + 75, groundY + 8, 18, Math.PI, Math.PI * 2);
-      ctx.arc(bx + 94, groundY + 8, 12, Math.PI, Math.PI * 2);
-      ctx.arc(bx + 265, groundY + 10, 16, Math.PI, Math.PI * 2);
+      ctx.arc(bx + 85, groundY + 8, 18, Math.PI, Math.PI * 2);
+      ctx.arc(bx + 104, groundY + 8, 12, Math.PI, Math.PI * 2);
+      ctx.arc(bx + 310, groundY + 10, 16, Math.PI, Math.PI * 2);
       ctx.fill();
 
-      [36, 225].forEach((off, idx) => {
+      [42, 265].forEach((off, idx) => {
         const wx = bx + off;
         const wy = groundY + 6;
         ctx.strokeStyle = '#26a69a';
@@ -3748,7 +3708,7 @@ function drawRegionBackdrop(reg) {
         });
       });
 
-      const cx = bx + 130, cy = groundY + 4;
+      const cx = bx + 145, cy = groundY + 4;
       if (cx > -60 && cx < W + 60) {
         ctx.strokeStyle = '#f48fb1';
         ctx.lineWidth = 5;
@@ -3772,11 +3732,11 @@ function drawRegionBackdrop(reg) {
         ctx.fill();
       }
 
-      if (bx + 185 > -40 && bx + 185 < W + 40) {
-        drawShell(bx + 185, groundY + 12, true);
-        drawShell(bx + 310, groundY + 14, false);
+      if (bx + 215 > -40 && bx + 215 < W + 40) {
+        drawShell(bx + 215, groundY + 12, true);
+        drawShell(bx + 355, groundY + 14, false);
 
-        const stX = bx + 268, stY = groundY + 16;
+        const stX = bx + 312, stY = groundY + 16;
         ctx.fillStyle = '#ff7043';
         ctx.beginPath();
         for (let p = 0; p < 5; p++) {
