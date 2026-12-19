@@ -3800,7 +3800,7 @@ function drawRegionBackdrop(reg) {
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    // 2. Дальний план: северные скалы + Детальный маяк + Робо-рука + Домики Нашгорода
+    // 2. Дальний план: северные скалы + Маяк с лестницей + Робо-рука + Мастерская «Дзынь-Клац» с неоновой вывеской
     ctx.fillStyle = '#24334a';
     ctx.beginPath();
     ctx.moveTo(0, H);
@@ -3811,17 +3811,18 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    const yardSpan = 1040;
+    const yardSpan = 1060;
     const yardShift = (bgScroll * 0.28) % yardSpan;
 
     for (let rep = -1; rep <= 2; rep++) {
       const bx = rep * yardSpan - yardShift;
       const by = H * 0.63;
 
-      // А) Детализированный маяк Нод-Края с двумя широкими жёлтыми лучами в обе стороны
+      // А) Детализированный маяк Хранителей света (как на твоём 6-м скрине: с лестницей сбоку, острым шпилем и двумя жёлтыми лучами!)
       const lx = bx + 175;
       const ly = H * 0.61;
       if (lx > -190 && lx < W + 190) {
+        // Скалистый утёс и нижняя пристройка маяка
         ctx.fillStyle = '#182232';
         ctx.beginPath();
         ctx.moveTo(lx - 48, ly + 20);
@@ -3834,47 +3835,55 @@ function drawRegionBackdrop(reg) {
         ctx.fill();
 
         ctx.fillStyle = '#263547';
-        ctx.fillRect(lx - 14, ly - 40, 28, 16);
-        ctx.fillStyle = '#ffb74d';
-        ctx.fillRect(lx - 3, ly - 35, 6, 7);
+        ctx.fillRect(lx - 16, ly - 38, 32, 14);
+        ctx.fillStyle = '#64ffda';
+        ctx.fillRect(lx - 8, ly - 33, 4, 4);
+        ctx.fillRect(lx + 4, ly - 33, 4, 4);
 
+        // Высокий стальной корпус маяка
         ctx.fillStyle = '#33465c';
         ctx.beginPath();
-        ctx.moveTo(lx - 11, ly - 40);
-        ctx.lineTo(lx - 7, ly - 84);
-        ctx.lineTo(lx + 7, ly - 84);
-        ctx.lineTo(lx + 11, ly - 40);
+        ctx.moveTo(lx - 10, ly - 38);
+        ctx.lineTo(lx - 6.5, ly - 88);
+        ctx.lineTo(lx + 6.5, ly - 88);
+        ctx.lineTo(lx + 10, ly - 38);
         ctx.closePath();
         ctx.fill();
 
-        ctx.strokeStyle = '#182232';
-        ctx.lineWidth = 1.6;
+        // Наружная вертикальная лестница слева на башне маяка (как на 6-м скрине!)
+        ctx.strokeStyle = '#141d2b';
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.moveTo(lx - 10, ly - 54); ctx.lineTo(lx + 10, ly - 54);
-        ctx.moveTo(lx - 9, ly - 68); ctx.lineTo(lx + 9, ly - 68);
-        ctx.moveTo(lx - 10, ly - 40); ctx.lineTo(lx + 9, ly - 68);
-        ctx.moveTo(lx + 10, ly - 40); ctx.lineTo(lx - 9, ly - 68);
+        ctx.moveTo(lx - 12, ly - 38);
+        ctx.lineTo(lx - 9, ly - 88);
+        for (let sy = ly - 44; sy >= ly - 84; sy -= 6) {
+          ctx.moveTo(lx - 12, sy);
+          ctx.lineTo(lx - 8, sy);
+        }
         ctx.stroke();
 
+        // Смотровая площадка с перилами
         ctx.fillStyle = '#182232';
-        ctx.fillRect(lx - 13, ly - 86, 26, 3.5);
+        ctx.fillRect(lx - 13, ly - 90, 26, 3.5);
         ctx.strokeStyle = '#546e7a';
         ctx.lineWidth = 1.2;
-        ctx.strokeRect(lx - 12, ly - 90, 24, 4);
+        ctx.strokeRect(lx - 12, ly - 94, 24, 4);
 
-        const fy = ly - 94;
+        // Ярко-жёлтый фонарь и высокий островерхий шпиль маяка
+        const fy = ly - 98;
         ctx.fillStyle = '#fff59d';
-        ctx.fillRect(lx - 6, fy - 5, 12, 9);
+        ctx.fillRect(lx - 5.5, fy - 5, 11, 9);
 
         ctx.fillStyle = '#182232';
         ctx.beginPath();
-        ctx.moveTo(lx - 9, fy - 5);
-        ctx.lineTo(lx, fy - 15);
-        ctx.lineTo(lx + 9, fy - 5);
+        ctx.moveTo(lx - 8, fy - 5);
+        ctx.lineTo(lx, fy - 18);
+        ctx.lineTo(lx + 8, fy - 5);
         ctx.closePath();
         ctx.fill();
-        ctx.fillRect(lx - 1, fy - 21, 2, 7);
+        ctx.fillRect(lx - 1, fy - 25, 2, 8);
 
+        // Два широких мягких жёлтых луча прожектора в обе стороны
         const beamAlpha = 0.36 + 0.14 * Math.sin(now * 0.002);
 
         const beamLeft = ctx.createLinearGradient(lx - 6, fy, lx - 165, fy);
@@ -3902,7 +3911,7 @@ function drawRegionBackdrop(reg) {
         ctx.fill();
       }
 
-      // Б) Робо-рука, которая перекладывает металл слева направо
+      // Б) Робо-рука с медными трубками (как на 2-м скрине второй пачки), перекладывающая металл слева направо
       const rx = bx + 485;
       const ry = by + 4;
       if (rx > -150 && rx < W + 150) {
@@ -3942,13 +3951,22 @@ function drawRegionBackdrop(reg) {
         ctx.lineTo(grabX, grabY);
         ctx.stroke();
 
+        // Медная гидравлическая трубка вдоль руки (как на скрине!)
+        ctx.strokeStyle = '#a1663b';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(baseX + 3, baseY - 2);
+        ctx.lineTo(midX + 2, midY - 3);
+        ctx.lineTo(grabX + 2, grabY - 3);
+        ctx.stroke();
+
         ctx.fillStyle = '#141d2b';
         ctx.beginPath();
         ctx.arc(baseX, baseY, 6, 0, Math.PI * 2);
         ctx.arc(midX, midY, 5.5, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = '#37474f';
+        ctx.fillStyle = '#8d6e63';
         ctx.fillRect(grabX - 11, grabY - 3, 22, 6);
 
         if (carrying) {
@@ -3960,47 +3978,77 @@ function drawRegionBackdrop(reg) {
         }
       }
 
-      // В) Уютные портовые домики и башня Нашгорода с тёплыми окнами (вместо странной палочки Хийси)
-      const tx = bx + 795;
-      const ty = H * 0.62;
-      if (tx > -140 && tx < W + 140) {
+      // В) Мастерская «Дзынь-Клац» с той самой неоновой вывеской (красный щит + жёлтая молния, как на 7-м скрине!)
+      const wx = bx + 805;
+      const wy = H * 0.62;
+      if (wx > -140 && wx < W + 140) {
+        // Двухэтажная металлическая постройка мастерской на сваях
         ctx.fillStyle = '#182232';
-        ctx.fillRect(tx - 48, ty - 28, 34, 38);
+        ctx.fillRect(wx - 44, wy - 20, 88, 30);
+        ctx.fillRect(wx - 34, wy - 44, 68, 24);
+        ctx.fillStyle = '#263547';
+        ctx.fillRect(wx - 40, wy - 47, 80, 4);
+
+        // Тёплые окошки в мастерской
+        ctx.fillStyle = '#ffb74d';
+        ctx.fillRect(wx - 24, wy - 36, 8, 7);
+        ctx.fillRect(wx + 16, wy - 36, 8, 7);
+
+        // Неоновая вывеска на крыше: красный щит + жёлтый треугольник + жёлтая стрелка-молния!
+        const sx = wx;
+        const sy = wy - 64;
+
+        // Мягкое неоновое свечение за вывеской
+        const neonGlow = ctx.createRadialGradient(sx, sy, 4, sx, sy, 34);
+        neonGlow.addColorStop(0, 'rgba(255, 213, 79, 0.45)');
+        neonGlow.addColorStop(1, 'rgba(255, 213, 79, 0)');
+        ctx.fillStyle = neonGlow;
         ctx.beginPath();
-        ctx.moveTo(tx - 53, ty - 28);
-        ctx.lineTo(tx - 31, ty - 50);
-        ctx.lineTo(tx - 9, ty - 28);
+        ctx.arc(sx, sy, 34, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Красный пятиугольный щит с бирюзовой неоновой обводкой
+        ctx.fillStyle = '#d32f2f';
+        ctx.strokeStyle = '#4dd0e1';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(sx - 14, sy - 10);
+        ctx.lineTo(sx + 6, sy - 10);
+        ctx.lineTo(sx + 8, sy + 2);
+        ctx.lineTo(sx - 4, sy + 14);
+        ctx.lineTo(sx - 16, sy + 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Жёлтый треугольник внизу щита
+        ctx.fillStyle = '#ffeb3b';
+        ctx.beginPath();
+        ctx.moveTo(sx - 11, sy + 2);
+        ctx.lineTo(sx + 3, sy + 2);
+        ctx.lineTo(sx - 4, sy + 13);
         ctx.closePath();
         ctx.fill();
 
-        ctx.fillRect(tx - 8, ty - 48, 24, 58);
+        // Ярко-жёлтая зигзагообразная молния-стрелка справа (1 в 1 как на твоём 7-м скрине!)
+        ctx.fillStyle = '#ffd54f';
+        ctx.strokeStyle = '#bf360c';
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.moveTo(tx - 11, ty - 48);
-        ctx.lineTo(tx + 4, ty - 68);
-        ctx.lineTo(tx + 19, ty - 48);
+        ctx.moveTo(sx + 2, sy - 16);
+        ctx.lineTo(sx + 16, sy - 10);
+        ctx.lineTo(sx + 10, sy - 3);
+        ctx.lineTo(sx + 18, sy + 2);
+        ctx.lineTo(sx + 4, sy + 9);
+        ctx.lineTo(sx + 7, sy + 1);
+        ctx.lineTo(sx, sy - 3);
         ctx.closePath();
         ctx.fill();
-
-        ctx.fillRect(tx + 20, ty - 22, 36, 32);
-        ctx.beginPath();
-        ctx.moveTo(tx + 17, ty - 22);
-        ctx.lineTo(tx + 38, ty - 38);
-        ctx.lineTo(tx + 59, ty - 22);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#ffca28';
-        ctx.fillRect(tx - 38, ty - 18, 5, 7);
-        ctx.fillRect(tx - 28, ty - 18, 5, 7);
-        ctx.beginPath();
-        ctx.arc(tx + 4, ty - 34, 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillRect(tx + 28, ty - 13, 6, 6);
-        ctx.fillRect(tx + 40, ty - 13, 6, 6);
+        ctx.stroke();
       }
     }
-    // 3. Средний ярус: спокойные сине-фиолетовые северные холмы с уличными фонарями
-    ctx.fillStyle = '#232b4d';
+    // 3. Средний ярус: спокойные северные холмы с уличными фонарями
+    ctx.fillStyle = '#202b47';
     ctx.beginPath();
     ctx.moveTo(0, H);
     ctx.lineTo(0, H * 0.73);
@@ -4032,7 +4080,7 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
     }
 
-    // 4. Ближний план: чистый тёмный берег (без пути куувяки!) + милые квадратные роботы
+    // 4. Ближний план: чистый тёмный берег + цветы Нод-Края + милые квадратные роботы
     const groundY = H * 0.84;
     ctx.fillStyle = '#111726';
     ctx.beginPath();
@@ -4095,6 +4143,36 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     };
 
+    // Кустик необычных цветов Нод-Края (жёлтые ушастые бутоны + розово-голубые лепестки с 1-го и 8-го скринов!)
+    const drawNodKraiFlowers = (fx, fy) => {
+      // Зелёные стебли
+      ctx.strokeStyle = '#388e3c';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy + 4); ctx.quadraticCurveTo(fx - 4, fy - 12, fx - 6, fy - 24);
+      ctx.moveTo(fx + 8, fy + 4); ctx.quadraticCurveTo(fx + 10, fy - 8, fx + 12, fy - 18);
+      ctx.stroke();
+
+      // Жёлтые двухлепестковые «ушки»-бутоны (как на 1-м скрине!)
+      ctx.fillStyle = '#fdd835';
+      ctx.beginPath();
+      ctx.ellipse(fx - 9, fy - 26, 3, 7, -0.35, 0, Math.PI * 2);
+      ctx.ellipse(fx - 3, fy - 26, 3, 7, 0.35, 0, Math.PI * 2);
+      ctx.ellipse(fx + 10, fy - 19, 2.4, 5.5, -0.3, 0, Math.PI * 2);
+      ctx.ellipse(fx + 14, fy - 19, 2.4, 5.5, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Розово-голубые крылатые цветы рядом (как на 8-м скрине!)
+      ctx.fillStyle = '#f48fb1';
+      ctx.beginPath();
+      ctx.ellipse(fx + 26, fy - 8, 3.5, 7, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#4fc3f7';
+      ctx.beginPath();
+      ctx.ellipse(fx + 31, fy - 9, 3.5, 7, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
     const botSpan = 520;
     const botShift = (bgScroll * 0.92) % botSpan;
     for (let bx0 = -botSpan; bx0 <= W + botSpan; bx0 += botSpan) {
@@ -4102,6 +4180,9 @@ function drawRegionBackdrop(reg) {
       if (bx + 180 > -50 && bx + 180 < W + 50) {
         drawCuteBot(bx + 150, groundY - 4, true, 0);
         drawCuteBot(bx + 184, groundY - 2, false, 1.4);
+      }
+      if (bx + 360 > -50 && bx + 360 < W + 50) {
+        drawNodKraiFlowers(bx + 360, groundY + 2);
       }
     }
 
