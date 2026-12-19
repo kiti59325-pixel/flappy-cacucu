@@ -3397,7 +3397,7 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     };
 
-    // 3. Сплошной подводный хребет + редкая Крепость Меропид и затопленные руины Ремурии
+    // 3. Сплошной подводный хребет + Крепость Меропид и естественная скальная арка между ними
     ctx.fillStyle = '#1c6396';
     ctx.beginPath();
     ctx.moveTo(0, H);
@@ -3448,38 +3448,27 @@ function drawRegionBackdrop(reg) {
         drawMeropideTower(mx + 165, H * 0.69, 0.74);
       }
 
-      // Античные руины древней Ремурии между крепостями
-      const rx = baseM + 640;
-      const ry = H * 0.63;
-      if (rx > -180 && rx < W + 180) {
-        ctx.save();
-        ctx.globalAlpha = 0.62;
-
-        ctx.fillStyle = '#64b5f6';
-        ctx.fillRect(rx - 75, ry - 6, 150, 36);
-
-        ctx.fillStyle = '#bbdefb';
-        ctx.fillRect(rx - 64, ry - 48, 9, 42);
-        ctx.fillRect(rx - 30, ry - 48, 9, 42);
-        ctx.fillRect(rx - 70, ry - 54, 55, 7);
+      // Естественная подводная скальная арка на дальнем хребте (без прямоугольных коробок!)
+      const ax = baseM + 660;
+      const ay = H * 0.64;
+      if (ax > -140 && ax < W + 140) {
+        ctx.strokeStyle = '#1c6396';
+        ctx.lineWidth = 22;
+        ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.arc(rx - 42.5, ry - 47, 14, 0, Math.PI);
-        ctx.fill();
+        ctx.arc(ax, ay, 54, Math.PI, Math.PI * 2);
+        ctx.stroke();
 
-        ctx.fillRect(rx + 18, ry - 36, 10, 30);
-        ctx.fillRect(rx + 15, ry - 40, 16, 5);
-        ctx.fillRect(rx + 46, ry - 20, 10, 14);
-
-        ctx.fillStyle = '#80deea';
+        // Тёмный каменный риф у подножия арки
+        ctx.fillStyle = '#16527d';
         ctx.beginPath();
-        ctx.moveTo(rx - 42.5, ry - 24);
-        ctx.lineTo(rx - 37, ry - 14);
-        ctx.lineTo(rx - 42.5, ry - 6);
-        ctx.lineTo(rx - 48, ry - 14);
-        ctx.closePath();
+        ctx.moveTo(ax - 75, ay + 12);
+        ctx.lineTo(ax - 55, ay - 26);
+        ctx.lineTo(ax - 35, ay + 12);
+        ctx.moveTo(ax + 38, ay + 12);
+        ctx.lineTo(ax + 58, ay - 22);
+        ctx.lineTo(ax + 78, ay + 12);
         ctx.fill();
-
-        ctx.restore();
       }
     }
     // 4. Средний ярус подводного дна + светящиеся медузы Фонтейна + рыбки
