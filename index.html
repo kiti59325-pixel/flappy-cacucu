@@ -3292,7 +3292,7 @@ function drawRegionBackdrop(reg) {
     for (let r = 0; r < 4; r++) {
       const rx = W * (0.18 + r * 0.22) + Math.sin(now * 0.0012 + r) * 18;
       const rayGrad = ctx.createLinearGradient(rx, 0, rx - 50, H * 0.78);
-      rayGrad.addColorStop(0, 'rgba(224, 247, 250, 0.28)');
+      rayGrad.addColorStop(0, 'rgba(224, 247, 250, 0.26)');
       rayGrad.addColorStop(1, 'rgba(224, 247, 250, 0)');
       ctx.fillStyle = rayGrad;
       ctx.beginPath();
@@ -3305,123 +3305,122 @@ function drawRegionBackdrop(reg) {
     }
     ctx.restore();
 
-    // Функция отрисовки настоящей башни Крепости Меропид (как на твоих скриншотах!)
+    // Функция отрисовки башни Крепости Меропид (строгий индустриальный силуэт без «шапки-гриба»)
     const drawMeropideTower = (mx, my, sc) => {
       ctx.save();
       ctx.translate(mx, my);
       ctx.scale(sc, sc);
 
-      // Два ярких голубовато-белых луча прожекторов влево и вправо от башни
-      const sway = Math.sin(now * 0.0015) * 0.14;
+      // Два мягких луча прожекторов влево и вправо
+      const sway = Math.sin(now * 0.0014) * 0.12;
       [-1, 1].forEach(dir => {
         ctx.save();
-        ctx.translate(dir * 16, -98);
-        ctx.rotate(dir === -1 ? Math.PI - 0.18 + sway : 0.18 - sway);
-        const beamGrad = ctx.createLinearGradient(0, 0, 185, 0);
-        beamGrad.addColorStop(0, 'rgba(224, 247, 250, 0.55)');
-        beamGrad.addColorStop(0.5, 'rgba(178, 235, 242, 0.22)');
+        ctx.translate(dir * 18, -96);
+        ctx.rotate(dir === -1 ? Math.PI - 0.16 + sway : 0.16 - sway);
+        const beamGrad = ctx.createLinearGradient(0, 0, 175, 0);
+        beamGrad.addColorStop(0, 'rgba(224, 247, 250, 0.45)');
+        beamGrad.addColorStop(0.55, 'rgba(178, 235, 242, 0.16)');
         beamGrad.addColorStop(1, 'rgba(178, 235, 242, 0)');
         ctx.fillStyle = beamGrad;
         ctx.beginPath();
-        ctx.moveTo(0, -3);
-        ctx.lineTo(185, -32);
-        ctx.lineTo(185, 32);
-        ctx.lineTo(0, 3);
+        ctx.moveTo(0, -2.5);
+        ctx.lineTo(175, -28);
+        ctx.lineTo(175, 28);
+        ctx.lineTo(0, 2.5);
         ctx.closePath();
         ctx.fill();
         ctx.restore();
       });
 
-      // Массивный металлический корпус башни-реактора
-      ctx.fillStyle = '#1c2b36';
-      ctx.fillRect(-24, -125, 48, 145);
+      // Нижний широкий бронированный отсек
+      ctx.fillStyle = '#1b2c3a';
+      ctx.fillRect(-26, -75, 52, 95);
 
-      // Широкая верхняя корона-оголовок башни
-      ctx.fillStyle = '#263845';
-      ctx.fillRect(-32, -142, 64, 14);
-      ctx.fillRect(-28, -128, 56, 8);
+      // Средний реакторный отсек с иллюминаторами
+      ctx.fillStyle = '#243a4d';
+      ctx.fillRect(-21, -112, 42, 37);
+
+      // Верхняя ступенчатая надстройка и антенна-маяк
+      ctx.fillStyle = '#1b2c3a';
+      ctx.fillRect(-15, -132, 30, 20);
+      ctx.fillRect(-22, -135, 44, 4);
+      ctx.fillRect(-2, -148, 4, 14);
 
       // Бронзовые кольца-пояса жёсткости
-      ctx.fillStyle = '#5d473a';
-      ctx.fillRect(-28, -104, 56, 5);
-      ctx.fillRect(-28, -74, 56, 5);
-      ctx.fillRect(-28, -42, 56, 5);
+      ctx.fillStyle = '#6d513f';
+      ctx.fillRect(-28, -77, 56, 4.5);
+      ctx.fillRect(-23, -113, 46, 4.5);
 
-      // Светящиеся круглые янтарно-оранжевые иллюминаторы в центре башни
-      [-13, 0, 13].forEach(wx => {
-        const glow = ctx.createRadialGradient(wx, -89, 1, wx, -89, 9);
-        glow.addColorStop(0, 'rgba(255, 213, 79, 0.95)');
-        glow.addColorStop(1, 'rgba(255, 160, 0, 0)');
-        ctx.fillStyle = glow;
+      // Три светящихся круглых оранжевых иллюминатора
+      [-11, 0, 11].forEach(wx => {
+        ctx.fillStyle = 'rgba(255, 193, 7, 0.35)';
         ctx.beginPath();
-        ctx.arc(wx, -89, 9, 0, Math.PI * 2);
+        ctx.arc(wx, -93, 7.5, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = '#ffd54f';
+        ctx.fillStyle = '#ffca28';
         ctx.beginPath();
-        ctx.arc(wx, -89, 4.2, 0, Math.PI * 2);
+        ctx.arc(wx, -93, 3.8, 0, Math.PI * 2);
         ctx.fill();
       });
 
-      // Толстые изогнутые трубы по бокам башни (как на первом скрине!)
-      ctx.strokeStyle = '#37474f';
-      ctx.lineWidth = 6.5;
+      // Толстые изогнутые трубы по бокам башни (без наложения друг на друга)
+      ctx.strokeStyle = '#31495e';
+      ctx.lineWidth = 6;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       [-1, 1].forEach(dir => {
-        // Внешняя изогнутая труба, уходящая вниз в дно
         ctx.beginPath();
-        ctx.moveTo(dir * 22, -62);
-        ctx.lineTo(dir * 42, -62);
-        ctx.quadraticCurveTo(dir * 50, -62, dir * 50, -52);
-        ctx.lineTo(dir * 50, 20);
+        ctx.moveTo(dir * 24, -64);
+        ctx.lineTo(dir * 42, -64);
+        ctx.quadraticCurveTo(dir * 48, -64, dir * 48, -54);
+        ctx.lineTo(dir * 48, 20);
         ctx.stroke();
 
-        // Внутренняя вертикальная труба-стойка
-        ctx.lineWidth = 4.5;
+        ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.moveTo(dir * 18, -125);
-        ctx.lineTo(dir * 32, -125);
+        ctx.moveTo(dir * 19, -104);
+        ctx.lineTo(dir * 32, -104);
         ctx.lineTo(dir * 32, 20);
         ctx.stroke();
-        ctx.lineWidth = 6.5;
+        ctx.lineWidth = 6;
       });
 
       ctx.restore();
     };
 
-    // 2. Дальний план: подводные скалы района Лиффи + башни Крепости Меропид
-    const merSpan = Math.max(920, W + 340);
-    const merShift = (bgScroll * 0.30) % merSpan;
-    const edgeY = H * 0.64;
+    // 2. Сплошной подводный хребет БЕЗ прозрачного нахлёста (никаких вертикальных стыков!)
+    ctx.fillStyle = '#1c6396';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, H * 0.62);
+    ctx.quadraticCurveTo(W * 0.35, H * 0.54, W * 0.7, H * 0.61);
+    ctx.quadraticCurveTo(W * 0.88, H * 0.64, W, H * 0.60);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
 
-    for (let rep = -1; rep <= 1; rep++) {
-      const baseX = rep * merSpan - merShift;
+    // Башни Крепости Меропид идут чаще (каждые 600px) и связаны подводными трубами-переходами
+    const merSpan = 600;
+    const merShift = (bgScroll * 0.32) % merSpan;
 
-      ctx.fillStyle = '#1b6ca8';
-      ctx.globalAlpha = 0.65;
-      ctx.beginPath();
-      ctx.moveTo(baseX - 2, H);
-      ctx.lineTo(baseX - 2, edgeY);
-      ctx.quadraticCurveTo(baseX + merSpan * 0.5, H * 0.52, baseX + merSpan + 2, edgeY);
-      ctx.lineTo(baseX + merSpan + 2, H);
-      ctx.closePath();
-      ctx.fill();
-      ctx.globalAlpha = 1;
-
-      // Главная высокая башня Меропида + башня-труба поменьше справа
-      const mx = baseX + merSpan * 0.45;
+    for (let rep = -1; rep <= 2; rep++) {
+      const mx = rep * merSpan - merShift + 140;
       if (mx > -180 && mx < W + 180) {
-        ctx.save();
-        ctx.globalAlpha = 0.85;
-        drawMeropideTower(mx, H * 0.66, 1.05);
-        drawMeropideTower(mx + 145, H * 0.68, 0.68);
-        ctx.restore();
+        // Горизонтальные подводные трубопроводы, соединяющие башни комплекса
+        ctx.strokeStyle = '#243a4d';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(mx + 20, H * 0.60);
+        ctx.lineTo(mx + 145, H * 0.62);
+        ctx.stroke();
+
+        drawMeropideTower(mx, H * 0.67, 1.0);
+        drawMeropideTower(mx + 145, H * 0.69, 0.72);
       }
     }
-    // 3. Средний ярус подводного дна + оживлённые стайки рыбок
-    ctx.fillStyle = '#15598a';
-    ctx.globalAlpha = 0.72;
+    // 3. Средний ярус подводного дна + стайки рыбок (сплошной слой без стыков)
+    ctx.fillStyle = '#15507d';
     ctx.beginPath();
     ctx.moveTo(0, H);
     ctx.lineTo(0, H * 0.73);
@@ -3429,7 +3428,6 @@ function drawRegionBackdrop(reg) {
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
-    ctx.globalAlpha = 1;
 
     const drawFish = (fx, fy, sc, bodyCol, finCol, phase) => {
       const wag = Math.sin(now * 0.012 + phase) * 2.5;
@@ -3578,7 +3576,7 @@ function drawRegionBackdrop(reg) {
       }
     }
 
-    // 5. Поднимающиеся вверх воздушные пузырьки Гидро с белыми бликами
+    // 5. Поднимающиеся вверх воздушные пузырьки Гидро
     ctx.globalAlpha = 0.72;
     bgSeeds.forEach(s => {
       const drift = state === 'playing' ? bgScroll * 0.45 * s.spd : 0;
@@ -3597,8 +3595,7 @@ function drawRegionBackdrop(reg) {
       ctx.arc(bx - br * 0.35, by - br * 0.35, br * 0.28, 0, Math.PI * 2);
       ctx.fill();
     });
-
-    
+  
   } else {
 
     ctx.fillStyle = reg.farHill; ctx.globalAlpha = 0.4;
@@ -3617,14 +3614,16 @@ function draw() {
   const grad = ctx.createLinearGradient(0, 0, 0, H);
   grad.addColorStop(0, reg.skyTop); grad.addColorStop(1, reg.skyBot);
   ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-  clouds.forEach(cl => {
-    ctx.beginPath();
-    ctx.arc(cl.x, cl.y, 24 * cl.s, 0, Math.PI * 2);
-    ctx.arc(cl.x + 20 * cl.s, cl.y - 6 * cl.s, 20 * cl.s, 0, Math.PI * 2);
-    ctx.arc(cl.x + 38 * cl.s, cl.y + 2 * cl.s, 18 * cl.s, 0, Math.PI * 2);
-    ctx.fill();
-  });
+  if (reg.pillarType !== 'fontaine') {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+    clouds.forEach(cl => {
+      ctx.beginPath();
+      ctx.arc(cl.x, cl.y, 24 * cl.s, 0, Math.PI * 2);
+      ctx.arc(cl.x + 20 * cl.s, cl.y - 6 * cl.s, 20 * cl.s, 0, Math.PI * 2);
+      ctx.arc(cl.x + 38 * cl.s, cl.y + 2 * cl.s, 18 * cl.s, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
   drawRegionBackdrop(reg);
   ctx.globalAlpha = 1;
   portals.forEach(p => {
