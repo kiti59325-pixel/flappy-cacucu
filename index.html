@@ -3771,38 +3771,8 @@ function drawRegionBackdrop(reg) {
     });
 
   } else if (t === 'nodkrai') {
-    // 1. Звёздное небо и Луна Нод-Края
-    for (let i = 0; i < 34; i++) {
-      const sx = ((i * 149 + 29) % Math.max(W, 400));
-      const sy = 16 + ((i * 73) % Math.floor(H * 0.40));
-      const twinkle = 0.25 + 0.65 * Math.abs(Math.sin(now * 0.002 + i * 1.3));
-      ctx.globalAlpha = twinkle;
-      ctx.fillStyle = i % 3 === 0 ? '#ce93d8' : '#e0f7fa';
-      ctx.beginPath();
-      ctx.arc(sx, sy, i % 5 === 0 ? 2.0 : 1.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    const moonX = W * 0.78;
-    const moonY = H * 0.16;
-    const moonGlow = ctx.createRadialGradient(moonX, moonY, 10, moonX, moonY, 95);
-    moonGlow.addColorStop(0, 'rgba(227, 242, 253, 0.9)');
-    moonGlow.addColorStop(0.45, 'rgba(179, 157, 219, 0.24)');
-    moonGlow.addColorStop(1, 'rgba(179, 157, 219, 0)');
-    ctx.fillStyle = moonGlow;
-    ctx.fillRect(0, 0, W, H * 0.36);
-
-    ctx.fillStyle = '#e3f2fd';
-    ctx.globalAlpha = 0.9;
-    ctx.beginPath();
-    ctx.arc(moonX, moonY, 21, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-
-    // 2. Длинная плавная панорама (2400px): Фиолетовый край -> Серый фронт Фатуи -> Зелёный берег маяка
-    const span = 2400;
-    const shift = (bgScroll * 0.55) % span;
+    const span = 3000;
+    const shift = (bgScroll * 0.50) % span;
     const midY = H * 0.72;
     const groundY = H * 0.84;
 
@@ -3810,15 +3780,35 @@ function drawRegionBackdrop(reg) {
       const ox = rep * span - shift;
       if (ox + span < -120 || ox > W + 120) continue;
 
-      // Очень плавный горизонтальный градиент дальних холмов (Фиолетовый -> Серый -> Зелёный -> Фиолетовый)
+      // 1. СУПЕРПЛАВНОЕ НЕБО (Серое над Фатуи и маяком -> Лунно-синее над фиолетовым -> Голубое над зелёным -> Серое)
+      const skyGrad = ctx.createLinearGradient(ox, 0, ox + span, 0);
+      skyGrad.addColorStop(0.00, '#2b333e'); // серое небо
+      skyGrad.addColorStop(0.24, '#2b333e');
+      skyGrad.addColorStop(0.40, '#1f2352'); // глубокое сине-фиолетовое
+      skyGrad.addColorStop(0.62, '#1f2352');
+      skyGrad.addColorStop(0.78, '#2c5378'); // светло-голубое над зелёным
+      skyGrad.addColorStop(0.90, '#2c5378');
+      skyGrad.addColorStop(1.00, '#2b333e');
+
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(ox - 2, 0, span + 4, H * 0.75);
+
+      // Мягкая дымка у горизонта
+      const mistGrad = ctx.createLinearGradient(0, H * 0.35, 0, H * 0.72);
+      mistGrad.addColorStop(0, 'rgba(200, 225, 255, 0)');
+      mistGrad.addColorStop(1, 'rgba(200, 225, 255, 0.14)');
+      ctx.fillStyle = mistGrad;
+      ctx.fillRect(ox - 2, H * 0.35, span + 4, H * 0.37);
+
+      // 2. СУПЕРПЛАВНЫЕ ДАЛЬНИЕ ХОЛМЫ (Серый -> Фиолетовый -> Зелёный -> Серый)
       const farGrad = ctx.createLinearGradient(ox, 0, ox + span, 0);
-      farGrad.addColorStop(0.00, '#362359');
-      farGrad.addColorStop(0.28, '#362359');
-      farGrad.addColorStop(0.38, '#283548');
-      farGrad.addColorStop(0.62, '#283548');
-      farGrad.addColorStop(0.72, '#234d42');
-      farGrad.addColorStop(0.92, '#234d42');
-      farGrad.addColorStop(1.00, '#362359');
+      farGrad.addColorStop(0.00, '#2a323d');
+      farGrad.addColorStop(0.24, '#2a323d');
+      farGrad.addColorStop(0.40, '#3b2463');
+      farGrad.addColorStop(0.62, '#3b2463');
+      farGrad.addColorStop(0.78, '#2a5c46');
+      farGrad.addColorStop(0.90, '#2a5c46');
+      farGrad.addColorStop(1.00, '#2a323d');
 
       ctx.fillStyle = farGrad;
       ctx.beginPath();
@@ -3830,15 +3820,15 @@ function drawRegionBackdrop(reg) {
       ctx.closePath();
       ctx.fill();
 
-      // Плавный градиент среднего яруса холмов
+      // 3. СУПЕРПЛАВНЫЕ СРЕДНИЕ ХОЛМЫ
       const midGrad = ctx.createLinearGradient(ox, 0, ox + span, 0);
-      midGrad.addColorStop(0.00, '#291947');
-      midGrad.addColorStop(0.28, '#291947');
-      midGrad.addColorStop(0.38, '#1e2838');
-      midGrad.addColorStop(0.62, '#1e2838');
-      midGrad.addColorStop(0.72, '#1c4536');
-      midGrad.addColorStop(0.92, '#1c4536');
-      midGrad.addColorStop(1.00, '#291947');
+      midGrad.addColorStop(0.00, '#202630');
+      midGrad.addColorStop(0.24, '#202630');
+      midGrad.addColorStop(0.40, '#2d1a4f');
+      midGrad.addColorStop(0.62, '#2d1a4f');
+      midGrad.addColorStop(0.78, '#214a37');
+      midGrad.addColorStop(0.90, '#214a37');
+      midGrad.addColorStop(1.00, '#202630');
 
       ctx.fillStyle = midGrad;
       ctx.beginPath();
@@ -3850,15 +3840,15 @@ function drawRegionBackdrop(reg) {
       ctx.closePath();
       ctx.fill();
 
-      // Плавный градиент ближней земли (Фиолетовая трава -> Серый грунт -> Зелёный луг)
+      // 4. СУПЕРПЛАВНАЯ ЗЕМЛЯ
       const gndGrad = ctx.createLinearGradient(ox, 0, ox + span, 0);
-      gndGrad.addColorStop(0.00, '#1c1133');
-      gndGrad.addColorStop(0.28, '#1c1133');
-      gndGrad.addColorStop(0.38, '#121824');
-      gndGrad.addColorStop(0.62, '#121824');
-      gndGrad.addColorStop(0.72, '#153827');
-      gndGrad.addColorStop(0.92, '#153827');
-      gndGrad.addColorStop(1.00, '#1c1133');
+      gndGrad.addColorStop(0.00, '#141820');
+      gndGrad.addColorStop(0.24, '#141820');
+      gndGrad.addColorStop(0.40, '#1e1136');
+      gndGrad.addColorStop(0.62, '#1e1136');
+      gndGrad.addColorStop(0.78, '#183829');
+      gndGrad.addColorStop(0.90, '#183829');
+      gndGrad.addColorStop(1.00, '#141820');
 
       ctx.fillStyle = gndGrad;
       ctx.beginPath();
@@ -3870,194 +3860,29 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
 
       // =========================================================================
-      // ЗОНА 1 (ox + 0 .. 800): ФИОЛЕТОВЫЕ ЛУННЫЕ ПУСТОШИ, КОЗЛЫ, ДИКАЯ ОХОТА И КЛАДБИЩЕ
+      // СЕКТОР 1 (ox + 0 .. 850): СЕРАЯ ЗОНА — ПУТЬ КУУВЯКИ В НЕБЕ, РОБО-РУКА, ФАТУИ, ЗАБОР С КЛАДБИЩЕМ И МАЯК
       // =========================================================================
 
-      // 1А. Рогатый фиолетово-серебристый горный козёл и олень (с 4-го скрина второй пачки!)
-      const gx = ox + 130, gy = midY - 2;
-      if (gx > -80 && gx < W + 80) {
+      // А) Сияющая лента Пути Куувяки в сером небе сверху
+      const sky1X = ox + 360;
+      if (sky1X > -220 && sky1X < W + 220) {
         ctx.save();
-        ctx.translate(gx, gy);
-        // Тело и ноги горного козла
-        ctx.fillStyle = '#4a3f6b';
-        ctx.fillRect(-7, -14, 2.2, 16);
-        ctx.fillRect(-2, -14, 2.2, 16);
-        ctx.fillRect(4, -14, 2.2, 16);
-        ctx.fillRect(8, -14, 2.2, 16);
+        ctx.strokeStyle = 'rgba(129, 212, 250, 0.28)';
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.ellipse(0, -16, 11, 5.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        // Пышная светло-фиолетовая грива и голова
-        ctx.fillStyle = '#b39ddb';
-        ctx.beginPath();
-        ctx.arc(-7, -21, 6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#311b92';
-        ctx.beginPath();
-        ctx.moveTo(-8, -18); ctx.lineTo(-14, -27); ctx.lineTo(-18, -24); ctx.lineTo(-11, -21);
-        ctx.closePath();
-        ctx.fill();
-        // Закрученные спиральные рога козла!
-        ctx.strokeStyle = '#9575cd';
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.arc(-11, -29, 5.5, 0.2, Math.PI * 1.75);
+        ctx.moveTo(sky1X - 180, H * 0.03);
+        ctx.quadraticCurveTo(sky1X, H * 0.22, sky1X + 180, H * 0.04);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(225, 245, 254, 0.72)';
+        ctx.lineWidth = 2;
         ctx.stroke();
         ctx.restore();
       }
 
-      // 1Б. Трещина Дикой Охоты на скале и два воина с пылающими фиолетовыми головами (8-й скрин 2-й пачки!)
-      const wx = ox + 360, wy = groundY;
-      if (wx > -100 && wx < W + 100) {
-        // Неоново-малиновая трещина разлома Бездны/Дикой Охоты на заднем камне
-        ctx.fillStyle = '#150d26';
-        ctx.beginPath();
-        ctx.moveTo(wx - 45, wy + 4);
-        ctx.lineTo(wx - 32, wy - 44);
-        ctx.lineTo(wx - 6, wy - 36);
-        ctx.lineTo(wx + 4, wy + 4);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.strokeStyle = '#ff17d5';
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.moveTo(wx - 28, wy - 36);
-        ctx.lineTo(wx - 22, wy - 22);
-        ctx.lineTo(wx - 27, wy - 12);
-        ctx.lineTo(wx - 19, wy - 2);
-        ctx.stroke();
-
-        // Два воина Дикой Охоты с огненными фиолетовыми головами!
-        [0, 32].forEach((dx, idx) => {
-          const px = wx + dx;
-          // Тёмный плащ воина
-          ctx.fillStyle = '#140c24';
-          ctx.beginPath();
-          ctx.moveTo(px - 6, wy + 4);
-          ctx.lineTo(px - 4, wy - 22);
-          ctx.lineTo(px + 4, wy - 22);
-          ctx.lineTo(px + 6, wy + 4);
-          ctx.closePath();
-          ctx.fill();
-
-          // Пылающее фиолетово-розовое пламя вместо головы!
-          const fl = Math.sin(now * 0.012 + idx) * 2;
-          const headGlow = ctx.createRadialGradient(px, wy - 26, 1, px, wy - 26, 12);
-          headGlow.addColorStop(0, 'rgba(234, 128, 252, 0.95)');
-          headGlow.addColorStop(0.5, 'rgba(170, 0, 255, 0.45)');
-          headGlow.addColorStop(1, 'rgba(170, 0, 255, 0)');
-          ctx.fillStyle = headGlow;
-          ctx.beginPath();
-          ctx.arc(px, wy - 26, 12, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = '#ea80fc';
-          ctx.beginPath();
-          ctx.moveTo(px - 4, wy - 22);
-          ctx.quadraticCurveTo(px - 5, wy - 30, px + fl * 0.5, wy - 35);
-          ctx.quadraticCurveTo(px + 5, wy - 30, px + 4, wy - 22);
-          ctx.closePath();
-          ctx.fill();
-        });
-      }
-
-      // 1В. Кладбище Хранителей света со свечами и призраками СТРОГО рядом с ним (7-й скрин 1-й пачки!)
-      const cx = ox + 610, cy = groundY;
-      if (cx > -100 && cx < W + 100) {
-        // Каменное надгробие с остроконечным верхом и светящимся знаком
-        ctx.fillStyle = '#37474f';
-        ctx.beginPath();
-        ctx.moveTo(cx - 10, cy + 4);
-        ctx.lineTo(cx - 10, cy - 22);
-        ctx.lineTo(cx, cy - 30);
-        ctx.lineTo(cx + 10, cy - 22);
-        ctx.lineTo(cx + 10, cy + 4);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#80deea';
-        ctx.beginPath();
-        ctx.arc(cx, cy - 16, 2.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Горящие свечи у подножия надгробия
-        [-16, -12, 13, 17].forEach((sx, idx) => {
-          ctx.fillStyle = '#eceff1';
-          ctx.fillRect(cx + sx, cy - 3 - (idx % 2) * 2, 2.5, 6 + (idx % 2) * 2);
-          ctx.fillStyle = '#ffca28';
-          ctx.beginPath();
-          ctx.arc(cx + sx + 1.2, cy - 5 - (idx % 2) * 2, 1.8, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        // Полупрозрачный призрак Хранителя света (ТОЛЬКО здесь, рядом с кладбищем!)
-        const floatY = Math.sin(now * 0.003) * 4;
-        const gx0 = cx + 34, gy0 = cy - 22 + floatY;
-        ctx.save();
-        ctx.globalAlpha = 0.55;
-        ctx.fillStyle = '#b2ebf2';
-        ctx.beginPath();
-        ctx.arc(gx0, gy0 - 10, 5.5, 0, Math.PI * 2);
-        ctx.moveTo(gx0 - 7, gy0 - 3);
-        ctx.quadraticCurveTo(gx0, gy0 - 6, gx0 + 7, gy0 - 3);
-        ctx.lineTo(gx0 + 5, gy0 + 14);
-        ctx.lineTo(gx0, gy0 + 10);
-        ctx.lineTo(gx0 - 5, gy0 + 14);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-      // =========================================================================
-      // ЗОНА 2 (ox + 800 .. 1600): СЕРЫЙ ФРОНТ ФАТУИ, ДРОНЫ, РОБО-РУКА, РОБО-ЗАЙЦЫ И СИНИЕ ЦВЕТЫ
-      // =========================================================================
-
-      // 2А. Солдаты-застрельщики Фатуи + летающий дрон Фатуи на зелёных движках (1-3 скрины 1-й пачки!)
-      const fx = ox + 930, fy = groundY;
-      if (fx > -110 && fx < W + 110) {
-        // Два солдата Фатуи в тёмных плащах с красными визорами
-        [0, 34].forEach((dx, idx) => {
-          const sx = fx + dx;
-          ctx.fillStyle = '#1a2330';
-          ctx.beginPath();
-          ctx.moveTo(sx - 7, fy + 4);
-          ctx.lineTo(sx - 5, fy - 24);
-          ctx.lineTo(sx + 5, fy - 24);
-          ctx.lineTo(sx + 7, fy + 4);
-          ctx.closePath();
-          ctx.fill();
-          // Капюшон/шлем и светящийся красный глаз-визор Фатуи
-          ctx.beginPath();
-          ctx.arc(sx, fy - 27, 4.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#ff5252';
-          ctx.fillRect(sx - 3, fy - 28, 4, 2);
-        });
-
-        // Летающий дрон Фатуи в воздухе с зелёно-бирюзовыми реактивными струями!
-        const dy = fy - 62 + Math.sin(now * 0.004) * 5;
-        const dx0 = fx + 18;
-        // Зелёные реактивные струи вниз
-        const jetGrad = ctx.createLinearGradient(dx0, dy + 4, dx0, dy + 22);
-        jetGrad.addColorStop(0, 'rgba(100, 255, 218, 0.85)');
-        jetGrad.addColorStop(1, 'rgba(100, 255, 218, 0)');
-        ctx.fillStyle = jetGrad;
-        ctx.fillRect(dx0 - 9, dy + 4, 4, 16);
-        ctx.fillRect(dx0 + 5, dy + 4, 4, 16);
-
-        // Корпус дрона
-        ctx.fillStyle = '#263238';
-        ctx.beginPath();
-        ctx.ellipse(dx0, dy, 13, 6, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ff5252';
-        ctx.beginPath();
-        ctx.arc(dx0 - 4, dy, 2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // 2Б. Большая робо-рука с медными трубками, перекладывающая металл слева направо
-      const rx = ox + 1180, ry = midY + 4;
+      // Б) Большая робо-рука, перекладывающая металл слева направо
+      const rx = ox + 170, ry = midY + 4;
       if (rx > -140 && rx < W + 140) {
         const phase = (now * 0.00025) % 1;
         const carrying = phase < 0.5;
@@ -4120,99 +3945,69 @@ function drawRegionBackdrop(reg) {
         }
       }
 
-      // 2В. Милые квадратные роботы-зайчики + синие светящиеся энерго-цветы с 5-го скрина 1-й пачки!
-      const bxBot = ox + 1410, byBot = groundY;
-      if (bxBot > -100 && bxBot < W + 100) {
-        // Пара робо-зайчиков
-        [0, 34].forEach((dx, idx) => {
-          const bob = Math.sin(now * 0.004 + idx) * 2.5;
-          ctx.save();
-          ctx.translate(bxBot + dx, byBot - 4 + bob);
-          ctx.fillStyle = '#3e2723';
-          ctx.fillRect(-7, 8, 4, 5); ctx.fillRect(3, 8, 4, 5);
-          if (idx === 0) {
-            ctx.fillStyle = '#b0bec5';
-            ctx.fillRect(-7, -19, 4, 9); ctx.fillRect(3, -19, 4, 9);
-          } else {
-            ctx.fillStyle = '#8d6e63';
-            ctx.fillRect(-17, -6, 6, 4); ctx.fillRect(11, -6, 6, 4);
-          }
-          ctx.fillStyle = '#d7ccc8';
-          ctx.strokeStyle = '#5d4037';
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.roundRect(-11, -11, 22, 20, 4);
-          ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#141418';
-          ctx.beginPath();
-          ctx.roundRect(-8.5, -8.5, 17, 15, 3);
-          ctx.fill();
-          ctx.fillStyle = '#ffca28';
-          ctx.beginPath();
-          ctx.roundRect(-5.5, -5, 3.2, 7.5, 1.5);
-          ctx.roundRect(2.3, -5, 3.2, 7.5, 1.5);
-          ctx.fill();
-          ctx.restore();
-        });
-
-        // Синий светящийся цветок куувяки с 5-го скрина первой пачки
-        const flX = bxBot + 78, flY = byBot + 2;
-        const flGlow = ctx.createRadialGradient(flX, flY - 12, 2, flX, flY - 12, 22);
-        flGlow.addColorStop(0, 'rgba(64, 196, 255, 0.65)');
-        flGlow.addColorStop(1, 'rgba(64, 196, 255, 0)');
-        ctx.fillStyle = flGlow;
+      // В) Солдат Фатуи + летающий дрон внизу серой зоны
+      const fx = ox + 360, fy = groundY;
+      if (fx > -100 && fx < W + 100) {
+        ctx.fillStyle = '#1a2330';
         ctx.beginPath();
-        ctx.arc(flX, flY - 12, 22, 0, Math.PI * 2);
+        ctx.moveTo(fx - 7, fy + 4); ctx.lineTo(fx - 5, fy - 24);
+        ctx.lineTo(fx + 5, fy - 24); ctx.lineTo(fx + 7, fy + 4);
+        ctx.closePath();
         ctx.fill();
-
-        ctx.fillStyle = '#29b6f6';
         ctx.beginPath();
-        ctx.ellipse(flX - 5, flY - 12, 4, 9, -0.35, 0, Math.PI * 2);
-        ctx.ellipse(flX + 5, flY - 12, 4, 9, 0.35, 0, Math.PI * 2);
-        ctx.ellipse(flX, flY - 15, 3.5, 10, 0, 0, Math.PI * 2);
+        ctx.arc(fx, fy - 27, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ff5252';
+        ctx.fillRect(fx - 3, fy - 28, 4, 2);
+
+        const dy = fy - 42 + Math.sin(now * 0.004) * 4;
+        const dx0 = fx + 34;
+        const jetGrad = ctx.createLinearGradient(dx0, dy + 4, dx0, dy + 18);
+        jetGrad.addColorStop(0, 'rgba(100, 255, 218, 0.85)');
+        jetGrad.addColorStop(1, 'rgba(100, 255, 218, 0)');
+        ctx.fillStyle = jetGrad;
+        ctx.fillRect(dx0 - 8, dy + 4, 3.5, 13);
+        ctx.fillRect(dx0 + 4.5, dy + 4, 3.5, 13);
+
+        ctx.fillStyle = '#263238';
+        ctx.beginPath();
+        ctx.ellipse(dx0, dy, 12, 5.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ff5252';
+        ctx.beginPath();
+        ctx.arc(dx0 - 3.5, dy, 1.8, 0, Math.PI * 2);
         ctx.fill();
       }
-      // =========================================================================
-      // ЗОНА 3 (ox + 1600 .. 2400): ЗЕЛЁНЫЙ БЕРЕГ, МАЯК, КАМЕННЫЙ ОЛЕНЬ, ЦВЕТЫ И ДУХ С КРИСТАЛЛОМ
-      // =========================================================================
 
-      // 3А. Детализированный маяк с лестницей и двумя жёлтыми лучами + фонарь пирса
-      const lx = ox + 1780, ly = H * 0.61;
-      if (lx > -190 && lx < W + 190) {
+      // Г) Детальный маяк с жёлтыми лучами + заборчик и кладбище у его подножия
+      const lx = ox + 640, ly = H * 0.61;
+      if (lx > -200 && lx < W + 200) {
         ctx.fillStyle = '#182232';
         ctx.beginPath();
-        ctx.moveTo(lx - 48, ly + 20);
-        ctx.lineTo(lx - 26, ly - 16);
-        ctx.lineTo(lx - 14, ly - 26);
-        ctx.lineTo(lx + 14, ly - 26);
-        ctx.lineTo(lx + 28, ly - 14);
-        ctx.lineTo(lx + 50, ly + 20);
+        ctx.moveTo(lx - 48, ly + 20); ctx.lineTo(lx - 26, ly - 16);
+        ctx.lineTo(lx - 14, ly - 26); ctx.lineTo(lx + 14, ly - 26);
+        ctx.lineTo(lx + 28, ly - 14); ctx.lineTo(lx + 50, ly + 20);
         ctx.closePath();
         ctx.fill();
 
         ctx.fillStyle = '#263547';
         ctx.fillRect(lx - 16, ly - 38, 32, 14);
         ctx.fillStyle = '#64ffda';
-        ctx.fillRect(lx - 8, ly - 33, 4, 4);
-        ctx.fillRect(lx + 4, ly - 33, 4, 4);
+        ctx.fillRect(lx - 8, ly - 33, 4, 4); ctx.fillRect(lx + 4, ly - 33, 4, 4);
 
         ctx.fillStyle = '#33465c';
         ctx.beginPath();
-        ctx.moveTo(lx - 10, ly - 38);
-        ctx.lineTo(lx - 6.5, ly - 88);
-        ctx.lineTo(lx + 6.5, ly - 88);
-        ctx.lineTo(lx + 10, ly - 38);
+        ctx.moveTo(lx - 10, ly - 38); ctx.lineTo(lx - 6.5, ly - 88);
+        ctx.lineTo(lx + 6.5, ly - 88); ctx.lineTo(lx + 10, ly - 38);
         ctx.closePath();
         ctx.fill();
 
         ctx.strokeStyle = '#141d2b';
         ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.moveTo(lx - 12, ly - 38);
-        ctx.lineTo(lx - 9, ly - 88);
+        ctx.moveTo(lx - 12, ly - 38); ctx.lineTo(lx - 9, ly - 88);
         for (let sy = ly - 44; sy >= ly - 84; sy -= 6) {
-          ctx.moveTo(lx - 12, sy);
-          ctx.lineTo(lx - 8, sy);
+          ctx.moveTo(lx - 12, sy); ctx.lineTo(lx - 8, sy);
         }
         ctx.stroke();
 
@@ -4228,9 +4023,7 @@ function drawRegionBackdrop(reg) {
 
         ctx.fillStyle = '#182232';
         ctx.beginPath();
-        ctx.moveTo(lx - 8, fy - 5);
-        ctx.lineTo(lx, fy - 18);
-        ctx.lineTo(lx + 8, fy - 5);
+        ctx.moveTo(lx - 8, fy - 5); ctx.lineTo(lx, fy - 18); ctx.lineTo(lx + 8, fy - 5);
         ctx.closePath();
         ctx.fill();
         ctx.fillRect(lx - 1, fy - 25, 2, 8);
@@ -4241,10 +4034,8 @@ function drawRegionBackdrop(reg) {
         beamLeft.addColorStop(1, 'rgba(255, 236, 179, 0)');
         ctx.fillStyle = beamLeft;
         ctx.beginPath();
-        ctx.moveTo(lx - 6, fy - 4);
-        ctx.lineTo(lx - 165, fy - 24);
-        ctx.lineTo(lx - 165, fy + 26);
-        ctx.lineTo(lx - 6, fy + 4);
+        ctx.moveTo(lx - 6, fy - 4); ctx.lineTo(lx - 165, fy - 24);
+        ctx.lineTo(lx - 165, fy + 26); ctx.lineTo(lx - 6, fy + 4);
         ctx.closePath();
         ctx.fill();
 
@@ -4253,123 +4044,211 @@ function drawRegionBackdrop(reg) {
         beamRight.addColorStop(1, 'rgba(255, 236, 179, 0)');
         ctx.fillStyle = beamRight;
         ctx.beginPath();
-        ctx.moveTo(lx + 6, fy - 4);
-        ctx.lineTo(lx + 165, fy - 24);
-        ctx.lineTo(lx + 165, fy + 26);
-        ctx.lineTo(lx + 6, fy + 4);
+        ctx.moveTo(lx + 6, fy - 4); ctx.lineTo(lx + 165, fy - 24);
+        ctx.lineTo(lx + 165, fy + 26); ctx.lineTo(lx + 6, fy + 4);
         ctx.closePath();
         ctx.fill();
-      }
 
-      // 3Б. Белая каменная статуя оленя и жёлтый «рогатый» фонарь (8-й скрин 1-й пачки!)
-      const stX = ox + 2030, stY = midY + 2;
-      if (stX > -80 && stX < W + 80) {
-        // Каменный постамент и светлая статуя оленя
-        ctx.fillStyle = '#78909c';
-        ctx.fillRect(stX - 14, stY - 4, 28, 8);
-        ctx.fillStyle = '#cfd8dc';
-        ctx.fillRect(stX - 7, stY - 16, 2.2, 12);
-        ctx.fillRect(stX + 5, stY - 16, 2.2, 12);
-        ctx.beginPath();
-        ctx.ellipse(stX, stY - 18, 10, 5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(stX - 6, stY - 18); ctx.lineTo(stX - 11, stY - 30); ctx.lineTo(stX - 15, stY - 28);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = '#eceff1';
+        // Кладбище за кованым заборчиком прямо перед маяком
+        const cemX = lx - 10, cemY = groundY;
+        ctx.strokeStyle = '#37474f';
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.moveTo(stX - 10, stY - 30); ctx.lineTo(stX - 8, stY - 41);
-        ctx.moveTo(stX - 9, stY - 35); ctx.lineTo(stX - 4, stY - 39);
+        ctx.moveTo(cemX - 42, cemY - 8); ctx.lineTo(cemX + 42, cemY - 8);
+        for (let fx0 = cemX - 42; fx0 <= cemX + 42; fx0 += 10.5) {
+          ctx.moveTo(fx0, cemY + 4); ctx.lineTo(fx0, cemY - 12);
+        }
         ctx.stroke();
 
-        // Фонарный столб с жёлтым рогатым светильником рядом со статуей
-        const lmpX = stX + 26;
-        ctx.strokeStyle = '#263238';
-        ctx.lineWidth = 2.4;
+        ctx.fillStyle = '#455a64';
         ctx.beginPath();
-        ctx.moveTo(lmpX, stY + 4);
-        ctx.lineTo(lmpX, stY - 26);
-        ctx.stroke();
-
-        const lGlow = ctx.createRadialGradient(lmpX, stY - 28, 1, lmpX, stY - 28, 15);
-        lGlow.addColorStop(0, 'rgba(255, 224, 130, 0.9)');
-        lGlow.addColorStop(1, 'rgba(255, 224, 130, 0)');
-        ctx.fillStyle = lGlow;
-        ctx.beginPath();
-        ctx.arc(lmpX, stY - 28, 15, 0, Math.PI * 2);
+        ctx.moveTo(cemX - 9, cemY + 4); ctx.lineTo(cemX - 9, cemY - 21);
+        ctx.lineTo(cemX, cemY - 28); ctx.lineTo(cemX + 9, cemY - 21);
+        ctx.lineTo(cemX + 9, cemY + 4);
+        ctx.closePath();
         ctx.fill();
 
-        ctx.fillStyle = '#ffca28';
+        ctx.fillStyle = '#80deea';
         ctx.beginPath();
-        ctx.arc(lmpX, stY - 28, 3.5, 0, Math.PI * 2);
+        ctx.arc(cemX, cemY - 15, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        [-15, 14].forEach(sx => {
+          ctx.fillStyle = '#eceff1';
+          ctx.fillRect(cemX + sx, cemY - 3, 2.2, 6);
+          ctx.fillStyle = '#ffca28';
+          ctx.beginPath();
+          ctx.arc(cemX + sx + 1.1, cemY - 5, 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.fillStyle = '#4fc3f7';
+        ctx.beginPath();
+        ctx.arc(cemX - 24, cemY - 2, 2.2, 0, Math.PI * 2);
+        ctx.arc(cemX + 24, cemY - 2, 2.2, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // 3В. Жёлтые «ушастые» цветы (2-й скрин 1-й пачки) + лесной дух с крылышками-листиками и жёлтым кристаллом (5-й скрин 2-й пачки!)
-      const flGreenX = ox + 2210, flGreenY = groundY + 2;
-      if (flGreenX > -100 && flGreenX < W + 100) {
-        // Куст жёлтых ушастых цветов Нод-Края
+      // =========================================================================
+      // СЕКТОР 2 (ox + 1150 .. 1900): ФИОЛЕТОВАЯ ЗОНА — ШПИЛЬ В НЕБЕ, ПУТЬ КУУВЯКИ И ДИКАЯ ОХОТА
+      // =========================================================================
+
+      // А) Гигантский сияющий голубой обелиск-шпиль и петля Пути Куувяки в небе
+      const obX = ox + 1480, obY = H * 0.58;
+      if (obX > -240 && obX < W + 240) {
+        const obGlow = ctx.createRadialGradient(obX, obY - 75, 8, obX, obY - 75, 110);
+        obGlow.addColorStop(0, 'rgba(179, 229, 252, 0.72)');
+        obGlow.addColorStop(0.5, 'rgba(129, 212, 250, 0.22)');
+        obGlow.addColorStop(1, 'rgba(129, 212, 250, 0)');
+        ctx.fillStyle = obGlow;
+        ctx.beginPath();
+        ctx.arc(obX, obY - 75, 110, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#5c6bc0';
+        ctx.beginPath();
+        ctx.moveTo(obX - 95, obY + 25);
+        ctx.lineTo(obX - 35, obY - 42);
+        ctx.lineTo(obX + 35, obY - 38);
+        ctx.lineTo(obX + 95, obY + 25);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(225, 245, 254, 0.75)';
+        ctx.beginPath();
+        ctx.moveTo(obX - 12, obY + 10);
+        ctx.lineTo(obX - 7, 0);
+        ctx.lineTo(obX + 7, 0);
+        ctx.lineTo(obX + 12, obY + 10);
+        ctx.closePath();
+        ctx.fill();
+
+        // Петля Пути Куувяки в небе над обелиском
+        ctx.save();
+        ctx.strokeStyle = 'rgba(129, 212, 250, 0.35)';
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(obX - 190, H * 0.04);
+        ctx.bezierCurveTo(obX - 90, H * 0.28, obX - 10, H * 0.04, obX - 65, H * 0.02);
+        ctx.bezierCurveTo(obX - 110, H * 0.01, obX - 30, H * 0.32, obX + 190, H * 0.05);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(225, 245, 254, 0.85)';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+        ctx.restore();
+      }
+      // Б) Трещина Дикой Охоты и воины с пылающими фиолетовыми головами внизу фиолетовой зоны
+      const dhX = ox + 1620, dhY = groundY;
+      if (dhX > -120 && dhX < W + 120) {
+        ctx.fillStyle = '#140a26';
+        ctx.beginPath();
+        ctx.moveTo(dhX - 48, dhY + 4);
+        ctx.lineTo(dhX - 34, dhY - 42);
+        ctx.lineTo(dhX - 8, dhY - 34);
+        ctx.lineTo(dhX + 2, dhY + 4);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#e040fb';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(dhX - 28, dhY - 34);
+        ctx.lineTo(dhX - 22, dhY - 20);
+        ctx.lineTo(dhX - 27, dhY - 10);
+        ctx.lineTo(dhX - 19, dhY - 1);
+        ctx.stroke();
+
+        [10, 44].forEach((dx, idx) => {
+          const px = dhX + dx;
+          ctx.fillStyle = '#120924';
+          ctx.beginPath();
+          ctx.moveTo(px - 6, dhY + 4);
+          ctx.lineTo(px - 4, dhY - 22);
+          ctx.lineTo(px + 4, dhY - 22);
+          ctx.lineTo(px + 6, dhY + 4);
+          ctx.closePath();
+          ctx.fill();
+
+          const fl = Math.sin(now * 0.012 + idx) * 2;
+          const headGlow = ctx.createRadialGradient(px, dhY - 26, 1, px, dhY - 26, 13);
+          headGlow.addColorStop(0, 'rgba(234, 128, 252, 0.95)');
+          headGlow.addColorStop(0.5, 'rgba(170, 0, 255, 0.45)');
+          headGlow.addColorStop(1, 'rgba(170, 0, 255, 0)');
+          ctx.fillStyle = headGlow;
+          ctx.beginPath();
+          ctx.arc(px, dhY - 26, 13, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ea80fc';
+          ctx.beginPath();
+          ctx.moveTo(px - 4, dhY - 22);
+          ctx.quadraticCurveTo(px - 5, dhY - 30, px + fl * 0.5, dhY - 36);
+          ctx.quadraticCurveTo(px + 5, dhY - 30, px + 4, dhY - 22);
+          ctx.closePath();
+          ctx.fill();
+        });
+      }
+
+      // =========================================================================
+      // СЕКТОР 3 (ox + 2250 .. 2780): ЗЕЛЁНЫЙ ЛУГ — ЖЁЛТЫЕ ЦВЕТЫ И ЛЕСНЫЕ ДУХИ С КРИСТАЛЛАМИ
+      // =========================================================================
+      const gx1 = ox + 2520, gy1 = groundY + 2;
+      if (gx1 > -140 && gx1 < W + 140) {
         ctx.strokeStyle = '#43a047';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(flGreenX, flGreenY + 2); ctx.quadraticCurveTo(flGreenX - 4, flGreenY - 12, flGreenX - 6, flGreenY - 24);
-        ctx.moveTo(flGreenX + 10, flGreenY + 2); ctx.quadraticCurveTo(flGreenX + 12, flGreenY - 8, flGreenX + 14, flGreenY - 18);
+        ctx.moveTo(gx1, gy1 + 2); ctx.quadraticCurveTo(gx1 - 4, gy1 - 12, gx1 - 6, gy1 - 24);
+        ctx.moveTo(gx1 + 12, gy1 + 2); ctx.quadraticCurveTo(gx1 + 14, gy1 - 8, gx1 + 16, gy1 - 18);
         ctx.stroke();
 
         ctx.fillStyle = '#fdd835';
         ctx.beginPath();
-        ctx.ellipse(flGreenX - 9, flGreenY - 26, 3, 7, -0.35, 0, Math.PI * 2);
-        ctx.ellipse(flGreenX - 3, flGreenY - 26, 3, 7, 0.35, 0, Math.PI * 2);
-        ctx.ellipse(flGreenX + 12, flGreenY - 19, 2.4, 5.5, -0.3, 0, Math.PI * 2);
-        ctx.ellipse(flGreenX + 16, flGreenY - 19, 2.4, 5.5, 0.3, 0, Math.PI * 2);
+        ctx.ellipse(gx1 - 9, gy1 - 26, 3, 7, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(gx1 - 3, gy1 - 26, 3, 7, 0.35, 0, Math.PI * 2);
+        ctx.ellipse(gx1 + 14, gy1 - 19, 2.4, 5.5, -0.3, 0, Math.PI * 2);
+        ctx.ellipse(gx1 + 18, gy1 - 19, 2.4, 5.5, 0.3, 0, Math.PI * 2);
         ctx.fill();
 
-        // Челик с 5-го скрина 2-й пачки: круглый белый лесной дух с зелёными крылышками-листиками и сияющим жёлтым кристаллом!
-        const spX = flGreenX + 52;
-        const spY = flGreenY - 24 + Math.sin(now * 0.004) * 4;
+        [-45, 55].forEach((offX, idx) => {
+          const spX = gx1 + offX;
+          const spY = gy1 - 22 + Math.sin(now * 0.004 + idx * 1.5) * 4;
 
-        // Сияющий оранжево-жёлтый кристалл-многогранник за спиной
-        const crGlow = ctx.createRadialGradient(spX + 6, spY - 8, 2, spX + 6, spY - 8, 18);
-        crGlow.addColorStop(0, 'rgba(255, 224, 130, 0.9)');
-        crGlow.addColorStop(1, 'rgba(255, 224, 130, 0)');
-        ctx.fillStyle = crGlow;
-        ctx.beginPath();
-        ctx.arc(spX + 6, spY - 8, 18, 0, Math.PI * 2);
-        ctx.fill();
+          const crGlow = ctx.createRadialGradient(spX + 5, spY - 8, 2, spX + 5, spY - 8, 17);
+          crGlow.addColorStop(0, 'rgba(255, 224, 130, 0.85)');
+          crGlow.addColorStop(1, 'rgba(255, 224, 130, 0)');
+          ctx.fillStyle = crGlow;
+          ctx.beginPath();
+          ctx.arc(spX + 5, spY - 8, 17, 0, Math.PI * 2);
+          ctx.fill();
 
-        ctx.fillStyle = '#ffb74d';
-        ctx.beginPath();
-        ctx.moveTo(spX + 6, spY - 18);
-        ctx.lineTo(spX + 15, spY - 10);
-        ctx.lineTo(spX + 12, spY);
-        ctx.lineTo(spX, spY);
-        ctx.lineTo(spX - 3, spY - 10);
-        ctx.closePath();
-        ctx.fill();
+          ctx.fillStyle = '#ffb74d';
+          ctx.beginPath();
+          ctx.moveTo(spX + 5, spY - 17); ctx.lineTo(spX + 13, spY - 9);
+          ctx.lineTo(spX + 10, spY); ctx.lineTo(spX, spY); ctx.lineTo(spX - 3, spY - 9);
+          ctx.closePath();
+          ctx.fill();
 
-        // Зелёные треугольные крылышки-листики
-        ctx.fillStyle = '#7cb342';
-        ctx.beginPath();
-        ctx.moveTo(spX - 2, spY - 2); ctx.lineTo(spX - 15, spY - 12); ctx.lineTo(spX - 8, spY + 2);
-        ctx.moveTo(spX + 4, spY - 2); ctx.lineTo(spX + 16, spY - 10); ctx.lineTo(spX + 10, spY + 2);
-        ctx.fill();
+          ctx.fillStyle = '#7cb342';
+          ctx.beginPath();
+          ctx.moveTo(spX - 2, spY - 2); ctx.lineTo(spX - 14, spY - 11); ctx.lineTo(spX - 7, spY + 2);
+          ctx.moveTo(spX + 4, spY - 2); ctx.lineTo(spX + 15, spY - 9); ctx.lineTo(spX + 9, spY + 2);
+          ctx.fill();
 
-        // Круглое белое тельце с золотистыми глазками
-        ctx.fillStyle = '#f5f5f5';
-        ctx.beginPath();
-        ctx.arc(spX, spY + 4, 6.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#fbc02d';
-        ctx.beginPath();
-        ctx.arc(spX - 3, spY + 4, 1.4, 0, Math.PI * 2);
-        ctx.arc(spX + 2, spY + 4, 1.4, 0, Math.PI * 2);
-        ctx.fill();
+          ctx.fillStyle = '#f5f5f5';
+          ctx.beginPath();
+          ctx.arc(spX, spY + 4, 6.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fbc02d';
+          ctx.beginPath();
+          ctx.arc(spX - 2.8, spY + 4, 1.3, 0, Math.PI * 2);
+          ctx.arc(spX + 2, spY + 4, 1.3, 0, Math.PI * 2);
+          ctx.fill();
+        });
       }
     }
 
-    // 3. Парящие лунные и лесные искорки в воздухе
+    // 5. Парящие искорки в воздухе
     ctx.globalAlpha = 0.75;
     bgSeeds.forEach((s, idx) => {
       const drift = state === 'playing' ? bgScroll * 0.55 * s.spd : now * 0.015 * s.spd;
@@ -4380,6 +4259,7 @@ function drawRegionBackdrop(reg) {
       ctx.arc(sx, sy, s.r * 0.85, 0, Math.PI * 2);
       ctx.fill();
     });
+
 
   } else {
 
