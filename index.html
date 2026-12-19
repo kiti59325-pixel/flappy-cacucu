@@ -2957,12 +2957,12 @@ function drawRegionBackdrop(reg) {
     // 1. Большое знойное солнце пустыни
     const sunX = W * 0.78;
     const sunY = H * 0.16;
-    const sunGrad = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 110);
-    sunGrad.addColorStop(0, 'rgba(255, 253, 231, 0.92)');
-    sunGrad.addColorStop(0.4, 'rgba(255, 224, 130, 0.32)');
+    const sunGrad = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 115);
+    sunGrad.addColorStop(0, 'rgba(255, 253, 231, 0.94)');
+    sunGrad.addColorStop(0.4, 'rgba(255, 224, 130, 0.34)');
     sunGrad.addColorStop(1, 'rgba(255, 224, 130, 0)');
     ctx.fillStyle = sunGrad;
-    ctx.fillRect(0, 0, W, H * 0.38);
+    ctx.fillRect(0, 0, W, H * 0.40);
 
     ctx.fillStyle = '#fff9c4';
     ctx.globalAlpha = 0.85;
@@ -2971,7 +2971,41 @@ function drawRegionBackdrop(reg) {
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    // Функция отрисовки пирамиды
+    // 2. Парящие древние камни и светящийся золотой ромб Дешрета в небе (заполняют верх!)
+    const skySpan = Math.max(820, W + 280);
+    const skyShift = (bgScroll * 0.24) % skySpan;
+    for (let rep = -1; rep <= 1; rep++) {
+      const rx = rep * skySpan - skyShift + 160;
+      const ry = H * 0.22 + Math.sin(now * 0.002 + rep) * 5;
+      if (rx > -80 && rx < W + 80) {
+        ctx.save();
+        ctx.translate(rx, ry);
+        ctx.globalAlpha = 0.72;
+
+        // Парящие каменные обломки вокруг руны
+        ctx.fillStyle = '#b87d3e';
+        ctx.beginPath();
+        ctx.moveTo(-26, -6); ctx.lineTo(-16, -14); ctx.lineTo(-12, 2); ctx.closePath();
+        ctx.moveTo(24, 4); ctx.lineTo(14, -8); ctx.lineTo(12, 8); ctx.closePath();
+        ctx.fill();
+
+        // Светящийся золотой ромб пустынной технологии
+        ctx.strokeStyle = '#ffe082';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(0, -14); ctx.lineTo(11, 0); ctx.lineTo(0, 14); ctx.lineTo(-11, 0);
+        ctx.closePath();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffd54f';
+        ctx.beginPath();
+        ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Функция отрисовки египетской пирамиды
     const drawPyramid = (px, baseY, pw, ph, lightCol, shadeCol, isDeshret) => {
       const topY = baseY - ph;
 
@@ -3024,7 +3058,7 @@ function drawRegionBackdrop(reg) {
       }
     };
 
-    // 2. Пирамиды уходят основанием глубоко в песок (H * 0.74), поэтому не летают!
+    // 3. Пирамиды уходят основанием глубоко в песок
     const pyrSpan = Math.max(880, W + 320);
     const pyrShift = (bgScroll * 0.32) % pyrSpan;
     const baseLineY = H * 0.74;
@@ -3036,7 +3070,7 @@ function drawRegionBackdrop(reg) {
       drawPyramid(ox + 530, baseLineY, 125, 102, '#e3ad6b', '#bd8240', false);
     }
 
-    // 3. Дальний песчаный бархан с гребнем светотени (плотно закрывает низ пирамид)
+    // 4. Дальний песчаный бархан + караван верблюдов на горизонте!
     const dune1Span = 640;
     const dune1Shift = (bgScroll * 0.45) % dune1Span;
     ctx.fillStyle = '#e0a96d';
@@ -3051,8 +3085,43 @@ function drawRegionBackdrop(reg) {
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
-    // 4. Средний бархан + древние руины/обелиски + приземлённый оазис с пальмами
-    const midSpan = 820;
+
+    // Силуэты каравана верблюдов на гребне бархана
+    const drawCamel = (cx, cy) => {
+      ctx.fillStyle = '#8c5a27';
+      // Ноги верблюда
+      ctx.fillRect(cx - 6, cy - 10, 2, 11);
+      ctx.fillRect(cx - 2, cy - 10, 2, 11);
+      ctx.fillRect(cx + 3, cy - 10, 2, 11);
+      ctx.fillRect(cx + 7, cy - 10, 2, 11);
+      // Туловище и горб
+      ctx.beginPath();
+      ctx.ellipse(cx + 1, cy - 11, 9, 4.5, 0, 0, Math.PI * 2);
+      ctx.arc(cx + 1, cy - 14, 4.5, Math.PI, Math.PI * 2);
+      ctx.fill();
+      // Изогнутая шея и голова
+      ctx.strokeStyle = '#8c5a27';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(cx - 7, cy - 11);
+      ctx.quadraticCurveTo(cx - 11, cy - 14, cx - 10, cy - 20);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(cx - 11, cy - 20, 3, 1.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
+    for (let dx = -dune1Span; dx <= W + dune1Span; dx += dune1Span) {
+      const cx = dx - dune1Shift + 160;
+      const cy = H * 0.61;
+      if (cx > -90 && cx < W + 90) {
+        drawCamel(cx, cy);
+        drawCamel(cx + 28, cy + 1);
+        drawCamel(cx + 56, cy + 2);
+      }
+    }
+    // 5. Средний бархан + руины + лагерь Пустынников + оазис с пальмами
+    const midSpan = 960;
     const midShift = (bgScroll * 0.68) % midSpan;
     ctx.fillStyle = '#cc8e4b';
     ctx.beginPath();
@@ -3067,7 +3136,6 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    // Функция отрисовки египетского обелиска и руин
     const drawObelisk = (ox, oy, h) => {
       ctx.fillStyle = '#9e6830';
       ctx.fillRect(ox - 12, oy - 4, 24, 14);
@@ -3080,12 +3148,10 @@ function drawRegionBackdrop(reg) {
       ctx.closePath();
       ctx.fill();
 
-      // Светящаяся золотая руна царя Дешрета на обелиске
       ctx.fillStyle = '#ffe082';
       ctx.fillRect(ox - 1.5, oy - h * 0.78, 3, h * 0.45);
     };
 
-    // Функция отрисовки пустынной пальмы
     const drawPalm = (px, py, sc) => {
       ctx.save();
       ctx.translate(px, py);
@@ -3101,10 +3167,8 @@ function drawRegionBackdrop(reg) {
 
       ctx.fillStyle = '#38764b';
       const leaves = [
-        { ang: -2.6, len: 34 },
-        { ang: -2.1, len: 38 },
-        { ang: -0.9, len: 38 },
-        { ang: -0.4, len: 34 },
+        { ang: -2.6, len: 34 }, { ang: -2.1, len: 38 },
+        { ang: -0.9, len: 38 }, { ang: -0.4, len: 34 },
         { ang: -1.55, len: 30 }
       ];
       leaves.forEach(lf => {
@@ -3120,32 +3184,69 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     };
 
+    // Шатёр Пустынников с красно-золотым орнаментом
+    const drawTent = (tx, ty, tw, th) => {
+      ctx.fillStyle = '#8e2424';
+      ctx.beginPath();
+      ctx.moveTo(tx - tw * 0.55, ty + 6);
+      ctx.quadraticCurveTo(tx - tw * 0.2, ty - th * 0.4, tx, ty - th);
+      ctx.quadraticCurveTo(tx + tw * 0.2, ty - th * 0.4, tx + tw * 0.55, ty + 6);
+      ctx.closePath();
+      ctx.fill();
+
+      // Золотая кайма и вход в шатёр
+      ctx.strokeStyle = '#ffd54f';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ctx.fillStyle = '#3e1414';
+      ctx.beginPath();
+      ctx.moveTo(tx - tw * 0.16, ty + 6);
+      ctx.lineTo(tx, ty - th * 0.45);
+      ctx.lineTo(tx + tw * 0.16, ty + 6);
+      ctx.closePath();
+      ctx.fill();
+    };
+
     for (let rep = -1; rep <= 1; rep++) {
       const base = rep * midSpan - midShift;
 
-      // Группа древних руин и обелисков слева на цикле
-      const rx = base + 160;
-      const ry = H * 0.72;
+      // 1. Руины и обелиски
+      const rx = base + 140, ry = H * 0.72;
       if (rx > -90 && rx < W + 90) {
         drawObelisk(rx, ry + 8, 44);
         drawObelisk(rx + 36, ry + 10, 28);
-        // Сломанная каменная арка/стена руин
         ctx.fillStyle = '#8c5a27';
         ctx.fillRect(rx - 42, ry - 12, 10, 26);
         ctx.fillRect(rx - 44, ry - 16, 26, 6);
       }
 
-      // Приземлённый оазис с пальмами справа на цикле
-      const ox = base + 520;
-      const oy = H * 0.77;
+      // 2. Лагерь Пустынников с шатрами и костром посередине!
+      const lx = base + 420, ly = H * 0.73;
+      if (lx > -110 && lx < W + 110) {
+        drawTent(lx - 26, ly + 4, 48, 28);
+        drawTent(lx + 24, ly + 5, 38, 22);
+
+        // Маленький костёр рядом с шатрами
+        const flicker = 0.85 + 0.25 * Math.sin(now * 0.015);
+        ctx.fillStyle = '#ff9800';
+        ctx.beginPath();
+        ctx.arc(lx + 2, ly + 4, 4 * flicker, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff59d';
+        ctx.beginPath();
+        ctx.arc(lx + 2, ly + 4, 2 * flicker, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3. Оазис с пальмами
+      const ox = base + 740, oy = H * 0.77;
       if (ox > -120 && ox < W + 120) {
-        // Тёмный песчаный берег оазиса
         ctx.fillStyle = '#9e6830';
         ctx.beginPath();
         ctx.ellipse(ox, oy + 6, 54, 10, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Бирюзовая вода оазиса внутри берега
         ctx.fillStyle = '#26a69a';
         ctx.beginPath();
         ctx.ellipse(ox, oy + 6, 46, 7, 0, 0, Math.PI * 2);
@@ -3156,7 +3257,7 @@ function drawRegionBackdrop(reg) {
       }
     }
 
-    // 5. Ближний тёмно-золотистый бархан у самой земли + пустынные кустики и волны песка
+    // 6. Ближний бархан + кактусы, кустики и волны песка
     const fgSpan = 560;
     const fgShift = (bgScroll * 0.98) % fgSpan;
     ctx.fillStyle = '#a86b2d';
@@ -3172,7 +3273,6 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    // Волнистые песчаные линии и пустынные колючки на переднем бархане
     ctx.strokeStyle = 'rgba(240, 192, 130, 0.32)';
     ctx.lineWidth = 2;
     for (let dx = -fgSpan; dx <= W + fgSpan; dx += 280) {
@@ -3182,15 +3282,24 @@ function drawRegionBackdrop(reg) {
       ctx.quadraticCurveTo(sx + 90, H * 0.89, sx + 150, H * 0.92);
       ctx.stroke();
 
-      // Маленький пустынный кустик
+      // Пустынный кактус на переднем бархане
+      const kx = sx + 115, ky = H * 0.84;
+      ctx.fillStyle = '#3e6b38';
+      ctx.fillRect(kx - 3, ky - 22, 6, 26);
+      ctx.fillRect(kx - 9, ky - 16, 6, 3);
+      ctx.fillRect(kx - 9, ky - 21, 3, 6);
+      ctx.fillRect(kx + 3, ky - 13, 6, 3);
+      ctx.fillRect(kx + 6, ky - 18, 3, 6);
+
+      // Кустик колючек
       ctx.fillStyle = '#5c6b3c';
       ctx.beginPath();
-      ctx.arc(sx + 210, H * 0.85, 6, Math.PI, Math.PI * 2);
-      ctx.arc(sx + 217, H * 0.85, 4.5, Math.PI, Math.PI * 2);
+      ctx.arc(sx + 215, H * 0.85, 6, Math.PI, Math.PI * 2);
+      ctx.arc(sx + 222, H * 0.85, 4.5, Math.PI, Math.PI * 2);
       ctx.fill();
     }
 
-    // 6. Летящие по ветру золотые песчинки
+    // 7. Летящие по ветру золотые песчинки
     ctx.globalAlpha = 0.65;
     ctx.fillStyle = '#fff3cd';
     bgSeeds.forEach(s => {
