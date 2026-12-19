@@ -3800,11 +3800,10 @@ function drawRegionBackdrop(reg) {
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    // 2. Дальний план: расколотый монумент за горами, затем сами горы, маяк и робо-рука
+    // 2. Дальний план: расколотый столб за горами, затем горы, маяк и робо-рука
     const span = 1280;
     const shift = (bgScroll * 0.30) % span;
 
-    // Сначала рисуем расколотый столб НА ЗАДНЕМ ПЛАНЕ (чтобы его низ красиво прятался за горами!)
     for (let rep = -1; rep <= 2; rep++) {
       const bx = rep * span - shift;
       const px = bx + 540;
@@ -3815,14 +3814,13 @@ function drawRegionBackdrop(reg) {
         const midY = H * 0.34;
 
         ctx.save();
-        ctx.globalAlpha = 0.72; // лёгкая воздушная перспектива, чтобы столб был частью фона
+        ctx.globalAlpha = 0.72;
         ctx.translate(px, midY);
         ctx.rotate(-0.12);
 
-        const botH = (py - midY) + 50; // уходит глубоко за линию дальних гор
+        const botH = (py - midY) + 50;
         const topH = midY + 90;
 
-        // Мягкое глубокое свечение разлома в цветах неба
         const riftGlow = ctx.createRadialGradient(0, 0, 6, 0, 0, 115);
         riftGlow.addColorStop(0, 'rgba(200, 235, 255, 0.85)');
         riftGlow.addColorStop(0.35, 'rgba(92, 107, 192, 0.38)');
@@ -3832,7 +3830,6 @@ function drawRegionBackdrop(reg) {
         ctx.arc(0, 0, 115, 0, Math.PI * 2);
         ctx.fill();
 
-        // Нижняя половина столба (приглушённые цвета дальнего плана)
         ctx.fillStyle = '#39406b';
         ctx.beginPath();
         ctx.moveTo(-15, botH);
@@ -3851,7 +3848,6 @@ function drawRegionBackdrop(reg) {
         ctx.closePath();
         ctx.fill();
 
-        // Верхняя парящая половина столба
         ctx.save();
         ctx.translate(0, -18 + floatTop);
         ctx.fillStyle = '#333a61';
@@ -3873,7 +3869,6 @@ function drawRegionBackdrop(reg) {
         ctx.fill();
         ctx.restore();
 
-        // Тонкие полупрозрачные кольца-вихри вокруг разлома
         ctx.strokeStyle = 'rgba(144, 202, 249, 0.42)';
         ctx.lineWidth = 1.6;
         ctx.beginPath();
@@ -3886,7 +3881,6 @@ function drawRegionBackdrop(reg) {
         ctx.ellipse(0, 2, 98, 18, 0.08, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Мягкий блик в месте разлома
         const flareGrad = ctx.createLinearGradient(-72, 0, 72, 0);
         flareGrad.addColorStop(0, 'rgba(225, 245, 254, 0)');
         flareGrad.addColorStop(0.5, `rgba(255, 255, 255, ${0.88 * pulse})`);
@@ -3909,7 +3903,7 @@ function drawRegionBackdrop(reg) {
       }
     }
 
-    // Теперь рисуем сами дальние горы — они аккуратно закроют нижний край столба!
+    // Дальние северные фьорды
     ctx.fillStyle = '#252847';
     ctx.beginPath();
     ctx.moveTo(0, H);
@@ -3924,8 +3918,7 @@ function drawRegionBackdrop(reg) {
       const bx = rep * span - shift;
       const by = H * 0.62;
 
-
-      // А) Детализированный маяк Хранителей света слева
+      // Детализированный маяк Хранителей света слева
       const lx = bx + 170;
       const ly = H * 0.61;
       if (lx > -190 && lx < W + 190) {
@@ -4010,8 +4003,7 @@ function drawRegionBackdrop(reg) {
         ctx.closePath();
         ctx.fill();
       }
-   
-      // В) Большая робо-рука справа, перекладывающая металл слева направо
+      // Большая робо-рука справа, перекладывающая металл слева направо
       const rx = bx + 940;
       const ry = by + 4;
       if (rx > -150 && rx < W + 150) {
@@ -4076,6 +4068,7 @@ function drawRegionBackdrop(reg) {
         }
       }
     }
+
     // 3. Средний ярус холмов с тёплыми уличными фонарями
     ctx.fillStyle = '#1b1e38';
     ctx.beginPath();
@@ -4109,7 +4102,7 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
     }
 
-       // 4. Ближний план: тёмный берег + робо-зайцы + воины Дикой Охоты с фиолетовыми кристаллами + лесные духи
+    // 4. Ближний план: тёмный берег + робо-зайцы + Дикая Охота + лесные духи
     const groundY = H * 0.84;
     ctx.fillStyle = '#101224';
     ctx.beginPath();
@@ -4170,12 +4163,10 @@ function drawRegionBackdrop(reg) {
 
       ctx.restore();
     };
-
-       // Функция отрисовки сцены Дикой Охоты (по 3-му скрину: скала с малиновой трещиной, стройные силуэты с огненными головами и розово-голубые цветы)
+    // Сцена Дикой Охоты: скала с малиновой трещиной, два стройных силуэта и розово-голубые цветы
     const drawWildHuntGroup = (wx, wy) => {
       const pulse = 0.85 + 0.15 * Math.sin(now * 0.005);
 
-      // 1) Тёмная скала слева с яркой малиново-фиолетовой трещиной разлома (как слева на 3-м скрине)
       const rx = wx - 34;
       ctx.fillStyle = '#151830';
       ctx.beginPath();
@@ -4186,7 +4177,6 @@ function drawRegionBackdrop(reg) {
       ctx.closePath();
       ctx.fill();
 
-      // Неоново-малиновая зигзаг-трещина на скале
       ctx.strokeStyle = '#ff17d5';
       ctx.lineWidth = 2.2;
       ctx.lineCap = 'round';
@@ -4197,7 +4187,6 @@ function drawRegionBackdrop(reg) {
       ctx.lineTo(rx - 1, wy - 4);
       ctx.stroke();
 
-      // 2) Два стройных пропорциональных воина Дикой Охоты (без уродских наростов на плече!)
       [
         { dx: 4, sc: 1.0, phase: 0 },
         { dx: 26, sc: 0.92, phase: 1.7 }
@@ -4209,7 +4198,6 @@ function drawRegionBackdrop(reg) {
         ctx.translate(px, wy + 4);
         ctx.scale(w.sc, w.sc);
 
-        // Стройные ноги и длинный приталенный плащ
         ctx.fillStyle = '#14172e';
         ctx.fillRect(-3.2, -11, 2.2, 11);
         ctx.fillRect(1.0, -11, 2.2, 11);
@@ -4222,13 +4210,11 @@ function drawRegionBackdrop(reg) {
         ctx.closePath();
         ctx.fill();
 
-        // Светящаяся фиолетовая жила на груди
         ctx.fillStyle = '#ea80fc';
         ctx.beginPath();
         ctx.arc(0, -18, 1.5 * pulse, 0, Math.PI * 2);
         ctx.fill();
 
-        // Мягкое сияние и аккуратный язычок фиолетового пламени вместо головы
         const hGlow = ctx.createRadialGradient(0, -27, 1, 0, -27, 9);
         hGlow.addColorStop(0, 'rgba(224, 64, 251, 0.85)');
         hGlow.addColorStop(1, 'rgba(170, 0, 255, 0)');
@@ -4248,7 +4234,6 @@ function drawRegionBackdrop(reg) {
         ctx.restore();
       });
 
-      // 3) Розово-голубые крылатые цветы справа (как на 3-м скрине!)
       const fx = wx + 50;
       ctx.fillStyle = '#f48fb1';
       ctx.beginPath();
@@ -4260,18 +4245,20 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
     };
 
-      // 1. Пара милых робо-зайцев
+    const fgSpan = 880;
+    const fgShift = (bgScroll * 0.92) % fgSpan;
+    for (let fx0 = -fgSpan; fx0 <= W + fgSpan; fx0 += fgSpan) {
+      const bx = fx0 - fgShift;
+
       if (bx + 180 > -60 && bx + 180 < W + 60) {
         drawCuteBot(bx + 135, groundY - 4, 0, 0);
         drawCuteBot(bx + 170, groundY - 2, 1, 1.4);
       }
 
-      // 2. Воины Дикой Охоты с фиолетовыми кристаллами (как на новом арте!)
       if (bx + 420 > -90 && bx + 420 < W + 90) {
         drawWildHuntGroup(bx + 420, groundY);
       }
 
-      // 3. Жёлтые ушастые цветы и лесной дух с кристаллом
       const flX = bx + 660, flY = groundY + 2;
       if (flX > -80 && flX < W + 80) {
         ctx.strokeStyle = '#43a047';
