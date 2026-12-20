@@ -4641,93 +4641,185 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
     }
 
-    // 3. Многоглавый Ледяной Заполярный дворец-собор (по 1-му и 2-му референсам!)
+     // 3. Величественный Заполярный дворец-собор (строго по новому рефу!)
     const palSpan = 1280;
     const palShift = (bgScroll * 0.24) % palSpan;
     for (let rep = -1; rep <= 2; rep++) {
       const px = rep * palSpan - palShift + 380;
       const py = H * 0.63;
-      if (px > -220 && px < W + 220) {
-        // Холодное голубое сияние позади и снизу дворца
-        const palGlow = ctx.createRadialGradient(px, py - 62, 10, px, py - 62, 135);
-        palGlow.addColorStop(0, 'rgba(179, 229, 252, 0.55)');
-        palGlow.addColorStop(0.5, 'rgba(79, 195, 247, 0.20)');
-        palGlow.addColorStop(1, 'rgba(79, 195, 247, 0)');
+      if (px > -240 && px < W + 240) {
+        const stPulse = 0.88 + 0.12 * Math.sin(now * 0.004);
+
+        // Общее ледяное свечение вокруг дворца
+        const palGlow = ctx.createRadialGradient(px, py - 58, 12, px, py - 58, 145);
+        palGlow.addColorStop(0, 'rgba(129, 212, 250, 0.52)');
+        palGlow.addColorStop(0.55, 'rgba(41, 182, 246, 0.18)');
+        palGlow.addColorStop(1, 'rgba(41, 182, 246, 0)');
         ctx.fillStyle = palGlow;
         ctx.beginPath();
-        ctx.arc(px, py - 62, 135, 0, Math.PI * 2);
+        ctx.arc(px, py - 58, 145, 0, Math.PI * 2);
         ctx.fill();
 
-        // Нижние террасы и ступенчатые крылья дворца в светло-ледяных тонах
-        ctx.fillStyle = '#385c85';
-        ctx.fillRect(px - 88, py - 32, 176, 38);
-        ctx.fillStyle = '#4a74a3';
-        ctx.fillRect(px - 66, py - 54, 132, 24);
-
-        // Четыре боковые башни разной высоты
-        ctx.fillStyle = '#325378';
-        ctx.fillRect(px - 76, py - 66, 18, 36);
-        ctx.fillRect(px + 58, py - 66, 18, 36);
-        ctx.fillStyle = '#436b99';
-        ctx.fillRect(px - 48, py - 78, 22, 48);
-        ctx.fillRect(px + 26, py - 78, 22, 48);
-
-        // Центральный высокий соборный столп
-        ctx.fillStyle = '#5885b8';
-        ctx.fillRect(px - 20, py - 94, 40, 98);
-
-        // Светящиеся ледяные стрельчатые арки и окна собора
-        ctx.fillStyle = '#b3e5fc';
-        [-9, 0, 9].forEach(ax => {
+        // Функция рисования настоящего пузатого луковичного купола со шпилем и крестообразным бликом
+        const drawOnionDome = (cx, baseY, rx, h, col, hasCross) => {
+          ctx.fillStyle = col;
           ctx.beginPath();
-          ctx.roundRect(px + ax - 2.8, py - 76, 5.6, 28, [3, 3, 0, 0]);
-          ctx.fill();
-        });
-        [-37, 37].forEach(bx => {
-          ctx.beginPath();
-          ctx.roundRect(px + bx - 2.5, py - 68, 5, 18, [3, 3, 0, 0]);
-          ctx.fill();
-        });
-
-        // Резные купола-луковицы и острые шпили (5 куполов как на 1-м референсе!)
-        [
-          { dx: -67, y: py - 66, w: 10, h: 20, col: '#274363' },
-          { dx: 67, y: py - 66, w: 10, h: 20, col: '#274363' },
-          { dx: -37, y: py - 78, w: 13, h: 26, col: '#355880' },
-          { dx: 37, y: py - 78, w: 13, h: 26, col: '#355880' },
-          { dx: 0, y: py - 94, w: 17, h: 34, col: '#6999cf' }
-        ].forEach(sp => {
-          ctx.fillStyle = sp.col;
-          ctx.beginPath();
-          ctx.moveTo(px + sp.dx - sp.w, sp.y);
-          ctx.quadraticCurveTo(px + sp.dx - sp.w * 0.45, sp.y - sp.h * 0.62, px + sp.dx, sp.y - sp.h);
-          ctx.quadraticCurveTo(px + sp.dx + sp.w * 0.45, sp.y - sp.h * 0.62, px + sp.dx + sp.w, sp.y);
+          ctx.moveTo(cx - rx * 0.62, baseY);
+          // Выпуклые пузатые бока луковичного купола
+          ctx.bezierCurveTo(
+            cx - rx * 1.25, baseY - h * 0.35,
+            cx - rx * 0.65, baseY - h * 0.72,
+            cx, baseY - h
+          );
+          ctx.bezierCurveTo(
+            cx + rx * 0.65, baseY - h * 0.72,
+            cx + rx * 1.25, baseY - h * 0.35,
+            cx + rx * 0.62, baseY
+          );
           ctx.closePath();
           ctx.fill();
-          ctx.fillRect(px + sp.dx - 0.9, sp.y - sp.h - 11, 1.8, 11);
+
+          // Тонкий шпиль наверху купола
+          ctx.fillStyle = '#b3e5fc';
+          ctx.fillRect(cx - 0.8, baseY - h - 11, 1.6, 11);
+
+          // Крестообразная звезда Крио на макушке (как на рефе!)
+          if (hasCross) {
+            const sy = baseY - h - 12;
+            ctx.beginPath();
+            ctx.moveTo(cx, sy - 5 * stPulse);
+            ctx.lineTo(cx + 1.4, sy - 1.4);
+            ctx.lineTo(cx + 5 * stPulse, sy);
+            ctx.lineTo(cx + 1.4, sy + 1.4);
+            ctx.lineTo(cx, sy + 5 * stPulse);
+            ctx.lineTo(cx - 1.4, sy + 1.4);
+            ctx.lineTo(cx - 5 * stPulse, sy);
+            ctx.lineTo(cx - 1.4, sy - 1.4);
+            ctx.closePath();
+            ctx.fill();
+          }
+        };
+
+        // 1) Нижняя широкая арочная галерея-терраса (без сквозных белых полос!)
+        ctx.fillStyle = '#244266';
+        ctx.beginPath();
+        ctx.roundRect(px - 96, py - 30, 192, 36, [6, 6, 0, 0]);
+        ctx.fill();
+
+        // Ряд светящихся ледяных арок вдоль нижней галереи
+        ctx.fillStyle = 'rgba(179, 229, 252, 0.55)';
+        [-76, -60, -44, 44, 60, 76].forEach(ax => {
+          ctx.beginPath();
+          ctx.roundRect(px + ax - 3.5, py - 22, 7, 16, [3.5, 3.5, 0, 0]);
+          ctx.fill();
         });
 
-        // Светящаяся четырёхконечная звезда Крио на главном шпиле
-        const starY = py - 142;
-        const stPulse = 0.85 + 0.15 * Math.sin(now * 0.004);
-        ctx.fillStyle = '#ffffff';
+        // 2) Ледяные мостики-виадуки, соединяющие крайние башни со средними (как по бокам на рефе!)
+        ctx.fillStyle = '#36608f';
+        ctx.fillRect(px - 86, py - 48, 34, 8);
+        ctx.fillRect(px + 52, py - 48, 34, 8);
+
+        // 3) Крайние левая и правая башенки
+        ctx.fillStyle = '#2b4d75';
+        ctx.fillRect(px - 90, py - 60, 16, 32);
+        ctx.fillRect(px + 74, py - 60, 16, 32);
+        drawOnionDome(px - 82, py - 60, 9, 19, '#1f3a59', true);
+        drawOnionDome(px + 82, py - 60, 9, 19, '#1f3a59', true);
+
+        // 4) Средние башни: слева (две стройные) и справа (крупный витой купол, как на рефе!)
+        ctx.fillStyle = '#3b6799';
+        ctx.fillRect(px - 62, py - 74, 18, 46);
+        drawOnionDome(px - 53, py - 74, 11, 23, '#26466b', true);
+
+        ctx.fillStyle = '#4879b0';
+        ctx.fillRect(px - 39, py - 84, 16, 56);
+        drawOnionDome(px - 31, py - 84, 9.5, 21, '#2f5480', false);
+
+        // Правая башня со шпилем и крупная башня с пышным луковичным куполом справа
+        ctx.fillStyle = '#4879b0';
+        ctx.fillRect(px + 23, py - 84, 16, 56);
+        drawOnionDome(px + 31, py - 84, 9.5, 21, '#2f5480', false);
+
+        ctx.fillStyle = '#3b6799';
+        ctx.fillRect(px + 42, py - 72, 24, 44);
+        drawOnionDome(px + 54, py - 72, 15, 28, '#234266', true);
+
+        // 5) Главная центральная ярусная башня со светящейся ледяной нишей
+        ctx.fillStyle = '#4d82bd';
         ctx.beginPath();
-        ctx.moveTo(px, starY - 9 * stPulse);
-        ctx.lineTo(px + 2.2, starY - 2.2);
-        ctx.lineTo(px + 9 * stPulse, starY);
-        ctx.lineTo(px + 2.2, starY + 2.2);
-        ctx.lineTo(px, starY + 9 * stPulse);
-        ctx.lineTo(px - 2.2, starY + 2.2);
-        ctx.lineTo(px - 9 * stPulse, starY);
-        ctx.lineTo(px - 2.2, starY - 2.2);
+        ctx.roundRect(px - 19, py - 98, 38, 98, [4, 4, 0, 0]);
+        ctx.fill();
+
+        // Расширяющийся верхний ярус центральной башни (корона)
+        ctx.fillStyle = '#355c87';
+        ctx.beginPath();
+        ctx.moveTo(px - 23, py - 98);
+        ctx.lineTo(px + 23, py - 98);
+        ctx.lineTo(px + 18, py - 88);
+        ctx.lineTo(px - 18, py - 88);
         ctx.closePath();
         ctx.fill();
 
-        // Снежные карнизы на крышах дворца
-        ctx.fillStyle = '#eceff1';
-        ctx.fillRect(px - 90, py - 34, 180, 2.5);
-        ctx.fillRect(px - 68, py - 56, 136, 2.5);
-        ctx.fillRect(px - 22, py - 96, 44, 2.5);
+        // Ярко светящаяся ледяная вертикальная ниша в центре башни
+        const nicheGrad = ctx.createLinearGradient(px, py - 84, px, py - 44);
+        nicheGrad.addColorStop(0, '#e1f5fe');
+        nicheGrad.addColorStop(1, '#4fc3f7');
+        ctx.fillStyle = nicheGrad;
+        ctx.beginPath();
+        ctx.roundRect(px - 6, py - 84, 12, 38, [6, 6, 0, 0]);
+        ctx.fill();
+
+        // Высокий центральный ярусный шпиль с главной звездой Крио наверху
+        drawOnionDome(px, py - 98, 15, 32, '#5a92cf', false);
+        ctx.fillStyle = '#e1f5fe';
+        ctx.fillRect(px - 1.1, py - 146, 2.2, 16);
+
+        const topStarY = py - 148;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(px, topStarY - 9 * stPulse);
+        ctx.lineTo(px + 2.2, topStarY - 2.2);
+        ctx.lineTo(px + 9 * stPulse, topStarY);
+        ctx.lineTo(px + 2.2, topStarY + 2.2);
+        ctx.lineTo(px, topStarY + 9 * stPulse);
+        ctx.lineTo(px - 2.2, topStarY + 2.2);
+        ctx.lineTo(px - 9 * stPulse, topStarY);
+        ctx.lineTo(px - 2.2, topStarY - 2.2);
+        ctx.closePath();
+        ctx.fill();
+
+        // 6) Арочный главный вход у подножия и сияющая звезда-снежинка Крио в центре (как на рефе!)
+        ctx.fillStyle = '#1b3554';
+        ctx.beginPath();
+        ctx.arc(px, py - 14, 18, Math.PI, Math.PI * 2);
+        ctx.lineTo(px + 18, py + 6);
+        ctx.lineTo(px - 18, py + 6);
+        ctx.closePath();
+        ctx.fill();
+
+        const portalY = py - 14;
+        const pGlow = ctx.createRadialGradient(px, portalY, 2, px, portalY, 28);
+        pGlow.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+        pGlow.addColorStop(0.4, 'rgba(129, 212, 250, 0.72)');
+        pGlow.addColorStop(1, 'rgba(79, 195, 247, 0)');
+        ctx.fillStyle = pGlow;
+        ctx.beginPath();
+        ctx.arc(px, portalY, 28, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Восьмиконечная ледяная звезда-кристалл у входа
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(px, portalY - 13 * stPulse);
+        ctx.lineTo(px + 2.5, portalY - 2.5);
+        ctx.lineTo(px + 13 * stPulse, portalY);
+        ctx.lineTo(px + 2.5, portalY + 2.5);
+        ctx.lineTo(px, portalY + 13 * stPulse);
+        ctx.lineTo(px - 2.5, portalY + 2.5);
+        ctx.lineTo(px - 13 * stPulse, portalY);
+        ctx.lineTo(px - 2.5, portalY - 2.5);
+        ctx.closePath();
+        ctx.fill();
       }
     }
     // 4. Высокий железнодорожный виадук и имперский поезд Снежной в метель (по 4-му референсу!)
