@@ -5161,19 +5161,12 @@ function drawRegionBackdrop(reg) {
     });
 
   } else if (t === 'natlan') {
-    // 1. Тёплое солнечное небо Натлана и мягкое золотое зарево у горизонта
-    const skyTint = ctx.createLinearGradient(0, 0, 0, H * 0.72);
-    skyTint.addColorStop(0, 'rgba(255, 183, 77, 0.12)');
-    skyTint.addColorStop(0.6, 'rgba(255, 138, 101, 0.20)');
-    skyTint.addColorStop(1, 'rgba(255, 224, 178, 0.16)');
-    ctx.fillStyle = skyTint;
-    ctx.fillRect(0, 0, W, H * 0.72);
-
+    // 1. Родное тёплое небо Натлана (не перекрашиваем!) + мягкое солнышко в углу
     const sunX = W * 0.78;
     const sunY = H * 0.21;
     const sunGlow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 130);
-    sunGlow.addColorStop(0, 'rgba(255, 249, 196, 0.90)');
-    sunGlow.addColorStop(0.45, 'rgba(255, 183, 77, 0.30)');
+    sunGlow.addColorStop(0, 'rgba(255, 249, 196, 0.85)');
+    sunGlow.addColorStop(0.45, 'rgba(255, 183, 77, 0.28)');
     sunGlow.addColorStop(1, 'rgba(255, 138, 101, 0)');
     ctx.fillStyle = sunGlow;
     ctx.beginPath();
@@ -5181,106 +5174,152 @@ function drawRegionBackdrop(reg) {
     ctx.fill();
 
     ctx.fillStyle = '#fffde7';
-    ctx.globalAlpha = 0.88;
+    ctx.globalAlpha = 0.85;
     ctx.beginPath();
     ctx.arc(sunX, sunY, 20, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    // 2. Дальний план: непрерывный терракотовый хребет каньонов Натлана (уходит до самого низа H — ничего не висит!)
-    const cliffSpan = 1280;
+    // 2. Дальний план: терракотовые столовые каньоны Натлана (уходят до низа H)
+    const cliffSpan = 1320;
     const cliffShift = (bgScroll * 0.20) % cliffSpan;
     for (let rep = -1; rep <= 2; rep++) {
       const bx = rep * cliffSpan - cliffShift;
 
-      // Сплошная цепь столовых гор (тепуи) и уступов от левого края до правого, уходящая до низа экрана H
-      ctx.fillStyle = '#9e4130';
+      ctx.fillStyle = '#a84332';
       ctx.beginPath();
       ctx.moveTo(bx - 2, H);
-      ctx.lineTo(bx - 2, H * 0.56);
-      ctx.lineTo(bx + 90, H * 0.54);
-      ctx.lineTo(bx + 135, H * 0.36);
-      ctx.lineTo(bx + 290, H * 0.39);
-      ctx.lineTo(bx + 355, H * 0.48);
-      ctx.lineTo(bx + 490, H * 0.45);
-      ctx.lineTo(bx + 560, H * 0.57);
-      ctx.lineTo(bx + 960, H * 0.55);
-      ctx.lineTo(bx + 1040, H * 0.44);
-      ctx.lineTo(bx + 1160, H * 0.46);
-      ctx.lineTo(bx + 1230, H * 0.56);
-      ctx.lineTo(bx + cliffSpan + 2, H * 0.56);
+      ctx.lineTo(bx - 2, H * 0.58);
+      ctx.lineTo(bx + 85, H * 0.56);
+      ctx.lineTo(bx + 130, H * 0.37);
+      ctx.lineTo(bx + 280, H * 0.40);
+      ctx.lineTo(bx + 345, H * 0.50);
+      ctx.lineTo(bx + 470, H * 0.47);
+      ctx.lineTo(bx + 530, H * 0.59);
+      ctx.lineTo(bx + 1010, H * 0.59);
+      ctx.lineTo(bx + 1080, H * 0.45);
+      ctx.lineTo(bx + 1200, H * 0.47);
+      ctx.lineTo(bx + 1265, H * 0.58);
+      ctx.lineTo(bx + cliffSpan + 2, H * 0.58);
       ctx.lineTo(bx + cliffSpan + 2, H);
       ctx.closePath();
       ctx.fill();
 
-      // Мягкая теневая грань на правых склонах столовых скал
-      ctx.fillStyle = '#803123';
-      ctx.beginPath();
-      ctx.moveTo(bx + 290, H * 0.39);
-      ctx.lineTo(bx + 355, H * 0.48);
-      ctx.lineTo(bx + 490, H * 0.45);
-      ctx.lineTo(bx + 560, H * 0.57);
-      ctx.lineTo(bx + 560, H);
-      ctx.lineTo(bx + 290, H);
-      ctx.closePath();
-      ctx.fill();
-
-      // Арена Священного пламени (основание глубоко утоплено в скальный массив до H * 0.75!)
-      const ax = bx + 760;
-      if (ax > -220 && ax < W + 220) {
-        const firePulse = 0.85 + 0.15 * Math.sin(now * 0.005);
-
-        // Тёплое сияние Священного пламени наверху
-        const fGlow = ctx.createRadialGradient(ax, H * 0.36, 4, ax, H * 0.36, 60);
-        fGlow.addColorStop(0, `rgba(255, 183, 77, ${0.65 * firePulse})`);
-        fGlow.addColorStop(1, 'rgba(255, 112, 67, 0)');
-        ctx.fillStyle = fGlow;
+      // Арена Священного пламени (точный многоярусный силуэт с рефа)
+      const ax = bx + 770;
+      const baseY = H * 0.74;
+      if (ax > -260 && ax < W + 260) {
+        // Синее наклонное кольцо-навес и центральная башенка высоко в небе над Ареной
+        ctx.save();
+        ctx.strokeStyle = '#1976d2';
+        ctx.lineWidth = 6.5;
         ctx.beginPath();
-        ctx.arc(ax, H * 0.36, 60, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.ellipse(ax - 6, H * 0.22, 48, 13, -0.22, 0.2, Math.PI * 1.25);
+        ctx.stroke();
 
-        // Ступенчатое основание и две башни Арены (уходят глубоко за средний план)
-        ctx.fillStyle = '#7d2f22';
+        ctx.fillStyle = '#8d3b2b';
+        ctx.fillRect(ax - 12, H * 0.21, 14, 15);
+        ctx.fillStyle = '#ff9100';
         ctx.beginPath();
-        ctx.moveTo(ax - 110, H * 0.75);
-        ctx.lineTo(ax - 88, H * 0.51);
-        ctx.lineTo(ax + 88, H * 0.51);
-        ctx.lineTo(ax + 110, H * 0.75);
-        ctx.closePath();
+        ctx.arc(ax - 5, H * 0.20, 4.5, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
 
-        // Левая и правая башни-колонны
-        ctx.fillStyle = '#692419';
-        ctx.fillRect(ax - 54, H * 0.39, 22, H * 0.36);
-        ctx.fillRect(ax + 32, H * 0.39, 22, H * 0.36);
+        // Низкие боковые галереи стадиона по краям
+        ctx.fillStyle = '#b04936';
+        ctx.fillRect(ax - 135, H * 0.53, 270, baseY - H * 0.53);
+        ctx.fillStyle = '#2979b5';
+        ctx.fillRect(ax - 135, H * 0.53, 270, 5);
 
-        // Золотое солнечное кольцо с лучами между башнями
-        const ry = H * 0.45;
+        [-126, 126].forEach(bx0 => {
+          ctx.fillStyle = '#9c3e2d';
+          ctx.fillRect(ax + bx0 - 11, H * 0.48, 22, baseY - H * 0.48);
+          ctx.fillStyle = '#2979b5';
+          ctx.fillRect(ax + bx0 - 13, H * 0.48, 26, 6);
+        });
+
+        // Центральная башня-святилище за золотым кольцом и открытый портал снизу
+        ctx.fillStyle = '#c95a42';
+        ctx.fillRect(ax - 22, H * 0.37, 44, baseY - H * 0.37);
+        ctx.fillStyle = '#ffe0b2';
+        ctx.beginPath();
+        ctx.roundRect(ax - 18, H * 0.55, 36, baseY - H * 0.55, [6, 6, 0, 0]);
+        ctx.fill();
         ctx.strokeStyle = '#ffca28';
-        ctx.lineWidth = 3.5;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(ax - 20, H * 0.52, 40, baseY - H * 0.52);
+
+        // Две главные высокие башни-пилоны с синими капителями и красными кристальными факелами
+        [-48, 48].forEach((dx, idx) => {
+          const tx = ax + dx;
+          ctx.fillStyle = '#c4513b';
+          ctx.fillRect(tx - 15, H * 0.35, 30, baseY - H * 0.35);
+
+          ctx.fillStyle = '#1e6bb8';
+          ctx.beginPath();
+          ctx.moveTo(tx - 18, H * 0.35);
+          ctx.lineTo(tx + 18, H * 0.35);
+          ctx.lineTo(tx + 15, H * 0.42);
+          ctx.lineTo(tx - 15, H * 0.42);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#e53935';
+          ctx.beginPath();
+          ctx.moveTo(tx - 13, H * 0.35);
+          ctx.lineTo(tx - 9, H * 0.27);
+          ctx.lineTo(tx - 2, H * 0.31);
+          ctx.lineTo(tx + 4, H * 0.26);
+          ctx.lineTo(tx + 11, H * 0.30);
+          ctx.lineTo(tx + 13, H * 0.35);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = idx === 0 ? '#26c6da' : '#7e57c2';
+          ctx.beginPath();
+          ctx.moveTo(tx + (idx === 0 ? -15 : 15), H * 0.41);
+          ctx.lineTo(tx + (idx === 0 ? -74 : 74), baseY);
+          ctx.lineTo(tx + (idx === 0 ? -48 : 48), baseY);
+          ctx.lineTo(tx + (idx === 0 ? -15 : 15), H * 0.48);
+          ctx.closePath();
+          ctx.fill();
+        });
+
+        // Большое резное золотое солнечное кольцо с длинными острыми лучами
+        const ry = H * 0.44;
+        ctx.strokeStyle = '#ffca28';
+        ctx.lineWidth = 4.2;
         ctx.beginPath();
-        ctx.arc(ax, ry, 21, 0, Math.PI * 2);
+        ctx.arc(ax, ry, 25, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ffe082';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(ax, ry, 20, 0, Math.PI * 2);
         ctx.stroke();
 
         ctx.fillStyle = '#ffca28';
         for (let a = 0; a < 8; a++) {
           const ang = (a * Math.PI) / 4;
+          const isMain = a % 2 === 0;
+          const rIn = 24;
+          const rOut = isMain ? 38 : 31;
+          const halfW = isMain ? 4.2 : 2.8;
+          const x1 = ax + Math.cos(ang) * rIn;
+          const y1 = ry + Math.sin(ang) * rIn;
+          const x2 = ax + Math.cos(ang) * rOut;
+          const y2 = ry + Math.sin(ang) * rOut;
           ctx.beginPath();
-          ctx.arc(ax + Math.cos(ang) * 25, ry + Math.sin(ang) * 25, 2.2, 0, Math.PI * 2);
+          ctx.moveTo(x1 - Math.sin(ang) * halfW, y1 + Math.cos(ang) * halfW);
+          ctx.lineTo(x2, y2);
+          ctx.lineTo(x1 + Math.sin(ang) * halfW, y1 - Math.cos(ang) * halfW);
+          ctx.closePath();
           ctx.fill();
         }
-
-        // Огонь в жаровне над кольцом
-        ctx.fillStyle = '#ff7043';
-        ctx.beginPath();
-        ctx.moveTo(ax - 9, H * 0.41);
-        ctx.quadraticCurveTo(ax, H * 0.33 - firePulse * 3, ax + 9, H * 0.41);
-        ctx.closePath();
-        ctx.fill();
       }
     }
-
-    // 3. Средний ярус: сочная зелёная долина и зонтичные деревья Натлана (оставляем!)
+    // 3. Средний ярус: сочная зелёная долина и зонтичные деревья Натлана
     const midY0 = H * 0.72, midY1 = H * 0.67, midY2 = H * 0.73;
     ctx.fillStyle = '#477032';
     ctx.beginPath();
@@ -5297,7 +5336,7 @@ function drawRegionBackdrop(reg) {
     };
 
     const drawNatlanTree = (tx, h, w) => {
-      const ty = getNatlanMidY(tx) + 8; // утоплено на 8px в холм — ничего не висит!
+      const ty = getNatlanMidY(tx) + 8;
       ctx.fillStyle = '#6d757d';
       ctx.beginPath();
       ctx.moveTo(tx - w * 0.16, ty);
@@ -5334,7 +5373,7 @@ function drawRegionBackdrop(reg) {
       drawNatlanTree(bx + 540, 42, 26);
     }
 
-    // 4. Ближний план: чистый тёплый зелёно-терракотовый берег и пылающие цветы Натлана (никаких висящих плит!)
+    // 4. Ближний план: тёплый зелёно-терракотовый берег и пылающие цветы Натлана
     const gndY0 = H * 0.83, gndY1 = H * 0.80, gndY2 = H * 0.84;
     ctx.fillStyle = '#335424';
     ctx.beginPath();
@@ -5356,7 +5395,6 @@ function drawRegionBackdrop(reg) {
       return (1 - t) * (1 - t) * gndY0 + 2 * (1 - t) * t * gndY1 + t * t * gndY2;
     };
 
-    // Кустики пылающих огненных цветов Натлана, твёрдо растущие из земли
     const flSpan = 560;
     const flShift = (bgScroll * 0.90) % flSpan;
     for (let fx0 = -flSpan; fx0 <= W + flSpan; fx0 += flSpan) {
@@ -5365,14 +5403,12 @@ function drawRegionBackdrop(reg) {
         const fx = bx + off;
         const fy = getNatlanGndY(fx) + 6;
         if (fx > -50 && fx < W + 50) {
-          // Тёмно-зелёные листья у основания цветка
           ctx.fillStyle = '#1b4731';
           ctx.beginPath();
           ctx.ellipse(fx - 5, fy - 2, 5, 2.5, -0.3, 0, Math.PI * 2);
           ctx.ellipse(fx + 5, fy - 2, 5, 2.5, 0.3, 0, Math.PI * 2);
           ctx.fill();
 
-          // Оранжево-алые лепестки пламени и золотая сердцевина
           ctx.fillStyle = '#ff6d00';
           ctx.beginPath();
           ctx.ellipse(fx - 3.5, fy - 8, 3.2, 7.5, -0.32, 0, Math.PI * 2);
