@@ -3800,7 +3800,7 @@ function drawRegionBackdrop(reg) {
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    // 2. Дальний план: расколотый столб за горами, затем горы, маяк и робо-рука
+    // 2. Дальний план: расколотый столб за горами, затем горы, маяк с кладбищем и робо-рука
     const span = 1280;
     const shift = (bgScroll * 0.30) % span;
 
@@ -3913,7 +3913,6 @@ function drawRegionBackdrop(reg) {
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
-
     for (let rep = -1; rep <= 2; rep++) {
       const bx = rep * span - shift;
       const by = H * 0.62;
@@ -3921,7 +3920,7 @@ function drawRegionBackdrop(reg) {
       // Детализированный маяк Хранителей света слева
       const lx = bx + 170;
       const ly = H * 0.61;
-      if (lx > -190 && lx < W + 190) {
+      if (lx > -220 && lx < W + 220) {
         ctx.fillStyle = '#161930';
         ctx.beginPath();
         ctx.moveTo(lx - 48, ly + 22);
@@ -4002,6 +4001,118 @@ function drawRegionBackdrop(reg) {
         ctx.lineTo(lx + 6, fy + 4);
         ctx.closePath();
         ctx.fill();
+
+        // Кладбище Хранителей света прямо у подножия маяка (5 надгробий, свечи, голубые цветы и призраки)
+        const cemX = lx + 64;
+        const cemY = H * 0.62 + 18;
+
+        [
+          { dx: -44, w: 6, h: 15, col: '#252a45' },
+          { dx: 38, w: 6.5, h: 16, col: '#252a45' }
+        ].forEach(t => {
+          ctx.fillStyle = t.col;
+          ctx.beginPath();
+          ctx.roundRect(cemX + t.dx - t.w, cemY - t.h, t.w * 2, t.h + 4, [4, 4, 0, 0]);
+          ctx.fill();
+        });
+
+        ctx.fillStyle = '#333b5c';
+        ctx.beginPath();
+        ctx.roundRect(cemX - 28, cemY - 19, 13, 23, [5, 5, 0, 0]);
+        ctx.fill();
+
+        ctx.fillStyle = '#333b5c';
+        ctx.beginPath();
+        ctx.roundRect(cemX + 16, cemY - 21, 14, 25, [5, 5, 0, 0]);
+        ctx.fill();
+
+        ctx.fillStyle = '#424c73';
+        ctx.beginPath();
+        ctx.moveTo(cemX - 10, cemY + 4);
+        ctx.lineTo(cemX - 10, cemY - 23);
+        ctx.lineTo(cemX, cemY - 32);
+        ctx.lineTo(cemX + 10, cemY - 23);
+        ctx.lineTo(cemX + 10, cemY + 4);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#4fc3f7';
+        ctx.beginPath();
+        ctx.arc(cemX, cemY - 19, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e1f5fe';
+        ctx.beginPath();
+        ctx.moveTo(cemX, cemY - 22.5);
+        ctx.lineTo(cemX - 2, cemY - 16);
+        ctx.lineTo(cemX + 2, cemY - 16);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(129, 212, 250, 0.75)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cemX - 5, cemY - 11); ctx.lineTo(cemX + 5, cemY - 11);
+        ctx.moveTo(cemX - 4, cemY - 8); ctx.lineTo(cemX + 4, cemY - 8);
+        ctx.stroke();
+
+        [
+          { dx: -16, dy: -5 },
+          { dx: -12, dy: -1 },
+          { dx: -19, dy: 0 }
+        ].forEach(fl => {
+          ctx.fillStyle = '#80d8ff';
+          ctx.beginPath();
+          ctx.arc(cemX + fl.dx, cemY + fl.dy, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        [
+          { dx: 11, h: 7 },
+          { dx: 14, h: 5 },
+          { dx: 17, h: 4 }
+        ].forEach(c => {
+          ctx.fillStyle = '#eceff1';
+          ctx.fillRect(cemX + c.dx, cemY + 3 - c.h, 2, c.h);
+          ctx.fillStyle = '#ffca28';
+          ctx.beginPath();
+          ctx.arc(cemX + c.dx + 1, cemY + 1.5 - c.h, 1.4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        [
+          { dx: 30, dy: -28, sc: 1.0, ph: 0 },
+          { dx: -34, dy: -36, sc: 0.78, ph: 1.8 }
+        ].forEach(gh => {
+          const floatY = Math.sin(now * 0.003 + gh.ph) * 3.5;
+          const gx = cemX + gh.dx;
+          const gy = cemY + gh.dy + floatY;
+
+          ctx.save();
+          ctx.translate(gx, gy);
+          ctx.scale(gh.sc, gh.sc);
+          ctx.globalAlpha = 0.48;
+
+          const gGrad = ctx.createLinearGradient(0, -14, 0, 14);
+          gGrad.addColorStop(0, 'rgba(179, 229, 252, 0.9)');
+          gGrad.addColorStop(1, 'rgba(129, 212, 250, 0)');
+          ctx.fillStyle = gGrad;
+
+          ctx.beginPath();
+          ctx.arc(0, -10, 4, 0, Math.PI * 2);
+          ctx.moveTo(-5.5, -4);
+          ctx.quadraticCurveTo(0, -6, 5.5, -4);
+          ctx.lineTo(3.5, 14);
+          ctx.lineTo(-3.5, 14);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.globalAlpha = 0.85;
+          ctx.fillStyle = '#fff59d';
+          ctx.beginPath();
+          ctx.arc(0, -1, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
       }
       // Большая робо-рука справа, перекладывающая металл слева направо
       const rx = bx + 940;
@@ -4079,13 +4190,11 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    // Функция отрисовки лунного оленя с ветвистыми голубыми рогами (как на арте!)
     const drawMoonDeer = (dx, dy, sc, flip) => {
       ctx.save();
       ctx.translate(dx, dy);
       ctx.scale(flip ? -sc : sc, sc);
 
-      // Стройные ноги
       ctx.strokeStyle = '#121429';
       ctx.lineWidth = 2.0;
       ctx.lineCap = 'round';
@@ -4096,7 +4205,6 @@ function drawRegionBackdrop(reg) {
       ctx.moveTo(8.5, -14); ctx.lineTo(10, 3);
       ctx.stroke();
 
-      // Корпус, вытянутая шея и голова
       ctx.fillStyle = '#14172e';
       ctx.beginPath();
       ctx.ellipse(0, -15, 10, 4.5, -0.05, 0, Math.PI * 2);
@@ -4112,7 +4220,6 @@ function drawRegionBackdrop(reg) {
       ctx.closePath();
       ctx.fill();
 
-      // Светлая серебристо-голубая грудка (отсылка к белому меху оленя с арта)
       ctx.fillStyle = '#90caf9';
       ctx.beginPath();
       ctx.moveTo(-9, -24);
@@ -4121,7 +4228,6 @@ function drawRegionBackdrop(reg) {
       ctx.closePath();
       ctx.fill();
 
-      // Ветвистые светящиеся голубые рога (как на твоём скрине!)
       ctx.strokeStyle = '#4fc3f7';
       ctx.lineWidth = 1.8;
       ctx.beginPath();
@@ -4142,7 +4248,6 @@ function drawRegionBackdrop(reg) {
       const bx = lx0 - lampShift;
       const ty = H * 0.72;
 
-      // Уличный фонарь
       const lx = bx + 160;
       ctx.strokeStyle = '#0e1021';
       ctx.lineWidth = 2.4;
@@ -4160,7 +4265,6 @@ function drawRegionBackdrop(reg) {
       ctx.arc(lx + 6, ty - 19, 16, 0, Math.PI * 2);
       ctx.fill();
 
-      // Олени, раскиданные по холмам среднего плана (один покрупнее, другой чуть дальше)
       if (bx + 360 > -60 && bx + 360 < W + 60) {
         drawMoonDeer(bx + 360, ty - 1, 1.05, false);
       }
@@ -4168,7 +4272,6 @@ function drawRegionBackdrop(reg) {
         drawMoonDeer(bx + 540, ty + 1, 0.82, true);
       }
     }
-
     // 4. Ближний план: тёмный берег + робо-зайцы + Дикая Охота + лесные духи
     const groundY = H * 0.84;
     ctx.fillStyle = '#101224';
@@ -4230,7 +4333,7 @@ function drawRegionBackdrop(reg) {
 
       ctx.restore();
     };
-    // Сцена Дикой Охоты: скала с малиновой трещиной, два стройных силуэта и розово-голубые цветы
+
     const drawWildHuntGroup = (wx, wy) => {
       const pulse = 0.85 + 0.15 * Math.sin(now * 0.005);
 
@@ -4390,6 +4493,7 @@ function drawRegionBackdrop(reg) {
       ctx.arc(sx, sy, s.r * 0.85, 0, Math.PI * 2);
       ctx.fill();
     });
+
 
   } else {
 
