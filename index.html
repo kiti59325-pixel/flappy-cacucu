@@ -5161,7 +5161,7 @@ function drawRegionBackdrop(reg) {
     });
 
   } else if (t === 'natlan') {
-    // 1. Тёплое солнышко и мягкие закатно-кремовые облака (заполняют пустое небо!)
+    // 1. Тёплое солнышко и мягкие облака в небе
     const sunX = W * 0.78;
     const sunY = H * 0.21;
     const sunGlow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 135);
@@ -5179,7 +5179,6 @@ function drawRegionBackdrop(reg) {
     ctx.arc(sunX, sunY, 20, 0, Math.PI * 2);
     ctx.fill();
 
-    // Тёплые облака в небе
     const cldSpan = 820;
     const cldShift = (bgScroll * 0.12 + now * 0.008) % cldSpan;
     ctx.fillStyle = 'rgba(255, 236, 179, 0.26)';
@@ -5198,11 +5197,11 @@ function drawRegionBackdrop(reg) {
     }
     ctx.globalAlpha = 1;
 
-    // 2. Дальний план: сплошной туманный хребет + слоистые столовые горы (тепуи) с рельефом и полосами породы
+    // 2. Дальний план: сплошной туманный хребет + высокие терракотовые утёсы с граффити-волнами (как на скрине!)
     const cliffSpan = 1140;
     const cliffShift = (bgScroll * 0.20) % cliffSpan;
 
-    // Слой 2А: непрерывный дальний хребет на горизонте (закрывает пустые провалы между горами!)
+    // Слой 2А: далёкий туманный хребет в дымке на горизонте
     for (let rep = -1; rep <= 2; rep++) {
       const bx = rep * cliffSpan - cliffShift;
 
@@ -5224,89 +5223,140 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
     }
 
-    // Слой 2Б: передний ряд столовых скал (тепуи) со светотенью и горизонтальными слоями породы (стратами)
+    // Функция отрисовки плавных граффити-волн внутри контура скалы (бирюзовый, золотой, кремовый — как на скрине!)
+    const drawCliffWaves = (wx, wy, scaleX, scaleY) => {
+      ctx.save();
+      ctx.translate(wx, wy);
+      ctx.scale(scaleX, scaleY);
+      ctx.lineCap = 'round';
+
+      // Бирюзовая волна
+      ctx.strokeStyle = 'rgba(77, 208, 225, 0.85)';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(-125, -18);
+      ctx.bezierCurveTo(-75, -34, -45, 8, 5, -14);
+      ctx.bezierCurveTo(38, -28, 65, -4, 95, 16);
+      ctx.stroke();
+
+      // Золотисто-оранжевая волна
+      ctx.strokeStyle = 'rgba(255, 183, 77, 0.90)';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(-120, -6);
+      ctx.bezierCurveTo(-70, -22, -40, 20, 10, -2);
+      ctx.bezierCurveTo(42, -16, 68, 8, 98, 26);
+      ctx.stroke();
+
+      // Светло-кремовая волна
+      ctx.strokeStyle = 'rgba(255, 243, 224, 0.85)';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(-115, 4);
+      ctx.bezierCurveTo(-65, -12, -35, 30, 14, 8);
+      ctx.bezierCurveTo(45, -6, 70, 18, 100, 34);
+      ctx.stroke();
+
+      ctx.restore();
+    };
+
+    // Слой 2Б: передний ряд расписных утёсов Натлана с обрезкой волн строго по контуру скалы!
     for (let rep = -1; rep <= 2; rep++) {
       const bx = rep * cliffSpan - cliffShift;
 
-      // Гора №1 (крупный тепуи)
+      // Утёс №1 (высокий главный каньон с розоватыми кустиками на краю и плавными волнами на стене!)
       const m1 = bx + 210;
-      ctx.fillStyle = '#a64130';
+      ctx.save();
       ctx.beginPath();
       ctx.moveTo(m1 - 165, H);
-      ctx.lineTo(m1 - 120, H * 0.37);
-      ctx.lineTo(m1 - 15, H * 0.39);
-      ctx.lineTo(m1 + 35, H * 0.48);
-      ctx.lineTo(m1 + 120, H * 0.49);
+      ctx.lineTo(m1 - 125, H * 0.34);
+      ctx.lineTo(m1 - 10, H * 0.37);
+      ctx.lineTo(m1 + 40, H * 0.47);
+      ctx.lineTo(m1 + 120, H * 0.48);
       ctx.lineTo(m1 + 175, H);
       ctx.closePath();
+      ctx.fillStyle = '#a64130';
       ctx.fill();
+      ctx.clip(); // всё, что рисуем ниже, не вылезет за пределы утёса!
 
-      // Рельефные слои породы (страты) на горе №1
-      ctx.fillStyle = '#bf5640';
-      ctx.fillRect(m1 - 102, H * 0.45, 92, 6);
-      ctx.fillRect(m1 - 115, H * 0.54, 135, 7);
-
+      // Теневой склон справа
       ctx.fillStyle = '#7d2c20';
       ctx.beginPath();
-      ctx.moveTo(m1 - 15, H * 0.39);
-      ctx.lineTo(m1 + 35, H * 0.48);
-      ctx.lineTo(m1 + 120, H * 0.49);
+      ctx.moveTo(m1 - 10, H * 0.37);
+      ctx.lineTo(m1 + 40, H * 0.47);
+      ctx.lineTo(m1 + 120, H * 0.48);
       ctx.lineTo(m1 + 175, H);
-      ctx.lineTo(m1 + 10, H);
+      ctx.lineTo(m1 + 8, H);
       ctx.closePath();
       ctx.fill();
 
-      // Гора №2 (центральная скала с уступом)
+      // Плавные волны граффити прямо на солнечной стене утёса №1!
+      drawCliffWaves(m1 - 35, H * 0.46, 1.0, 1.0);
+      ctx.restore();
+
+      // Небольшие розовато-персиковые кроны деревьев на самом верху обрыва (как на скрине!)
+      ctx.fillStyle = '#f48fb1';
+      ctx.beginPath();
+      ctx.ellipse(m1 - 24, H * 0.365, 11, 4, 0.1, 0, Math.PI * 2);
+      ctx.ellipse(m1 - 8, H * 0.372, 8, 3.2, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Утёс №2 (средняя расписная скала с волнами)
       const m2 = bx + 590;
-      ctx.fillStyle = '#993a2b';
+      ctx.save();
       ctx.beginPath();
       ctx.moveTo(m2 - 120, H);
-      ctx.lineTo(m2 - 80, H * 0.43);
-      ctx.lineTo(m2 - 10, H * 0.42);
-      ctx.lineTo(m2 + 48, H * 0.53);
+      ctx.lineTo(m2 - 80, H * 0.42);
+      ctx.lineTo(m2 - 10, H * 0.41);
+      ctx.lineTo(m2 + 48, H * 0.52);
       ctx.lineTo(m2 + 105, H);
       ctx.closePath();
+      ctx.fillStyle = '#993a2b';
       ctx.fill();
-
-      ctx.fillStyle = '#b54c38';
-      ctx.fillRect(m2 - 68, H * 0.50, 62, 6);
+      ctx.clip();
 
       ctx.fillStyle = '#73271c';
       ctx.beginPath();
-      ctx.moveTo(m2 - 10, H * 0.42);
-      ctx.lineTo(m2 + 48, H * 0.53);
+      ctx.moveTo(m2 - 10, H * 0.41);
+      ctx.lineTo(m2 + 48, H * 0.52);
       ctx.lineTo(m2 + 105, H);
       ctx.lineTo(m2 + 5, H);
       ctx.closePath();
       ctx.fill();
 
-      // Гора №3 (правый каньонный хребет)
+      drawCliffWaves(m2 - 20, H * 0.50, 0.78, 0.85);
+      ctx.restore();
+
+      // Утёс №3 (правый высокий утёс с волнами на склоне)
       const m3 = bx + 940;
-      ctx.fillStyle = '#ab4533';
+      ctx.save();
       ctx.beginPath();
       ctx.moveTo(m3 - 150, H);
-      ctx.lineTo(m3 - 100, H * 0.45);
-      ctx.lineTo(m3 + 10, H * 0.47);
-      ctx.lineTo(m3 + 65, H * 0.40);
-      ctx.lineTo(m3 + 140, H * 0.42);
+      ctx.lineTo(m3 - 100, H * 0.44);
+      ctx.lineTo(m3 + 10, H * 0.46);
+      ctx.lineTo(m3 + 65, H * 0.38);
+      ctx.lineTo(m3 + 140, H * 0.40);
       ctx.lineTo(m3 + 190, H);
       ctx.closePath();
+      ctx.fillStyle = '#ab4533';
       ctx.fill();
-
-      ctx.fillStyle = '#c45c47';
-      ctx.fillRect(m3 - 85, H * 0.53, 110, 6);
+      ctx.clip();
 
       ctx.fillStyle = '#802e21';
       ctx.beginPath();
-      ctx.moveTo(m3 + 140, H * 0.42);
+      ctx.moveTo(m3 + 140, H * 0.40);
       ctx.lineTo(m3 + 190, H);
       ctx.lineTo(m3 + 95, H);
-      ctx.lineTo(m3 + 65, H * 0.40);
+      ctx.lineTo(m3 + 65, H * 0.38);
       ctx.closePath();
       ctx.fill();
+
+      drawCliffWaves(m3 + 35, H * 0.48, 0.88, 0.92);
+      ctx.restore();
     }
 
-    // 3. Средний ярус: сочная зелёная долина, плотная роща зонтичных деревьев и племенные тотемы Натлана
+
+    // 3. Средний ярус: сочная зелёная долина и зонтичные деревья Натлана (без флагов и тотемов!)
     const midY0 = H * 0.72, midY1 = H * 0.67, midY2 = H * 0.73;
     ctx.fillStyle = '#477032';
     ctx.beginPath();
@@ -5354,33 +5404,15 @@ function drawRegionBackdrop(reg) {
     const treeShift = (bgScroll * 0.52) % treeSpan;
     for (let tx0 = -treeSpan; tx0 <= W + treeSpan; tx0 += treeSpan) {
       const bx = tx0 - treeShift;
-      // Более насыщенная роща зонтичных деревьев на среднем плане
       drawNatlanTree(bx + 90, 46, 28);
       drawNatlanTree(bx + 150, 58, 36);
       drawNatlanTree(bx + 210, 40, 25);
       drawNatlanTree(bx + 430, 48, 30);
       drawNatlanTree(bx + 495, 62, 40);
       drawNatlanTree(bx + 560, 42, 26);
-
-      // Каменный тотемный столб с бирюзовым и золотым флажком на холме между деревьями
-      const totX = bx + 320;
-      const totY = getNatlanMidY(totX) + 6;
-      ctx.fillStyle = '#4e261f';
-      ctx.fillRect(totX - 3, totY - 26, 6, 26);
-      ctx.fillStyle = '#00e5ff';
-      ctx.beginPath();
-      ctx.moveTo(totX + 3, totY - 25);
-      ctx.lineTo(totX + 16, totY - 21);
-      ctx.lineTo(totX + 3, totY - 17);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#ffca28';
-      ctx.beginPath();
-      ctx.arc(totX, totY - 28, 3.2, 0, Math.PI * 2);
-      ctx.fill();
     }
 
-    // 4. Ближний план: насыщенный берег (валуны, тропические папоротники, факелы-жаровни и пылающие цветы!)
+    // 4. Ближний план: насыщенный берег с валунами, цветными кустиками (как внизу скрина!) и пылающими цветами (без костров!)
     const gndY0 = H * 0.83, gndY1 = H * 0.80, gndY2 = H * 0.84;
     ctx.fillStyle = '#335424';
     ctx.beginPath();
@@ -5407,64 +5439,33 @@ function drawRegionBackdrop(reg) {
     for (let fx0 = -fgSpan; fx0 <= W + fgSpan; fx0 += fgSpan) {
       const bx = fx0 - fgShift;
 
-      // А) Группа терракотовых валунов и тропического папоротника слева
-      const rx = bx + 110;
+      // А) Терракотовые валуны и яркие бирюзово-золотые кустики (как на переднем плане твоего скрина!)
+      const rx = bx + 130;
       const ry = getNatlanGndY(rx) + 8;
       if (rx > -80 && rx < W + 80) {
         ctx.fillStyle = '#6e2c21';
         ctx.beginPath();
-        ctx.arc(rx, ry, 18, Math.PI, Math.PI * 2);
-        ctx.arc(rx + 20, ry + 2, 13, Math.PI, Math.PI * 2);
+        ctx.arc(rx, ry, 17, Math.PI, Math.PI * 2);
+        ctx.arc(rx + 20, ry + 2, 12, Math.PI, Math.PI * 2);
         ctx.fill();
 
-        // Пышные листья папоротника рядом с валуном
-        ctx.fillStyle = '#255c32';
-        [-14, -7, 0, 7, 14].forEach((ang, i) => {
-          ctx.beginPath();
-          ctx.ellipse(rx - 18 + ang * 0.5, ry - 8 - (i % 2) * 3, 3, 10, ang * 0.05, 0, Math.PI * 2);
-          ctx.fill();
-        });
-      }
-
-      // Б) Племенной факел-жаровня Натлана со светящимся огнём по центру
-      const tx = bx + 310;
-      const ty = getNatlanGndY(tx) + 6;
-      if (tx > -60 && tx < W + 60) {
-        const fl = 0.85 + 0.15 * Math.sin(now * 0.008 + fx0);
-        const tGlow = ctx.createRadialGradient(tx, ty - 24, 2, tx, ty - 24, 24);
-        tGlow.addColorStop(0, `rgba(255, 183, 77, ${0.75 * fl})`);
-        tGlow.addColorStop(1, 'rgba(255, 112, 67, 0)');
-        ctx.fillStyle = tGlow;
+        // Пышный бирюзовый кустик
+        ctx.fillStyle = '#00acc1';
         ctx.beginPath();
-        ctx.arc(tx, ty - 24, 24, 0, Math.PI * 2);
+        ctx.arc(rx - 22, ry - 4, 11, Math.PI, Math.PI * 2);
+        ctx.arc(rx - 12, ry - 3, 8, Math.PI, Math.PI * 2);
         ctx.fill();
 
-        // Стойка и чаша факела
-        ctx.fillStyle = '#4a1c17';
-        ctx.fillRect(tx - 2.5, ty - 20, 5, 20);
+        // Яркий золотисто-оранжевый кустик рядом
+        ctx.fillStyle = '#ffb300';
         ctx.beginPath();
-        ctx.moveTo(tx - 8, ty - 22);
-        ctx.lineTo(tx + 8, ty - 22);
-        ctx.lineTo(tx + 5, ty - 16);
-        ctx.lineTo(tx - 5, ty - 16);
-        ctx.closePath();
-        ctx.fill();
-
-        // Огонёк в чаше
-        ctx.fillStyle = '#ff6d00';
-        ctx.beginPath();
-        ctx.moveTo(tx - 6, ty - 22);
-        ctx.quadraticCurveTo(tx, ty - 33 - fl * 3, tx + 6, ty - 22);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#fff59d';
-        ctx.beginPath();
-        ctx.arc(tx, ty - 24, 2.5, 0, Math.PI * 2);
+        ctx.arc(rx + 36, ry - 3, 10, Math.PI, Math.PI * 2);
+        ctx.arc(rx + 46, ry - 2, 7, Math.PI, Math.PI * 2);
         ctx.fill();
       }
 
-      // В) Кустики пылающих огненных цветов Натлана и трава справа
-      const flx = bx + 490;
+      // Б) Кустики пылающих огненных цветов Натлана и трава справа
+      const flx = bx + 440;
       const fly = getNatlanGndY(flx) + 6;
       if (flx > -60 && flx < W + 60) {
         ctx.fillStyle = '#1b4731';
@@ -5484,7 +5485,6 @@ function drawRegionBackdrop(reg) {
         ctx.arc(flx, fly - 11, 2.4, 0, Math.PI * 2);
         ctx.fill();
 
-        // Второй маленький цветок рядом
         ctx.fillStyle = '#ff8f00';
         ctx.beginPath();
         ctx.ellipse(flx + 18, fly - 6, 2.5, 6, -0.25, 0, Math.PI * 2);
@@ -5504,6 +5504,7 @@ function drawRegionBackdrop(reg) {
       ctx.arc(sx, sy, s.r * 0.85, 0, Math.PI * 2);
       ctx.fill();
     });
+
 
   } else {
 
