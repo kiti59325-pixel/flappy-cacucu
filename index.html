@@ -4578,8 +4578,8 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
     });
 
-      } else if (t === 'snezhnaya') {
-    // 1. Морозное звёздное небо Снежной
+   } else if (t === 'snezhnaya') {
+    // 1. Звёздное небо и северное сияние Снежной
     for (let i = 0; i < 42; i++) {
       const sx = ((i * 157 + 31) % Math.max(W, 400));
       const sy = 14 + ((i * 67) % Math.floor(H * 0.44));
@@ -4592,7 +4592,7 @@ function drawRegionBackdrop(reg) {
     }
     ctx.globalAlpha = 1;
 
-    // 2. Переливающееся северное сияние (Аврора) в верхней части неба
+    // Переливающиеся ленты северного сияния
     ctx.save();
     for (let band = 0; band < 2; band++) {
       const yBase = H * (0.14 + band * 0.08);
@@ -4601,8 +4601,7 @@ function drawRegionBackdrop(reg) {
 
       const aurGrad = ctx.createLinearGradient(0, yBase - 35, 0, yBase + 45);
       aurGrad.addColorStop(0, 'rgba(100, 255, 218, 0)');
-      aurGrad.addColorStop(0.45, band === 0 ? 'rgba(100, 255, 218, 0.26)' : 'rgba(179, 136, 255, 0.20)');
-      aurGrad.addColorStop(0.75, 'rgba(128, 222, 234, 0.14)');
+      aurGrad.addColorStop(0.45, band === 0 ? 'rgba(100, 255, 218, 0.25)' : 'rgba(144, 202, 249, 0.22)');
       aurGrad.addColorStop(1, 'rgba(100, 255, 218, 0)');
 
       ctx.fillStyle = aurGrad;
@@ -4616,26 +4615,25 @@ function drawRegionBackdrop(reg) {
     }
     ctx.restore();
 
-    // 3. Дальний план: высокие заснеженные горные хребты
+    // 2. Дальний план: суровые заснеженные горные хребты
     const mtnSpan = 720;
-    const mtnShift = (bgScroll * 0.20) % mtnSpan;
+    const mtnShift = (bgScroll * 0.18) % mtnSpan;
     for (let mx = -mtnSpan; mx <= W + mtnSpan; mx += mtnSpan) {
       const x0 = mx - mtnShift;
-      const baseY = H * 0.65;
+      const baseY = H * 0.64;
 
-      // Тёмно-синие ледяные склоны
-      ctx.fillStyle = '#253954';
+      ctx.fillStyle = '#243a56';
       ctx.beginPath();
       ctx.moveTo(x0, baseY);
       ctx.lineTo(x0 + 140, H * 0.38);
-      ctx.lineTo(x0 + 270, H * 0.52);
+      ctx.lineTo(x0 + 270, H * 0.51);
       ctx.lineTo(x0 + 440, H * 0.33);
-      ctx.lineTo(x0 + 610, H * 0.50);
+      ctx.lineTo(x0 + 610, H * 0.49);
       ctx.lineTo(x0 + mtnSpan, baseY);
       ctx.closePath();
       ctx.fill();
 
-      // Белоснежные ледяные шапки на вершинах
+      // Снежные вершины
       ctx.fillStyle = '#cfd8dc';
       ctx.beginPath();
       ctx.moveTo(x0 + 140, H * 0.38);
@@ -4656,66 +4654,157 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
     }
 
-    // 4. Заполярный дворец Царицы со шпилями и золотыми огнями на горизонте
-    const palSpan = 1160;
-    const palShift = (bgScroll * 0.28) % palSpan;
+    // 3. Величественный Ледяной Заполярный дворец с резными куполами и четырёхконечной звездой (по 1-му скрину!)
+    const palSpan = 1220;
+    const palShift = (bgScroll * 0.25) % palSpan;
     for (let rep = -1; rep <= 2; rep++) {
-      const px = rep * palSpan - palShift + 360;
-      const py = H * 0.64;
-      if (px > -180 && px < W + 180) {
-        // Мягкое морозно-голубое сияние за дворцом
-        const palGlow = ctx.createRadialGradient(px, py - 55, 8, px, py - 55, 110);
-        palGlow.addColorStop(0, 'rgba(178, 235, 242, 0.35)');
-        palGlow.addColorStop(1, 'rgba(178, 235, 242, 0)');
+      const px = rep * palSpan - palShift + 340;
+      const py = H * 0.63;
+      if (px > -190 && px < W + 190) {
+        // Ледяное голубое сияние вокруг дворца
+        const palGlow = ctx.createRadialGradient(px, py - 58, 8, px, py - 58, 120);
+        palGlow.addColorStop(0, 'rgba(129, 212, 250, 0.42)');
+        palGlow.addColorStop(0.5, 'rgba(64, 196, 255, 0.16)');
+        palGlow.addColorStop(1, 'rgba(64, 196, 255, 0)');
         ctx.fillStyle = palGlow;
         ctx.beginPath();
-        ctx.arc(px, py - 55, 110, 0, Math.PI * 2);
+        ctx.arc(px, py - 58, 120, 0, Math.PI * 2);
         ctx.fill();
 
-        // Боковые крылья и башни дворца
-        ctx.fillStyle = '#1b2a40';
-        ctx.fillRect(px - 68, py - 38, 136, 44);
-        ctx.fillRect(px - 52, py - 62, 24, 26);
-        ctx.fillRect(px + 28, py - 62, 24, 26);
+        // Нижняя галерея и боковые башни дворца
+        ctx.fillStyle = '#1b314d';
+        ctx.fillRect(px - 74, py - 36, 148, 42);
+        ctx.fillRect(px - 56, py - 62, 24, 28);
+        ctx.fillRect(px + 32, py - 62, 24, 28);
 
-        // Центральный соборный корпус и высокий острый шпиль
-        ctx.fillStyle = '#223550';
-        ctx.fillRect(px - 24, py - 78, 48, 84);
+        // Центральный высокий соборный корпус с ледяной колоннадой
+        ctx.fillStyle = '#254266';
+        ctx.fillRect(px - 24, py - 80, 48, 86);
 
-        // Купола-луковицы и острые шпили (в стиле архитектуры Снежной)
-        ctx.fillStyle = '#162336';
+        // Светящиеся ледяные стрельчатые арки в центре дворца (как на 1-м скрине)
+        ctx.fillStyle = '#81d4fa';
+        [-11, 0, 11].forEach(ax => {
+          ctx.beginPath();
+          ctx.roundRect(px + ax - 3.5, py - 64, 7, 26, [4, 4, 0, 0]);
+          ctx.fill();
+        });
+
+        // Купола-луковицы с полосками и острые шпили
         [
-          { dx: -40, y: py - 62, w: 12, h: 24 },
-          { dx: 40, y: py - 62, w: 12, h: 24 },
-          { dx: 0, y: py - 78, w: 18, h: 38 }
+          { dx: -44, y: py - 62, w: 13, h: 24, col: '#182c45' },
+          { dx: 44, y: py - 62, w: 13, h: 24, col: '#182c45' },
+          { dx: 0, y: py - 80, w: 19, h: 36, col: '#2d507a' }
         ].forEach(sp => {
+          ctx.fillStyle = sp.col;
           ctx.beginPath();
           ctx.moveTo(px + sp.dx - sp.w, sp.y);
-          ctx.quadraticCurveTo(px + sp.dx - sp.w * 0.4, sp.y - sp.h * 0.6, px + sp.dx, sp.y - sp.h);
-          ctx.quadraticCurveTo(px + sp.dx + sp.w * 0.4, sp.y - sp.h * 0.6, px + sp.dx + sp.w, sp.y);
+          ctx.quadraticCurveTo(px + sp.dx - sp.w * 0.45, sp.y - sp.h * 0.62, px + sp.dx, sp.y - sp.h);
+          ctx.quadraticCurveTo(px + sp.dx + sp.w * 0.45, sp.y - sp.h * 0.62, px + sp.dx + sp.w, sp.y);
           ctx.closePath();
           ctx.fill();
-          ctx.fillRect(px + sp.dx - 1, sp.y - sp.h - 10, 2, 10);
+          ctx.fillRect(px + sp.dx - 1, sp.y - sp.h - 12, 2, 12);
         });
+
+        // Яркая светящаяся четырёхконечная звезда Крио на главном шпиле (как на 1-м скрине!)
+        const starY = py - 130;
+        const stPulse = 0.85 + 0.15 * Math.sin(now * 0.004);
+        ctx.fillStyle = '#e1f5fe';
+        ctx.beginPath();
+        ctx.moveTo(px, starY - 10 * stPulse);
+        ctx.lineTo(px + 2.5, starY - 2.5);
+        ctx.lineTo(px + 10 * stPulse, starY);
+        ctx.lineTo(px + 2.5, starY + 2.5);
+        ctx.lineTo(px, starY + 10 * stPulse);
+        ctx.lineTo(px - 2.5, starY + 2.5);
+        ctx.lineTo(px - 10 * stPulse, starY);
+        ctx.lineTo(px - 2.5, starY - 2.5);
+        ctx.closePath();
+        ctx.fill();
 
         // Снежные карнизы на крышах дворца
         ctx.fillStyle = '#eceff1';
-        ctx.fillRect(px - 70, py - 40, 140, 3);
-        ctx.fillRect(px - 26, py - 80, 52, 3);
-
-        // Тёплые золотые витражные окна дворца
-        ctx.fillStyle = '#ffd54f';
-        [-40, 40].forEach(wx => {
-          ctx.fillRect(px + wx - 3, py - 54, 6, 10);
-        });
-        [-10, 0, 10].forEach(wx => {
-          ctx.fillRect(px + wx - 2.5, py - 66, 5, 12);
-          ctx.fillRect(px + wx - 2.5, py - 30, 5, 10);
-        });
+        ctx.fillRect(px - 76, py - 38, 152, 3);
+        ctx.fillRect(px - 26, py - 82, 52, 3);
       }
     }
-    // 5. Средний ярус: заснеженные холмы и северные фонари
-    const midY0 = H * 0.72, midY1 = H * 0.67, midY2 = H * 0.73;
+
+    // 4. Железнодорожный виадук и едущий имперский поезд Снежной с прожектором (как на 4-м скрине!)
+    const bridgeY = H * 0.65;
+    // Полотно моста
+    ctx.fillStyle = '#18283d';
+    ctx.fillRect(0, bridgeY, W, 6);
+
+    // Арочные опоры-быки виадука, уходящие вниз в заснеженное ущелье
+    const archSpan = 130;
+    const archShift = (bgScroll * 0.42) % archSpan;
+    for (let ax = -archSpan; ax <= W + archSpan; ax += archSpan) {
+      const x0 = ax - archShift;
+      ctx.fillStyle = '#18283d';
+      ctx.fillRect(x0, bridgeY + 4, 16, H * 0.14);
+      // Изящная арка под полотном между опорами
+      ctx.beginPath();
+      ctx.moveTo(x0 + 16, bridgeY + 6);
+      ctx.quadraticCurveTo(x0 + archSpan * 0.5, bridgeY + 18, x0 + archSpan, bridgeY + 6);
+      ctx.lineTo(x0 + archSpan, bridgeY + 4);
+      ctx.lineTo(x0 + 16, bridgeY + 4);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Движущийся по виадуку поезд Снежной (паровоз + 3 вагона с тёплыми окнами и лучом прожектора!)
+    const trainSpan = 1350;
+    const trainX = ((now * 0.055 - bgScroll * 0.15) % trainSpan + trainSpan) % trainSpan - 220;
+    const trY = bridgeY;
+
+    // Яркий конус света от прожектора паровоза впереди (едет вправо)
+    const headGrad = ctx.createLinearGradient(trainX + 18, trY - 6, trainX + 135, trY - 2);
+    headGrad.addColorStop(0, 'rgba(255, 245, 157, 0.72)');
+    headGrad.addColorStop(1, 'rgba(255, 245, 157, 0)');
+    ctx.fillStyle = headGrad;
+    ctx.beginPath();
+    ctx.moveTo(trainX + 18, trY - 8);
+    ctx.lineTo(trainX + 135, trY - 22);
+    ctx.lineTo(trainX + 135, trY + 12);
+    ctx.lineTo(trainX + 18, trY - 4);
+    ctx.closePath();
+    ctx.fill();
+
+    // Клубы белого пара из трубы паровоза
+    ctx.fillStyle = 'rgba(236, 239, 241, 0.35)';
+    for (let p = 0; p < 4; p++) {
+      const px0 = trainX + 8 - p * 16 - ((now * 0.02) % 16);
+      const py0 = trY - 16 - p * 4;
+      ctx.beginPath();
+      ctx.arc(px0, py0, 4 + p * 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Локомотив (паровоз) спереди
+    ctx.fillStyle = '#101c2b';
+    ctx.fillRect(trainX - 24, trY - 12, 42, 12);
+    ctx.fillRect(trainX + 6, trY - 16, 5, 5); // труба
+    ctx.fillStyle = '#fff59d';
+    ctx.beginPath();
+    ctx.arc(trainX + 18, trY - 6, 2.2, 0, Math.PI * 2); // фара-прожектор
+    ctx.fill();
+
+    // Три пассажирских вагона следом с золотистыми окошками
+    for (let v = 0; v < 3; v++) {
+      const vx = trainX - 66 - v * 40;
+      ctx.fillStyle = '#16263b';
+      ctx.fillRect(vx, trY - 11, 36, 11);
+      // Тонкая снежная полоска на крыше вагона
+      ctx.fillStyle = '#cfd8dc';
+      ctx.fillRect(vx, trY - 12, 36, 1.5);
+      // Светящиеся окна вагона
+      ctx.fillStyle = '#ffd54f';
+      for (let w = 0; w < 4; w++) {
+        ctx.fillRect(vx + 5 + w * 7.5, trY - 8, 4.5, 4);
+      }
+    }
+
+    // 5. Средний ярус: заснеженные холмы + пушистые ели в снегу + уютная избушка с дымком (по 3-му скрину!)
+    const midY0 = H * 0.73, midY1 = H * 0.68, midY2 = H * 0.74;
     ctx.fillStyle = '#334d6e';
     ctx.beginPath();
     ctx.moveTo(0, H);
@@ -4725,8 +4814,7 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    // Полоска светлого снега по гребню среднего холма
-    ctx.strokeStyle = '#b0bec5';
+    ctx.strokeStyle = '#cfd8dc';
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.moveTo(0, midY0 + 1);
@@ -4738,31 +4826,81 @@ function drawRegionBackdrop(reg) {
       return (1 - t) * (1 - t) * midY0 + 2 * (1 - t) * t * midY1 + t * t * midY2;
     };
 
-    const lampSpan = 480;
-    const lampShift = (bgScroll * 0.55) % lampSpan;
-    for (let lx0 = -lampSpan; lx0 <= W + lampSpan; lx0 += lampSpan) {
-      const lx = lx0 - lampShift + 210;
-      const ly = getSnowMidY(lx) + 4;
+    const drawSnowPine = (tx, h, w) => {
+      const ty = getSnowMidY(tx) + 5;
+      ctx.fillStyle = '#1b2c40';
+      ctx.fillRect(tx - 1.5, ty - 5, 3, 5);
 
-      // Кованый северный фонарь на склоне
-      ctx.strokeStyle = '#162336';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(lx, ly);
-      ctx.lineTo(lx, ly - 26);
-      ctx.lineTo(lx + 7, ly - 26);
-      ctx.stroke();
+      [
+        { yBot: ty - 3, yTop: ty - h * 0.52, hw: w },
+        { yBot: ty - h * 0.34, yTop: ty - h * 0.78, hw: w * 0.78 },
+        { yBot: ty - h * 0.62, yTop: ty - h, hw: w * 0.54 }
+      ].forEach(tier => {
+        ctx.fillStyle = '#1f364d';
+        ctx.beginPath();
+        ctx.moveTo(tx, tier.yTop);
+        ctx.lineTo(tx - tier.hw, tier.yBot);
+        ctx.lineTo(tx + tier.hw, tier.yBot);
+        ctx.closePath();
+        ctx.fill();
 
-      const lampGlow = ctx.createRadialGradient(lx + 7, ly - 23, 1, lx + 7, ly - 23, 18);
-      lampGlow.addColorStop(0, 'rgba(255, 236, 179, 0.92)');
-      lampGlow.addColorStop(1, 'rgba(255, 236, 179, 0)');
-      ctx.fillStyle = lampGlow;
-      ctx.beginPath();
-      ctx.arc(lx + 7, ly - 23, 18, 0, Math.PI * 2);
-      ctx.fill();
+        // Снег на верхних ветках ели
+        ctx.fillStyle = '#eceff1';
+        ctx.beginPath();
+        ctx.moveTo(tx, tier.yTop);
+        ctx.lineTo(tx - tier.hw * 0.55, tier.yTop + (tier.yBot - tier.yTop) * 0.45);
+        ctx.lineTo(tx, tier.yTop + (tier.yBot - tier.yTop) * 0.35);
+        ctx.lineTo(tx + tier.hw * 0.55, tier.yTop + (tier.yBot - tier.yTop) * 0.45);
+        ctx.closePath();
+        ctx.fill();
+      });
+    };
 
-      ctx.fillStyle = '#fff59d';
-      ctx.fillRect(lx + 5, ly - 25, 4, 5);
+    const villSpan = 620;
+    const villShift = (bgScroll * 0.55) % villSpan;
+    for (let vx0 = -villSpan; vx0 <= W + villSpan; vx0 += villSpan) {
+      const bx = vx0 - villShift;
+
+      // Пушистые заснеженные ели на склоне
+      drawSnowPine(bx + 110, 42, 14);
+      drawSnowPine(bx + 134, 32, 11);
+      drawSnowPine(bx + 470, 38, 13);
+
+      // Уютная деревянная избушка Снежной с заснеженной крышей и дымком из трубы (как на 3-м скрине!)
+      const hx = bx + 310;
+      const hy = getSnowMidY(hx) + 5;
+      if (hx > -70 && hx < W + 70) {
+        // Сруб избушки
+        ctx.fillStyle = '#3e2723';
+        ctx.fillRect(hx - 20, hy - 18, 40, 18);
+
+        // Кирпичная труба и мягкий дымок вверх
+        ctx.fillStyle = '#4e342e';
+        ctx.fillRect(hx + 8, hy - 34, 5, 12);
+        ctx.fillStyle = 'rgba(236, 239, 241, 0.32)';
+        const sm = (now * 0.015) % 18;
+        ctx.beginPath();
+        ctx.arc(hx + 10, hy - 38 - sm * 0.6, 3.5, 0, Math.PI * 2);
+        ctx.arc(hx + 13, hy - 44 - sm * 0.8, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Двускатная крыша с толстой шапкой белого снега
+        ctx.fillStyle = '#eceff1';
+        ctx.beginPath();
+        ctx.moveTo(hx - 25, hy - 17);
+        ctx.lineTo(hx, hy - 32);
+        ctx.lineTo(hx + 25, hy - 17);
+        ctx.lineTo(hx + 22, hy - 14);
+        ctx.lineTo(hx, hy - 27);
+        ctx.lineTo(hx - 22, hy - 14);
+        ctx.closePath();
+        ctx.fill();
+
+        // Тёплое светящееся окошко избушки
+        ctx.fillStyle = '#ffca28';
+        ctx.fillRect(hx - 10, hy - 12, 7, 7);
+        ctx.fillRect(hx + 4, hy - 12, 7, 7);
+      }
     }
 
     // 6. Ближний план: глубокие белоснежные сугробы и сверкающие кристаллы Крио
@@ -4776,7 +4914,6 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    // Мягкая голубоватая тень в нижней части сугробов для объёма
     const snowShade = ctx.createLinearGradient(0, gndY1, 0, H);
     snowShade.addColorStop(0, 'rgba(176, 190, 197, 0)');
     snowShade.addColorStop(1, 'rgba(120, 144, 156, 0.45)');
@@ -4788,21 +4925,19 @@ function drawRegionBackdrop(reg) {
       return (1 - t) * (1 - t) * gndY0 + 2 * (1 - t) * t * gndY1 + t * t * gndY2;
     };
 
-    const driftSpan = 440;
+    const driftSpan = 460;
     const driftShift = (bgScroll * 0.90) % driftSpan;
     for (let dx0 = -driftSpan; dx0 <= W + driftSpan; dx0 += driftSpan) {
       const bx = dx0 - driftShift;
 
-      // Плавный сугроб на переднем плане
-      const sx = bx + 130, sy = getSnowGndY(sx) + 6;
+      const sx = bx + 140, sy = getSnowGndY(sx) + 6;
       ctx.fillStyle = '#eceff1';
       ctx.beginPath();
       ctx.arc(sx, sy, 28, Math.PI, Math.PI * 2);
       ctx.arc(sx + 26, sy + 2, 18, Math.PI, Math.PI * 2);
       ctx.fill();
 
-      // Острые полупрозрачные голубые кристаллы Крио (как в Снежной)
-      const cx = bx + 310, cy = getSnowGndY(cx) + 4;
+      const cx = bx + 330, cy = getSnowGndY(cx) + 4;
       if (cx > -50 && cx < W + 50) {
         const cryGlow = ctx.createRadialGradient(cx, cy - 12, 2, cx, cy - 12, 26);
         cryGlow.addColorStop(0, 'rgba(128, 222, 234, 0.45)');
@@ -4812,7 +4947,6 @@ function drawRegionBackdrop(reg) {
         ctx.arc(cx, cy - 12, 26, 0, Math.PI * 2);
         ctx.fill();
 
-        // Главный центральный кристалл и два боковых осколка
         ctx.fillStyle = '#4dd0e1';
         ctx.beginPath();
         ctx.moveTo(cx - 5, cy);
@@ -4843,7 +4977,7 @@ function drawRegionBackdrop(reg) {
       }
     }
 
-    // 7. Падающий и кружащийся снегопад Снежной
+    // 7. Снегопад Снежной
     ctx.globalAlpha = 0.85;
     bgSeeds.forEach((s, idx) => {
       const wind = state === 'playing' ? bgScroll * 0.70 * s.spd : now * 0.022 * s.spd;
@@ -4854,7 +4988,6 @@ function drawRegionBackdrop(reg) {
       ctx.arc(sx, sy, s.r * 0.95, 0, Math.PI * 2);
       ctx.fill();
     });
-
 
   } else {
 
