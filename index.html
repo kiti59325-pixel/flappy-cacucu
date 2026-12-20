@@ -5390,7 +5390,7 @@ function drawRegionBackdrop(reg) {
       drawNatlanTree(bx + 560, 42, 26);
     }
 
-    // 4. Ближний план: естественные терракотовые валуны, зелёные кусты и пылающие цветы
+       // 4. Ближний план: терракотовые валуны и два фирменных цветка Натлана (строго по твоим 2 рефам!)
     const gndY0 = H * 0.83, gndY1 = H * 0.80, gndY2 = H * 0.84;
     ctx.fillStyle = '#335424';
     ctx.beginPath();
@@ -5412,12 +5412,131 @@ function drawRegionBackdrop(reg) {
       return (1 - t) * (1 - t) * gndY0 + 2 * (1 - t) * t * gndY1 + t * t * gndY2;
     };
 
+    // Цветок №1 (по 1-му скрину: тёмно-фиолетовый стебель, голубая чашечка, золотой венец и розово-сиреневые лепестки)
+    const drawNatlanBudFlower = (fx, fy, sc) => {
+      ctx.save();
+      ctx.translate(fx, fy);
+      ctx.scale(sc, sc);
+
+      // Тёмно-фиолетовый изогнутый стебель и боковая веточка
+      ctx.strokeStyle = '#3d223b';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(2, 2);
+      ctx.quadraticCurveTo(-2, -10, -4, -18);
+      ctx.moveTo(0, -6);
+      ctx.quadraticCurveTo(6, -10, 9, -13);
+      ctx.stroke();
+
+      // Тёмно-фиолетовые чашелистики у основания бутона
+      ctx.fillStyle = '#4a2947';
+      ctx.beginPath();
+      ctx.ellipse(-8, -16, 4.5, 2.2, -0.35, 0, Math.PI * 2);
+      ctx.ellipse(2, -16, 4.5, 2.2, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Функция рисования одного бутона (голубой низ + золотая пухлая серединка + розово-сиреневые лепестки сверху)
+      const drawSingleBud = (bx, by, bsc) => {
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.scale(bsc, bsc);
+
+        // Нежно-голубая нижняя чашечка
+        ctx.fillStyle = '#90caf9';
+        ctx.beginPath();
+        ctx.arc(0, -4, 6.5, 0, Math.PI);
+        ctx.fill();
+
+        // Розово-сиреневые заострённые лепестки сверху
+        ctx.fillStyle = '#e1bee7';
+        ctx.beginPath();
+        ctx.moveTo(-6.5, -7); ctx.lineTo(-5, -16); ctx.lineTo(-1, -11);
+        ctx.moveTo(-2.5, -8); ctx.lineTo(0, -18); ctx.lineTo(3, -8);
+        ctx.moveTo(1, -11); ctx.lineTo(5.5, -15); ctx.lineTo(6.5, -7);
+        ctx.closePath();
+        ctx.fill();
+
+        // Пышный золотисто-жёлтый венец-оборка посередине (главная деталь с 1-го скрина!)
+        ctx.fillStyle = '#ffe082';
+        ctx.beginPath();
+        ctx.arc(-4.5, -6.5, 3.2, 0, Math.PI * 2);
+        ctx.arc(0, -7, 3.6, 0, Math.PI * 2);
+        ctx.arc(4.5, -6.5, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      };
+
+      // Главный крупный бутон и маленький боковой бутончик справа
+      drawSingleBud(-4, -17, 1.0);
+      drawSingleBud(9, -12, 0.62);
+
+      ctx.restore();
+    };
+
+    // Цветок №2 (по 2-му скрину — Светящийся рогоцвет: кремово-голубые боковые лепестки и сиреневый рог со светящимся узором!)
+    const drawHornFlower = (fx, fy, sc) => {
+      ctx.save();
+      ctx.translate(fx, fy);
+      ctx.scale(sc, sc);
+
+      // Сине-фиолетовое основание стебля
+      ctx.fillStyle = '#4527a0';
+      ctx.beginPath();
+      ctx.moveTo(-2, 2);
+      ctx.lineTo(-5, -8);
+      ctx.lineTo(4, -8);
+      ctx.lineTo(2, 2);
+      ctx.closePath();
+      ctx.fill();
+
+      // Левый кремово-голубой лепесток
+      ctx.fillStyle = '#fff59d';
+      ctx.beginPath();
+      ctx.moveTo(-2, -6);
+      ctx.quadraticCurveTo(-13, -11, -11, -21);
+      ctx.quadraticCurveTo(-5, -18, -2, -10);
+      ctx.closePath();
+      ctx.fill();
+
+      // Правый нежно-голубой лепесток с кремовым краем
+      ctx.fillStyle = '#80deea';
+      ctx.beginPath();
+      ctx.moveTo(2, -6);
+      ctx.quadraticCurveTo(13, -10, 11, -21);
+      ctx.quadraticCurveTo(6, -18, 2, -10);
+      ctx.closePath();
+      ctx.fill();
+
+      // Главный крупный сиреневый лепесток-рог по центру
+      ctx.fillStyle = '#b39ddb';
+      ctx.beginPath();
+      ctx.moveTo(-4, -7);
+      ctx.quadraticCurveTo(-8, -19, -2, -28);
+      ctx.quadraticCurveTo(6, -20, 4, -7);
+      ctx.closePath();
+      ctx.fill();
+
+      // Светящийся кремово-розовый ромб-узор внутри центрального лепестка (как на 2-м скрине!)
+      ctx.fillStyle = '#f8bbd0';
+      ctx.beginPath();
+      ctx.moveTo(-1.5, -23);
+      ctx.lineTo(2, -16);
+      ctx.lineTo(-1, -11);
+      ctx.lineTo(-4, -16);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    };
+
     const fgSpan = 640;
     const fgShift = (bgScroll * 0.90) % fgSpan;
     for (let fx0 = -fgSpan; fx0 <= W + fgSpan; fx0 += fgSpan) {
       const bx = fx0 - fgShift;
 
-      // Терракотовые валуны и тёмно-зелёные кустики у основания
+      // Терракотовые валуны и Цветок №1 (ветвистый бутон с золотой оборкой и розовыми лепестками)
       const rx = bx + 130;
       const ry = getNatlanGndY(rx) + 8;
       if (rx > -80 && rx < W + 80) {
@@ -5427,41 +5546,18 @@ function drawRegionBackdrop(reg) {
         ctx.arc(rx + 20, ry + 2, 12, Math.PI, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = '#1f4a28';
-        ctx.beginPath();
-        ctx.arc(rx - 18, ry - 3, 10, Math.PI, Math.PI * 2);
-        ctx.arc(rx - 9, ry - 2, 7, Math.PI, Math.PI * 2);
-        ctx.fill();
+        drawNatlanBudFlower(rx - 20, ry - 2, 1.05);
       }
 
-      // Кустики пылающих огненных цветов Натлана справа
+      // Цветок №2 (Светящийся рогоцвет с сиреневым рогом и голубо-кремовыми лепестками) справа
       const flx = bx + 440;
       const fly = getNatlanGndY(flx) + 6;
       if (flx > -60 && flx < W + 60) {
-        ctx.fillStyle = '#1b4731';
-        ctx.beginPath();
-        ctx.ellipse(flx - 6, fly - 2, 6, 3, -0.3, 0, Math.PI * 2);
-        ctx.ellipse(flx + 6, fly - 2, 6, 3, 0.3, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#ff6d00';
-        ctx.beginPath();
-        ctx.ellipse(flx - 4, fly - 9, 3.5, 8, -0.32, 0, Math.PI * 2);
-        ctx.ellipse(flx + 4, fly - 9, 3.5, 8, 0.32, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#ffe082';
-        ctx.beginPath();
-        ctx.arc(flx, fly - 11, 2.4, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#ff8f00';
-        ctx.beginPath();
-        ctx.ellipse(flx + 18, fly - 6, 2.5, 6, -0.25, 0, Math.PI * 2);
-        ctx.ellipse(flx + 23, fly - 6, 2.5, 6, 0.25, 0, Math.PI * 2);
-        ctx.fill();
+        drawHornFlower(flx, fly, 1.1);
+        drawNatlanBudFlower(flx + 26, fly + 1, 0.78);
       }
     }
+
 
     // 5. Мягкие золотистые искорки флогистона в воздухе
     ctx.globalAlpha = 0.78;
