@@ -4299,26 +4299,29 @@ function drawRegionBackdrop(reg) {
       ctx.lineTo(rx1 + 16, ry1 - 3);
       ctx.stroke();
 
-
-      // Силуэты северных елей на склоне
+      // Низкие северные кустики-папоротники и светящиеся лунные цветки на склоне (никаких ёлок!)
+      ctx.fillStyle = '#11142b';
       [
-        { x: bx + 86, h: 34, w: 11 },
-        { x: bx + 104, h: 26, w: 9 }
-      ].forEach(tree => {
-        const ty = getMidHillY(tree.x) + 5;
+        { x: bx + 84, r: 9 },
+        { x: bx + 95, r: 12 },
+        { x: bx + 108, r: 8 }
+      ].forEach(bush => {
+        const by = getMidHillY(bush.x) + 4;
         ctx.beginPath();
-        ctx.moveTo(tree.x, ty - tree.h);
-        ctx.lineTo(tree.x - tree.w, ty);
-        ctx.lineTo(tree.x + tree.w, ty);
-        ctx.closePath();
+        ctx.arc(bush.x, by, bush.r, Math.PI, Math.PI * 2);
         ctx.fill();
       });
 
-      // Голубые лунные цветки на склоне
-      ctx.fillStyle = 'rgba(129, 212, 250, 0.65)';
-      [124, 134, 188, 225].forEach((dx, idx) => {
+      // Светящиеся голубые лунные цветки в траве у фонаря
+      [118, 128, 188, 225].forEach((dx, idx) => {
         const fx = bx + dx;
-        const fy = getMidHillY(fx) + 6 + (idx % 2) * 3;
+        const fy = getMidHillY(fx) + 5 + (idx % 2) * 3;
+        ctx.fillStyle = 'rgba(129, 212, 250, 0.25)';
+        ctx.beginPath();
+        ctx.arc(fx, fy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#80d8ff';
         ctx.beginPath();
         ctx.arc(fx, fy, 1.8, 0, Math.PI * 2);
         ctx.fill();
