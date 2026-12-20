@@ -4180,17 +4180,25 @@ function drawRegionBackdrop(reg) {
       }
     }
 
-    // 3. Средний ярус холмов с тёплыми уличными фонарями и лунными оленями Нод-Края
+     // 3. Средний ярус холмов с точной привязкой объектов к изгибу склона
+    const midY0 = H * 0.73, midY1 = H * 0.68, midY2 = H * 0.74;
     ctx.fillStyle = '#1b1e38';
     ctx.beginPath();
     ctx.moveTo(0, H);
-    ctx.lineTo(0, H * 0.73);
-    ctx.quadraticCurveTo(W * 0.45, H * 0.68, W, H * 0.74);
+    ctx.lineTo(0, midY0);
+    ctx.quadraticCurveTo(W * 0.5, midY1, W, midY2);
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
 
-    const drawMoonDeer = (dx, dy, sc, flip) => {
+    // Точная высота склона среднего холма в любой точке X
+    const getMidHillY = (x) => {
+      const t = Math.max(0, Math.min(1, x / Math.max(W, 1)));
+      return (1 - t) * (1 - t) * midY0 + 2 * (1 - t) * t * midY1 + t * t * midY2;
+    };
+
+    const drawMoonDeer = (dx, sc, flip) => {
+      const dy = getMidHillY(dx) + 2; // ставим копыта прямо в склон холма
       ctx.save();
       ctx.translate(dx, dy);
       ctx.scale(flip ? -sc : sc, sc);
@@ -4242,67 +4250,72 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     };
 
-     const lampSpan = 640;
+    const lampSpan = 640;
     const lampShift = (bgScroll * 0.58) % lampSpan;
     for (let lx0 = -lampSpan; lx0 <= W + lampSpan; lx0 += lampSpan) {
       const bx = lx0 - lampShift;
-      const ty = H * 0.72;
 
-      // Заполняем левую часть среднего холма (перед фонарём): тёмные валуны, северные ели и голубые лунные цветы
+      // Скальные валуны, утопленные в склон
+      const rx1 = bx + 35, ry1 = getMidHillY(rx1) + 5;
+      const rx2 = bx + 52, ry2 = getMidHillY(rx2) + 5;
       ctx.fillStyle = '#13152b';
-      // Небольшой скальный валун на гребне холма
       ctx.beginPath();
-      ctx.arc(bx + 35, ty + 2, 16, Math.PI, Math.PI * 2);
-      ctx.arc(bx + 52, ty + 3, 11, Math.PI, Math.PI * 2);
+      ctx.arc(rx1, ry1, 16, Math.PI, Math.PI * 2);
+      ctx.arc(rx2, ry2, 11, Math.PI, Math.PI * 2);
       ctx.fill();
 
-      // Силуэты двух стройных северных елей на среднем плане
+      // Силуэты северных елей на склоне
       [
         { x: bx + 86, h: 34, w: 11 },
         { x: bx + 104, h: 26, w: 9 }
       ].forEach(tree => {
+        const ty = getMidHillY(tree.x) + 5;
         ctx.beginPath();
         ctx.moveTo(tree.x, ty - tree.h);
-        ctx.lineTo(tree.x - tree.w, ty + 4);
-        ctx.lineTo(tree.x + tree.w, ty + 4);
+        ctx.lineTo(tree.x - tree.w, ty);
+        ctx.lineTo(tree.x + tree.w, ty);
         ctx.closePath();
         ctx.fill();
       });
 
-      // Несколько мягких светящихся голубых лунных цветков в траве у фонаря
+      // Голубые лунные цветки на склоне
       ctx.fillStyle = 'rgba(129, 212, 250, 0.65)';
       [124, 134, 188, 225].forEach((dx, idx) => {
+        const fx = bx + dx;
+        const fy = getMidHillY(fx) + 6 + (idx % 2) * 3;
         ctx.beginPath();
-        ctx.arc(bx + dx, ty + 6 + (idx % 2) * 4, 1.8, 0, Math.PI * 2);
+        ctx.arc(fx, fy, 1.8, 0, Math.PI * 2);
         ctx.fill();
       });
 
-      // Уличный фонарь
+      // Уличный фонарь, вкопанный в склон
       const lx = bx + 160;
+      const ly = getMidHillY(lx) + 5;
       ctx.strokeStyle = '#0e1021';
       ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.moveTo(lx, ty + 6);
-      ctx.lineTo(lx, ty - 22);
-      ctx.lineTo(lx + 6, ty - 22);
+      ctx.moveTo(lx, ly);
+      ctx.lineTo(lx, ly - 26);
+      ctx.lineTo(lx + 6, ly - 26);
       ctx.stroke();
 
-      const lampGlow = ctx.createRadialGradient(lx + 6, ty - 19, 1, lx + 6, ty - 19, 16);
+      const lampGlow = ctx.createRadialGradient(lx + 6, ly - 23, 1, lx + 6, ly - 23, 16);
       lampGlow.addColorStop(0, 'rgba(255, 224, 130, 0.88)');
       lampGlow.addColorStop(1, 'rgba(255, 224, 130, 0)');
       ctx.fillStyle = lampGlow;
       ctx.beginPath();
-      ctx.arc(lx + 6, ty - 19, 16, 0, Math.PI * 2);
+      ctx.arc(lx + 6, ly - 23, 16, 0, Math.PI * 2);
       ctx.fill();
 
-      // Лунные олени на холме правее фонаря
+      // Лунные олени строго на склоне холма
       if (bx + 360 > -60 && bx + 360 < W + 60) {
-        drawMoonDeer(bx + 360, ty - 1, 1.05, false);
+        drawMoonDeer(bx + 360, 1.05, false);
       }
       if (bx + 540 > -60 && bx + 540 < W + 60) {
-        drawMoonDeer(bx + 540, ty + 1, 0.82, true);
+        drawMoonDeer(bx + 540, 0.82, true);
       }
     }
+
 
     // 4. Ближний план: тёмный берег + робо-зайцы + Дикая Охота + лесные духи
     const groundY = H * 0.84;
