@@ -5180,40 +5180,37 @@ function drawRegionBackdrop(reg) {
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    // 2. Дальний план: многослойные отдельные столовые горы (тепуи) Натлана вместо одной сплошной фигуры!
-    // Слой 2А: далёкие туманные столовые горы на горизонте (двигаются медленнее для глубины)
-    const farSpan = 920;
-    const farShift = (bgScroll * 0.14) % farSpan;
-    for (let fx0 = -farSpan; fx0 <= W + farSpan; fx0 += farSpan) {
-      const bx = fx0 - farShift;
+       // 2. Дальний план: многослойные отдельные столовые горы (тепуи) Натлана с ЕДИНОЙ скоростью
+    const cliffSpan = 1140;
+    const cliffShift = (bgScroll * 0.20) % cliffSpan;
 
-      // Далёкая левая столовая гора в дымке
+    // Слой 2А: далёкие туманные столовые горы на горизонте (та же скорость, что и у передних!)
+    for (let rep = -1; rep <= 2; rep++) {
+      const bx = rep * cliffSpan - cliffShift;
+
       ctx.fillStyle = '#c46649';
       ctx.beginPath();
-      ctx.moveTo(bx + 40, H);
-      ctx.lineTo(bx + 85, H * 0.44);
-      ctx.lineTo(bx + 195, H * 0.45);
-      ctx.lineTo(bx + 245, H * 0.56);
-      ctx.lineTo(bx + 290, H);
+      ctx.moveTo(bx + 320, H);
+      ctx.lineTo(bx + 365, H * 0.43);
+      ctx.lineTo(bx + 475, H * 0.44);
+      ctx.lineTo(bx + 525, H * 0.55);
+      ctx.lineTo(bx + 570, H);
       ctx.closePath();
       ctx.fill();
 
-      // Далёкий правый горный массив с уступом
       ctx.fillStyle = '#bd5d40';
       ctx.beginPath();
-      ctx.moveTo(bx + 480, H);
-      ctx.lineTo(bx + 540, H * 0.41);
-      ctx.lineTo(bx + 670, H * 0.43);
-      ctx.lineTo(bx + 720, H * 0.50);
-      ctx.lineTo(bx + 810, H * 0.51);
-      ctx.lineTo(bx + 860, H);
+      ctx.moveTo(bx + 690, H);
+      ctx.lineTo(bx + 745, H * 0.40);
+      ctx.lineTo(bx + 870, H * 0.42);
+      ctx.lineTo(bx + 920, H * 0.50);
+      ctx.lineTo(bx + 995, H * 0.51);
+      ctx.lineTo(bx + 1045, H);
       ctx.closePath();
       ctx.fill();
     }
 
     // Слой 2Б: отдельные выразительные столовые скалы (тепуи) переднего ряда со светотенью
-    const cliffSpan = 1140;
-    const cliffShift = (bgScroll * 0.24) % cliffSpan;
     for (let rep = -1; rep <= 2; rep++) {
       const bx = rep * cliffSpan - cliffShift;
 
@@ -5230,7 +5227,6 @@ function drawRegionBackdrop(reg) {
       ctx.closePath();
       ctx.fill();
 
-      // Теневая грань горы №1
       ctx.fillStyle = '#7d2c20';
       ctx.beginPath();
       ctx.moveTo(m1 - 15, H * 0.39);
