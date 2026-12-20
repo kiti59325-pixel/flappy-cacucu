@@ -4604,22 +4604,61 @@ function drawRegionBackdrop(reg) {
     ctx.stroke();
     ctx.restore();
 
-    // 2. Дальний план: горы с точной заснеженностью строго по склонам (как на красном контуре)
+    // 2. Дальний план: горы с точной заснеженностью и задним пиком в седловине между горами
     const mtnSpan = 760;
     const mtnShift = (bgScroll * 0.16) % mtnSpan;
     for (let mx = -mtnSpan; mx <= W + mtnSpan; mx += mtnSpan) {
       const x0 = mx - mtnShift;
       const baseY = H * 0.64;
 
-      // Координаты вершин и седловин хребта
+      const edgePt = (ax, ay, bx, by, t) => ({
+        x: ax + (bx - ax) * t,
+        y: ay + (by - ay) * t
+      });
+
+      // Задний туманный хребет в седловине между главными горами (заполняет пустоту!)
+      const b1x = x0 + 290, b1y = H * 0.42; // пик между левой и правой горой
+      const b2x = x0 + 730, b2y = H * 0.44; // пик на стыке между циклами
+      ctx.fillStyle = '#335278';
+      ctx.beginPath();
+      ctx.moveTo(x0 + 180, baseY);
+      ctx.lineTo(b1x, b1y);
+      ctx.lineTo(x0 + 410, baseY);
+      ctx.moveTo(x0 + 610, baseY);
+      ctx.lineTo(b2x, b2y);
+      ctx.lineTo(x0 + 860, baseY);
+      ctx.fill();
+
+      // Лёгкий туманный снег на задних пиках
+      ctx.fillStyle = '#b0c4d4';
+      const b1L = edgePt(b1x, b1y, x0 + 180, baseY, 0.42);
+      const b1R = edgePt(b1x, b1y, x0 + 410, baseY, 0.42);
+      ctx.beginPath();
+      ctx.moveTo(b1x, b1y);
+      ctx.lineTo(b1L.x, b1L.y);
+      ctx.lineTo(b1x, b1L.y + 6);
+      ctx.lineTo(b1R.x, b1R.y);
+      ctx.closePath();
+      ctx.fill();
+
+      const b2L = edgePt(b2x, b2y, x0 + 610, baseY, 0.40);
+      const b2R = edgePt(b2x, b2y, x0 + 860, baseY, 0.40);
+      ctx.beginPath();
+      ctx.moveTo(b2x, b2y);
+      ctx.lineTo(b2L.x, b2L.y);
+      ctx.lineTo(b2x, b2L.y + 6);
+      ctx.lineTo(b2R.x, b2R.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Координаты переднего главного хребта
       const p0x = x0,       p0y = baseY;
-      const p1x = x0 + 150, p1y = H * 0.39; // левый пик
-      const p2x = x0 + 290, p2y = H * 0.52; // седловина между пиками
-      const p3x = x0 + 470, p3y = H * 0.34; // правый высокий пик
-      const p4x = x0 + 640, p4y = H * 0.50; // правый склон
+      const p1x = x0 + 150, p1y = H * 0.39;
+      const p2x = x0 + 290, p2y = H * 0.52;
+      const p3x = x0 + 470, p3y = H * 0.34;
+      const p4x = x0 + 640, p4y = H * 0.50;
       const p5x = x0 + 760, p5y = baseY;
 
-      // Тёмно-синее основание гор
       ctx.fillStyle = '#243c5c';
       ctx.beginPath();
       ctx.moveTo(p0x, p0y);
@@ -4631,13 +4670,7 @@ function drawRegionBackdrop(reg) {
       ctx.closePath();
       ctx.fill();
 
-      // Вспомогательная функция для точки строго на ребре горы (t от 0 = вершина до 1 = подножие)
-      const edgePt = (ax, ay, bx, by, t) => ({
-        x: ax + (bx - ax) * t,
-        y: ay + (by - ay) * t
-      });
-
-      // Снежная шапка ЛЕВОЙ горы (лежит строго по левому и правому склонам пика p1!)
+      // Снежная шапка ЛЕВОЙ горы
       const lLeft = edgePt(p1x, p1y, p0x, p0y, 0.58);
       const lRight = edgePt(p1x, p1y, p2x, p2y, 0.85);
       ctx.fillStyle = '#dce6eb';
@@ -4652,7 +4685,7 @@ function drawRegionBackdrop(reg) {
       ctx.closePath();
       ctx.fill();
 
-      // Снежная шапка ПРАВОЙ горы (лежит строго по левому и правому склонам пика p3!)
+      // Снежная шапка ПРАВОЙ горы
       const rLeft = edgePt(p3x, p3y, p2x, p2y, 0.85);
       const rRight = edgePt(p3x, p3y, p4x, p4y, 0.88);
       ctx.fillStyle = '#e4edf2';
@@ -4667,6 +4700,7 @@ function drawRegionBackdrop(reg) {
       ctx.closePath();
       ctx.fill();
     }
+
 
      // 3. Величественный Заполярный дворец-собор (строго по новому рефу!)
     const palSpan = 1280;
