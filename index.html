@@ -4579,7 +4579,13 @@ function drawRegionBackdrop(reg) {
     });
 
   } else if (t === 'snezhnaya') {
-    // 1. Холодное звёздное небо и тонкие морозные узоры-завитки (как на 1-м референсе!)
+    // 1. Холодное звёздное небо, лёгкая вечерняя дымка (чтобы светлые столбы не сливались с небом) и морозные узоры
+    const skyTint = ctx.createLinearGradient(0, 0, 0, H * 0.72);
+    skyTint.addColorStop(0, 'rgba(13, 27, 46, 0.36)');
+    skyTint.addColorStop(1, 'rgba(22, 42, 69, 0.14)');
+    ctx.fillStyle = skyTint;
+    ctx.fillRect(0, 0, W, H * 0.72);
+
     for (let i = 0; i < 38; i++) {
       const sx = ((i * 157 + 31) % Math.max(W, 400));
       const sy = 14 + ((i * 67) % Math.floor(H * 0.42));
@@ -4592,7 +4598,6 @@ function drawRegionBackdrop(reg) {
     }
     ctx.globalAlpha = 1;
 
-    // Тонкие полупрозрачные морозные потоки-завитки в небе
     ctx.save();
     ctx.strokeStyle = 'rgba(179, 229, 252, 0.16)';
     ctx.lineWidth = 2.2;
@@ -4604,7 +4609,7 @@ function drawRegionBackdrop(reg) {
     ctx.stroke();
     ctx.restore();
 
-    // 2. Дальний план: горы с точной заснеженностью и задним пиком в седловине между горами
+    // 2. Дальний план: горы с точной заснеженностью (приглушённые тона, чтобы не сливаться со столбами!)
     const mtnSpan = 760;
     const mtnShift = (bgScroll * 0.16) % mtnSpan;
     for (let mx = -mtnSpan; mx <= W + mtnSpan; mx += mtnSpan) {
@@ -4616,10 +4621,10 @@ function drawRegionBackdrop(reg) {
         y: ay + (by - ay) * t
       });
 
-      // Задний туманный хребет в седловине между главными горами (заполняет пустоту!)
-      const b1x = x0 + 290, b1y = H * 0.42; // пик между левой и правой горой
-      const b2x = x0 + 730, b2y = H * 0.44; // пик на стыке между циклами
-      ctx.fillStyle = '#335278';
+      // Задний туманный хребет в седловине между главными горами
+      const b1x = x0 + 290, b1y = H * 0.42;
+      const b2x = x0 + 730, b2y = H * 0.44;
+      ctx.fillStyle = '#294466';
       ctx.beginPath();
       ctx.moveTo(x0 + 180, baseY);
       ctx.lineTo(b1x, b1y);
@@ -4629,8 +4634,7 @@ function drawRegionBackdrop(reg) {
       ctx.lineTo(x0 + 860, baseY);
       ctx.fill();
 
-      // Лёгкий туманный снег на задних пиках
-      ctx.fillStyle = '#b0c4d4';
+      ctx.fillStyle = '#637f9c';
       const b1L = edgePt(b1x, b1y, x0 + 180, baseY, 0.42);
       const b1R = edgePt(b1x, b1y, x0 + 410, baseY, 0.42);
       ctx.beginPath();
@@ -4651,7 +4655,7 @@ function drawRegionBackdrop(reg) {
       ctx.closePath();
       ctx.fill();
 
-      // Координаты переднего главного хребта
+      // Главный передний хребет
       const p0x = x0,       p0y = baseY;
       const p1x = x0 + 150, p1y = H * 0.39;
       const p2x = x0 + 290, p2y = H * 0.52;
@@ -4659,7 +4663,7 @@ function drawRegionBackdrop(reg) {
       const p4x = x0 + 640, p4y = H * 0.50;
       const p5x = x0 + 760, p5y = baseY;
 
-      ctx.fillStyle = '#243c5c';
+      ctx.fillStyle = '#1e334f';
       ctx.beginPath();
       ctx.moveTo(p0x, p0y);
       ctx.lineTo(p1x, p1y);
@@ -4670,10 +4674,9 @@ function drawRegionBackdrop(reg) {
       ctx.closePath();
       ctx.fill();
 
-      // Снежная шапка ЛЕВОЙ горы
       const lLeft = edgePt(p1x, p1y, p0x, p0y, 0.58);
       const lRight = edgePt(p1x, p1y, p2x, p2y, 0.85);
-      ctx.fillStyle = '#dce6eb';
+      ctx.fillStyle = '#88a2bd';
       ctx.beginPath();
       ctx.moveTo(p1x, p1y);
       ctx.lineTo(lLeft.x, lLeft.y);
@@ -4685,10 +4688,9 @@ function drawRegionBackdrop(reg) {
       ctx.closePath();
       ctx.fill();
 
-      // Снежная шапка ПРАВОЙ горы
       const rLeft = edgePt(p3x, p3y, p2x, p2y, 0.85);
       const rRight = edgePt(p3x, p3y, p4x, p4y, 0.88);
-      ctx.fillStyle = '#e4edf2';
+      ctx.fillStyle = '#94aec9';
       ctx.beginPath();
       ctx.moveTo(p3x, p3y);
       ctx.lineTo(rLeft.x, rLeft.y);
@@ -4700,9 +4702,7 @@ function drawRegionBackdrop(reg) {
       ctx.closePath();
       ctx.fill();
     }
-
-
-     // 3. Величественный Заполярный дворец-собор (строго по новому рефу!)
+    // 3. Величественный Заполярный дворец-собор
     const palSpan = 1280;
     const palShift = (bgScroll * 0.24) % palSpan;
     for (let rep = -1; rep <= 2; rep++) {
@@ -4711,22 +4711,19 @@ function drawRegionBackdrop(reg) {
       if (px > -240 && px < W + 240) {
         const stPulse = 0.88 + 0.12 * Math.sin(now * 0.004);
 
-        // Общее ледяное свечение вокруг дворца
         const palGlow = ctx.createRadialGradient(px, py - 58, 12, px, py - 58, 145);
-        palGlow.addColorStop(0, 'rgba(129, 212, 250, 0.52)');
-        palGlow.addColorStop(0.55, 'rgba(41, 182, 246, 0.18)');
+        palGlow.addColorStop(0, 'rgba(129, 212, 250, 0.45)');
+        palGlow.addColorStop(0.55, 'rgba(41, 182, 246, 0.16)');
         palGlow.addColorStop(1, 'rgba(41, 182, 246, 0)');
         ctx.fillStyle = palGlow;
         ctx.beginPath();
         ctx.arc(px, py - 58, 145, 0, Math.PI * 2);
         ctx.fill();
 
-        // Функция рисования настоящего пузатого луковичного купола со шпилем и крестообразным бликом
         const drawOnionDome = (cx, baseY, rx, h, col, hasCross) => {
           ctx.fillStyle = col;
           ctx.beginPath();
           ctx.moveTo(cx - rx * 0.62, baseY);
-          // Выпуклые пузатые бока луковичного купола
           ctx.bezierCurveTo(
             cx - rx * 1.25, baseY - h * 0.35,
             cx - rx * 0.65, baseY - h * 0.72,
@@ -4740,11 +4737,9 @@ function drawRegionBackdrop(reg) {
           ctx.closePath();
           ctx.fill();
 
-          // Тонкий шпиль наверху купола
           ctx.fillStyle = '#b3e5fc';
           ctx.fillRect(cx - 0.8, baseY - h - 11, 1.6, 11);
 
-          // Крестообразная звезда Крио на макушке (как на рефе!)
           if (hasCross) {
             const sy = baseY - h - 12;
             ctx.beginPath();
@@ -4761,13 +4756,11 @@ function drawRegionBackdrop(reg) {
           }
         };
 
-        // 1) Нижняя широкая арочная галерея-терраса (без сквозных белых полос!)
         ctx.fillStyle = '#244266';
         ctx.beginPath();
         ctx.roundRect(px - 96, py - 30, 192, 36, [6, 6, 0, 0]);
         ctx.fill();
 
-        // Ряд светящихся ледяных арок вдоль нижней галереи
         ctx.fillStyle = 'rgba(179, 229, 252, 0.55)';
         [-76, -60, -44, 44, 60, 76].forEach(ax => {
           ctx.beginPath();
@@ -4775,19 +4768,16 @@ function drawRegionBackdrop(reg) {
           ctx.fill();
         });
 
-        // 2) Ледяные мостики-виадуки, соединяющие крайние башни со средними (как по бокам на рефе!)
         ctx.fillStyle = '#36608f';
         ctx.fillRect(px - 86, py - 48, 34, 8);
         ctx.fillRect(px + 52, py - 48, 34, 8);
 
-        // 3) Крайние левая и правая башенки
         ctx.fillStyle = '#2b4d75';
         ctx.fillRect(px - 90, py - 60, 16, 32);
         ctx.fillRect(px + 74, py - 60, 16, 32);
         drawOnionDome(px - 82, py - 60, 9, 19, '#1f3a59', true);
         drawOnionDome(px + 82, py - 60, 9, 19, '#1f3a59', true);
 
-        // 4) Средние башни: слева (две стройные) и справа (крупный витой купол, как на рефе!)
         ctx.fillStyle = '#3b6799';
         ctx.fillRect(px - 62, py - 74, 18, 46);
         drawOnionDome(px - 53, py - 74, 11, 23, '#26466b', true);
@@ -4796,7 +4786,6 @@ function drawRegionBackdrop(reg) {
         ctx.fillRect(px - 39, py - 84, 16, 56);
         drawOnionDome(px - 31, py - 84, 9.5, 21, '#2f5480', false);
 
-        // Правая башня со шпилем и крупная башня с пышным луковичным куполом справа
         ctx.fillStyle = '#4879b0';
         ctx.fillRect(px + 23, py - 84, 16, 56);
         drawOnionDome(px + 31, py - 84, 9.5, 21, '#2f5480', false);
@@ -4805,13 +4794,11 @@ function drawRegionBackdrop(reg) {
         ctx.fillRect(px + 42, py - 72, 24, 44);
         drawOnionDome(px + 54, py - 72, 15, 28, '#234266', true);
 
-        // 5) Главная центральная ярусная башня со светящейся ледяной нишей
         ctx.fillStyle = '#4d82bd';
         ctx.beginPath();
         ctx.roundRect(px - 19, py - 98, 38, 98, [4, 4, 0, 0]);
         ctx.fill();
 
-        // Расширяющийся верхний ярус центральной башни (корона)
         ctx.fillStyle = '#355c87';
         ctx.beginPath();
         ctx.moveTo(px - 23, py - 98);
@@ -4821,7 +4808,6 @@ function drawRegionBackdrop(reg) {
         ctx.closePath();
         ctx.fill();
 
-        // Ярко светящаяся ледяная вертикальная ниша в центре башни
         const nicheGrad = ctx.createLinearGradient(px, py - 84, px, py - 44);
         nicheGrad.addColorStop(0, '#e1f5fe');
         nicheGrad.addColorStop(1, '#4fc3f7');
@@ -4830,7 +4816,6 @@ function drawRegionBackdrop(reg) {
         ctx.roundRect(px - 6, py - 84, 12, 38, [6, 6, 0, 0]);
         ctx.fill();
 
-        // Высокий центральный ярусный шпиль с главной звездой Крио наверху
         drawOnionDome(px, py - 98, 15, 32, '#5a92cf', false);
         ctx.fillStyle = '#e1f5fe';
         ctx.fillRect(px - 1.1, py - 146, 2.2, 16);
@@ -4849,7 +4834,6 @@ function drawRegionBackdrop(reg) {
         ctx.closePath();
         ctx.fill();
 
-        // 6) Арочный главный вход у подножия и сияющая звезда-снежинка Крио в центре (как на рефе!)
         ctx.fillStyle = '#1b3554';
         ctx.beginPath();
         ctx.arc(px, py - 14, 18, Math.PI, Math.PI * 2);
@@ -4868,7 +4852,6 @@ function drawRegionBackdrop(reg) {
         ctx.arc(px, portalY, 28, 0, Math.PI * 2);
         ctx.fill();
 
-        // Восьмиконечная ледяная звезда-кристалл у входа
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
         ctx.moveTo(px, portalY - 13 * stPulse);
@@ -4883,7 +4866,8 @@ function drawRegionBackdrop(reg) {
         ctx.fill();
       }
     }
-    // 4. Высокий железнодорожный виадук и имперский поезд Снежной в метель (по 4-му референсу!)
+
+    // 4. Высокий железнодорожный виадук и имперский поезд Снежной
     const bridgeY = H * 0.65;
     ctx.fillStyle = '#1b2e47';
     ctx.fillRect(0, bridgeY, W, 5);
@@ -4903,12 +4887,10 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
     }
 
-    // Имперский поезд Снежной с мощным прожектором, пробивающим метель
     const trainSpan = 1400;
     const trainX = ((now * 0.055 - bgScroll * 0.14) % trainSpan + trainSpan) % trainSpan - 240;
     const trY = bridgeY;
 
-    // Широкий тёплый луч прожектора в снежной дымке
     const headGrad = ctx.createLinearGradient(trainX + 18, trY - 6, trainX + 150, trY - 2);
     headGrad.addColorStop(0, 'rgba(255, 249, 196, 0.78)');
     headGrad.addColorStop(0.5, 'rgba(225, 245, 254, 0.25)');
@@ -4922,7 +4904,6 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    // Шлейф белого пара из трубы
     ctx.fillStyle = 'rgba(236, 239, 241, 0.35)';
     for (let p = 0; p < 4; p++) {
       const px0 = trainX + 6 - p * 16 - ((now * 0.02) % 16);
@@ -4932,7 +4913,6 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
     }
 
-    // Паровоз и 3 вагона с тёплыми окнами и снежной каймой на крышах
     ctx.fillStyle = '#101d2e';
     ctx.fillRect(trainX - 24, trY - 12, 42, 12);
     ctx.fillRect(trainX + 6, trY - 16, 4.5, 5);
@@ -4945,17 +4925,16 @@ function drawRegionBackdrop(reg) {
       const vx = trainX - 66 - v * 40;
       ctx.fillStyle = '#15253b';
       ctx.fillRect(vx, trY - 11, 36, 11);
-      ctx.fillStyle = '#eceff1';
+      ctx.fillStyle = '#b0bec5';
       ctx.fillRect(vx, trY - 12, 36, 1.5);
       ctx.fillStyle = '#ffe082';
       for (let w = 0; w < 4; w++) {
         ctx.fillRect(vx + 5 + w * 7.5, trY - 8, 4.5, 4);
       }
     }
-
-    // 5. Средний ярус: чистые снежные холмы и группы заснеженных елей (без лишнего мусора!)
+    // 5. Средний ярус: глубокие морозно-синие холмы и заснеженные ели (без слепящей белой полосы!)
     const midY0 = H * 0.73, midY1 = H * 0.68, midY2 = H * 0.74;
-    ctx.fillStyle = '#47688c';
+    ctx.fillStyle = '#263e5c';
     ctx.beginPath();
     ctx.moveTo(0, H);
     ctx.lineTo(0, midY0);
@@ -4964,8 +4943,8 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle = '#eceff1';
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#607d99';
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(0, midY0 + 1);
     ctx.quadraticCurveTo(W * 0.5, midY1 + 1, W, midY2 + 1);
@@ -4978,7 +4957,7 @@ function drawRegionBackdrop(reg) {
 
     const drawSnowPine = (tx, h, w) => {
       const ty = getSnowMidY(tx) + 5;
-      ctx.fillStyle = '#1b2c40';
+      ctx.fillStyle = '#152336';
       ctx.fillRect(tx - 1.5, ty - 5, 3, 5);
 
       [
@@ -4986,7 +4965,7 @@ function drawRegionBackdrop(reg) {
         { yBot: ty - h * 0.34, yTop: ty - h * 0.78, hw: w * 0.78 },
         { yBot: ty - h * 0.62, yTop: ty - h, hw: w * 0.54 }
       ].forEach(tier => {
-        ctx.fillStyle = '#243d59';
+        ctx.fillStyle = '#1b314a';
         ctx.beginPath();
         ctx.moveTo(tx, tier.yTop);
         ctx.lineTo(tx - tier.hw, tier.yBot);
@@ -4994,7 +4973,7 @@ function drawRegionBackdrop(reg) {
         ctx.closePath();
         ctx.fill();
 
-        ctx.fillStyle = '#eceff1';
+        ctx.fillStyle = '#a4bccf';
         ctx.beginPath();
         ctx.moveTo(tx, tier.yTop);
         ctx.lineTo(tx - tier.hw * 0.58, tier.yTop + (tier.yBot - tier.yTop) * 0.46);
@@ -5016,9 +4995,9 @@ function drawRegionBackdrop(reg) {
       drawSnowPine(bx + 410, 26, 9);
     }
 
-    // 6. Ближний план: белоснежные сугробы и 5 видов милых ледовиков (0..4)
+    // 6. Ближний план: ледяные серо-синие сугробы (не сливаются со столбами!) и 5 видов милых ледовиков
     const gndY0 = H * 0.83, gndY1 = H * 0.80, gndY2 = H * 0.84;
-    ctx.fillStyle = '#dce4e8';
+    ctx.fillStyle = '#758fa8';
     ctx.beginPath();
     ctx.moveTo(0, H);
     ctx.lineTo(0, gndY0);
@@ -5028,8 +5007,8 @@ function drawRegionBackdrop(reg) {
     ctx.fill();
 
     const snowShade = ctx.createLinearGradient(0, gndY1, 0, H);
-    snowShade.addColorStop(0, 'rgba(176, 190, 197, 0)');
-    snowShade.addColorStop(1, 'rgba(120, 144, 156, 0.42)');
+    snowShade.addColorStop(0, 'rgba(69, 90, 100, 0)');
+    snowShade.addColorStop(1, 'rgba(38, 50, 56, 0.35)');
     ctx.fillStyle = snowShade;
     ctx.fillRect(0, gndY1, W, H - gndY1);
 
@@ -5038,13 +5017,11 @@ function drawRegionBackdrop(reg) {
       return (1 - t) * (1 - t) * gndY0 + 2 * (1 - t) * t * gndY1 + t * t * gndY2;
     };
 
-    // Функция отрисовки 5 видов ледяных ледовиков с твоей картинки-рефа
     const drawLedovik = (lx, ly, kind, phase) => {
       const bob = Math.sin(now * 0.0045 + phase) * 2;
       ctx.save();
       ctx.translate(lx, ly + bob);
 
-      // Снежное тельце с лапками
       ctx.fillStyle = '#e3f2fd';
       ctx.strokeStyle = '#90caf9';
       ctx.lineWidth = 1.2;
@@ -5053,14 +5030,12 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
       ctx.stroke();
 
-      // Жёлтый шарфик (у вида 0)
       if (kind === 0) {
         ctx.fillStyle = '#fdd835';
         ctx.fillRect(-6.5, -10.5, 13, 3);
         ctx.fillRect(1.5, -9, 3, 5.5);
       }
 
-      // Каплевидная ледяная голова
       ctx.fillStyle = '#f0f8ff';
       ctx.beginPath();
       ctx.moveTo(0, -27);
@@ -5071,7 +5046,6 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
       ctx.stroke();
 
-      // Шапочки для видов 1..4
       if (kind === 1 || kind === 2 || kind === 3) {
         ctx.fillStyle = kind === 1 ? '#e53935' : (kind === 2 ? '#fbc02d' : '#1e88e5');
         ctx.beginPath();
@@ -5097,14 +5071,12 @@ function drawRegionBackdrop(reg) {
         ctx.fillRect(-9.5, -21, 19, 3);
       }
 
-      // Голубые круглые щёчки
       ctx.fillStyle = '#81d4fa';
       ctx.beginPath();
       ctx.arc(-5.5, -14.5, 2.0, 0, Math.PI * 2);
       ctx.arc(5.5, -14.5, 2.0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Разные выражения мордочки
       ctx.fillStyle = '#283593';
       ctx.strokeStyle = '#283593';
       ctx.lineWidth = 1.2;
@@ -5141,7 +5113,6 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     };
 
-    // На переднем плане — сугробы и разные комбинации из 5 видов ледовиков (0..4)
     const driftSpan = 1440;
     const driftShift = (bgScroll * 0.90) % driftSpan;
     for (let dx0 = -driftSpan; dx0 <= W + driftSpan; dx0 += driftSpan) {
@@ -5149,14 +5120,13 @@ function drawRegionBackdrop(reg) {
 
       [150, 620, 1090].forEach(off => {
         const sx = bx + off, sy = getSnowGndY(sx) + 7;
-        ctx.fillStyle = '#f5f7f8';
+        ctx.fillStyle = '#95aec7';
         ctx.beginPath();
         ctx.arc(sx, sy, 32, Math.PI, Math.PI * 2);
         ctx.arc(sx + 30, sy + 2, 20, Math.PI, Math.PI * 2);
         ctx.fill();
       });
 
-      // Группа 1: беленький с шарфиком + красный в короне + в синей ушанке
       const g1 = bx + 330;
       if (g1 > -80 && g1 < W + 80) {
         drawLedovik(g1, getSnowGndY(g1) + 2, 0, 0.0);
@@ -5164,14 +5134,12 @@ function drawRegionBackdrop(reg) {
         drawLedovik(g1 + 64, getSnowGndY(g1 + 64) + 2, 4, 2.5);
       }
 
-      // Группа 2: золотой подмигивающий + в синей короне
       const g2 = bx + 810;
       if (g2 > -80 && g2 < W + 80) {
         drawLedovik(g2, getSnowGndY(g2) + 2, 2, 0.8);
         drawLedovik(g2 + 34, getSnowGndY(g2 + 34) + 3, 3, 2.1);
       }
 
-      // Группа 3: в синей короне + в ушанке со спиральками + беленький
       const g3 = bx + 1260;
       if (g3 > -80 && g3 < W + 80) {
         drawLedovik(g3, getSnowGndY(g3) + 2, 3, 1.5);
