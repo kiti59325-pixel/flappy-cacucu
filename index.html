@@ -4578,6 +4578,283 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
     });
 
+      } else if (t === 'snezhnaya') {
+    // 1. Морозное звёздное небо Снежной
+    for (let i = 0; i < 42; i++) {
+      const sx = ((i * 157 + 31) % Math.max(W, 400));
+      const sy = 14 + ((i * 67) % Math.floor(H * 0.44));
+      const twinkle = 0.25 + 0.70 * Math.abs(Math.sin(now * 0.0022 + i * 1.4));
+      ctx.globalAlpha = twinkle;
+      ctx.fillStyle = i % 3 === 0 ? '#80deea' : '#ffffff';
+      ctx.beginPath();
+      ctx.arc(sx, sy, i % 5 === 0 ? 2.1 : 1.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 2. Переливающееся северное сияние (Аврора) в верхней части неба
+    ctx.save();
+    for (let band = 0; band < 2; band++) {
+      const yBase = H * (0.14 + band * 0.08);
+      const wave1 = Math.sin(now * 0.0012 + band * 1.7) * 22;
+      const wave2 = Math.cos(now * 0.0015 + band * 2.3) * 26;
+
+      const aurGrad = ctx.createLinearGradient(0, yBase - 35, 0, yBase + 45);
+      aurGrad.addColorStop(0, 'rgba(100, 255, 218, 0)');
+      aurGrad.addColorStop(0.45, band === 0 ? 'rgba(100, 255, 218, 0.26)' : 'rgba(179, 136, 255, 0.20)');
+      aurGrad.addColorStop(0.75, 'rgba(128, 222, 234, 0.14)');
+      aurGrad.addColorStop(1, 'rgba(100, 255, 218, 0)');
+
+      ctx.fillStyle = aurGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, yBase - 25);
+      ctx.bezierCurveTo(W * 0.30, yBase - 45 + wave1, W * 0.65, yBase + 15 + wave2, W, yBase - 20);
+      ctx.lineTo(W, yBase + 40);
+      ctx.bezierCurveTo(W * 0.65, yBase + 65 + wave2, W * 0.30, yBase + 10 + wave1, 0, yBase + 35);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 3. Дальний план: высокие заснеженные горные хребты
+    const mtnSpan = 720;
+    const mtnShift = (bgScroll * 0.20) % mtnSpan;
+    for (let mx = -mtnSpan; mx <= W + mtnSpan; mx += mtnSpan) {
+      const x0 = mx - mtnShift;
+      const baseY = H * 0.65;
+
+      // Тёмно-синие ледяные склоны
+      ctx.fillStyle = '#253954';
+      ctx.beginPath();
+      ctx.moveTo(x0, baseY);
+      ctx.lineTo(x0 + 140, H * 0.38);
+      ctx.lineTo(x0 + 270, H * 0.52);
+      ctx.lineTo(x0 + 440, H * 0.33);
+      ctx.lineTo(x0 + 610, H * 0.50);
+      ctx.lineTo(x0 + mtnSpan, baseY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Белоснежные ледяные шапки на вершинах
+      ctx.fillStyle = '#cfd8dc';
+      ctx.beginPath();
+      ctx.moveTo(x0 + 140, H * 0.38);
+      ctx.lineTo(x0 + 105, H * 0.45);
+      ctx.lineTo(x0 + 128, H * 0.44);
+      ctx.lineTo(x0 + 142, H * 0.47);
+      ctx.lineTo(x0 + 172, H * 0.44);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(x0 + 440, H * 0.33);
+      ctx.lineTo(x0 + 395, H * 0.42);
+      ctx.lineTo(x0 + 425, H * 0.40);
+      ctx.lineTo(x0 + 445, H * 0.44);
+      ctx.lineTo(x0 + 485, H * 0.41);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 4. Заполярный дворец Царицы со шпилями и золотыми огнями на горизонте
+    const palSpan = 1160;
+    const palShift = (bgScroll * 0.28) % palSpan;
+    for (let rep = -1; rep <= 2; rep++) {
+      const px = rep * palSpan - palShift + 360;
+      const py = H * 0.64;
+      if (px > -180 && px < W + 180) {
+        // Мягкое морозно-голубое сияние за дворцом
+        const palGlow = ctx.createRadialGradient(px, py - 55, 8, px, py - 55, 110);
+        palGlow.addColorStop(0, 'rgba(178, 235, 242, 0.35)');
+        palGlow.addColorStop(1, 'rgba(178, 235, 242, 0)');
+        ctx.fillStyle = palGlow;
+        ctx.beginPath();
+        ctx.arc(px, py - 55, 110, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Боковые крылья и башни дворца
+        ctx.fillStyle = '#1b2a40';
+        ctx.fillRect(px - 68, py - 38, 136, 44);
+        ctx.fillRect(px - 52, py - 62, 24, 26);
+        ctx.fillRect(px + 28, py - 62, 24, 26);
+
+        // Центральный соборный корпус и высокий острый шпиль
+        ctx.fillStyle = '#223550';
+        ctx.fillRect(px - 24, py - 78, 48, 84);
+
+        // Купола-луковицы и острые шпили (в стиле архитектуры Снежной)
+        ctx.fillStyle = '#162336';
+        [
+          { dx: -40, y: py - 62, w: 12, h: 24 },
+          { dx: 40, y: py - 62, w: 12, h: 24 },
+          { dx: 0, y: py - 78, w: 18, h: 38 }
+        ].forEach(sp => {
+          ctx.beginPath();
+          ctx.moveTo(px + sp.dx - sp.w, sp.y);
+          ctx.quadraticCurveTo(px + sp.dx - sp.w * 0.4, sp.y - sp.h * 0.6, px + sp.dx, sp.y - sp.h);
+          ctx.quadraticCurveTo(px + sp.dx + sp.w * 0.4, sp.y - sp.h * 0.6, px + sp.dx + sp.w, sp.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillRect(px + sp.dx - 1, sp.y - sp.h - 10, 2, 10);
+        });
+
+        // Снежные карнизы на крышах дворца
+        ctx.fillStyle = '#eceff1';
+        ctx.fillRect(px - 70, py - 40, 140, 3);
+        ctx.fillRect(px - 26, py - 80, 52, 3);
+
+        // Тёплые золотые витражные окна дворца
+        ctx.fillStyle = '#ffd54f';
+        [-40, 40].forEach(wx => {
+          ctx.fillRect(px + wx - 3, py - 54, 6, 10);
+        });
+        [-10, 0, 10].forEach(wx => {
+          ctx.fillRect(px + wx - 2.5, py - 66, 5, 12);
+          ctx.fillRect(px + wx - 2.5, py - 30, 5, 10);
+        });
+      }
+    }
+    // 5. Средний ярус: заснеженные холмы и северные фонари
+    const midY0 = H * 0.72, midY1 = H * 0.67, midY2 = H * 0.73;
+    ctx.fillStyle = '#334d6e';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, midY0);
+    ctx.quadraticCurveTo(W * 0.5, midY1, W, midY2);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Полоска светлого снега по гребню среднего холма
+    ctx.strokeStyle = '#b0bec5';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(0, midY0 + 1);
+    ctx.quadraticCurveTo(W * 0.5, midY1 + 1, W, midY2 + 1);
+    ctx.stroke();
+
+    const getSnowMidY = (x) => {
+      const t = Math.max(0, Math.min(1, x / Math.max(W, 1)));
+      return (1 - t) * (1 - t) * midY0 + 2 * (1 - t) * t * midY1 + t * t * midY2;
+    };
+
+    const lampSpan = 480;
+    const lampShift = (bgScroll * 0.55) % lampSpan;
+    for (let lx0 = -lampSpan; lx0 <= W + lampSpan; lx0 += lampSpan) {
+      const lx = lx0 - lampShift + 210;
+      const ly = getSnowMidY(lx) + 4;
+
+      // Кованый северный фонарь на склоне
+      ctx.strokeStyle = '#162336';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(lx, ly);
+      ctx.lineTo(lx, ly - 26);
+      ctx.lineTo(lx + 7, ly - 26);
+      ctx.stroke();
+
+      const lampGlow = ctx.createRadialGradient(lx + 7, ly - 23, 1, lx + 7, ly - 23, 18);
+      lampGlow.addColorStop(0, 'rgba(255, 236, 179, 0.92)');
+      lampGlow.addColorStop(1, 'rgba(255, 236, 179, 0)');
+      ctx.fillStyle = lampGlow;
+      ctx.beginPath();
+      ctx.arc(lx + 7, ly - 23, 18, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fff59d';
+      ctx.fillRect(lx + 5, ly - 25, 4, 5);
+    }
+
+    // 6. Ближний план: глубокие белоснежные сугробы и сверкающие кристаллы Крио
+    const gndY0 = H * 0.83, gndY1 = H * 0.80, gndY2 = H * 0.84;
+    ctx.fillStyle = '#cfd8dc';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, gndY0);
+    ctx.quadraticCurveTo(W * 0.5, gndY1, W, gndY2);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Мягкая голубоватая тень в нижней части сугробов для объёма
+    const snowShade = ctx.createLinearGradient(0, gndY1, 0, H);
+    snowShade.addColorStop(0, 'rgba(176, 190, 197, 0)');
+    snowShade.addColorStop(1, 'rgba(120, 144, 156, 0.45)');
+    ctx.fillStyle = snowShade;
+    ctx.fillRect(0, gndY1, W, H - gndY1);
+
+    const getSnowGndY = (x) => {
+      const t = Math.max(0, Math.min(1, x / Math.max(W, 1)));
+      return (1 - t) * (1 - t) * gndY0 + 2 * (1 - t) * t * gndY1 + t * t * gndY2;
+    };
+
+    const driftSpan = 440;
+    const driftShift = (bgScroll * 0.90) % driftSpan;
+    for (let dx0 = -driftSpan; dx0 <= W + driftSpan; dx0 += driftSpan) {
+      const bx = dx0 - driftShift;
+
+      // Плавный сугроб на переднем плане
+      const sx = bx + 130, sy = getSnowGndY(sx) + 6;
+      ctx.fillStyle = '#eceff1';
+      ctx.beginPath();
+      ctx.arc(sx, sy, 28, Math.PI, Math.PI * 2);
+      ctx.arc(sx + 26, sy + 2, 18, Math.PI, Math.PI * 2);
+      ctx.fill();
+
+      // Острые полупрозрачные голубые кристаллы Крио (как в Снежной)
+      const cx = bx + 310, cy = getSnowGndY(cx) + 4;
+      if (cx > -50 && cx < W + 50) {
+        const cryGlow = ctx.createRadialGradient(cx, cy - 12, 2, cx, cy - 12, 26);
+        cryGlow.addColorStop(0, 'rgba(128, 222, 234, 0.45)');
+        cryGlow.addColorStop(1, 'rgba(128, 222, 234, 0)');
+        ctx.fillStyle = cryGlow;
+        ctx.beginPath();
+        ctx.arc(cx, cy - 12, 26, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Главный центральный кристалл и два боковых осколка
+        ctx.fillStyle = '#4dd0e1';
+        ctx.beginPath();
+        ctx.moveTo(cx - 5, cy);
+        ctx.lineTo(cx - 3, cy - 24);
+        ctx.lineTo(cx, cy - 30);
+        ctx.lineTo(cx + 3, cy - 24);
+        ctx.lineTo(cx + 5, cy);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#80deea';
+        ctx.beginPath();
+        ctx.moveTo(cx - 11, cy);
+        ctx.lineTo(cx - 13, cy - 15);
+        ctx.lineTo(cx - 8, cy - 19);
+        ctx.lineTo(cx - 5, cy);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#26c6da';
+        ctx.beginPath();
+        ctx.moveTo(cx + 4, cy);
+        ctx.lineTo(cx + 8, cy - 17);
+        ctx.lineTo(cx + 13, cy - 13);
+        ctx.lineTo(cx + 10, cy);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    // 7. Падающий и кружащийся снегопад Снежной
+    ctx.globalAlpha = 0.85;
+    bgSeeds.forEach((s, idx) => {
+      const wind = state === 'playing' ? bgScroll * 0.70 * s.spd : now * 0.022 * s.spd;
+      const sx = (s.x - wind + Math.sin(now * 0.002 + s.phase) * 18 + W * 20) % W;
+      const sy = (s.y + now * 0.038 * s.spd) % H;
+      ctx.fillStyle = idx % 4 === 0 ? '#b2ebf2' : '#ffffff';
+      ctx.beginPath();
+      ctx.arc(sx, sy, s.r * 0.95, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
 
   } else {
 
