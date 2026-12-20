@@ -5239,11 +5239,11 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     };
 
-    // Слой 2Б: передний ряд расписных утёсов Натлана с неровными пламенными языками, складками скалы и розовыми деревьями на обрыве!
+      // Слой 2Б: передний ряд расписных утёсов Натлана с неровными пламенными языками (без тёмных полос и розового дерева!)
     for (let rep = -1; rep <= 2; rep++) {
       const bx = rep * cliffSpan - cliffShift;
 
-      // Утёс №1 (главный широкий каньон с розоватым зонтичным деревом на обрыве, как на обоих скринах!)
+      // Утёс №1 (главный широкий каньон)
       const m1 = bx + 210;
       ctx.save();
       ctx.beginPath();
@@ -5264,12 +5264,6 @@ function drawRegionBackdrop(reg) {
       drawGraffitiFlame(m1 - 18, H * 0.53, 185, 50, 'rgba(255, 243, 224, 0.86)', false);
       drawGraffitiFlame(m1 + 35, H * 0.58, 175, 48, 'rgba(77, 208, 225, 0.75)', true);
 
-      // Вертикальные рельефные складки-трещины скалы поверх узора (дают фактуру утёса с рефа!)
-      ctx.fillStyle = 'rgba(74, 22, 14, 0.22)';
-      ctx.fillRect(m1 - 92, H * 0.35, 6, H * 0.4);
-      ctx.fillRect(m1 - 54, H * 0.37, 8, H * 0.4);
-      ctx.fillRect(m1 + 58, H * 0.47, 6, H * 0.3);
-
       // Теневая грань справа поверх рисунка
       ctx.fillStyle = 'rgba(56, 16, 11, 0.36)';
       ctx.beginPath();
@@ -5282,19 +5276,7 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
       ctx.restore();
 
-      // Аккуратное зонтичное дерево с кораллово-розовой кроной на самом краю обрыва (как на 2-м рефе!)
-      ctx.fillStyle = '#6e2c21';
-      ctx.fillRect(m1 - 112, H * 0.315, 3, H * 0.04);
-      ctx.fillStyle = '#f48fb1';
-      ctx.beginPath();
-      ctx.ellipse(m1 - 110, H * 0.315, 18, 4.2, 0.04, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#f8bbd0';
-      ctx.beginPath();
-      ctx.ellipse(m1 - 113, H * 0.308, 12, 2.8, 0.04, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Утёс №2 (центральная столовая скала с взлетающей вверх волной граффити)
+      // Утёс №2 (центральная столовая скала)
       const m2 = bx + 590;
       ctx.save();
       ctx.beginPath();
@@ -5312,9 +5294,6 @@ function drawRegionBackdrop(reg) {
       drawGraffitiFlame(m2 - 8, H * 0.54, 150, 44, 'rgba(255, 243, 224, 0.85)', false);
       drawGraffitiFlame(m2 - 28, H * 0.48, 140, 40, 'rgba(77, 208, 225, 0.78)', false);
 
-      ctx.fillStyle = 'rgba(74, 22, 14, 0.22)';
-      ctx.fillRect(m2 - 48, H * 0.41, 6, H * 0.35);
-
       ctx.fillStyle = 'rgba(56, 16, 11, 0.36)';
       ctx.beginPath();
       ctx.moveTo(m2 - 10, H * 0.41);
@@ -5325,7 +5304,7 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
       ctx.restore();
 
-      // Утёс №3 (правый высокий утёс с ниспадающими языками граффити)
+      // Утёс №3 (правый высокий утёс)
       const m3 = bx + 940;
       ctx.save();
       ctx.beginPath();
@@ -5343,9 +5322,6 @@ function drawRegionBackdrop(reg) {
       drawGraffitiFlame(m3 + 15, H * 0.50, 190, 56, 'rgba(77, 208, 225, 0.80)', true);
       drawGraffitiFlame(m3 + 25, H * 0.53, 180, 50, 'rgba(255, 193, 7, 0.86)', true);
       drawGraffitiFlame(m3 + 32, H * 0.56, 160, 42, 'rgba(255, 243, 224, 0.82)', true);
-
-      ctx.fillStyle = 'rgba(74, 22, 14, 0.22)';
-      ctx.fillRect(m3 + 82, H * 0.39, 6, H * 0.38);
 
       ctx.fillStyle = 'rgba(56, 16, 11, 0.36)';
       ctx.beginPath();
