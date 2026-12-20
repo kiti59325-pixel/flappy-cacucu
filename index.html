@@ -4604,46 +4604,66 @@ function drawRegionBackdrop(reg) {
     ctx.stroke();
     ctx.restore();
 
-    // 2. Дальний план: полностью заснеженные верхние половины гор
+    // 2. Дальний план: горы с точной заснеженностью строго по склонам (как на красном контуре)
     const mtnSpan = 760;
     const mtnShift = (bgScroll * 0.16) % mtnSpan;
     for (let mx = -mtnSpan; mx <= W + mtnSpan; mx += mtnSpan) {
       const x0 = mx - mtnShift;
       const baseY = H * 0.64;
 
+      // Координаты вершин и седловин хребта
+      const p0x = x0,       p0y = baseY;
+      const p1x = x0 + 150, p1y = H * 0.39; // левый пик
+      const p2x = x0 + 290, p2y = H * 0.52; // седловина между пиками
+      const p3x = x0 + 470, p3y = H * 0.34; // правый высокий пик
+      const p4x = x0 + 640, p4y = H * 0.50; // правый склон
+      const p5x = x0 + 760, p5y = baseY;
+
       // Тёмно-синее основание гор
       ctx.fillStyle = '#243c5c';
       ctx.beginPath();
-      ctx.moveTo(x0, baseY);
-      ctx.lineTo(x0 + 150, H * 0.39);
-      ctx.lineTo(x0 + 290, H * 0.52);
-      ctx.lineTo(x0 + 470, H * 0.34);
-      ctx.lineTo(x0 + 640, H * 0.50);
-      ctx.lineTo(x0 + mtnSpan, baseY);
+      ctx.moveTo(p0x, p0y);
+      ctx.lineTo(p1x, p1y);
+      ctx.lineTo(p2x, p2y);
+      ctx.lineTo(p3x, p3y);
+      ctx.lineTo(p4x, p4y);
+      ctx.lineTo(p5x, p5y);
       ctx.closePath();
       ctx.fill();
 
-      // Широкие заснеженные верхние половины гор (полностью в снегу до середины склонов!)
+      // Вспомогательная функция для точки строго на ребре горы (t от 0 = вершина до 1 = подножие)
+      const edgePt = (ax, ay, bx, by, t) => ({
+        x: ax + (bx - ax) * t,
+        y: ay + (by - ay) * t
+      });
+
+      // Снежная шапка ЛЕВОЙ горы (лежит строго по левому и правому склонам пика p1!)
+      const lLeft = edgePt(p1x, p1y, p0x, p0y, 0.58);
+      const lRight = edgePt(p1x, p1y, p2x, p2y, 0.85);
       ctx.fillStyle = '#dce6eb';
       ctx.beginPath();
-      ctx.moveTo(x0 + 150, H * 0.39);
-      ctx.lineTo(x0 + 68, H * 0.53);
-      ctx.lineTo(x0 + 105, H * 0.51);
-      ctx.lineTo(x0 + 132, H * 0.55);
-      ctx.lineTo(x0 + 168, H * 0.50);
-      ctx.lineTo(x0 + 202, H * 0.54);
-      ctx.lineTo(x0 + 236, H * 0.51);
+      ctx.moveTo(p1x, p1y);
+      ctx.lineTo(lLeft.x, lLeft.y);
+      ctx.lineTo(p1x - 42, lLeft.y - 12);
+      ctx.lineTo(p1x - 16, lLeft.y + 8);
+      ctx.lineTo(p1x + 18, lRight.y - 14);
+      ctx.lineTo(p1x + 56, lRight.y + 6);
+      ctx.lineTo(lRight.x, lRight.y);
       ctx.closePath();
       ctx.fill();
 
+      // Снежная шапка ПРАВОЙ горы (лежит строго по левому и правому склонам пика p3!)
+      const rLeft = edgePt(p3x, p3y, p2x, p2y, 0.85);
+      const rRight = edgePt(p3x, p3y, p4x, p4y, 0.88);
+      ctx.fillStyle = '#e4edf2';
       ctx.beginPath();
-      ctx.moveTo(x0 + 470, H * 0.34);
-      ctx.lineTo(x0 + 365, H * 0.51);
-      ctx.lineTo(x0 + 412, H * 0.48);
-      ctx.lineTo(x0 + 448, H * 0.53);
-      ctx.lineTo(x0 + 492, H * 0.47);
-      ctx.lineTo(x0 + 532, H * 0.52);
-      ctx.lineTo(x0 + 575, H * 0.49);
+      ctx.moveTo(p3x, p3y);
+      ctx.lineTo(rLeft.x, rLeft.y);
+      ctx.lineTo(p3x - 75, rLeft.y - 14);
+      ctx.lineTo(p3x - 32, rLeft.y + 12);
+      ctx.lineTo(p3x + 14, rLeft.y - 10);
+      ctx.lineTo(p3x + 68, rRight.y + 10);
+      ctx.lineTo(rRight.x, rRight.y);
       ctx.closePath();
       ctx.fill();
     }
