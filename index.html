@@ -4962,7 +4962,7 @@ function drawRegionBackdrop(reg) {
       drawSnowPine(bx + 410, 26, 9);
     }
 
-      // 6. Ближний план: белоснежные сугробы + снеговики (на пустых местах) + беленькие ледовики (с рефа!)
+    // 6. Ближний план: белоснежные сугробы и 5 видов милых ледовиков (0..4)
     const gndY0 = H * 0.83, gndY1 = H * 0.80, gndY2 = H * 0.84;
     ctx.fillStyle = '#dce4e8';
     ctx.beginPath();
@@ -4984,61 +4984,13 @@ function drawRegionBackdrop(reg) {
       return (1 - t) * (1 - t) * gndY0 + 2 * (1 - t) * t * gndY1 + t * t * gndY2;
     };
 
-    // Функция отрисовки уютного снеговика
-    const drawSnowman = (sx, sy) => {
-      ctx.save();
-      ctx.translate(sx, sy);
-
-      // Три снежных шара (снизу вверх)
-      ctx.fillStyle = '#f5f8fa';
-      ctx.strokeStyle = '#90a4ae';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.arc(0, -8, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(0, -21, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(0, -32, 5.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      // Красный тёплый шарфик
-      ctx.fillStyle = '#e53935';
-      ctx.fillRect(-6, -27, 12, 3);
-      ctx.fillRect(2, -26, 3, 8);
-
-      // Морковка-носик, глазки и веточки-ручки
-      ctx.fillStyle = '#fb8c00';
-      ctx.beginPath();
-      ctx.moveTo(-2, -32); ctx.lineTo(-9, -31); ctx.lineTo(-2, -30);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = '#263238';
-      ctx.beginPath();
-      ctx.arc(-2.5, -33.5, 1.0, 0, Math.PI * 2);
-      ctx.arc(1.5, -33.5, 1.0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Синее ведёрко-шапочка на голове
-      ctx.fillStyle = '#2b4d75';
-      ctx.beginPath();
-      ctx.moveTo(-4.5, -37); ctx.lineTo(-3.5, -45); ctx.lineTo(3.5, -45); ctx.lineTo(4.5, -37);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.strokeStyle = '#5d4037';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(-7, -21); ctx.lineTo(-14, -26);
-      ctx.moveTo(7, -21); ctx.lineTo(14, -25);
-      ctx.stroke();
-
-      ctx.restore();
-    };
-
-    // Функция отрисовки милого беленького ледовика (по твоему рефу: каплевидная голова с хохолком, голубые щёчки и жёлтый шарфик!)
-    const drawLedovik = (lx, ly, phase) => {
+    // Функция отрисовки 5 видов ледяных ледовиков с твоей картинки-рефа
+    const drawLedovik = (lx, ly, kind, phase) => {
       const bob = Math.sin(now * 0.0045 + phase) * 2;
       ctx.save();
       ctx.translate(lx, ly + bob);
 
-      // Маленькое снежное тельце с лапками
+      // Снежное тельце с лапками
       ctx.fillStyle = '#e3f2fd';
       ctx.strokeStyle = '#90caf9';
       ctx.lineWidth = 1.2;
@@ -5047,12 +4999,14 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
       ctx.stroke();
 
-      // Жёлтый шарфик на шее (как у беленьких ледовиков на рефе!)
-      ctx.fillStyle = '#fdd835';
-      ctx.fillRect(-6.5, -10.5, 13, 3);
-      ctx.fillRect(1.5, -9, 3, 5.5);
+      // Жёлтый шарфик (у вида 0)
+      if (kind === 0) {
+        ctx.fillStyle = '#fdd835';
+        ctx.fillRect(-6.5, -10.5, 13, 3);
+        ctx.fillRect(1.5, -9, 3, 5.5);
+      }
 
-      // Крупная каплевидная ледяная голова с острым завитком наверху
+      // Каплевидная ледяная голова
       ctx.fillStyle = '#f0f8ff';
       ctx.beginPath();
       ctx.moveTo(0, -27);
@@ -5063,55 +5017,112 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
       ctx.stroke();
 
-      // Голубые круглые щёчки и глазки-бусинки
+      // Шапочки для видов 1..4
+      if (kind === 1 || kind === 2 || kind === 3) {
+        ctx.fillStyle = kind === 1 ? '#e53935' : (kind === 2 ? '#fbc02d' : '#1e88e5');
+        ctx.beginPath();
+        ctx.moveTo(-9, -18);
+        ctx.lineTo(-8, -24);
+        ctx.lineTo(-3, -22);
+        ctx.lineTo(0, -28);
+        ctx.lineTo(3, -22);
+        ctx.lineTo(8, -24);
+        ctx.lineTo(9, -18);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#4fc3f7';
+        ctx.beginPath();
+        ctx.arc(0, -29.5, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (kind === 4) {
+        ctx.fillStyle = '#3949ab';
+        ctx.beginPath();
+        ctx.arc(0, -20, 9.2, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(-9.5, -21, 19, 3);
+      }
+
+      // Голубые круглые щёчки
       ctx.fillStyle = '#81d4fa';
       ctx.beginPath();
       ctx.arc(-5.5, -14.5, 2.0, 0, Math.PI * 2);
       ctx.arc(5.5, -14.5, 2.0, 0, Math.PI * 2);
       ctx.fill();
 
+      // Разные выражения мордочки
       ctx.fillStyle = '#283593';
-      ctx.beginPath();
-      ctx.arc(-2.6, -16, 1.2, 0, Math.PI * 2);
-      ctx.arc(2.6, -16, 1.2, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.strokeStyle = '#283593';
+      ctx.lineWidth = 1.2;
+      if (kind === 1) {
+        ctx.beginPath();
+        ctx.arc(-2.6, -15.5, 1.2, 0, Math.PI * 2);
+        ctx.arc(2.6, -15.5, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-4.5, -18); ctx.lineTo(-1.2, -16.8);
+        ctx.moveTo(4.5, -18); ctx.lineTo(1.2, -16.8);
+        ctx.stroke();
+      } else if (kind === 2) {
+        ctx.beginPath();
+        ctx.arc(-2.6, -15.8, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(1.4, -16.5); ctx.lineTo(3.8, -15.5); ctx.lineTo(1.4, -14.8);
+        ctx.stroke();
+      } else if (kind === 4) {
+        ctx.beginPath();
+        ctx.arc(-2.6, -15.5, 1.8, 0, Math.PI * 1.6);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(2.6, -15.5, 1.8, 0, Math.PI * 1.6);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(-2.6, -16, 1.2, 0, Math.PI * 2);
+        ctx.arc(2.6, -16, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       ctx.restore();
     };
 
-    // Снеговики ставим на дальних снежных холмах в пустых промежутках между дворцами!
-    const smSpan = 1280;
-    const smShift = (bgScroll * 0.24) % smSpan;
-    for (let rep = -1; rep <= 2; rep++) {
-      const baseSmX = rep * smSpan - smShift;
-      // Дворец стоит на +380, поэтому ставим пару снеговиков на +860 и +1060 (там где горы и нет дворца!)
-      const s1x = baseSmX + 860;
-      const s2x = baseSmX + 1040;
-      if (s1x > -60 && s1x < W + 60) {
-        drawSnowman(s1x, getSnowMidY(s1x) + 4);
-      }
-      if (s2x > -60 && s2x < W + 60) {
-        drawSnowman(s2x, getSnowMidY(s2x) + 4);
-      }
-    }
-
-    // На переднем плане — сугробы и милые беленькие ледовики
-    const driftSpan = 560;
+    // На переднем плане — сугробы и разные комбинации из 5 видов ледовиков (0..4)
+    const driftSpan = 1440;
     const driftShift = (bgScroll * 0.90) % driftSpan;
     for (let dx0 = -driftSpan; dx0 <= W + driftSpan; dx0 += driftSpan) {
       const bx = dx0 - driftShift;
-      const sx = bx + 160, sy = getSnowGndY(sx) + 7;
-      ctx.fillStyle = '#f5f7f8';
-      ctx.beginPath();
-      ctx.arc(sx, sy, 32, Math.PI, Math.PI * 2);
-      ctx.arc(sx + 30, sy + 2, 20, Math.PI, Math.PI * 2);
-      ctx.fill();
 
-      // Пара беленьких ледовиков на сугробах
-      const l1x = bx + 350, l2x = bx + 382;
-      if (l1x > -50 && l1x < W + 50) {
-        drawLedovik(l1x, getSnowGndY(l1x) + 2, 0);
-        drawLedovik(l2x, getSnowGndY(l2x) + 3, 1.6);
+      [150, 620, 1090].forEach(off => {
+        const sx = bx + off, sy = getSnowGndY(sx) + 7;
+        ctx.fillStyle = '#f5f7f8';
+        ctx.beginPath();
+        ctx.arc(sx, sy, 32, Math.PI, Math.PI * 2);
+        ctx.arc(sx + 30, sy + 2, 20, Math.PI, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Группа 1: беленький с шарфиком + красный в короне + в синей ушанке
+      const g1 = bx + 330;
+      if (g1 > -80 && g1 < W + 80) {
+        drawLedovik(g1, getSnowGndY(g1) + 2, 0, 0.0);
+        drawLedovik(g1 + 32, getSnowGndY(g1 + 32) + 3, 1, 1.3);
+        drawLedovik(g1 + 64, getSnowGndY(g1 + 64) + 2, 4, 2.5);
+      }
+
+      // Группа 2: золотой подмигивающий + в синей короне
+      const g2 = bx + 810;
+      if (g2 > -80 && g2 < W + 80) {
+        drawLedovik(g2, getSnowGndY(g2) + 2, 2, 0.8);
+        drawLedovik(g2 + 34, getSnowGndY(g2 + 34) + 3, 3, 2.1);
+      }
+
+      // Группа 3: в синей короне + в ушанке со спиральками + беленький
+      const g3 = bx + 1260;
+      if (g3 > -80 && g3 < W + 80) {
+        drawLedovik(g3, getSnowGndY(g3) + 2, 3, 1.5);
+        drawLedovik(g3 + 32, getSnowGndY(g3 + 32) + 3, 4, 2.9);
+        drawLedovik(g3 + 64, getSnowGndY(g3 + 64) + 2, 0, 0.4);
       }
     }
 
