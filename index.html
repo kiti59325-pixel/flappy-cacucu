@@ -5160,6 +5160,288 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
     });
 
+      } else if (t === 'natlan') {
+    // 1. Тёплое огненно-закатное зарево у горизонта Натлана
+    const sunX = W * 0.76;
+    const sunY = H * 0.24;
+    const sunGlow = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, 140);
+    sunGlow.addColorStop(0, 'rgba(255, 241, 118, 0.92)');
+    sunGlow.addColorStop(0.35, 'rgba(255, 138, 101, 0.42)');
+    sunGlow.addColorStop(0.75, 'rgba(216, 67, 21, 0.16)');
+    sunGlow.addColorStop(1, 'rgba(216, 67, 21, 0)');
+    ctx.fillStyle = sunGlow;
+    ctx.fillRect(0, 0, W, H * 0.65);
+
+    ctx.fillStyle = '#fff59d';
+    ctx.globalAlpha = 0.9;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 24, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // 2. Парящие обсидиановые скалы со светящимся оранжевым флогистоном в небе
+    const floatSpan = 960;
+    const floatShift = (bgScroll * 0.16) % floatSpan;
+    for (let fx0 = -floatSpan; fx0 <= W + floatSpan; fx0 += floatSpan) {
+      const bx = fx0 - floatShift;
+      [
+        { x: bx + 210, y: H * 0.22, w: 34, h: 26, ph: 0 },
+        { x: bx + 640, y: H * 0.17, w: 42, h: 32, ph: 1.9 }
+      ].forEach(isl => {
+        if (isl.x < -80 || isl.x > W + 80) return;
+        const bob = Math.sin(now * 0.002 + isl.ph) * 4;
+        ctx.save();
+        ctx.translate(isl.x, isl.y + bob);
+
+        const phGlow = ctx.createRadialGradient(0, isl.h * 0.4, 2, 0, isl.h * 0.4, isl.w * 1.1);
+        phGlow.addColorStop(0, 'rgba(255, 145, 0, 0.48)');
+        phGlow.addColorStop(1, 'rgba(255, 145, 0, 0)');
+        ctx.fillStyle = phGlow;
+        ctx.beginPath();
+        ctx.arc(0, isl.h * 0.4, isl.w * 1.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#3e1f26';
+        ctx.beginPath();
+        ctx.moveTo(-isl.w, 0);
+        ctx.lineTo(-isl.w * 0.65, -isl.h * 0.35);
+        ctx.lineTo(isl.w * 0.65, -isl.h * 0.35);
+        ctx.lineTo(isl.w, 0);
+        ctx.lineTo(0, isl.h);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#ff9100';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-isl.w * 0.3, -2);
+        ctx.lineTo(0, isl.h * 0.55);
+        ctx.lineTo(isl.w * 0.25, 2);
+        ctx.stroke();
+
+        ctx.restore();
+      });
+    }
+
+    // 3. Дальний план: действующий вулкан Натлана с лавовым кратером и реками магмы
+    const volcSpan = 1040;
+    const volcShift = (bgScroll * 0.24) % volcSpan;
+    for (let vx0 = -volcSpan; vx0 <= W + volcSpan; vx0 += volcSpan) {
+      const vx = vx0 - volcShift + 420;
+      const vy = H * 0.64;
+
+      const lavaPulse = 0.85 + 0.15 * Math.sin(now * 0.004);
+      const craterGlow = ctx.createRadialGradient(vx, vy - 118, 6, vx, vy - 118, 88);
+      craterGlow.addColorStop(0, `rgba(255, 111, 0, ${0.72 * lavaPulse})`);
+      craterGlow.addColorStop(0.5, 'rgba(216, 67, 21, 0.25)');
+      craterGlow.addColorStop(1, 'rgba(216, 67, 21, 0)');
+      ctx.fillStyle = craterGlow;
+      ctx.beginPath();
+      ctx.arc(vx, vy - 118, 88, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#4a1c24';
+      ctx.beginPath();
+      ctx.moveTo(vx - 380, vy);
+      ctx.lineTo(vx - 260, vy - 55);
+      ctx.lineTo(vx - 190, vy - 55);
+      ctx.lineTo(vx - 140, vy - 25);
+      ctx.lineTo(vx - 38, vy - 118);
+      ctx.lineTo(vx + 38, vy - 118);
+      ctx.lineTo(vx + 155, vy - 18);
+      ctx.lineTo(vx + 225, vy - 68);
+      ctx.lineTo(vx + 310, vy - 68);
+      ctx.lineTo(vx + 420, vy);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#ff6d00';
+      ctx.beginPath();
+      ctx.moveTo(vx - 36, vy - 118);
+      ctx.lineTo(vx + 36, vy - 118);
+      ctx.lineTo(vx + 26, vy - 104);
+      ctx.lineTo(vx + 10, vy - 112);
+      ctx.lineTo(vx, vy - 102);
+      ctx.lineTo(vx - 14, vy - 111);
+      ctx.lineTo(vx - 26, vy - 105);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#ffab00';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(vx - 8, vy - 108);
+      ctx.quadraticCurveTo(vx - 24, vy - 75, vx - 38, vy - 42);
+      ctx.moveTo(vx + 12, vy - 108);
+      ctx.quadraticCurveTo(vx + 22, vy - 70, vx + 44, vy - 35);
+      ctx.stroke();
+    }
+    // 4. Средний ярус: красные скальные каньоны и тотемные арки с яркими граффити Натлана
+    const midY0 = H * 0.72, midY1 = H * 0.67, midY2 = H * 0.73;
+    ctx.fillStyle = '#632226';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, midY0);
+    ctx.quadraticCurveTo(W * 0.5, midY1, W, midY2);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    const getNatlanMidY = (x) => {
+      const t = Math.max(0, Math.min(1, x / Math.max(W, 1)));
+      return (1 - t) * (1 - t) * midY0 + 2 * (1 - t) * t * midY1 + t * t * midY2;
+    };
+
+    const archSpan = 640;
+    const archShift = (bgScroll * 0.52) % archSpan;
+    for (let ax0 = -archSpan; ax0 <= W + archSpan; ax0 += archSpan) {
+      const ax = ax0 - archShift + 260;
+      const ay = getNatlanMidY(ax) + 6;
+      if (ax > -90 && ax < W + 90) {
+        ctx.fillStyle = '#3b1519';
+        ctx.fillRect(ax - 26, ay - 46, 10, 48);
+        ctx.fillRect(ax + 16, ay - 46, 10, 48);
+        ctx.beginPath();
+        ctx.moveTo(ax - 34, ay - 44);
+        ctx.lineTo(ax - 24, ay - 56);
+        ctx.lineTo(ax + 24, ay - 56);
+        ctx.lineTo(ax + 34, ay - 44);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#00e5ff';
+        ctx.fillRect(ax - 23, ay - 36, 4, 14);
+        ctx.fillRect(ax + 19, ay - 36, 4, 14);
+        ctx.fillStyle = '#ffca28';
+        ctx.beginPath();
+        ctx.moveTo(ax, ay - 54);
+        ctx.lineTo(ax + 8, ay - 48);
+        ctx.lineTo(ax, ay - 42);
+        ctx.lineTo(ax - 8, ay - 48);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    // 5. Ближний план: тёмные обсидиановые скалы, трещины лавы, пылающие цветы и милые детёныши заврианов
+    const gndY0 = H * 0.83, gndY1 = H * 0.80, gndY2 = H * 0.84;
+    ctx.fillStyle = '#260d12';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, gndY0);
+    ctx.quadraticCurveTo(W * 0.5, gndY1, W, gndY2);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    const getNatlanGndY = (x) => {
+      const t = Math.max(0, Math.min(1, x / Math.max(W, 1)));
+      return (1 - t) * (1 - t) * gndY0 + 2 * (1 - t) * t * gndY1 + t * t * gndY2;
+    };
+
+    const drawBabySaurian = (sx, sy, phase) => {
+      const bob = Math.sin(now * 0.0045 + phase) * 2;
+      ctx.save();
+      ctx.translate(sx, sy + bob);
+
+      ctx.fillStyle = '#8d6e63';
+      ctx.beginPath();
+      ctx.moveTo(6, -6); ctx.lineTo(17, -11); ctx.lineTo(13, -3);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#5d4037';
+      ctx.fillRect(-7, -4, 4, 5);
+      ctx.fillRect(2, -4, 4, 5);
+
+      ctx.fillStyle = '#a1887f';
+      ctx.beginPath();
+      ctx.ellipse(0, -8, 9, 6.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(-6, -15, 7.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffca28';
+      ctx.beginPath();
+      ctx.moveTo(-12, -15); ctx.lineTo(-17, -19); ctx.lineTo(-11, -18);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(-3, -21); ctx.lineTo(0, -25); ctx.lineTo(2, -20);
+      ctx.lineTo(5, -23); ctx.lineTo(6, -18);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#1a1a1a';
+      ctx.beginPath();
+      ctx.arc(-8.5, -15.5, 2.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#00e5ff';
+      ctx.beginPath();
+      ctx.arc(-9, -16, 0.9, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    };
+
+    const fgSpan = 760;
+    const fgShift = (bgScroll * 0.90) % fgSpan;
+    for (let fx0 = -fgSpan; fx0 <= W + fgSpan; fx0 += fgSpan) {
+      const bx = fx0 - fgShift;
+
+      const lx = bx + 190, ly = getNatlanGndY(lx) + 6;
+      if (lx > -70 && lx < W + 70) {
+        const lGlow = ctx.createRadialGradient(lx, ly + 4, 2, lx, ly + 4, 36);
+        lGlow.addColorStop(0, 'rgba(255, 111, 0, 0.55)');
+        lGlow.addColorStop(1, 'rgba(255, 111, 0, 0)');
+        ctx.fillStyle = lGlow;
+        ctx.beginPath();
+        ctx.ellipse(lx, ly + 4, 36, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#ff9100';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(lx - 22, ly + 5);
+        ctx.lineTo(lx - 6, ly + 2);
+        ctx.lineTo(lx + 8, ly + 6);
+        ctx.lineTo(lx + 24, ly + 3);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ff6d00';
+        ctx.beginPath();
+        ctx.ellipse(lx + 38, ly - 8, 3.5, 8, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(lx + 44, ly - 8, 3.5, 8, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffd54f';
+        ctx.beginPath();
+        ctx.arc(lx + 41, ly - 10, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const sx = bx + 520, sy = getNatlanGndY(sx) + 2;
+      if (sx > -60 && sx < W + 60) {
+        drawBabySaurian(sx, sy, 0.6);
+      }
+    }
+
+    // 6. Летящие вверх огненные угольки и искры флогистона
+    ctx.globalAlpha = 0.85;
+    bgSeeds.forEach((s, idx) => {
+      const drift = state === 'playing' ? bgScroll * 0.60 * s.spd : now * 0.018 * s.spd;
+      const sx = (s.x - drift + Math.sin(now * 0.0025 + s.phase) * 18 + W * 20) % W;
+      const sy = (s.y - now * 0.032 * s.spd + H * 2) % H;
+      ctx.fillStyle = idx % 3 === 0 ? '#ffab00' : (idx % 3 === 1 ? '#ff5722' : '#fff59d');
+      ctx.beginPath();
+      ctx.arc(sx, sy, s.r * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+
   } else {
 
     ctx.fillStyle = reg.farHill; ctx.globalAlpha = 0.4;
