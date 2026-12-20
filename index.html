@@ -4255,14 +4255,50 @@ function drawRegionBackdrop(reg) {
     for (let lx0 = -lampSpan; lx0 <= W + lampSpan; lx0 += lampSpan) {
       const bx = lx0 - lampShift;
 
-      // Скальные валуны, утопленные в склон
-      const rx1 = bx + 35, ry1 = getMidHillY(rx1) + 5;
-      const rx2 = bx + 52, ry2 = getMidHillY(rx2) + 5;
-      ctx.fillStyle = '#13152b';
+         // Острые скалы с неоново-малиновыми трещинами Дикой Охоты на склоне
+      const rx1 = bx + 42, ry1 = getMidHillY(rx1) + 5;
+      const crackPulse = 0.78 + 0.22 * Math.sin(now * 0.004 + lx0);
+
+      // Мягкое фиолетово-малиновое свечение от разлома в камне
+      const rockGlow = ctx.createRadialGradient(rx1, ry1 - 12, 2, rx1, ry1 - 12, 28);
+      rockGlow.addColorStop(0, `rgba(224, 64, 251, ${0.35 * crackPulse})`);
+      rockGlow.addColorStop(1, 'rgba(170, 0, 255, 0)');
+      ctx.fillStyle = rockGlow;
       ctx.beginPath();
-      ctx.arc(rx1, ry1, 16, Math.PI, Math.PI * 2);
-      ctx.arc(rx2, ry2, 11, Math.PI, Math.PI * 2);
+      ctx.arc(rx1, ry1 - 12, 28, 0, Math.PI * 2);
       ctx.fill();
+
+      // Остроконечный силуэт скалы и бокового обломка
+      ctx.fillStyle = '#111329';
+      ctx.beginPath();
+      ctx.moveTo(rx1 - 18, ry1);
+      ctx.lineTo(rx1 - 10, ry1 - 26);
+      ctx.lineTo(rx1 + 3, ry1 - 21);
+      ctx.lineTo(rx1 + 9, ry1 - 12);
+      ctx.lineTo(rx1 + 17, ry1 - 16);
+      ctx.lineTo(rx1 + 24, ry1);
+      ctx.closePath();
+      ctx.fill();
+
+      // Неоново-малиновая зигзаг-трещина Дикой Охоты на главной скале
+      ctx.strokeStyle = '#ff17d5';
+      ctx.lineWidth = 1.8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(rx1 - 7, ry1 - 21);
+      ctx.lineTo(rx1 - 3, ry1 - 13);
+      ctx.lineTo(rx1 - 6, ry1 - 8);
+      ctx.lineTo(rx1 - 2, ry1 - 2);
+      ctx.stroke();
+
+      // Вторая тонкая трещинка на правом камне
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(rx1 + 15, ry1 - 13);
+      ctx.lineTo(rx1 + 13, ry1 - 7);
+      ctx.lineTo(rx1 + 16, ry1 - 3);
+      ctx.stroke();
+
 
       // Силуэты северных елей на склоне
       [
