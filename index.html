@@ -1774,25 +1774,25 @@ function drawRegionBackdrop(reg) {
   const now = performance.now();
   ctx.save();
 
-  if (t === 'mond') {
+   if (t === 'mond') {
     const spin = now * 0.0005;
 
     // 1. Тёплое мягкое солнце
-    const sunGrad = ctx.createRadialGradient(W * 0.82, 90, 6, W * 0.82, 90, 80);
-    sunGrad.addColorStop(0, 'rgba(255, 253, 231, 0.72)');
-    sunGrad.addColorStop(0.45, 'rgba(255, 245, 157, 0.20)');
+    const sunGrad = ctx.createRadialGradient(W * 0.82, 85, 6, W * 0.82, 85, 80);
+    sunGrad.addColorStop(0, 'rgba(255, 253, 231, 0.78)');
+    sunGrad.addColorStop(0.45, 'rgba(255, 245, 157, 0.22)');
     sunGrad.addColorStop(1, 'rgba(255, 245, 157, 0)');
     ctx.fillStyle = sunGrad;
     ctx.fillRect(0, 0, W, 200);
 
-    // 2. Дальний холм с проплывающими деревьями (более глубокий тон, чтобы не сливался со столбами)
+    // 2. Дальний холм с проплывающими деревьями (поднят выше для телефона!)
     ctx.globalAlpha = 1;
     ctx.fillStyle = '#5c9460';
     ctx.beginPath();
     ctx.moveTo(0, H);
-    ctx.lineTo(0, H - 205);
-    ctx.quadraticCurveTo(W * 0.35, H - 235, W * 0.7, H - 195);
-    ctx.quadraticCurveTo(W * 0.88, H - 220, W, H - 205);
+    ctx.lineTo(0, H - 305);
+    ctx.quadraticCurveTo(W * 0.35, H - 340, W * 0.7, H - 295);
+    ctx.quadraticCurveTo(W * 0.88, H - 320, W, H - 305);
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
@@ -1835,10 +1835,10 @@ function drawRegionBackdrop(reg) {
     const treeSpan = 680;
     const treeShift = (bgScroll * 0.4) % treeSpan;
     const treeList = new Array(
-      new Array(110, H - 210, 0.85),
-      new Array(290, H - 200, 0.68),
-      new Array(470, H - 212, 0.95),
-      new Array(610, H - 204, 0.75)
+      new Array(110, H - 310, 0.85),
+      new Array(290, H - 300, 0.68),
+      new Array(470, H - 312, 0.95),
+      new Array(610, H - 304, 0.75)
     );
     for (let rep = -1; rep <= 1; rep++) {
       treeList.forEach(tr => {
@@ -1851,8 +1851,8 @@ function drawRegionBackdrop(reg) {
     ctx.fillStyle = '#4b824f';
     ctx.beginPath();
     ctx.moveTo(0, H);
-    ctx.lineTo(0, H - 165);
-    ctx.quadraticCurveTo(W * 0.5, H - 180, W, H - 160);
+    ctx.lineTo(0, H - 245);
+    ctx.quadraticCurveTo(W * 0.5, H - 265, W, H - 240);
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
@@ -1862,16 +1862,16 @@ function drawRegionBackdrop(reg) {
     ctx.fillStyle = '#b3e5fc';
     for (let fx = -flSpan; fx < W + flSpan; fx += 26) {
       const px = fx - flShift1;
-      const py = H - 155 - Math.sin(fx * 0.04) * 5;
+      const py = H - 232 - Math.sin(fx * 0.04) * 6;
       ctx.beginPath(); ctx.arc(px, py, 2.8, 0, Math.PI * 2); ctx.arc(px + 4, py + 1.5, 2.2, 0, Math.PI * 2); ctx.fill();
     }
 
-    // 4. Ярус 2 лугов + мельницы Мондштадта (увеличено расстояние между мельницами + приглушённый тон, чтобы не сливались со столбами)
+    // 4. Ярус 2 лугов + мельницы Мондштадта в родной тёплой палитре
     ctx.fillStyle = '#3b703f';
     ctx.beginPath();
     ctx.moveTo(0, H);
-    ctx.lineTo(0, H - 120);
-    ctx.quadraticCurveTo(W * 0.48, H - 140, W, H - 115);
+    ctx.lineTo(0, H - 185);
+    ctx.quadraticCurveTo(W * 0.48, H - 210, W, H - 180);
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
@@ -1880,21 +1880,21 @@ function drawRegionBackdrop(reg) {
     ctx.fillStyle = '#fff59d';
     for (let fx = -flSpan; fx < W + flSpan; fx += 24) {
       const px = fx - flShift2;
-      const py = H - 112 - Math.cos(fx * 0.04) * 6;
+      const py = H - 172 - Math.cos(fx * 0.04) * 7;
       ctx.beginPath(); ctx.arc(px, py, 3.2, 0, Math.PI * 2); ctx.arc(px + 4, py + 1.5, 2.4, 0, Math.PI * 2); ctx.fill();
     }
 
-     const drawMill = (mx, my, sc) => {
+    const drawMill = (mx, my, sc) => {
       ctx.save();
       ctx.translate(mx, my);
       ctx.scale(sc, sc);
 
       ctx.fillStyle = '#d6cfc7';
       ctx.beginPath();
-      ctx.moveTo(-22, 160);
+      ctx.moveTo(-25, 230);
       ctx.lineTo(-14, -14);
       ctx.lineTo(14, -14);
-      ctx.lineTo(22, 160);
+      ctx.lineTo(25, 230);
       ctx.closePath();
       ctx.fill();
 
@@ -1964,12 +1964,11 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     };
 
-    // Увеличено расстояние между мельницами (шаг 1180 вместо 760, позиции 140 и 730)
     const millSpan = 1180;
     const millShift = (bgScroll * 0.85) % millSpan;
     const mills = new Array(
-      new Array(140, H - 188, 1.0),
-      new Array(730, H - 176, 0.82)
+      new Array(140, H - 255, 1.0),
+      new Array(730, H - 242, 0.82)
     );
 
     for (let rep = -1; rep <= 1; rep++) {
@@ -1983,8 +1982,8 @@ function drawRegionBackdrop(reg) {
     ctx.fillStyle = '#2c5e30';
     ctx.beginPath();
     ctx.moveTo(0, H);
-    ctx.lineTo(0, H - 72);
-    ctx.quadraticCurveTo(W * 0.45, H - 90, W, H - 68);
+    ctx.lineTo(0, H - 115);
+    ctx.quadraticCurveTo(W * 0.45, H - 138, W, H - 110);
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
@@ -1993,7 +1992,7 @@ function drawRegionBackdrop(reg) {
     ctx.fillStyle = '#f8bbd0';
     for (let fx = -flSpan; fx < W + flSpan; fx += 24) {
       const px = fx - flShift3;
-      const py = H - 52 - Math.sin(fx * 0.05) * 8;
+      const py = H - 82 - Math.sin(fx * 0.05) * 9;
       ctx.beginPath(); ctx.arc(px, py, 3.6, 0, Math.PI * 2); ctx.arc(px + 5, py + 2, 2.9, 0, Math.PI * 2); ctx.fill();
     }
 
@@ -2008,7 +2007,6 @@ function drawRegionBackdrop(reg) {
       ctx.translate(sx, sy);
       ctx.rotate(tilt);
 
-      // Тонкий стебелёк и золотисто-коричневое семечко снизу
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
       ctx.lineWidth = 1.1;
       ctx.beginPath();
@@ -2021,7 +2019,6 @@ function drawRegionBackdrop(reg) {
       ctx.ellipse(0, 7.5, 1.1, 2.2, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Пушистый веер-парашютик ворсинок сверху
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 1.0;
       [-0.85, -0.45, 0, 0.45, 0.85].forEach(ang => {
@@ -2031,7 +2028,6 @@ function drawRegionBackdrop(reg) {
         ctx.stroke();
       });
 
-      // Мягкий белый пушок на кончиках ворсинок
       ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
       ctx.beginPath();
       ctx.arc(0, -4.5, 4.2, Math.PI * 1.1, Math.PI * 1.9);
@@ -2039,7 +2035,7 @@ function drawRegionBackdrop(reg) {
 
       ctx.restore();
     });
-    
+
   } else if (t === 'liyue') {
     const now = performance.now();
 
