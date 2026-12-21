@@ -1884,12 +1884,13 @@ function drawRegionBackdrop(reg) {
       ctx.beginPath(); ctx.arc(px, py, 3.2, 0, Math.PI * 2); ctx.arc(px + 4, py + 1.5, 2.4, 0, Math.PI * 2); ctx.fill();
     }
 
-    const drawMill = (mx, my, sc) => {
+     const drawMill = (mx, my, sc) => {
       ctx.save();
       ctx.translate(mx, my);
       ctx.scale(sc, sc);
 
-      ctx.fillStyle = '#a89f96';
+      // Светлая бело-голубая каменная башня мельницы (резко контрастирует с тёмно-коричневыми столбами!)
+      ctx.fillStyle = '#e6eff5';
       ctx.beginPath();
       ctx.moveTo(-22, 160);
       ctx.lineTo(-14, -14);
@@ -1898,18 +1899,19 @@ function drawRegionBackdrop(reg) {
       ctx.closePath();
       ctx.fill();
 
-      ctx.strokeStyle = '#6e584d';
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = '#78909c';
+      ctx.lineWidth = 1.4;
       ctx.stroke();
       ctx.beginPath();
       ctx.moveTo(-17, 36); ctx.lineTo(17, 36);
       ctx.moveTo(-19, 86); ctx.lineTo(19, 86);
       ctx.stroke();
 
-      ctx.fillStyle = '#6e584d';
+      ctx.fillStyle = '#607d8b';
       ctx.fillRect(-18, -19, 36, 5);
 
-      ctx.fillStyle = '#99574f';
+      // Черепичная крыша в приглушённом терракотовом тоне
+      ctx.fillStyle = '#b86b63';
       ctx.beginPath();
       ctx.moveTo(-17, -19);
       ctx.lineTo(0, -60);
@@ -1925,9 +1927,10 @@ function drawRegionBackdrop(reg) {
       for (let b = 0; b < 6; b++) {
         ctx.rotate((Math.PI * 2) / 6);
 
-        ctx.fillStyle = '#bfb6ad';
-        ctx.strokeStyle = '#6e584d';
-        ctx.lineWidth = 1.3;
+        // Лёгкие полупрозрачные белые паруса-лопасти (не спорят с коричневыми столбами!)
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+        ctx.strokeStyle = '#90a4ae';
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(-8, -16);
         ctx.lineTo(-24, -bladeLen);
@@ -1937,8 +1940,8 @@ function drawRegionBackdrop(reg) {
         ctx.fill();
         ctx.stroke();
 
-        ctx.strokeStyle = '#877267';
-        ctx.lineWidth = 1.0;
+        ctx.strokeStyle = '#b0bec5';
+        ctx.lineWidth = 0.9;
         for (let ry = -34; ry > -bladeLen + 6; ry -= 22) {
           const p = Math.abs(ry) / bladeLen;
           const hw = 8 + p * 16;
@@ -1948,15 +1951,15 @@ function drawRegionBackdrop(reg) {
           ctx.stroke();
         }
 
-        ctx.strokeStyle = '#594439';
-        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = '#607d8b';
+        ctx.lineWidth = 2.0;
         ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.lineTo(0, -bladeLen - 2);
         ctx.stroke();
       }
 
-      ctx.fillStyle = '#594439';
+      ctx.fillStyle = '#546e7a';
       ctx.beginPath();
       ctx.arc(0, 0, 8, 0, Math.PI * 2);
       ctx.fill();
