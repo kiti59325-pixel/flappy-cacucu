@@ -2061,60 +2061,63 @@ function drawRegionBackdrop(reg) {
   } else if (t === 'liyue') {
     const now = performance.now();
 
-    // 1. Тёплое утреннее солнце в свежем небе Ли Юэ
+    // 1. Мягкие перистые облака и утреннее сияние в небе Ли Юэ (по обоим скринам!)
     const sunGrad = ctx.createRadialGradient(W * 0.78, H * 0.14, 8, W * 0.78, H * 0.14, 120);
-    sunGrad.addColorStop(0, 'rgba(255, 253, 231, 0.92)');
-    sunGrad.addColorStop(0.45, 'rgba(255, 236, 179, 0.30)');
-    sunGrad.addColorStop(1, 'rgba(255, 236, 179, 0)');
+    sunGrad.addColorStop(0, 'rgba(255, 253, 231, 0.85)');
+    sunGrad.addColorStop(0.45, 'rgba(224, 247, 250, 0.25)');
+    sunGrad.addColorStop(1, 'rgba(224, 247, 250, 0)');
     ctx.fillStyle = sunGrad;
-    ctx.fillRect(0, 0, W, H * 0.38);
+    ctx.fillRect(0, 0, W, H * 0.36);
 
-    // 2. Дальний туманный силуэт гор на горизонте
-    const ridgeSpan = 860;
-    const ridgeShift = (bgScroll * 0.16) % ridgeSpan;
-    ctx.fillStyle = '#7ea3ad';
-    ctx.beginPath();
-    ctx.moveTo(0, H);
-    for (let rx = -ridgeSpan; rx <= W + ridgeSpan; rx += ridgeSpan) {
-      const bx = rx - ridgeShift;
-      ctx.lineTo(bx, H * 0.56);
-      ctx.lineTo(bx + 140, H * 0.44);
-      ctx.lineTo(bx + 290, H * 0.52);
-      ctx.lineTo(bx + 470, H * 0.40);
-      ctx.lineTo(bx + 650, H * 0.53);
-      ctx.lineTo(bx + ridgeSpan, H * 0.56);
+    const cldSpan = 760;
+    const cldShift = (bgScroll * 0.10 + now * 0.006) % cldSpan;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+    for (let cx0 = -cldSpan; cx0 <= W + cldSpan; cx0 += cldSpan) {
+      const bx = cx0 - cldShift;
+      [
+        { x: bx + 130, y: H * 0.12, rx: 48, ry: 11 },
+        { x: bx + 175, y: H * 0.11, rx: 32, ry: 9 },
+        { x: bx + 480, y: H * 0.17, rx: 56, ry: 12 },
+        { x: bx + 530, y: H * 0.16, rx: 38, ry: 9 }
+      ].forEach(c => {
+        ctx.beginPath();
+        ctx.ellipse(c.x, c.y, c.rx, c.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
     }
-    ctx.lineTo(W, H);
-    ctx.closePath();
-    ctx.fill();
 
-    // 3. Культовый ансамбль Заоблачного предела: парящие скалы с каменным мостом, беседка и Нефритовый дворец
-    const skySpan = Math.max(960, W + 320);
-    const skyShift = (bgScroll * 0.26) % skySpan;
+    // 2. Парящий Нефритовый дворец в белых облаках (как на 2-м скрине!)
+    const jcSpan = Math.max(880, W + 280);
+    const jcShift = (bgScroll * 0.22) % jcSpan;
     for (let rep = -1; rep <= 1; rep++) {
-      const bx = rep * skySpan - skyShift;
-      const hover = Math.sin(now * 0.0018 + rep) * 4;
-
-      // А) Нефритовый дворец (слева вверху)
-      const jcX = bx + 190;
-      const jcY = H * 0.21 + hover;
+      const jcX = 240 - jcShift + rep * jcSpan;
       if (jcX > -120 && jcX < W + 120) {
+        const jcY = H * 0.20 + Math.sin(now * 0.0018) * 4;
         ctx.save();
         ctx.translate(jcX, jcY);
-        ctx.fillStyle = '#607d8b';
+
+        // Белое облачко прямо под дворцом
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.beginPath();
+        ctx.ellipse(-26, 26, 28, 8, 0, 0, Math.PI * 2);
+        ctx.ellipse(18, 28, 22, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Каменная скала-основание дворца
+        ctx.fillStyle = '#90a4ae';
         ctx.beginPath();
         ctx.moveTo(-34, 6); ctx.lineTo(34, 6);
-        ctx.lineTo(16, 25); ctx.lineTo(0, 32); ctx.lineTo(-16, 25);
+        ctx.lineTo(17, 25); ctx.lineTo(0, 33); ctx.lineTo(-17, 25);
         ctx.closePath();
         ctx.fill();
 
         ctx.fillStyle = '#64ffda';
-        ctx.globalAlpha = 0.72;
+        ctx.globalAlpha = 0.75;
         ctx.beginPath();
         ctx.arc(0, 21, 7.5, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.globalAlpha = 0.95;
+        ctx.globalAlpha = 0.96;
         ctx.fillStyle = '#fffdf5';
         ctx.fillRect(-22, -7, 44, 14);
         ctx.fillRect(-12, -17, 24, 11);
@@ -2133,225 +2136,188 @@ function drawRegionBackdrop(reg) {
         ctx.fill();
         ctx.restore();
       }
-
-      // Б) Две парящие скалы Пика Цинъюнь, соединённые каменным арочным мостиком в облаках!
-      const f1x = bx + 540, f1y = H * 0.30 - hover * 0.8;
-      const f2x = bx + 655, f2y = H * 0.33 + hover * 0.8;
-      if (f2x > -160 && f1x < W + 160) {
-        ctx.strokeStyle = '#6d5846';
-        ctx.lineWidth = 4.2;
-        ctx.beginPath();
-        ctx.moveTo(f1x + 22, f1y);
-        ctx.quadraticCurveTo((f1x + f2x) * 0.5, Math.min(f1y, f2y) - 14, f2x - 18, f2y);
-        ctx.stroke();
-
-        ctx.fillStyle = '#9e7b52';
-        ctx.beginPath();
-        ctx.moveTo(f1x - 28, f1y);
-        ctx.lineTo(f1x + 28, f1y);
-        ctx.lineTo(f1x + 16, f1y + 34);
-        ctx.lineTo(f1x, f1y + 52);
-        ctx.lineTo(f1x - 16, f1y + 32);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#7d5f3d';
-        ctx.beginPath();
-        ctx.moveTo(f1x, f1y);
-        ctx.lineTo(f1x + 28, f1y);
-        ctx.lineTo(f1x + 16, f1y + 34);
-        ctx.lineTo(f1x, f1y + 52);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#fff8eb';
-        ctx.fillRect(f1x - 9, f1y - 10, 18, 10);
-        ctx.fillStyle = '#d4942a';
-        ctx.beginPath();
-        ctx.moveTo(f1x - 16, f1y - 10);
-        ctx.quadraticCurveTo(f1x, f1y - 14, f1x + 16, f1y - 10);
-        ctx.lineTo(f1x, f1y - 21);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#9e7b52';
-        ctx.beginPath();
-        ctx.moveTo(f2x - 22, f2y);
-        ctx.lineTo(f2x + 22, f2y);
-        ctx.lineTo(f2x + 10, f2y + 28);
-        ctx.lineTo(f2x - 2, f2y + 42);
-        ctx.lineTo(f2x - 12, f2y + 26);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#2e7d46';
-        ctx.beginPath();
-        ctx.ellipse(f2x + 2, f2y - 7, 11, 4.5, -0.1, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
-        ctx.beginPath();
-        ctx.ellipse(f1x + 10, f1y + 42, 34, 8, 0, 0, Math.PI * 2);
-        ctx.ellipse(f2x - 5, f2y + 34, 28, 7, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    // 4. Средний ярус: стройные карстовые столбы Хуагуан со светотенью и соснами
-    const drawKarstSpire = (px, topY, pw, mainCol, shadeCol, variant) => {
-      ctx.beginPath();
-      ctx.moveTo(px - pw, H);
-      if (variant === 0) {
-        ctx.lineTo(px - pw * 0.54, topY + 38);
-        ctx.lineTo(px - pw * 0.24, topY);
-        ctx.lineTo(px + pw * 0.18, topY + 4);
-        ctx.lineTo(px + pw * 0.54, topY + 48);
-      } else {
-        ctx.lineTo(px - pw * 0.48, topY + 32);
-        ctx.lineTo(px - pw * 0.20, topY);
-        ctx.lineTo(px + pw * 0.20, topY);
-        ctx.lineTo(px + pw * 0.36, topY + 30);
-        ctx.lineTo(px + pw * 0.64, topY + 40);
-      }
-      ctx.lineTo(px + pw, H);
-      ctx.closePath();
-      ctx.fillStyle = mainCol;
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.moveTo(px + pw * 0.04, topY + 2);
-      if (variant === 0) {
-        ctx.lineTo(px + pw * 0.18, topY + 4);
-        ctx.lineTo(px + pw * 0.54, topY + 48);
-      } else {
-        ctx.lineTo(px + pw * 0.20, topY);
-        ctx.lineTo(px + pw * 0.36, topY + 30);
-        ctx.lineTo(px + pw * 0.64, topY + 40);
-      }
-      ctx.lineTo(px + pw, H);
-      ctx.lineTo(px + pw * 0.08, H);
-      ctx.closePath();
-      ctx.fillStyle = shadeCol;
-      ctx.fill();
-
-      const sx = variant === 0 ? px - pw * 0.34 : px + pw * 0.40;
-      const sy = variant === 0 ? topY + 34 : topY + 32;
-      ctx.fillStyle = shadeCol;
-      ctx.fillRect(sx - 1.5, sy - 9, 3, 11);
-      ctx.fillStyle = '#2e7d46';
-      ctx.beginPath();
-      ctx.ellipse(sx, sy - 10, 11, 4.2, -0.12, 0, Math.PI * 2);
-      ctx.fill();
-    };
-
-    const spireSpan = 740;
-    const spireShift = (bgScroll * 0.52) % spireSpan;
-    const spires = [
-      { x: 110, y: H * 0.48, w: 48, v: 0 },
-      { x: 320, y: H * 0.42, w: 54, v: 1 },
-      { x: 540, y: H * 0.50, w: 46, v: 0 }
-    ];
-    for (let rep = -1; rep <= 1; rep++) {
-      spires.forEach(pk => {
-        const px = pk.x - spireShift + rep * spireSpan;
-        if (px > -90 && px < W + 90) {
-          drawKarstSpire(px, pk.y, pk.w, '#cfa365', '#ab7e43', pk.v);
-        }
-      });
     }
 
-    // 5. Тёплый травянистый берег с золотыми деревьями гинкго и алыми китайскими фонариками Ли Юэ!
-    const bankY = H - 122;
-    ctx.fillStyle = '#4e7a42';
+    // 3. МНОГО ГОР: Ярус 1 — далёкие светло-голубые известняковые хребты от края до края!
+    const m1Span = 760;
+    const m1Shift = (bgScroll * 0.16) % m1Span;
+    ctx.fillStyle = '#96b8c4';
     ctx.beginPath();
     ctx.moveTo(0, H);
-    ctx.lineTo(0, bankY);
-    ctx.quadraticCurveTo(W * 0.48, bankY - 14, W, bankY + 4);
+    for (let mx = -m1Span; mx <= W + m1Span; mx += m1Span) {
+      const bx = mx - m1Shift;
+      ctx.lineTo(bx, H * 0.50);
+      ctx.lineTo(bx + 75, H * 0.37);
+      ctx.lineTo(bx + 135, H * 0.43);
+      ctx.lineTo(bx + 215, H * 0.28);
+      ctx.lineTo(bx + 285, H * 0.41);
+      ctx.lineTo(bx + 365, H * 0.33);
+      ctx.lineTo(bx + 440, H * 0.45);
+      ctx.lineTo(bx + 530, H * 0.30);
+      ctx.lineTo(bx + 610, H * 0.42);
+      ctx.lineTo(bx + 690, H * 0.36);
+      ctx.lineTo(bx + m1Span, H * 0.50);
+    }
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
 
-    const drawGinkgoTree = (gx, gy, sc) => {
-      ctx.save();
-      ctx.translate(gx, gy);
-      ctx.scale(sc, sc);
+    // 4. МНОГО ГОР: Ярус 2 — средний каскад светлых бело-серых скал с голубоватыми тенями (как на обоих скринах!)
+    const m2Span = 820;
+    const m2Shift = (bgScroll * 0.30) % m2Span;
+    for (let rep = -1; rep <= 2; rep++) {
+      const bx = rep * m2Span - m2Shift;
 
-      ctx.fillStyle = '#4e342e';
+      // Сплошной горный массив светлого известняка
+      ctx.fillStyle = '#cfdce3';
       ctx.beginPath();
-      ctx.moveTo(-5, 8);
-      ctx.quadraticCurveTo(-2, -16, -3, -34);
-      ctx.lineTo(3, -34);
-      ctx.quadraticCurveTo(2, -16, 5, 8);
+      ctx.moveTo(bx - 2, H);
+      ctx.lineTo(bx - 2, H * 0.54);
+      ctx.lineTo(bx + 65, H * 0.42);
+      ctx.lineTo(bx + 125, H * 0.32);
+      ctx.lineTo(bx + 175, H * 0.44);
+      ctx.lineTo(bx + 255, H * 0.38);
+      ctx.lineTo(bx + 335, H * 0.49);
+      ctx.lineTo(bx + 425, H * 0.35);
+      ctx.lineTo(bx + 495, H * 0.36);
+      ctx.lineTo(bx + 565, H * 0.48);
+      ctx.lineTo(bx + 660, H * 0.31);
+      ctx.lineTo(bx + 735, H * 0.45);
+      ctx.lineTo(bx + m2Span + 2, H * 0.54);
+      ctx.lineTo(bx + m2Span + 2, H);
       ctx.closePath();
       ctx.fill();
 
-      ctx.fillStyle = '#ef6c00';
-      ctx.beginPath();
-      ctx.arc(-18, -36, 15, 0, Math.PI * 2);
-      ctx.arc(18, -36, 15, 0, Math.PI * 2);
-      ctx.arc(0, -44, 19, 0, Math.PI * 2);
-      ctx.fill();
+      // Голубовато-серые теневые грани и вертикальные скальные уступы (объём как на рефах!)
+      ctx.fillStyle = '#9bb0bd';
+      [
+        [[125, 0.32], [175, 0.44], [195, 0.65], [120, 0.65]],
+        [[255, 0.38], [335, 0.49], [345, 0.65], [250, 0.65]],
+        [[495, 0.36], [565, 0.48], [575, 0.65], [485, 0.65]],
+        [[660, 0.31], [735, 0.45], [745, 0.65], [655, 0.65]]
+      ].forEach(poly => {
+        ctx.beginPath();
+        poly.forEach((pt, i) => {
+          const px = bx + pt[0], py = H * pt[1];
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.closePath();
+        ctx.fill();
+      });
 
-      ctx.fillStyle = '#ffb300';
-      ctx.beginPath();
-      ctx.arc(-14, -40, 12, 0, Math.PI * 2);
-      ctx.arc(14, -40, 12, 0, Math.PI * 2);
-      ctx.arc(0, -48, 15, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#ffe082';
-      ctx.beginPath();
-      ctx.arc(-4, -52, 9, 0, Math.PI * 2);
-      ctx.arc(8, -46, 7, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
-    };
-
-    const drawLiyueLantern = (lx, ly) => {
-      ctx.fillStyle = '#8e1b1b';
-      ctx.fillRect(lx - 1.8, ly - 26, 3.6, 28);
-      ctx.fillRect(lx - 2, ly - 26, 10, 2.8);
-
-      const swing = Math.sin(now * 0.003 + lx * 0.05) * 1.5;
-      const fx = lx + 7 + swing;
-      const fy = ly - 19;
-
-      const lGlow = ctx.createRadialGradient(fx, fy, 1, fx, fy, 13);
-      lGlow.addColorStop(0, 'rgba(255, 224, 130, 0.85)');
-      lGlow.addColorStop(1, 'rgba(255, 138, 101, 0)');
-      ctx.fillStyle = lGlow;
-      ctx.beginPath();
-      ctx.arc(fx, fy, 13, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#d32f2f';
-      ctx.beginPath();
-      ctx.ellipse(fx, fy, 3.6, 4.8, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#ffd54f';
-      ctx.fillRect(fx - 2.2, fy - 5.2, 4.4, 1.4);
-      ctx.fillRect(fx - 2.2, fy + 3.8, 4.4, 1.4);
-    };
-
-    const bankSpan = 640;
-    const bankShift = (bgScroll * 0.82) % bankSpan;
-    for (let bx0 = -bankSpan; bx0 <= W + bankSpan; bx0 += bankSpan) {
-      const bx = bx0 - bankShift;
-      if (bx + 140 > -70 && bx + 140 < W + 70) drawGinkgoTree(bx + 140, bankY + 2, 0.95);
-      if (bx + 260 > -40 && bx + 260 < W + 40) drawLiyueLantern(bx + 260, bankY - 2);
-      if (bx + 450 > -70 && bx + 450 < W + 70) drawGinkgoTree(bx + 450, bankY + 4, 0.82);
-      if (bx + 560 > -40 && bx + 560 < W + 40) drawLiyueLantern(bx + 560, bankY + 1);
+      // Небольшой традиционный павильон Ли Юэ на уступе средней скалы
+      const px = bx + 460, py = H * 0.355;
+      if (px > -60 && px < W + 60) {
+        ctx.fillStyle = '#fff8eb';
+        ctx.fillRect(px - 10, py - 10, 20, 10);
+        ctx.fillStyle = '#c88228';
+        ctx.beginPath();
+        ctx.moveTo(px - 17, py - 10);
+        ctx.quadraticCurveTo(px, py - 14, px + 17, py - 10);
+        ctx.lineTo(px, py - 21);
+        ctx.closePath();
+        ctx.fill();
+      }
     }
-    // 6. Изумрудно-бирюзовая заводь с кувшинками и лотосами Ли Юэ
-    const waterTop = H - 76;
-    const waterGrad = ctx.createLinearGradient(0, waterTop, 0, H);
-    waterGrad.addColorStop(0, '#26a69a');
-    waterGrad.addColorStop(1, '#00695c');
-    ctx.fillStyle = waterGrad;
-    ctx.fillRect(0, waterTop, W, 76);
+    // 5. МНОГО ГОР: Ярус 3 — ближние светлые утёсы с золотисто-зелёными склонами и осенними деревьями (как на 1-м скрине!)
+    const m3Span = 720;
+    const m3Shift = (bgScroll * 0.54) % m3Span;
+    for (let rep = -1; rep <= 2; rep++) {
+      const bx = rep * m3Span - m3Shift;
 
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+      // Светло-серый известняковый утёс слева
+      ctx.fillStyle = '#dbe5eb';
+      ctx.beginPath();
+      ctx.moveTo(bx - 2, H);
+      ctx.lineTo(bx - 2, H * 0.60);
+      ctx.lineTo(bx + 85, H * 0.48);
+      ctx.lineTo(bx + 155, H * 0.53);
+      ctx.lineTo(bx + 235, H * 0.64);
+      ctx.lineTo(bx + 455, H * 0.62);
+      ctx.lineTo(bx + 545, H * 0.46);
+      ctx.lineTo(bx + 635, H * 0.51);
+      ctx.lineTo(bx + m3Span + 2, H * 0.60);
+      ctx.lineTo(bx + m3Span + 2, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Голубовато-сизая тень на скалах ближнего ряда (как на 1-м скрине справа!)
+      ctx.fillStyle = '#8fa6b5';
+      ctx.beginPath();
+      ctx.moveTo(bx + 85, H * 0.48);
+      ctx.lineTo(bx + 155, H * 0.53);
+      ctx.lineTo(bx + 175, H);
+      ctx.lineTo(bx + 80, H);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(bx + 545, H * 0.46);
+      ctx.lineTo(bx + 635, H * 0.51);
+      ctx.lineTo(bx + 655, H);
+      ctx.lineTo(bx + 540, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Мягкие золотисто-оливковые травянистые террасы на склонах гор (1 в 1 как на 1-м скрине!)
+      ctx.fillStyle = '#9aa84f';
+      ctx.beginPath();
+      ctx.moveTo(bx + 140, H * 0.68);
+      ctx.quadraticCurveTo(bx + 240, H * 0.60, bx + 360, H * 0.66);
+      ctx.quadraticCurveTo(bx + 450, H * 0.60, bx + 530, H * 0.68);
+      ctx.lineTo(bx + 530, H);
+      ctx.lineTo(bx + 140, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Пышные кроны золотисто-оранжевых и зелёных деревьев на уступах скал (как на обоих скринах!)
+      const drawCliffFoliage = (fx, fy, sc, isGreen) => {
+        ctx.save();
+        ctx.translate(fx, fy);
+        ctx.scale(sc, sc);
+
+        // Тёмный ствол у скалы
+        ctx.fillStyle = '#5d4037';
+        ctx.fillRect(-2, -10, 4, 14);
+
+        // Пышные облачка листвы
+        ctx.fillStyle = isGreen ? '#438547' : '#ef6c00';
+        ctx.beginPath();
+        ctx.arc(-12, -14, 10, 0, Math.PI * 2);
+        ctx.arc(12, -14, 10, 0, Math.PI * 2);
+        ctx.arc(0, -20, 13, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = isGreen ? '#7cb342' : '#ffb300';
+        ctx.beginPath();
+        ctx.arc(-8, -17, 8, 0, Math.PI * 2);
+        ctx.arc(8, -17, 8, 0, Math.PI * 2);
+        ctx.arc(0, -23, 10, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      };
+
+      // Деревья на вершинах и уступах светлых скал
+      drawCliffFoliage(bx + 92,  H * 0.48, 0.85, true);
+      drawCliffFoliage(bx + 195, H * 0.61, 0.95, false);
+      drawCliffFoliage(bx + 265, H * 0.63, 0.80, false);
+      drawCliffFoliage(bx + 395, H * 0.63, 0.90, false);
+      drawCliffFoliage(bx + 552, H * 0.46, 1.05, false);
+      drawCliffFoliage(bx + 625, H * 0.51, 0.82, false);
+    }
+
+    // 6. Изумрудно-бирюзовая заводь с кувшинками и лотосами внизу (как на 2-м скрине!)
+    const waterTop = H - 78;
+    const waterGrad = ctx.createLinearGradient(0, waterTop, 0, H);
+    waterGrad.addColorStop(0, '#4dd0e1');
+    waterGrad.addColorStop(0.45, '#26a69a');
+    waterGrad.addColorStop(1, '#00796b');
+    ctx.fillStyle = waterGrad;
+    ctx.fillRect(0, waterTop, W, 78);
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
     ctx.lineWidth = 1.5;
     const waveShift = (bgScroll * 0.9) % 120;
     for (let wx = -120; wx < W + 120; wx += 120) {
@@ -2407,10 +2373,10 @@ function drawRegionBackdrop(reg) {
     const lotusSpan = 360;
     const lotusShift = (bgScroll * 1.05) % lotusSpan;
     const lotuses = [
-      [55, H - 50, 0.85, true, '#f48fb1'],
-      [86, H - 42, 0.65, false, '#f8bbd0'],
+      [55, H - 52, 0.85, true, '#f48fb1'],
+      [86, H - 44, 0.65, false, '#f8bbd0'],
       [175, H - 24, 1.05, true, '#f8bbd0'],
-      [275, H - 54, 0.80, false, '#f48fb1'],
+      [275, H - 56, 0.80, false, '#f48fb1'],
       [305, H - 30, 0.95, true, '#f48fb1']
     ];
     for (let rep = -1; rep <= 1; rep++) {
@@ -2422,12 +2388,12 @@ function drawRegionBackdrop(reg) {
       });
     }
 
-    // 7. Чистые золотые искры Гео и падающие золотые листья гинкго в воздухе
-    ctx.globalAlpha = 0.78;
-    bgSeeds.forEach((s, idx) => {
-      const sx = (s.x - bgScroll * 0.48 * s.spd + Math.sin(now * 0.0018 + s.phase) * 16 + W * 10) % W;
-      const sy = (s.y + now * 0.015 * s.spd + Math.cos(now * 0.002 + s.phase) * 12 + H) % H;
-      ctx.fillStyle = idx % 2 === 0 ? '#ffe082' : '#ffb300';
+    // 7. Золотые искры Гео в воздухе
+    ctx.globalAlpha = 0.72;
+    ctx.fillStyle = '#ffe082';
+    bgSeeds.forEach(s => {
+      const sx = (s.x - bgScroll * 0.45 * s.spd + Math.sin(now * 0.0015 + s.phase) * 14 + W * 10) % W;
+      const sy = (s.y + Math.cos(now * 0.002 + s.phase) * 14 + H) % H;
       ctx.beginPath();
       ctx.arc(sx, sy, s.r * 0.85, 0, Math.PI * 2);
       ctx.fill();
