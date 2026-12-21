@@ -2061,36 +2061,36 @@ function drawRegionBackdrop(reg) {
   } else if (t === 'liyue') {
     const now = performance.now();
 
-    // 1. Тёплое золотисто-персиковое закатное сияние у горизонта (над родным небом Ли Юэ)
-    const sunsetGrad = ctx.createLinearGradient(0, H * 0.22, 0, H * 0.78);
-    sunsetGrad.addColorStop(0, 'rgba(255, 224, 130, 0)');
-    sunsetGrad.addColorStop(0.55, 'rgba(255, 213, 79, 0.24)');
-    sunsetGrad.addColorStop(1, 'rgba(255, 167, 38, 0.32)');
-    ctx.fillStyle = sunsetGrad;
-    ctx.fillRect(0, H * 0.22, W, H * 0.56);
+    // 1. Совмещённое небо: вечерние звёзды сверху + тёплое закатное сияние у горизонта
+    const skyDusk = ctx.createLinearGradient(0, 0, 0, H * 0.75);
+    skyDusk.addColorStop(0, 'rgba(13, 38, 56, 0.52)');
+    skyDusk.addColorStop(0.5, 'rgba(22, 66, 82, 0.22)');
+    skyDusk.addColorStop(0.8, 'rgba(255, 213, 79, 0.22)');
+    skyDusk.addColorStop(1, 'rgba(255, 167, 38, 0.28)');
+    ctx.fillStyle = skyDusk;
+    ctx.fillRect(0, 0, W, H * 0.75);
 
-    const sunX = W * 0.74;
-    const sunY = H * 0.42;
-    const sunGlow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 125);
-    sunGlow.addColorStop(0, 'rgba(255, 253, 231, 0.92)');
-    sunGlow.addColorStop(0.45, 'rgba(255, 224, 130, 0.36)');
-    sunGlow.addColorStop(1, 'rgba(255, 183, 77, 0)');
-    ctx.fillStyle = sunGlow;
-    ctx.beginPath();
-    ctx.arc(sunX, sunY, 125, 0, Math.PI * 2);
-    ctx.fill();
+    for (let i = 0; i < 30; i++) {
+      const sx = ((i * 151 + 29) % Math.max(W, 400));
+      const sy = 16 + ((i * 67) % Math.floor(H * 0.34));
+      const twinkle = 0.25 + 0.65 * Math.abs(Math.sin(now * 0.002 + i * 1.4));
+      ctx.globalAlpha = twinkle;
+      ctx.fillStyle = '#fff59d';
+      ctx.beginPath();
+      ctx.arc(sx, sy, i % 5 === 0 ? 1.8 : 1.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
 
-    // 2. Смешные белые птички-журавли, летящие в небе (оставляем их!)
+    // 2. Белые журавли, летящие в закатном небе (из 3-го варианта)
     const craneSpan = 880;
     const craneShift = (bgScroll * 0.35 + now * 0.022) % craneSpan;
     for (let rep = -1; rep <= 2; rep++) {
       const bx = rep * craneSpan - craneShift;
       [
-        { dx: 180, dy: H * 0.18, sc: 1.0, ph: 0 },
-        { dx: 222, dy: H * 0.15, sc: 0.82, ph: 1.1 },
-        { dx: 258, dy: H * 0.21, sc: 0.75, ph: 2.2 },
-        { dx: 640, dy: H * 0.25, sc: 0.92, ph: 0.7 },
-        { dx: 682, dy: H * 0.28, sc: 0.76, ph: 1.9 }
+        { dx: 180, dy: H * 0.16, sc: 0.95, ph: 0 },
+        { dx: 220, dy: H * 0.13, sc: 0.78, ph: 1.1 },
+        { dx: 640, dy: H * 0.21, sc: 0.88, ph: 0.7 }
       ].forEach(cr => {
         const cx = bx + cr.dx;
         const cy = cr.dy + Math.sin(now * 0.0025 + cr.ph) * 5;
@@ -2102,7 +2102,7 @@ function drawRegionBackdrop(reg) {
         ctx.scale(cr.sc, cr.sc);
 
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 2.0;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(-14, 0);
@@ -2116,134 +2116,174 @@ function drawRegionBackdrop(reg) {
 
         ctx.fillStyle = '#263238';
         ctx.beginPath();
-        ctx.arc(10, -14 - wing, 1.5, 0, Math.PI * 2);
-        ctx.arc(11, -9 + wing * 0.8, 1.4, 0, Math.PI * 2);
+        ctx.arc(10, -14 - wing, 1.4, 0, Math.PI * 2);
+        ctx.arc(11, -9 + wing * 0.8, 1.3, 0, Math.PI * 2);
         ctx.fill();
-
         ctx.restore();
       });
     }
 
-    // 3. Мягкие невысокие туманные холмы на горизонте
+    // 3. Дальний план: туманные горные хребты Ли Юэ
     const mtnSpan = 880;
-    const mtnShift = (bgScroll * 0.16) % mtnSpan;
-    ctx.fillStyle = '#6b9499';
+    const mtnShift = (bgScroll * 0.18) % mtnSpan;
+    ctx.fillStyle = '#2d5c66';
     ctx.beginPath();
     ctx.moveTo(0, H);
     for (let mx = -mtnSpan; mx <= W + mtnSpan; mx += mtnSpan) {
       const bx = mx - mtnShift;
-      ctx.lineTo(bx, H * 0.62);
-      ctx.lineTo(bx + 150, H * 0.50);
-      ctx.lineTo(bx + 320, H * 0.58);
-      ctx.lineTo(bx + 510, H * 0.47);
-      ctx.lineTo(bx + 700, H * 0.57);
-      ctx.lineTo(bx + mtnSpan, H * 0.62);
+      ctx.lineTo(bx, H * 0.56);
+      ctx.lineTo(bx + 120, H * 0.42);
+      ctx.lineTo(bx + 230, H * 0.49);
+      ctx.lineTo(bx + 360, H * 0.35);
+      ctx.lineTo(bx + 480, H * 0.48);
+      ctx.lineTo(bx + 610, H * 0.38);
+      ctx.lineTo(bx + 740, H * 0.50);
+      ctx.lineTo(bx + mtnSpan, H * 0.56);
     }
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
 
-    // 4. Островки болот Дихуа, деревянный мостик на сваях и уютный чайный домик у воды!
-    const waterTop = H - 96;
-    const marshSpan = 960;
-    const marshShift = (bgScroll * 0.46) % marshSpan;
+    // Функция отрисовки павильона Гавани Ли Юэ
+    const drawHarborPavilion = (px, py, pw, ph, floors) => {
+      ctx.save();
+      ctx.translate(px, py);
 
-    for (let rep = -1; rep <= 2; rep++) {
-      const bx = rep * marshSpan - marshShift;
+      ctx.fillStyle = '#37474f';
+      ctx.fillRect(-pw * 0.54, -6, pw * 1.08, 16);
 
-      // Островок слева с чайным павильоном и красными фонариками (bx + 120 .. bx + 360)
-      const ix = bx + 240;
-      if (ix > -180 && ix < W + 180) {
-        // Зелёно-золотистый берег островка
-        ctx.fillStyle = '#557d46';
-        ctx.beginPath();
-        ctx.moveTo(ix - 125, waterTop + 8);
-        ctx.quadraticCurveTo(ix, waterTop - 16, ix + 125, waterTop + 8);
-        ctx.closePath();
-        ctx.fill();
+      ctx.fillStyle = '#fff8e7';
+      ctx.fillRect(-pw * 0.46, -ph, pw * 0.92, ph - 6);
 
-        // Уютный одноэтажный чайный домик Ли Юэ на берегу
-        const hy = waterTop - 4;
-        ctx.fillStyle = '#4e342e';
-        ctx.fillRect(ix - 38, hy - 2, 76, 6);
+      ctx.fillStyle = '#a8201a';
+      ctx.fillRect(-pw * 0.46, -ph, 4, ph - 6);
+      ctx.fillRect(pw * 0.46 - 4, -ph, 4, ph - 6);
+      ctx.fillRect(-2, -ph, 4, ph - 6);
 
-        ctx.fillStyle = '#fff5e4';
-        ctx.fillRect(ix - 32, hy - 24, 64, 22);
+      ctx.fillStyle = '#ffca28';
+      ctx.fillRect(-pw * 0.32, -ph * 0.72, pw * 0.22, ph * 0.42);
+      ctx.fillRect(pw * 0.10, -ph * 0.72, pw * 0.22, ph * 0.42);
 
-        ctx.fillStyle = '#9e2a2b';
-        ctx.fillRect(ix - 32, hy - 24, 3.5, 22);
-        ctx.fillRect(ix + 28.5, hy - 24, 3.5, 22);
+      ctx.fillStyle = '#d48c1c';
+      ctx.beginPath();
+      ctx.moveTo(-pw * 0.64, -ph + 1);
+      ctx.quadraticCurveTo(0, -ph - 5, pw * 0.64, -ph + 1);
+      ctx.lineTo(pw * 0.42, -ph - 10);
+      ctx.lineTo(-pw * 0.42, -ph - 10);
+      ctx.closePath();
+      ctx.fill();
+
+      if (floors === 2) {
+        const y2 = -ph - 10;
+        const h2 = ph * 0.65;
+        ctx.fillStyle = '#fff8e7';
+        ctx.fillRect(-pw * 0.30, y2 - h2, pw * 0.60, h2);
 
         ctx.fillStyle = '#ffca28';
-        ctx.fillRect(ix - 20, hy - 18, 14, 11);
-        ctx.fillRect(ix + 6, hy - 18, 14, 11);
+        ctx.fillRect(-pw * 0.14, y2 - h2 * 0.75, pw * 0.28, h2 * 0.48);
 
-        // Изогнутая черепичная крыша с золотым коньком
-        ctx.fillStyle = '#c88228';
+        ctx.fillStyle = '#d48c1c';
         ctx.beginPath();
-        ctx.moveTo(ix - 46, hy - 23);
-        ctx.quadraticCurveTo(ix, hy - 28, ix + 46, hy - 23);
-        ctx.lineTo(ix + 28, hy - 34);
-        ctx.lineTo(ix - 28, hy - 34);
+        ctx.moveTo(-pw * 0.48, y2 - h2 + 1);
+        ctx.quadraticCurveTo(0, y2 - h2 - 4, pw * 0.48, y2 - h2 + 1);
+        ctx.lineTo(0, y2 - h2 - 14);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      [-pw * 0.48, pw * 0.48].forEach(lx => {
+        ctx.fillStyle = '#ff5252';
+        ctx.beginPath();
+        ctx.arc(lx, -ph + 4, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.restore();
+    };
+    // 4. Совмещённый берег: набережная Гавани с павильонами плавно переходит в деревянный мостик на сваях Дихуа!
+    const waterTop = H - 88;
+    const coastSpan = 1040;
+    const coastShift = (bgScroll * 0.48) % coastSpan;
+
+    for (let rep = -1; rep <= 2; rep++) {
+      const bx = rep * coastSpan - coastShift;
+
+      // А) Каменная набережная слева (bx .. bx + 520) с павильонами Гавани Ли Юэ
+      if (bx + 540 > -80 && bx < W + 80) {
+        ctx.fillStyle = '#263842';
+        ctx.fillRect(bx - 1, waterTop - 10, 522, 24);
+        ctx.fillStyle = '#374c57';
+        ctx.fillRect(bx - 1, waterTop - 12, 522, 3);
+
+        drawHarborPavilion(bx + 115, waterTop - 10, 76, 30, 1);
+        drawHarborPavilion(bx + 245, waterTop - 10, 92, 36, 2);
+        drawHarborPavilion(bx + 380, waterTop - 10, 72, 28, 1);
+
+        // Красный фонарик у края набережной перед выходом на мостик
+        const lx = bx + 485;
+        ctx.fillStyle = '#8e1b1b';
+        ctx.fillRect(lx - 1.8, waterTop - 32, 3.6, 22);
+        ctx.fillStyle = '#ff5252';
+        ctx.beginPath();
+        ctx.arc(lx, waterTop - 33, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Б) Деревянный мостик на сваях, отходящий от набережной к зелёному островку Дихуа (bx + 520 .. bx + 1040)
+      const brX = bx + 520;
+      if (brX + 520 > -60 && brX < W + 60) {
+        // Зелёный островок в середине мостика (bx + 760 .. bx + 940)
+        ctx.fillStyle = '#486e3b';
+        ctx.beginPath();
+        ctx.moveTo(bx + 750, waterTop + 12);
+        ctx.quadraticCurveTo(bx + 850, waterTop - 14, bx + 950, waterTop + 12);
         ctx.closePath();
         ctx.fill();
 
-        // Пара красных китайских фонариков под свесами крыши
-        [-40, 40].forEach(lx => {
-          ctx.fillStyle = '#e53935';
+        // Опорные сваи мостика уходят глубоко в воду (до waterTop + 16)
+        ctx.fillStyle = '#4e342e';
+        for (let sx = 25; sx < 510; sx += 55) {
+          ctx.fillRect(brX + sx - 2, waterTop - 10, 4, 26);
+        }
+        // Непрерывный деревянный настил и перила (соединяют набережную слева со следующей набережной справа!)
+        ctx.fillStyle = '#6d4c41';
+        ctx.fillRect(brX - 1, waterTop - 11, 522, 4);
+        ctx.fillStyle = '#8d6e63';
+        ctx.fillRect(brX - 1, waterTop - 17, 522, 2);
+
+        // Фонарики вдоль деревянного мостика
+        [130, 380].forEach(off => {
+          const fx = brX + off;
+          ctx.fillStyle = '#8e1b1b';
+          ctx.fillRect(fx - 1.5, waterTop - 31, 3, 20);
+          ctx.fillStyle = '#ff5252';
           ctx.beginPath();
-          ctx.arc(ix + lx, hy - 19, 2.8, 0, Math.PI * 2);
+          ctx.arc(fx, waterTop - 32, 3, 0, Math.PI * 2);
           ctx.fill();
         });
       }
-
-      // Длинный деревянный мостик на сваях через реку (bx + 420 .. bx + 660)
-      const brX = bx + 420;
-      if (brX + 240 > -60 && brX < W + 60) {
-        // Сваи в воде
-        ctx.fillStyle = '#4e342e';
-        [20, 70, 120, 170, 220].forEach(sx => {
-          ctx.fillRect(brX + sx - 2, waterTop - 10, 4, 18);
-        });
-        // Деревянный настил и перила мостика
-        ctx.fillStyle = '#6d4c41';
-        ctx.fillRect(brX, waterTop - 12, 240, 4);
-        ctx.fillStyle = '#8d6e63';
-        ctx.fillRect(brX, waterTop - 18, 240, 2);
-
-        // Фонарик на середине мостика
-        const fx = brX + 120;
-        ctx.fillStyle = '#8e1b1b';
-        ctx.fillRect(fx - 1.5, waterTop - 32, 3, 20);
-        ctx.fillStyle = '#ff5252';
-        ctx.beginPath();
-        ctx.arc(fx, waterTop - 33, 3, 0, Math.PI * 2);
-        ctx.fill();
-      }
     }
 
-    // 5. Тихая река болот Дихуа с тёплым закатным отражением
+    // 5. Тихая вода бухты и болот с закатно-золотыми бликами
     const waterGrad = ctx.createLinearGradient(0, waterTop, 0, H);
-    waterGrad.addColorStop(0, '#2e7d7b');
-    waterGrad.addColorStop(0.5, '#1e5e63');
-    waterGrad.addColorStop(1, '#113f47');
+    waterGrad.addColorStop(0, '#1e6970');
+    waterGrad.addColorStop(1, '#0d3e47');
     ctx.fillStyle = waterGrad;
-    ctx.fillRect(0, waterTop, W, 96);
+    ctx.fillRect(0, waterTop, W, 88);
 
-    // Золотисто-розовые закатные блики на воде
-    ctx.strokeStyle = 'rgba(255, 224, 130, 0.38)';
+    ctx.strokeStyle = 'rgba(255, 224, 130, 0.36)';
     ctx.lineWidth = 1.6;
     const waveShift = (bgScroll * 0.85) % 140;
     for (let wx = -140; wx < W + 140; wx += 140) {
       ctx.beginPath();
-      ctx.moveTo(wx - waveShift, waterTop + 20);
-      ctx.lineTo(wx - waveShift + 44, waterTop + 20);
-      ctx.moveTo(wx - waveShift + 62, waterTop + 50);
-      ctx.lineTo(wx - waveShift + 108, waterTop + 50);
+      ctx.moveTo(wx - waveShift, waterTop + 18);
+      ctx.lineTo(wx - waveShift + 42, waterTop + 18);
+      ctx.moveTo(wx - waveShift + 65, waterTop + 46);
+      ctx.lineTo(wx - waveShift + 110, waterTop + 46);
       ctx.stroke();
     }
 
-    // 6. Кувшинки, лотосы и пушистый белый тростник Дихуа на переднем плане
+    // 6. На переднем плане в воде: пушистый тростник Дихуа и кувшинки с лотосами (из 3-го варианта!)
     const drawLotus = (lx, ly, sc, hasFlower, petalCol) => {
       ctx.save();
       ctx.translate(lx, ly);
@@ -2285,11 +2325,10 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     };
 
-    // Функция отрисовки пушистого золотисто-белого тростника Дихуа
     const drawReedCluster = (rx, ry) => {
       [-10, -4, 3, 9].forEach((dx, idx) => {
         const sway = Math.sin(now * 0.0025 + rx * 0.03 + idx) * 4;
-        const h = 34 + (idx % 3) * 8;
+        const h = 32 + (idx % 3) * 7;
         ctx.strokeStyle = '#5c7a38';
         ctx.lineWidth = 1.8;
         ctx.beginPath();
@@ -2297,7 +2336,6 @@ function drawRegionBackdrop(reg) {
         ctx.quadraticCurveTo(rx + dx + sway * 0.5, ry - h * 0.5, rx + dx + sway, ry - h);
         ctx.stroke();
 
-        // Пушистая кремово-золотистая метёлка на верхушке стебля
         ctx.fillStyle = '#fff3cd';
         ctx.beginPath();
         ctx.ellipse(rx + dx + sway, ry - h - 3, 2.4, 6.5, sway * 0.04, 0, Math.PI * 2);
@@ -2305,26 +2343,52 @@ function drawRegionBackdrop(reg) {
       });
     };
 
-    const fgSpan = 440;
+    const fgSpan = 460;
     const fgShift = (bgScroll * 1.02) % fgSpan;
     for (let rep = -1; rep <= 2; rep++) {
       const bx = rep * fgSpan - fgShift;
 
-      if (bx + 70 > -50 && bx + 70 < W + 50) drawReedCluster(bx + 70, H + 2);
-      if (bx + 170 > -40 && bx + 170 < W + 40) drawLotus(bx + 170, H - 56, 0.88, true, '#f48fb1');
-      if (bx + 255 > -40 && bx + 255 < W + 40) drawLotus(bx + 255, H - 30, 1.02, true, '#f8bbd0');
-      if (bx + 355 > -50 && bx + 355 < W + 50) drawReedCluster(bx + 355, H + 2);
+      if (bx + 65 > -50 && bx + 65 < W + 50) drawReedCluster(bx + 65, H + 2);
+      if (bx + 175 > -40 && bx + 175 < W + 40) drawLotus(bx + 175, H - 52, 0.88, true, '#f48fb1');
+      if (bx + 265 > -40 && bx + 265 < W + 40) drawLotus(bx + 265, H - 26, 1.02, true, '#f8bbd0');
+      if (bx + 375 > -50 && bx + 375 < W + 50) drawReedCluster(bx + 375, H + 2);
     }
 
-    // 7. Тёплые вечерние светлячки и золотые искры в воздухе
-    ctx.globalAlpha = 0.78;
-    ctx.fillStyle = '#ffe082';
-    bgSeeds.forEach(s => {
-      const sx = (s.x - bgScroll * 0.45 * s.spd + Math.sin(now * 0.0018 + s.phase) * 16 + W * 10) % W;
-      const sy = (s.y + Math.cos(now * 0.0022 + s.phase) * 14 + H) % H;
+    // 7. Светящиеся небесные фонарики Сяо, поднимающиеся вверх в небо Праздника!
+    bgSeeds.forEach((s, idx) => {
+      const drift = state === 'playing' ? bgScroll * 0.35 * s.spd : now * 0.012 * s.spd;
+      const lx = (s.x - drift + Math.sin(now * 0.0016 + s.phase) * 16 + W * 20) % W;
+      const ly = (s.y - now * 0.024 * s.spd + H * 2) % H;
+      const sc = 0.75 + (idx % 3) * 0.25;
+
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.scale(sc, sc);
+
+      const lGlow = ctx.createRadialGradient(0, 0, 1, 0, 0, 15);
+      lGlow.addColorStop(0, 'rgba(255, 236, 179, 0.85)');
+      lGlow.addColorStop(0.5, 'rgba(255, 152, 0, 0.30)');
+      lGlow.addColorStop(1, 'rgba(255, 152, 0, 0)');
+      ctx.fillStyle = lGlow;
       ctx.beginPath();
-      ctx.arc(sx, sy, s.r * 0.85, 0, Math.PI * 2);
+      ctx.arc(0, 0, 15, 0, Math.PI * 2);
       ctx.fill();
+
+      ctx.fillStyle = '#ffb300';
+      ctx.beginPath();
+      ctx.moveTo(-4, -5);
+      ctx.lineTo(4, -5);
+      ctx.lineTo(3, 4);
+      ctx.lineTo(-3, 4);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#fffde7';
+      ctx.beginPath();
+      ctx.arc(0, 1, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
     });
 
   } else if (t === 'inazuma') {
