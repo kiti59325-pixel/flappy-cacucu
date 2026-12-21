@@ -1774,7 +1774,7 @@ function drawRegionBackdrop(reg) {
   const now = performance.now();
   ctx.save();
 
-   if (t === 'mond') {
+  if (t === 'mond') {
     const spin = now * 0.0005;
 
     // 1. Тёплое мягкое солнце
@@ -1799,14 +1799,14 @@ function drawRegionBackdrop(reg) {
 
     const drawMondTree = (tx, ty, sc) => {
       ctx.save();
-      ctx.translate(tx, ty);
+      ctx.translate(tx, ty + 16); // основание утоплено в холм — деревья больше не летают!
       ctx.scale(sc, sc);
       ctx.fillStyle = '#5e483e';
       ctx.beginPath();
-      ctx.moveTo(-8, 6);
+      ctx.moveTo(-8, 18);
       ctx.quadraticCurveTo(-4, -18, -5, -32);
       ctx.lineTo(5, -32);
-      ctx.quadraticCurveTo(4, -18, 8, 6);
+      ctx.quadraticCurveTo(4, -18, 8, 18);
       ctx.closePath();
       ctx.fill();
 
@@ -1866,7 +1866,7 @@ function drawRegionBackdrop(reg) {
       ctx.beginPath(); ctx.arc(px, py, 2.8, 0, Math.PI * 2); ctx.arc(px + 4, py + 1.5, 2.2, 0, Math.PI * 2); ctx.fill();
     }
 
-    // 4. Ярус 2 лугов + мельницы Мондштадта в родной тёплой палитре
+    // 4. Ярус 2 лугов + большие мельницы Мондштадта в родной тёплой палитре
     ctx.fillStyle = '#3b703f';
     ctx.beginPath();
     ctx.moveTo(0, H);
@@ -1964,17 +1964,18 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     };
 
-    const millSpan = 1180;
+    // Большие мельницы с широким расстоянием между ними
+    const millSpan = 1240;
     const millShift = (bgScroll * 0.85) % millSpan;
     const mills = new Array(
-      new Array(140, H - 255, 1.0),
-      new Array(730, H - 242, 0.82)
+      new Array(150, H - 290, 1.22),
+      new Array(780, H - 272, 1.02)
     );
 
     for (let rep = -1; rep <= 1; rep++) {
       mills.forEach(ml => {
         const mx = ml[0] - millShift + rep * millSpan;
-        if (mx > -160 && mx < W + 160) drawMill(mx, ml[1], ml[2]);
+        if (mx > -180 && mx < W + 180) drawMill(mx, ml[1], ml[2]);
       });
     }
 
