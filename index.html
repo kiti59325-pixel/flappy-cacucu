@@ -1774,7 +1774,7 @@ function drawRegionBackdrop(reg) {
   const now = performance.now();
   ctx.save();
 
-  if (t === 'mond') {
+   if (t === 'mond') {
     const spin = now * 0.0005;
 
     // 1. Тёплое мягкое солнце
@@ -1785,21 +1785,25 @@ function drawRegionBackdrop(reg) {
     ctx.fillStyle = sunGrad;
     ctx.fillRect(0, 0, W, 200);
 
-    // 2. Дальний холм с проплывающими деревьями (поднят выше для телефона!)
+    // 2. Дальний ярус холмов + деревья (холм и деревья едут с ОДНОЙ скоростью 0.40x — ничего не съезжает!)
     ctx.globalAlpha = 1;
+    const hill1Span = 680;
+    const hill1Shift = (bgScroll * 0.40) % hill1Span;
+    const getHill1Y = (worldX) => (H - 308) - Math.sin((worldX / hill1Span) * Math.PI * 2) * 18;
+
     ctx.fillStyle = '#5c9460';
     ctx.beginPath();
     ctx.moveTo(0, H);
-    ctx.lineTo(0, H - 305);
-    ctx.quadraticCurveTo(W * 0.35, H - 340, W * 0.7, H - 295);
-    ctx.quadraticCurveTo(W * 0.88, H - 320, W, H - 305);
+    for (let sx = 0; sx <= W + 20; sx += 20) {
+      ctx.lineTo(sx, getHill1Y(sx + hill1Shift));
+    }
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
 
     const drawMondTree = (tx, ty, sc) => {
       ctx.save();
-      ctx.translate(tx, ty + 16); // основание утоплено в холм — деревья больше не летают!
+      ctx.translate(tx, ty + 14);
       ctx.scale(sc, sc);
       ctx.fillStyle = '#5e483e';
       ctx.beginPath();
@@ -1832,56 +1836,68 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     };
 
-    const treeSpan = 680;
-    const treeShift = (bgScroll * 0.4) % treeSpan;
-    const treeList = new Array(
-      new Array(110, H - 310, 0.85),
-      new Array(290, H - 300, 0.68),
-      new Array(470, H - 312, 0.95),
-      new Array(610, H - 304, 0.75)
-    );
-    for (let rep = -1; rep <= 1; rep++) {
+    const treeList = [
+      { wx: 110, sc: 0.85 },
+      { wx: 290, sc: 0.68 },
+      { wx: 470, sc: 0.95 },
+      { wx: 610, sc: 0.75 }
+    ];
+    for (let rep = -1; rep <= 2; rep++) {
       treeList.forEach(tr => {
-        const tx = tr[0] - treeShift + rep * treeSpan;
-        if (tx > -60 && tx < W + 60) drawMondTree(tx, tr[1], tr[2]);
+        const worldX = tr.wx + rep * hill1Span;
+        const tx = worldX - hill1Shift;
+        if (tx > -60 && tx < W + 60) {
+          drawMondTree(tx, getHill1Y(worldX), tr.sc);
+        }
       });
     }
 
-    // 3. Ярус 1 лугов + проплывающие голубые цветы
+    // 3. Ярус 1 лугов + голубые цветы (едут вместе со скоростью 0.65x)
+    const hill2Span = 480;
+    const hill2Shift = (bgScroll * 0.65) % hill2Span;
+    const getHill2Y = (worldX) => (H - 248) - Math.cos((worldX / hill2Span) * Math.PI * 2) * 14;
+
     ctx.fillStyle = '#4b824f';
     ctx.beginPath();
     ctx.moveTo(0, H);
-    ctx.lineTo(0, H - 245);
-    ctx.quadraticCurveTo(W * 0.5, H - 265, W, H - 240);
+    for (let sx = 0; sx <= W + 20; sx += 20) {
+      ctx.lineTo(sx, getHill2Y(sx + hill2Shift));
+    }
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
 
-    const flSpan = 240;
-    const flShift1 = (bgScroll * 0.65) % flSpan;
     ctx.fillStyle = '#b3e5fc';
-    for (let fx = -flSpan; fx < W + flSpan; fx += 26) {
-      const px = fx - flShift1;
-      const py = H - 232 - Math.sin(fx * 0.04) * 6;
-      ctx.beginPath(); ctx.arc(px, py, 2.8, 0, Math.PI * 2); ctx.arc(px + 4, py + 1.5, 2.2, 0, Math.PI * 2); ctx.fill();
+    for (let wx = -hill2Span; wx < W + hill2Span * 2; wx += 26) {
+      const px = wx - hill2Shift;
+      if (px > -10 && px < W + 10) {
+        const py = getHill2Y(wx) + 12 + Math.sin(wx * 0.05) * 4;
+        ctx.beginPath(); ctx.arc(px, py, 2.8, 0, Math.PI * 2); ctx.arc(px + 4, py + 1.5, 2.2, 0, Math.PI * 2); ctx.fill();
+      }
     }
 
-    // 4. Ярус 2 лугов + большие мельницы Мондштадта в родной тёплой палитре
+    // 4. Ярус 2 лугов + большие мельницы + жёлтые цветы (едут вместе со скоростью 0.85x)
+    const hill3Span = 1240;
+    const hill3Shift = (bgScroll * 0.85) % hill3Span;
+    const getHill3Y = (worldX) => (H - 188) - Math.sin((worldX / hill3Span) * Math.PI * 4) * 15;
+
     ctx.fillStyle = '#3b703f';
     ctx.beginPath();
     ctx.moveTo(0, H);
-    ctx.lineTo(0, H - 185);
-    ctx.quadraticCurveTo(W * 0.48, H - 210, W, H - 180);
+    for (let sx = 0; sx <= W + 20; sx += 20) {
+      ctx.lineTo(sx, getHill3Y(sx + hill3Shift));
+    }
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
 
-    const flShift2 = (bgScroll * 0.85) % flSpan;
     ctx.fillStyle = '#fff59d';
-    for (let fx = -flSpan; fx < W + flSpan; fx += 24) {
-      const px = fx - flShift2;
-      const py = H - 172 - Math.cos(fx * 0.04) * 7;
-      ctx.beginPath(); ctx.arc(px, py, 3.2, 0, Math.PI * 2); ctx.arc(px + 4, py + 1.5, 2.4, 0, Math.PI * 2); ctx.fill();
+    for (let wx = -hill3Span; wx < W + hill3Span * 2; wx += 24) {
+      const px = wx - hill3Shift;
+      if (px > -10 && px < W + 10) {
+        const py = getHill3Y(wx) + 14 + Math.cos(wx * 0.05) * 5;
+        ctx.beginPath(); ctx.arc(px, py, 3.2, 0, Math.PI * 2); ctx.arc(px + 4, py + 1.5, 2.4, 0, Math.PI * 2); ctx.fill();
+      }
     }
 
     const drawMill = (mx, my, sc) => {
@@ -1964,37 +1980,42 @@ function drawRegionBackdrop(reg) {
       ctx.restore();
     };
 
-    // Большие мельницы с широким расстоянием между ними
-    const millSpan = 1240;
-    const millShift = (bgScroll * 0.85) % millSpan;
-    const mills = new Array(
-      new Array(150, H - 290, 1.22),
-      new Array(780, H - 272, 1.02)
-    );
-
-    for (let rep = -1; rep <= 1; rep++) {
+    const mills = [
+      { wx: 150, sc: 1.22 },
+      { wx: 780, sc: 1.02 }
+    ];
+    for (let rep = -1; rep <= 2; rep++) {
       mills.forEach(ml => {
-        const mx = ml[0] - millShift + rep * millSpan;
-        if (mx > -180 && mx < W + 180) drawMill(mx, ml[1], ml[2]);
+        const worldX = ml.wx + rep * hill3Span;
+        const mx = worldX - hill3Shift;
+        if (mx > -180 && mx < W + 180) {
+          drawMill(mx, getHill3Y(worldX) - 96, ml.sc);
+        }
       });
     }
 
-    // 5. Ближний ярус лугов + проплывающие розовые ветряные астры
+    // 5. Ближний ярус лугов + розовые ветряные астры (едут вместе со скоростью 1.10x)
+    const hill4Span = 480;
+    const hill4Shift = (bgScroll * 1.10) % hill4Span;
+    const getHill4Y = (worldX) => (H - 118) - Math.sin((worldX / hill4Span) * Math.PI * 2) * 14;
+
     ctx.fillStyle = '#2c5e30';
     ctx.beginPath();
     ctx.moveTo(0, H);
-    ctx.lineTo(0, H - 115);
-    ctx.quadraticCurveTo(W * 0.45, H - 138, W, H - 110);
+    for (let sx = 0; sx <= W + 20; sx += 20) {
+      ctx.lineTo(sx, getHill4Y(sx + hill4Shift));
+    }
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
 
-    const flShift3 = (bgScroll * 1.1) % flSpan;
     ctx.fillStyle = '#f8bbd0';
-    for (let fx = -flSpan; fx < W + flSpan; fx += 24) {
-      const px = fx - flShift3;
-      const py = H - 82 - Math.sin(fx * 0.05) * 9;
-      ctx.beginPath(); ctx.arc(px, py, 3.6, 0, Math.PI * 2); ctx.arc(px + 5, py + 2, 2.9, 0, Math.PI * 2); ctx.fill();
+    for (let wx = -hill4Span; wx < W + hill4Span * 2; wx += 24) {
+      const px = wx - hill4Shift;
+      if (px > -10 && px < W + 10) {
+        const py = getHill4Y(wx) + 22 + Math.sin(wx * 0.06) * 6;
+        ctx.beginPath(); ctx.arc(px, py, 3.6, 0, Math.PI * 2); ctx.arc(px + 5, py + 2, 2.9, 0, Math.PI * 2); ctx.fill();
+      }
     }
 
     // 6. Настоящие пушинки-парашютики одуванчиков на ветру!
