@@ -2069,7 +2069,7 @@ function drawRegionBackdrop(reg) {
     ctx.fillStyle = sunGrad;
     ctx.fillRect(0, 0, W, H * 0.38);
 
-    // 2. Парящий Нефритовый дворец (стабильно появляется снова и снова!)
+    // 2. Парящий Нефритовый дворец (стабильно проплывает в небе)
     const jcSpan = 740;
     const jcShift = (bgScroll * 0.25) % jcSpan;
     for (let rep = -1; rep <= 2; rep++) {
@@ -2114,79 +2114,100 @@ function drawRegionBackdrop(reg) {
       }
     }
 
-    // 3. Стройные острые скалистые пики Ли Юэ (вместо плоских «пеньков» и «заборов», единая плавная скорость!)
-    const drawSharpPeak = (px, topY, baseW, lightCol, darkCol, hasTree) => {
+    // 3. Широкие многовершинные горные хребты Ли Юэ (единая плавная скорость, широкие склоны!)
+    const mtnSpan = 960;
+    const mtnShift = (bgScroll * 0.26) % mtnSpan;
+
+    for (let rep = -1; rep <= 2; rep++) {
+      const bx = rep * mtnSpan - mtnShift;
+
+      // Дальний раскидистый горный хребет в прохладной дымке
+      ctx.fillStyle = '#759ba6';
       ctx.beginPath();
-      ctx.moveTo(px - baseW * 0.5, H);
-      ctx.lineTo(px - baseW * 0.34, topY + (H - topY) * 0.38);
-      ctx.lineTo(px - baseW * 0.14, topY + (H - topY) * 0.22);
-      ctx.lineTo(px, topY);
-      ctx.lineTo(px + baseW * 0.16, topY + (H - topY) * 0.26);
-      ctx.lineTo(px + baseW * 0.36, topY + (H - topY) * 0.44);
-      ctx.lineTo(px + baseW * 0.5, H);
+      ctx.moveTo(bx - 2, H);
+      ctx.lineTo(bx - 2, H * 0.56);
+      ctx.lineTo(bx + 95, H * 0.44);
+      ctx.lineTo(bx + 165, H * 0.48);
+      ctx.lineTo(bx + 265, H * 0.31);
+      ctx.lineTo(bx + 365, H * 0.46);
+      ctx.lineTo(bx + 445, H * 0.41);
+      ctx.lineTo(bx + 545, H * 0.53);
+      ctx.lineTo(bx + 665, H * 0.34);
+      ctx.lineTo(bx + 775, H * 0.47);
+      ctx.lineTo(bx + 865, H * 0.42);
+      ctx.lineTo(bx + mtnSpan + 2, H * 0.56);
+      ctx.lineTo(bx + mtnSpan + 2, H);
       ctx.closePath();
-      ctx.fillStyle = lightCol;
       ctx.fill();
 
-      // Правая теневая грань пика по центральному ребру
+      // Теневые грани дальнего хребта для объёма
+      ctx.fillStyle = '#5e838f';
       ctx.beginPath();
-      ctx.moveTo(px, topY);
-      ctx.lineTo(px + baseW * 0.16, topY + (H - topY) * 0.26);
-      ctx.lineTo(px + baseW * 0.36, topY + (H - topY) * 0.44);
-      ctx.lineTo(px + baseW * 0.5, H);
-      ctx.lineTo(px + baseW * 0.04, H);
+      ctx.moveTo(bx + 265, H * 0.31);
+      ctx.lineTo(bx + 365, H * 0.46);
+      ctx.lineTo(bx + 445, H * 0.41);
+      ctx.lineTo(bx + 480, H);
+      ctx.lineTo(bx + 290, H);
       ctx.closePath();
-      ctx.fillStyle = darkCol;
       ctx.fill();
 
-      // Небольшая сосна на скальном уступе
-      if (hasTree) {
-        const tx = px - baseW * 0.22;
-        const ty = topY + (H - topY) * 0.30;
-        ctx.fillStyle = darkCol;
-        ctx.fillRect(tx - 1.2, ty - 7, 2.4, 8);
+      ctx.beginPath();
+      ctx.moveTo(bx + 665, H * 0.34);
+      ctx.lineTo(bx + 775, H * 0.47);
+      ctx.lineTo(bx + 865, H * 0.42);
+      ctx.lineTo(bx + 910, H);
+      ctx.lineTo(bx + 690, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Ближний широкий горный массив Ли Юэ в тёплой каменной охре
+      ctx.fillStyle = '#c29f6d';
+      ctx.beginPath();
+      ctx.moveTo(bx - 2, H);
+      ctx.lineTo(bx - 2, H * 0.62);
+      ctx.lineTo(bx + 120, H * 0.47);
+      ctx.lineTo(bx + 215, H * 0.54);
+      ctx.lineTo(bx + 310, H * 0.50);
+      ctx.lineTo(bx + 415, H * 0.61);
+      ctx.lineTo(bx + 525, H * 0.44);
+      ctx.lineTo(bx + 620, H * 0.53);
+      ctx.lineTo(bx + 730, H * 0.49);
+      ctx.lineTo(bx + 845, H * 0.60);
+      ctx.lineTo(bx + mtnSpan + 2, H * 0.62);
+      ctx.lineTo(bx + mtnSpan + 2, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Диагональные теневые склоны ближних гор
+      ctx.fillStyle = '#9c7a4c';
+      ctx.beginPath();
+      ctx.moveTo(bx + 120, H * 0.47);
+      ctx.lineTo(bx + 215, H * 0.54);
+      ctx.lineTo(bx + 250, H);
+      ctx.lineTo(bx + 135, H);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(bx + 525, H * 0.44);
+      ctx.lineTo(bx + 620, H * 0.53);
+      ctx.lineTo(bx + 655, H);
+      ctx.lineTo(bx + 540, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Пара аккуратных сосен Ли Юэ на широких горных уступах
+      [
+        { tx: bx + 115, ty: H * 0.47 },
+        { tx: bx + 520, ty: H * 0.44 },
+        { tx: bx + 728, ty: H * 0.49 }
+      ].forEach(tr => {
+        ctx.fillStyle = '#6d4c32';
+        ctx.fillRect(tr.tx - 1.5, tr.ty - 8, 3, 9);
         ctx.fillStyle = '#2e7d46';
         ctx.beginPath();
-        ctx.ellipse(tx, ty - 8, 9, 3.6, -0.15, 0, Math.PI * 2);
+        ctx.ellipse(tr.tx, tr.ty - 9, 12, 4.5, -0.1, 0, Math.PI * 2);
         ctx.fill();
-      }
-    };
-
-    const mtnSpan = 780;
-    const mtnShift = (bgScroll * 0.28) % mtnSpan;
-
-    // Дальний ряд высоких острых пиков в прохладной дымке
-    const backSpires = [
-      { x: 60,  y: H * 0.38, w: 96,  tree: false },
-      { x: 175, y: H * 0.28, w: 112, tree: false },
-      { x: 295, y: H * 0.42, w: 90,  tree: false },
-      { x: 420, y: H * 0.31, w: 108, tree: false },
-      { x: 545, y: H * 0.40, w: 94,  tree: false },
-      { x: 675, y: H * 0.33, w: 105, tree: false }
-    ];
-    for (let rep = -1; rep <= 2; rep++) {
-      backSpires.forEach(p => {
-        const px = rep * mtnSpan - mtnShift + p.x;
-        if (px > -100 && px < W + 100) {
-          drawSharpPeak(px, p.y, p.w, '#759ba6', '#5a808c', p.tree);
-        }
-      });
-    }
-
-    // Передний ряд тёплых золотисто-каменных скал с соснами (движется с той же скоростью 0.28!)
-    const frontSpires = [
-      { x: 115, y: H * 0.46, w: 104, tree: true },
-      { x: 250, y: H * 0.51, w: 92,  tree: false },
-      { x: 375, y: H * 0.43, w: 110, tree: true },
-      { x: 505, y: H * 0.52, w: 96,  tree: false },
-      { x: 635, y: H * 0.45, w: 106, tree: true }
-    ];
-    for (let rep = -1; rep <= 2; rep++) {
-      frontSpires.forEach(p => {
-        const px = rep * mtnSpan - mtnShift + p.x;
-        if (px > -100 && px < W + 100) {
-          drawSharpPeak(px, p.y, p.w, '#c29f6d', '#9c7a4c', p.tree);
-        }
       });
     }
 
