@@ -187,6 +187,8 @@ const CHARACTERS = new Array(
     quotes: { mora: new Array('Вся мора мира — моя!', 'Дань Великому Ахаву!'), shield: new Array('Жалкий щит, но сойдёт!', 'Неуязвимый дракон!'), portal: new Array('Покоряем измерение!', 'Склонитесь перед Ахавом!'), hit: new Array('КТО ПОСТАВИЛ СТОЛБ?!', 'ЭТО НЕ СЧИТАЕТСЯ!') } },
   { id: 'dottoresh', name: 'Дотторыш', price: 75, desc: 'Срез Дотторе. Ледяные искры.', trailColor: '#b3e5fc', trailShape: 'spark',
     quotes: { mora: new Array('Любопытный образец!', 'Пойдёт на опыты!'), shield: new Array('Защитный барьер активирован!', 'Неплохая защита!'), portal: new Array('Новый полигон для тестов!', 'Интересная аномалия...'), hit: new Array('Неудачный эксперимент!', 'Сегмент повреждён!') } }
+  { id: 'owl', name: 'Сова', price: 90, desc: 'Северная сова. Морозные перья и звёзды.', trailColor: '#90caf9', trailShape: 'star',
+    quotes: { mora: new Array('Ух-ух! Блестящая добыча!', 'Золото в гнездо!'), shield: new Array('Морозный барьер!', 'Перья не пробить!'), portal: new Array('В новое небо!', 'Ночной полёт!'), hit: new Array('Ух-ух! Врезалась!', 'Крылышко задела!') } }
 
 );
 
@@ -599,6 +601,198 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
 
     c.restore();
 
+  } else if (id === 'owl') {
+    c.save();
+    const outline = '#1a2238'; // чёткий тёмный контур, чтобы белые перья не сливались со Снежной, а синие — с небом
+
+    // 1. Хвостик сзади (тёмно-синий с белым подбоем)
+    c.fillStyle = '#283559';
+    c.strokeStyle = outline;
+    c.lineWidth = 1.4;
+    c.beginPath();
+    c.moveTo(-r + 4, 4);
+    c.lineTo(-r - 12, 9);
+    c.lineTo(-r - 9, 14);
+    c.lineTo(-r + 5, 10);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    // 2. Пушистые северные лапки с тёмными коготками (как на 3-м скрине)
+    c.fillStyle = '#dce4f2';
+    c.strokeStyle = outline;
+    c.lineWidth = 1.3;
+    [-4, 3].forEach(lx => {
+      c.beginPath();
+      c.roundRect(lx - 2.5, r - 3, 5, 6.5, 2);
+      c.fill();
+      c.stroke();
+      c.fillStyle = '#141824';
+      c.beginPath();
+      c.arc(lx + 1.5, r + 3.2, 1.3, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#dce4f2';
+    });
+
+    // 3. Основное пушистое тело с бело-серебристой грудкой и синей спинкой
+    c.fillStyle = '#eef3fa';
+    c.strokeStyle = outline;
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.arc(0, 1, r, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    // Сине-лавандовая верхняя часть головы (шапочка совы с 1-го рефа)
+    c.fillStyle = '#5c76b8';
+    c.beginPath();
+    c.arc(0, -1, r - 0.5, Math.PI * 1.05, Math.PI * 1.98);
+    c.quadraticCurveTo(6, -4, 0, -3);
+    c.quadraticCurveTo(-8, -4, -r + 0.5, -1);
+    c.closePath();
+    c.fill();
+
+    // Тёмная полоска по центру лба между ушками (как на 1-м рефе)
+    c.fillStyle = '#232c47';
+    c.beginPath();
+    c.moveTo(1, -r);
+    c.lineTo(5, -r + 0.5);
+    c.lineTo(3.5, -6);
+    c.closePath();
+    c.fill();
+
+    // 4. Большие пышные перьевые ушки с тёмной серединкой (главная фишка с 1-го скрина!)
+    [
+      { x: -5, y: -r + 2, rot: -0.25, sc: 0.92 },
+      { x: 3,  y: -r + 1, rot: 0.12,  sc: 1.0 }
+    ].forEach(ear => {
+      c.save();
+      c.translate(ear.x, ear.y);
+      c.rotate(ear.rot);
+      c.scale(ear.sc, ear.sc);
+
+      // Внешнее сине-голубое оперение ушка
+      c.fillStyle = '#6f8ad1';
+      c.strokeStyle = outline;
+      c.lineWidth = 1.4;
+      c.beginPath();
+      c.moveTo(-5, 3);
+      c.quadraticCurveTo(-7, -10, 0, -14);
+      c.quadraticCurveTo(7, -10, 5, 3);
+      c.closePath();
+      c.fill();
+      c.stroke();
+
+      // Тёмно-угольная внутренняя часть ушка
+      c.fillStyle = '#23293d';
+      c.beginPath();
+      c.moveTo(-2.8, 1);
+      c.quadraticCurveTo(-3.5, -7, 0, -10);
+      c.quadraticCurveTo(3.5, -7, 2.8, 1);
+      c.closePath();
+      c.fill();
+
+      c.restore();
+    });
+
+    // 5. Белая лицевая маска с ярко-жёлтой полосой по краю и пышным воротничком снизу
+    c.fillStyle = '#f7f9fc';
+    c.beginPath();
+    c.ellipse(5, 0, 9.5, 8.5, 0, 0, Math.PI * 2);
+    c.fill();
+
+    // Ярко-жёлтый акцент на щёчке (как на 1-м портрете!)
+    c.fillStyle = '#ffd54f';
+    c.beginPath();
+    c.ellipse(-1.5, 1.5, 2.2, 5.2, -0.2, 0, Math.PI * 2);
+    c.fill();
+
+    // Пушистые пёрышки воротника на грудке (с чётким контуром, чтобы не сливались со снегом)
+    c.fillStyle = '#eef3fa';
+    c.strokeStyle = outline;
+    c.lineWidth = 1.3;
+    c.beginPath();
+    c.moveTo(-4, 7);
+    c.lineTo(1, 13);
+    c.lineTo(5, 8);
+    c.lineTo(10, 12);
+    c.lineTo(13, 6);
+    c.stroke();
+
+    // 6. Выразительный золотисто-янтарный глаз, густая бровь и тёмный клювик
+    c.fillStyle = '#283250';
+    c.beginPath();
+    c.moveTo(2, -5.5);
+    c.quadraticCurveTo(7.5, -7.5, 13.5, -4.5);
+    c.lineTo(12, -2.5);
+    c.quadraticCurveTo(7.5, -4.8, 2, -3.5);
+    c.closePath();
+    c.fill();
+
+    // Янтарный глаз со зрачком и бликом
+    c.fillStyle = '#ffb300';
+    c.strokeStyle = outline;
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.arc(8, -1.2, 3.6, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = '#181c29';
+    c.beginPath();
+    c.arc(8.4, -1.2, 1.8, 0, Math.PI * 2);
+    c.fill();
+
+    c.fillStyle = '#ffffff';
+    c.beginPath();
+    c.arc(9.3, -2.2, 1.0, 0, Math.PI * 2);
+    c.fill();
+
+    // Тёмный загнутый клюв спереди
+    c.fillStyle = '#1c2233';
+    c.beginPath();
+    c.moveTo(r - 2.5, -1.5);
+    c.quadraticCurveTo(r + 5.5, -0.5, r + 4.5, 4.5);
+    c.quadraticCurveTo(r + 1.5, 2.5, r - 2.5, 3.2);
+    c.closePath();
+    c.fill();
+
+    // 7. Фирменное крыло с синим верхом, тёмными кончиками и кремово-золотистым подбоем (как на 2-м и 3-м рефах!)
+    c.save();
+    c.translate(-2, 2 + flap * 0.55);
+    c.rotate(-0.18 + flap * 0.05);
+
+    // Кремово-золотистый нижний край маховых перьев
+    c.fillStyle = '#f0dfa8';
+    c.strokeStyle = outline;
+    c.lineWidth = 1.3;
+    c.beginPath();
+    c.ellipse(-1, 2.5, 10.5, 5.2, 0.08, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    // Сине-голубое верхнее оперение крыла с тёмно-синими кончиками перьев
+    c.fillStyle = '#4e73c2';
+    c.beginPath();
+    c.moveTo(-11, 0);
+    c.quadraticCurveTo(-4, -5.5, 9, -2);
+    c.lineTo(6, 3);
+    c.lineTo(1, 2);
+    c.lineTo(-4, 4);
+    c.lineTo(-9, 3);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    // Тёмно-синие кончики маховых перьев
+    c.fillStyle = '#1d2b4f';
+    c.beginPath();
+    c.arc(-8.5, 1.5, 2.3, 0, Math.PI * 2);
+    c.arc(-3.5, 2.2, 2.1, 0, Math.PI * 2);
+    c.fill();
+
+    c.restore();
+    c.restore();
     
   } else if (id === 'dodoco') {
     if (dodocoTail.length === 0) {
