@@ -694,12 +694,13 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.closePath();
     c.fill();
 
-    // Тёмная полосочка по центру лба (как на скрине)
-    c.fillStyle = '#232c4a';
+     // Мягкий V-образный совиный узор на лбу в тон оперения (без резкой чёрной трещины!)
+    c.fillStyle = '#4762ab';
     c.beginPath();
-    c.moveTo(-1, -r);
-    c.lineTo(3, -r);
-    c.lineTo(1.2, -8);
+    c.moveTo(-2.5, -r + 1);
+    c.quadraticCurveTo(1, -r + 5, 4.5, -r + 1);
+    c.quadraticCurveTo(2.2, -9.5, 1.0, -7.5);
+    c.quadraticCurveTo(-0.2, -9.5, -2.5, -r + 1);
     c.closePath();
     c.fill();
 
