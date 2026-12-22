@@ -635,7 +635,7 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
 
     c.restore();
 
-} else if (id === 'owl') {
+  } else if (id === 'owl') {
     c.save();
     const outline = '#1e2742';
 
@@ -643,25 +643,37 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     const flapT = (state !== 'menu' && player.vy < -0.8) ? Math.min(1, (-player.vy - 0.8) / 5.5) : 0;
     const wingDown = Math.sin(flapT * Math.PI);
 
-    // 1. Аккуратный веерный кончик хвостика снизу между лапками (как на скрине стоящей совы)
+    // 1. Хвостик сдвинут левее (-5.5) и живо колышется от потока воздуха и при взлёте!
     c.save();
-    c.translate(0, r - 1);
-    c.rotate(airDrag * 0.45);
-    c.fillStyle = '#25325c';
+    c.translate(-5.5, r - 2.5);
+    c.rotate(0.28 + airDrag * 1.15 - wingDown * 0.35);
+
+    c.fillStyle = '#f5ebd1';
     c.strokeStyle = outline;
     c.lineWidth = 1.2;
     c.beginPath();
-    c.moveTo(-4, 0);
-    c.lineTo(-5.5, 6);
-    c.lineTo(0, 7.5);
-    c.lineTo(5.5, 6);
-    c.lineTo(4, 0);
+    c.moveTo(-3.5, 0);
+    c.lineTo(-5.2, 7.5);
+    c.lineTo(0, 9.0);
+    c.lineTo(4.2, 6.8);
+    c.lineTo(3.2, 0);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = '#25325c';
+    c.beginPath();
+    c.moveTo(-3.5, -1);
+    c.lineTo(-5.0, 5.8);
+    c.lineTo(0, 7.2);
+    c.lineTo(4.0, 5.2);
+    c.lineTo(3.2, -1);
     c.closePath();
     c.fill();
     c.stroke();
     c.restore();
 
-    // 2. Пушистые белые лапки с коготками снизу
+    // 2. Пушистые белые лапки снизу
     c.fillStyle = '#eef3fa';
     c.strokeStyle = outline;
     c.lineWidth = 1.3;
@@ -676,25 +688,30 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
       c.restore();
     });
 
-    // 3. Дальнее (правое) крылышко — спокойно опущено вдоль правого бока (НЕ торчит вверх!)
+    // 3. Дальнее (правое) крыло — в покое сложено вдоль бока, а при взлёте раскрывается вправо как на рисунке!
     c.save();
-    c.translate(r - 2.5, 1.5);
-    c.rotate(-0.12 + wingDown * 0.65);
+    c.translate(r - 2.5, 0.5);
+    c.rotate(-0.10 - wingDown * 1.38);
 
     c.fillStyle = '#f5ebd1';
     c.strokeStyle = outline;
     c.lineWidth = 1.2;
     c.beginPath();
-    c.ellipse(1.5, 5.5, 3.2, 6.2, -0.15, 0, Math.PI * 2);
+    c.ellipse(1.5, 6.2, 3.2, 6.8, -0.15, 0, Math.PI * 2);
     c.fill();
     c.stroke();
+
+    c.fillStyle = '#222e59';
+    c.beginPath();
+    c.ellipse(1.8, 5.2, 2.8, 5.4, -0.15, 0, Math.PI * 2);
+    c.fill();
 
     c.fillStyle = '#4c6cb8';
     c.beginPath();
     c.moveTo(-0.5, -1);
-    c.quadraticCurveTo(5.5, 2.5, 4.2, 9.5);
-    c.lineTo(1.5, 7.5);
-    c.lineTo(-0.5, 9.0);
+    c.quadraticCurveTo(5.8, 2.5, 4.6, 10.2);
+    c.lineTo(1.8, 8.2);
+    c.lineTo(-0.5, 9.6);
     c.closePath();
     c.fill();
     c.stroke();
@@ -734,7 +751,7 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
       c.restore();
     });
 
-    // 5. Пухлое круглое тело-голова совы мордочкой в три четверти анфас!
+    // 5. Пухлое круглое тело-голова совы мордочкой в три четверти анфас
     c.fillStyle = '#eef3fa';
     c.beginPath();
     c.arc(0, 1, r, 0, Math.PI * 2);
@@ -745,7 +762,6 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.arc(0, 1, r, 0, Math.PI * 2);
     c.clip();
 
-    // Сине-лавандовая шапочка с перьевым мысиком над переносицей
     c.fillStyle = '#6c8ad4';
     c.beginPath();
     c.moveTo(-r - 2, -r - 2);
@@ -758,7 +774,6 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.closePath();
     c.fill();
 
-    // Тёмный клин по центру макушки между ушками
     c.fillStyle = '#252e4a';
     c.beginPath();
     c.moveTo(-1, -r);
@@ -767,14 +782,12 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.closePath();
     c.fill();
 
-    // Ярко-жёлтые дуги по краям белой лицевой маски
     c.fillStyle = '#ffe066';
     c.beginPath();
     c.ellipse(-7.5, -1, 1.8, 4.5, -0.25, 0, Math.PI * 2);
     c.ellipse(12.2, -1, 1.6, 4.2, 0.25, 0, Math.PI * 2);
     c.fill();
 
-    // Мягкий пышный воротничок на грудке
     c.strokeStyle = '#a8bce6';
     c.lineWidth = 1.4;
     c.lineCap = 'round';
@@ -835,41 +848,38 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.fill();
     c.stroke();
 
-    // 7. Ближнее (левое) крыло — аккуратно СЛОЖЕНО вдоль левого бока (как на твоих стоячих/портретных скринах!), а при тапе отводится в сторону для взмаха!
+    // 7. Ближнее (левое) крыло — в покое сложено вдоль левого бока, а при взлёте широко раскрывается влево как на красном контуре!
     c.save();
-    c.translate(-r + 3.5, 1.0);
-    c.rotate(0.14 + wingDown * 0.72);
+    c.translate(-r + 3.5, 0.5);
+    c.rotate(0.14 + wingDown * 1.48);
 
-    // Кремово-золотистый край маховых перьев снизу
     c.fillStyle = '#f5ebd1';
     c.strokeStyle = outline;
     c.lineWidth = 1.2;
     c.beginPath();
-    c.ellipse(-1.5, 6.2, 3.6, 6.8, 0.14, 0, Math.PI * 2);
+    c.ellipse(-1.5, 6.8, 3.6, 7.6, 0.14, 0, Math.PI * 2);
     c.fill();
     c.stroke();
 
-    // Тёмно-синий перьевой пояс посередине крыла
     c.fillStyle = '#1e2a54';
     c.beginPath();
-    c.ellipse(-2.0, 5.2, 3.4, 5.6, 0.14, 0, Math.PI * 2);
+    c.ellipse(-2.0, 5.6, 3.4, 6.2, 0.14, 0, Math.PI * 2);
     c.fill();
 
-    // Светло-голубое плечо крыла с аккуратными кончиками перьев вдоль бока
     c.fillStyle = '#6c8ad4';
     c.beginPath();
     c.moveTo(1.2, -1.2);
-    c.quadraticCurveTo(-5.8, 2.2, -4.8, 9.8);
-    c.lineTo(-2.4, 8.2);
-    c.lineTo(-0.6, 9.6);
-    c.lineTo(1.4, 7.6);
+    c.quadraticCurveTo(-6.2, 2.5, -5.0, 11.2);
+    c.lineTo(-2.4, 9.4);
+    c.lineTo(-0.6, 10.8);
+    c.lineTo(1.4, 8.6);
     c.closePath();
     c.fill();
     c.stroke();
 
     c.restore();
     c.restore();
-    
+
   } else if (id === 'dodoco') {
     if (dodocoTail.length === 0) {
       c.fillStyle = '#fff3d6';
