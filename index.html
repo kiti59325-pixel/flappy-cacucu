@@ -250,11 +250,11 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.strokeStyle = '#3e2723'; c.lineWidth = 1.4; c.stroke();
     c.beginPath(); c.moveTo(-r - 5, 6); c.lineTo(-r - 10, 19); c.stroke();
 
-    // 3. Лапки (слегка отклоняются от потока воздуха)
+      // 3. Лапки (слегка отклоняются от потока воздуха)
     c.save();
     c.rotate(airDrag * 0.35);
     c.strokeStyle = '#e6b88a'; c.lineWidth = 2.2;
-    c.beginPath(); c.moveTo(-2, r - 1); c.lineTo(-2, r + 5); c.lineTo(4, r - 1); c.lineTo(4, r + 5); c.stroke();
+    c.beginPath(); c.moveTo(-2, r - 1); c.lineTo(-2, r + 5); c.moveTo(4, r - 1); c.lineTo(4, r + 5); c.stroke();
     c.restore();
 
     // 4. Красный с оранжевым хохолок на макушке (колышется от потока воздуха при взлёте и падении!)
