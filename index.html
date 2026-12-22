@@ -219,7 +219,7 @@ let quoteBubble = { text: '', timer: 0 };
 let score = 0, speed = 2.3, columnsSpawned = 0, nextPortalAt = 11, lastTopH = 180;
 let skipColumnsCount = 0;   // сколько столбов пропустить после портала (по сложности)
 let warpState = null;       // активный Звёздный коридор или Пространственный прыжок
-let abyssRushTimer = 0;     // таймер ускорения «Разлом Бездны» (множитель моры и очков x2!)
+let abyssRushTimer = 0;     // таймер ускорения «Разлом Бездны» (множитель моры и очков x2)
 function showQuote(type) {
   const char = CHARACTERS.find(c => c.id === saveData.selected) || CHARACTERS.at(0);
   const list = char.quotes[type];
@@ -1088,7 +1088,7 @@ function update() {
         warpState.coinTick++;
         if (warpState.coinTick % 16 === 0 && warpState.coinsLeft > 0) {
           warpState.coinsLeft--;
-          const waveY = H * 0.48 + Math.sin(warpState.coinTick * 0.14) * (H * 0.18);
+      const waveY = H * 0.46 + Math.sin(warpState.coinTick * 0.09) * (H * 0.075);
           bonuses.push({ x: W + 25, y: waveY, type: 'mora' });
         }
       }
@@ -1157,7 +1157,7 @@ function update() {
 
     for (let i = bonuses.length - 1; i >= 0; i--) {
       const b = bonuses.at(i); b.x -= curSpeed;
-      if (Math.hypot(player.x - b.x, player.y - b.y) < player.r + 16) {
+    if (Math.hypot(player.x - b.x, player.y - b.y) < player.r + 22) {
         if (b.type === 'mora') {
           const mult = abyssRushTimer > 0 ? 2 : 1; // множитель моры x2 во время Разлома Бездны!
           saveData.mora += mult;
