@@ -199,7 +199,7 @@ const REGIONS = new Array(
   { name: '🌿 Сумеру: Лес', pillarType: 'sumeru_forest', skyTop: '#245e4f', skyBot: '#f5e1a4', farHill: '#4caf50', nearHill: '#2e7d32', colTop: '#3e6b48', colMid: '#2a4d32', colBot: '#193320', cap: '#81c784', ground: '#142919' },
   { name: '🏜️ Сумеру: Пустыня', pillarType: 'sumeru_desert', skyTop: '#ffa726', skyBot: '#ffe0b2', farHill: '#e6a15c', nearHill: '#c67c3b', colTop: '#f5c77e', colMid: '#d99b43', colBot: '#a66b1e', cap: '#ffd54f', ground: '#8c5319' },
   { name: '💧 Фонтейн', pillarType: 'fontaine', skyTop: '#167d9c', skyBot: '#b2ebf2', farHill: '#1e6b9c', nearHill: '#144e75', colTop: '#1a237e', colMid: '#283593', colBot: '#0d1440', cap: '#ffd54f', ground: '#0a2540' },
-  { name: '⚙️ Нод Край', pillarType: 'nodkrai', skyTop: '#1c2536', skyBot: '#3e5c76', farHill: '#2b3a4a', nearHill: '#161e2b', colTop: '#607d8b', colMid: '#455a64', colBot: '#263238', cap: '#64ffda', ground: '#101620' },
+   { name: '⚙️ Нод Край', pillarType: 'nodkrai', skyTop: '#283d5c', skyBot: '#7397bd', farHill: '#3f507a', nearHill: '#232c4a', colTop: '#78909c', colMid: '#546e7a', colBot: '#37474f', cap: '#64ffda', ground: '#182036' },
   { name: '❄️ Снежная', pillarType: 'snezhnaya', skyTop: '#5c6bc0', skyBot: '#e8eaf6', farHill: '#9fa8da', nearHill: '#7986cb', colTop: '#e1f5fe', colMid: '#b3e5fc', colBot: '#81d4fa', cap: '#ffffff', ground: '#3949ab' }
 );
 
@@ -3971,6 +3971,14 @@ function drawRegionBackdrop(reg) {
     ctx.arc(moonX, moonY, 19, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
+
+         // Мягкая лунная дымка в зоне полёта (чтобы чёрный Дотторыш чётко читался на фоне)
+    const hazeGrad = ctx.createLinearGradient(0, H * 0.25, 0, H * 0.72);
+    hazeGrad.addColorStop(0, 'rgba(179, 229, 252, 0.06)');
+    hazeGrad.addColorStop(0.5, 'rgba(179, 229, 252, 0.26)');
+    hazeGrad.addColorStop(1, 'rgba(209, 196, 233, 0.32)');
+    ctx.fillStyle = hazeGrad;
+    ctx.fillRect(0, H * 0.25, W, H * 0.47);
 
     // 2. Дальний план: расколотый столб за горами, затем горы, маяк с кладбищем и робо-рука
     const span = 1280;
