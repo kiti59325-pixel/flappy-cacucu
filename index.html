@@ -199,7 +199,7 @@ const REGIONS = new Array(
   { name: '🌿 Сумеру: Лес', pillarType: 'sumeru_forest', skyTop: '#245e4f', skyBot: '#f5e1a4', farHill: '#4caf50', nearHill: '#2e7d32', colTop: '#3e6b48', colMid: '#2a4d32', colBot: '#193320', cap: '#81c784', ground: '#142919' },
   { name: '🏜️ Сумеру: Пустыня', pillarType: 'sumeru_desert', skyTop: '#ffa726', skyBot: '#ffe0b2', farHill: '#e6a15c', nearHill: '#c67c3b', colTop: '#f5c77e', colMid: '#d99b43', colBot: '#a66b1e', cap: '#ffd54f', ground: '#8c5319' },
   { name: '💧 Фонтейн', pillarType: 'fontaine', skyTop: '#167d9c', skyBot: '#b2ebf2', farHill: '#1e6b9c', nearHill: '#144e75', colTop: '#1a237e', colMid: '#283593', colBot: '#0d1440', cap: '#ffd54f', ground: '#0a2540' },
-   { name: '⚙️ Нод Край', pillarType: 'nodkrai', skyTop: '#283d5c', skyBot: '#7397bd', farHill: '#3f507a', nearHill: '#232c4a', colTop: '#78909c', colMid: '#546e7a', colBot: '#37474f', cap: '#64ffda', ground: '#182036' },
+  { name: '⚙️ Нод Край', pillarType: 'nodkrai', skyTop: '#202e47', skyBot: '#4c688a', farHill: '#303b5e', nearHill: '#1a2138', colTop: '#78909c', colMid: '#546e7a', colBot: '#37474f', cap: '#64ffda', ground: '#14192b' },
   { name: '❄️ Снежная', pillarType: 'snezhnaya', skyTop: '#5c6bc0', skyBot: '#e8eaf6', farHill: '#9fa8da', nearHill: '#7986cb', colTop: '#e1f5fe', colMid: '#b3e5fc', colBot: '#81d4fa', cap: '#ffffff', ground: '#3949ab' }
 );
 
@@ -3972,14 +3972,6 @@ function drawRegionBackdrop(reg) {
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    // Мягкая лунная дымка в зоне полёта (чтобы чёрный Дотторыш чётко читался на фоне)
-    const hazeGrad = ctx.createLinearGradient(0, H * 0.25, 0, H * 0.72);
-    hazeGrad.addColorStop(0, 'rgba(179, 229, 252, 0.06)');
-    hazeGrad.addColorStop(0.5, 'rgba(179, 229, 252, 0.26)');
-    hazeGrad.addColorStop(1, 'rgba(209, 196, 233, 0.32)');
-    ctx.fillStyle = hazeGrad;
-    ctx.fillRect(0, H * 0.25, W, H * 0.47);
-
     // 2. Дальний план: расколотый столб за горами, затем горы, маяк с кладбищем и робо-рука
     const span = 1280;
     const shift = (bgScroll * 0.30) % span;
@@ -4083,8 +4075,8 @@ function drawRegionBackdrop(reg) {
       }
     }
 
-    // Дальние северные фьорды (высветлены под контраст Дотторыша)
-    ctx.fillStyle = '#3f507a';
+    // Дальние северные фьорды (золотая середина для контраста Дотторыша)
+    ctx.fillStyle = '#303b5e';
     ctx.beginPath();
     ctx.moveTo(0, H);
     ctx.lineTo(0, H * 0.62);
@@ -4182,7 +4174,7 @@ function drawRegionBackdrop(reg) {
         ctx.closePath();
         ctx.fill();
 
-        // Кладбище Хранителей света прямо у подножия маяка
+        // Кладбище Хранителей света у подножия маяка
         const cemX = lx + 64;
         const cemY = H * 0.62 + 18;
 
@@ -4295,7 +4287,7 @@ function drawRegionBackdrop(reg) {
         });
       }
 
-      // Большая робо-рука справа, перекладывающая металл слева направо
+      // Большая робо-рука справа (исправлена плита — лежит на правой платформе при возврате!)
       const rx = bx + 760;
       const ry = by + 4;
       if (rx > -150 && rx < W + 150) {
@@ -4351,18 +4343,21 @@ function drawRegionBackdrop(reg) {
         ctx.fillStyle = '#8d6e63';
         ctx.fillRect(grabX - 11, grabY - 3, 22, 6);
 
+        ctx.fillStyle = '#90a4ae';
+        ctx.strokeStyle = '#121526';
+        ctx.lineWidth = 1.2;
         if (carrying) {
-          ctx.fillStyle = '#90a4ae';
           ctx.fillRect(grabX - 14, grabY + 3, 28, 7);
-          ctx.strokeStyle = '#121526';
-          ctx.lineWidth = 1.2;
           ctx.strokeRect(grabX - 14, grabY + 3, 28, 7);
+        } else {
+          ctx.fillRect(rx + 39, ry - 18, 28, 7);
+          ctx.strokeRect(rx + 39, ry - 18, 28, 7);
         }
       }
     }
     // 3. Средний ярус холмов с точной привязкой объектов к изгибу склона
     const midY0 = H * 0.73, midY1 = H * 0.68, midY2 = H * 0.74;
-    ctx.fillStyle = '#313e63';
+    ctx.fillStyle = '#242d4a';
     ctx.beginPath();
     ctx.moveTo(0, H);
     ctx.lineTo(0, midY0);
@@ -4526,7 +4521,7 @@ function drawRegionBackdrop(reg) {
     }
     // 4. Ближний план: берег + робо-зайцы + Дикая Охота + лесные духи
     const groundY = H * 0.84;
-    ctx.fillStyle = '#232c4a';
+    ctx.fillStyle = '#192038';
     ctx.beginPath();
     ctx.moveTo(0, H);
     ctx.lineTo(0, groundY);
@@ -4745,7 +4740,6 @@ function drawRegionBackdrop(reg) {
       ctx.arc(sx, sy, s.r * 0.85, 0, Math.PI * 2);
       ctx.fill();
     });
-
 
   } else if (t === 'snezhnaya') {
     // 1. Холодное звёздное небо, лёгкая вечерняя дымка (чтобы светлые столбы не сливались с небом) и морозные узоры
