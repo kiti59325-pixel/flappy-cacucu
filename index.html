@@ -260,7 +260,7 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
       // 4. Красный с оранжевым хохолок на макушке (чётко реагирует на встречный поток воздуха при взлёте и падении!)
     c.save();
     c.translate(2, -r + 2);
-    c.rotate(-airDrag * 1.15);
+    c.rotate(airDrag * 1.15);
     c.fillStyle = '#e53935';
     c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-7, -15, 1, -21);
     c.quadraticCurveTo(8, -22, 9, -15); c.quadraticCurveTo(3, -17, 0, 0); c.fill();
