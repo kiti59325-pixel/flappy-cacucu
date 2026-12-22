@@ -4741,38 +4741,38 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
     });
 
-  } else if (t === 'snezhnaya') {
-    // 1. Холодное звёздное небо, лёгкая вечерняя дымка (чтобы светлые столбы не сливались с небом) и морозные узоры
-    const skyTint = ctx.createLinearGradient(0, 0, 0, H * 0.72);
-    skyTint.addColorStop(0, 'rgba(13, 27, 46, 0.36)');
-    skyTint.addColorStop(1, 'rgba(22, 42, 69, 0.14)');
-    ctx.fillStyle = skyTint;
-    ctx.fillRect(0, 0, W, H * 0.72);
-
-    for (let i = 0; i < 38; i++) {
+   } else if (t === 'snezhnaya') {
+    // 1. Чистое морозное небо со звёздами и изумрудно-голубым северным сиянием (убрали серую муть!)
+    for (let i = 0; i < 40; i++) {
       const sx = ((i * 157 + 31) % Math.max(W, 400));
       const sy = 14 + ((i * 67) % Math.floor(H * 0.42));
-      const twinkle = 0.25 + 0.65 * Math.abs(Math.sin(now * 0.002 + i * 1.4));
+      const twinkle = 0.30 + 0.65 * Math.abs(Math.sin(now * 0.002 + i * 1.4));
       ctx.globalAlpha = twinkle;
       ctx.fillStyle = '#e1f5fe';
       ctx.beginPath();
-      ctx.arc(sx, sy, i % 5 === 0 ? 1.9 : 1.1, 0, Math.PI * 2);
+      ctx.arc(sx, sy, i % 5 === 0 ? 2.0 : 1.2, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
 
+    // Мягкое северное сияние в верхней части неба
     ctx.save();
-    ctx.strokeStyle = 'rgba(179, 229, 252, 0.16)';
-    ctx.lineWidth = 2.2;
-    const sw = Math.sin(now * 0.001) * 14;
+    const auroraGrad = ctx.createLinearGradient(0, H * 0.05, 0, H * 0.28);
+    auroraGrad.addColorStop(0, 'rgba(100, 255, 218, 0.18)');
+    auroraGrad.addColorStop(0.5, 'rgba(129, 212, 250, 0.14)');
+    auroraGrad.addColorStop(1, 'rgba(129, 212, 250, 0)');
+    ctx.fillStyle = auroraGrad;
+    const sw = Math.sin(now * 0.001) * 16;
     ctx.beginPath();
-    ctx.moveTo(W * 0.08, H * 0.06);
-    ctx.bezierCurveTo(W * 0.28, H * 0.24 + sw, W * 0.45, H * 0.04 - sw, W * 0.62, H * 0.18);
-    ctx.bezierCurveTo(W * 0.76, H * 0.28 + sw, W * 0.88, H * 0.08, W * 0.96, H * 0.16);
-    ctx.stroke();
+    ctx.moveTo(0, H * 0.12);
+    ctx.bezierCurveTo(W * 0.3, H * 0.22 + sw, W * 0.6, H * 0.05 - sw, W, H * 0.16);
+    ctx.lineTo(W, H * 0.28);
+    ctx.lineTo(0, H * 0.28);
+    ctx.closePath();
+    ctx.fill();
     ctx.restore();
 
-    // 2. Дальний план: горы с точной заснеженностью (приглушённые тона, чтобы не сливаться со столбами!)
+    // 2. Дальний план: морозно-синие горы со снежными вершинами (вместо серых!)
     const mtnSpan = 760;
     const mtnShift = (bgScroll * 0.16) % mtnSpan;
     for (let mx = -mtnSpan; mx <= W + mtnSpan; mx += mtnSpan) {
@@ -4784,10 +4784,10 @@ function drawRegionBackdrop(reg) {
         y: ay + (by - ay) * t
       });
 
-      // Задний туманный хребет в седловине между главными горами
+      // Задний сапфировый хребет в седловине
       const b1x = x0 + 290, b1y = H * 0.42;
       const b2x = x0 + 730, b2y = H * 0.44;
-      ctx.fillStyle = '#294466';
+      ctx.fillStyle = '#36518a';
       ctx.beginPath();
       ctx.moveTo(x0 + 180, baseY);
       ctx.lineTo(b1x, b1y);
@@ -4797,7 +4797,7 @@ function drawRegionBackdrop(reg) {
       ctx.lineTo(x0 + 860, baseY);
       ctx.fill();
 
-      ctx.fillStyle = '#637f9c';
+      ctx.fillStyle = '#7094d4';
       const b1L = edgePt(b1x, b1y, x0 + 180, baseY, 0.42);
       const b1R = edgePt(b1x, b1y, x0 + 410, baseY, 0.42);
       ctx.beginPath();
@@ -4818,7 +4818,7 @@ function drawRegionBackdrop(reg) {
       ctx.closePath();
       ctx.fill();
 
-      // Главный передний хребет
+      // Главный передний хребет в насыщенном синем тоне
       const p0x = x0,       p0y = baseY;
       const p1x = x0 + 150, p1y = H * 0.39;
       const p2x = x0 + 290, p2y = H * 0.52;
@@ -4826,7 +4826,7 @@ function drawRegionBackdrop(reg) {
       const p4x = x0 + 640, p4y = H * 0.50;
       const p5x = x0 + 760, p5y = baseY;
 
-      ctx.fillStyle = '#1e334f';
+      ctx.fillStyle = '#283e6e';
       ctx.beginPath();
       ctx.moveTo(p0x, p0y);
       ctx.lineTo(p1x, p1y);
@@ -4839,7 +4839,7 @@ function drawRegionBackdrop(reg) {
 
       const lLeft = edgePt(p1x, p1y, p0x, p0y, 0.58);
       const lRight = edgePt(p1x, p1y, p2x, p2y, 0.85);
-      ctx.fillStyle = '#88a2bd';
+      ctx.fillStyle = '#8cb0eb';
       ctx.beginPath();
       ctx.moveTo(p1x, p1y);
       ctx.lineTo(lLeft.x, lLeft.y);
@@ -4853,7 +4853,7 @@ function drawRegionBackdrop(reg) {
 
       const rLeft = edgePt(p3x, p3y, p2x, p2y, 0.85);
       const rRight = edgePt(p3x, p3y, p4x, p4y, 0.88);
-      ctx.fillStyle = '#94aec9';
+      ctx.fillStyle = '#9bbdf5';
       ctx.beginPath();
       ctx.moveTo(p3x, p3y);
       ctx.lineTo(rLeft.x, rLeft.y);
@@ -4875,8 +4875,8 @@ function drawRegionBackdrop(reg) {
         const stPulse = 0.88 + 0.12 * Math.sin(now * 0.004);
 
         const palGlow = ctx.createRadialGradient(px, py - 58, 12, px, py - 58, 145);
-        palGlow.addColorStop(0, 'rgba(129, 212, 250, 0.45)');
-        palGlow.addColorStop(0.55, 'rgba(41, 182, 246, 0.16)');
+        palGlow.addColorStop(0, 'rgba(129, 212, 250, 0.52)');
+        palGlow.addColorStop(0.55, 'rgba(41, 182, 246, 0.20)');
         palGlow.addColorStop(1, 'rgba(41, 182, 246, 0)');
         ctx.fillStyle = palGlow;
         ctx.beginPath();
@@ -4919,50 +4919,50 @@ function drawRegionBackdrop(reg) {
           }
         };
 
-        ctx.fillStyle = '#244266';
+        ctx.fillStyle = '#294c7a';
         ctx.beginPath();
         ctx.roundRect(px - 96, py - 30, 192, 36, [6, 6, 0, 0]);
         ctx.fill();
 
-        ctx.fillStyle = 'rgba(179, 229, 252, 0.55)';
+        ctx.fillStyle = 'rgba(179, 229, 252, 0.60)';
         [-76, -60, -44, 44, 60, 76].forEach(ax => {
           ctx.beginPath();
           ctx.roundRect(px + ax - 3.5, py - 22, 7, 16, [3.5, 3.5, 0, 0]);
           ctx.fill();
         });
 
-        ctx.fillStyle = '#36608f';
+        ctx.fillStyle = '#3b6ca6';
         ctx.fillRect(px - 86, py - 48, 34, 8);
         ctx.fillRect(px + 52, py - 48, 34, 8);
 
-        ctx.fillStyle = '#2b4d75';
+        ctx.fillStyle = '#30578a';
         ctx.fillRect(px - 90, py - 60, 16, 32);
         ctx.fillRect(px + 74, py - 60, 16, 32);
-        drawOnionDome(px - 82, py - 60, 9, 19, '#1f3a59', true);
-        drawOnionDome(px + 82, py - 60, 9, 19, '#1f3a59', true);
+        drawOnionDome(px - 82, py - 60, 9, 19, '#23426b', true);
+        drawOnionDome(px + 82, py - 60, 9, 19, '#23426b', true);
 
-        ctx.fillStyle = '#3b6799';
+        ctx.fillStyle = '#4275b3';
         ctx.fillRect(px - 62, py - 74, 18, 46);
-        drawOnionDome(px - 53, py - 74, 11, 23, '#26466b', true);
+        drawOnionDome(px - 53, py - 74, 11, 23, '#2b4f7d', true);
 
-        ctx.fillStyle = '#4879b0';
+        ctx.fillStyle = '#5089cc';
         ctx.fillRect(px - 39, py - 84, 16, 56);
-        drawOnionDome(px - 31, py - 84, 9.5, 21, '#2f5480', false);
+        drawOnionDome(px - 31, py - 84, 9.5, 21, '#355f94', false);
 
-        ctx.fillStyle = '#4879b0';
+        ctx.fillStyle = '#5089cc';
         ctx.fillRect(px + 23, py - 84, 16, 56);
-        drawOnionDome(px + 31, py - 84, 9.5, 21, '#2f5480', false);
+        drawOnionDome(px + 31, py - 84, 9.5, 21, '#355f94', false);
 
-        ctx.fillStyle = '#3b6799';
+        ctx.fillStyle = '#4275b3';
         ctx.fillRect(px + 42, py - 72, 24, 44);
-        drawOnionDome(px + 54, py - 72, 15, 28, '#234266', true);
+        drawOnionDome(px + 54, py - 72, 15, 28, '#284a75', true);
 
-        ctx.fillStyle = '#4d82bd';
+        ctx.fillStyle = '#5894db';
         ctx.beginPath();
         ctx.roundRect(px - 19, py - 98, 38, 98, [4, 4, 0, 0]);
         ctx.fill();
 
-        ctx.fillStyle = '#355c87';
+        ctx.fillStyle = '#3b6ca6';
         ctx.beginPath();
         ctx.moveTo(px - 23, py - 98);
         ctx.lineTo(px + 23, py - 98);
@@ -4979,7 +4979,7 @@ function drawRegionBackdrop(reg) {
         ctx.roundRect(px - 6, py - 84, 12, 38, [6, 6, 0, 0]);
         ctx.fill();
 
-        drawOnionDome(px, py - 98, 15, 32, '#5a92cf', false);
+        drawOnionDome(px, py - 98, 15, 32, '#69a6eb', false);
         ctx.fillStyle = '#e1f5fe';
         ctx.fillRect(px - 1.1, py - 146, 2.2, 16);
 
@@ -4997,7 +4997,7 @@ function drawRegionBackdrop(reg) {
         ctx.closePath();
         ctx.fill();
 
-        ctx.fillStyle = '#1b3554';
+        ctx.fillStyle = '#1f3d63';
         ctx.beginPath();
         ctx.arc(px, py - 14, 18, Math.PI, Math.PI * 2);
         ctx.lineTo(px + 18, py + 6);
@@ -5008,7 +5008,7 @@ function drawRegionBackdrop(reg) {
         const portalY = py - 14;
         const pGlow = ctx.createRadialGradient(px, portalY, 2, px, portalY, 28);
         pGlow.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
-        pGlow.addColorStop(0.4, 'rgba(129, 212, 250, 0.72)');
+        pGlow.addColorStop(0.4, 'rgba(129, 212, 250, 0.75)');
         pGlow.addColorStop(1, 'rgba(79, 195, 247, 0)');
         ctx.fillStyle = pGlow;
         ctx.beginPath();
@@ -5032,14 +5032,14 @@ function drawRegionBackdrop(reg) {
 
     // 4. Высокий железнодорожный виадук и имперский поезд Снежной
     const bridgeY = H * 0.65;
-    ctx.fillStyle = '#1b2e47';
+    ctx.fillStyle = '#22395e';
     ctx.fillRect(0, bridgeY, W, 5);
 
     const archSpan = 140;
     const archShift = (bgScroll * 0.40) % archSpan;
     for (let ax = -archSpan; ax <= W + archSpan; ax += archSpan) {
       const x0 = ax - archShift;
-      ctx.fillStyle = '#1b2e47';
+      ctx.fillStyle = '#22395e';
       ctx.fillRect(x0, bridgeY + 4, 14, H * 0.14);
       ctx.beginPath();
       ctx.moveTo(x0 + 14, bridgeY + 5);
@@ -5076,7 +5076,7 @@ function drawRegionBackdrop(reg) {
       ctx.fill();
     }
 
-    ctx.fillStyle = '#101d2e';
+    ctx.fillStyle = '#152540';
     ctx.fillRect(trainX - 24, trY - 12, 42, 12);
     ctx.fillRect(trainX + 6, trY - 16, 4.5, 5);
     ctx.fillStyle = '#fffde7';
@@ -5086,7 +5086,7 @@ function drawRegionBackdrop(reg) {
 
     for (let v = 0; v < 3; v++) {
       const vx = trainX - 66 - v * 40;
-      ctx.fillStyle = '#15253b';
+      ctx.fillStyle = '#1c3154';
       ctx.fillRect(vx, trY - 11, 36, 11);
       ctx.fillStyle = '#b0bec5';
       ctx.fillRect(vx, trY - 12, 36, 1.5);
@@ -5095,9 +5095,9 @@ function drawRegionBackdrop(reg) {
         ctx.fillRect(vx + 5 + w * 7.5, trY - 8, 4.5, 4);
       }
     }
-    // 5. Средний ярус: глубокие морозно-синие холмы и заснеженные ели (без слепящей белой полосы!)
+    // 5. Средний ярус: насыщенные морозно-синие холмы и заснеженные ели (вместо серости!)
     const midY0 = H * 0.73, midY1 = H * 0.68, midY2 = H * 0.74;
-    ctx.fillStyle = '#263e5c';
+    ctx.fillStyle = '#2d4b82';
     ctx.beginPath();
     ctx.moveTo(0, H);
     ctx.lineTo(0, midY0);
@@ -5106,7 +5106,7 @@ function drawRegionBackdrop(reg) {
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle = '#607d99';
+    ctx.strokeStyle = '#7ca3e8';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(0, midY0 + 1);
@@ -5120,7 +5120,7 @@ function drawRegionBackdrop(reg) {
 
     const drawSnowPine = (tx, h, w) => {
       const ty = getSnowMidY(tx) + 5;
-      ctx.fillStyle = '#152336';
+      ctx.fillStyle = '#182b4d';
       ctx.fillRect(tx - 1.5, ty - 5, 3, 5);
 
       [
@@ -5128,7 +5128,7 @@ function drawRegionBackdrop(reg) {
         { yBot: ty - h * 0.34, yTop: ty - h * 0.78, hw: w * 0.78 },
         { yBot: ty - h * 0.62, yTop: ty - h, hw: w * 0.54 }
       ].forEach(tier => {
-        ctx.fillStyle = '#1b314a';
+        ctx.fillStyle = '#1d3a63';
         ctx.beginPath();
         ctx.moveTo(tx, tier.yTop);
         ctx.lineTo(tx - tier.hw, tier.yBot);
@@ -5136,7 +5136,7 @@ function drawRegionBackdrop(reg) {
         ctx.closePath();
         ctx.fill();
 
-        ctx.fillStyle = '#a4bccf';
+        ctx.fillStyle = '#b5d4ff';
         ctx.beginPath();
         ctx.moveTo(tx, tier.yTop);
         ctx.lineTo(tx - tier.hw * 0.58, tier.yTop + (tier.yBot - tier.yTop) * 0.46);
@@ -5158,9 +5158,9 @@ function drawRegionBackdrop(reg) {
       drawSnowPine(bx + 410, 26, 9);
     }
 
-    // 6. Ближний план: ледяные серо-синие сугробы (не сливаются со столбами!) и 5 видов милых ледовиков
+    // 6. Ближний план: чистые васильково-ледяные сугробы (не серые!) и 5 видов ледовиков
     const gndY0 = H * 0.83, gndY1 = H * 0.80, gndY2 = H * 0.84;
-    ctx.fillStyle = '#758fa8';
+    ctx.fillStyle = '#6e96d9';
     ctx.beginPath();
     ctx.moveTo(0, H);
     ctx.lineTo(0, gndY0);
@@ -5170,8 +5170,8 @@ function drawRegionBackdrop(reg) {
     ctx.fill();
 
     const snowShade = ctx.createLinearGradient(0, gndY1, 0, H);
-    snowShade.addColorStop(0, 'rgba(69, 90, 100, 0)');
-    snowShade.addColorStop(1, 'rgba(38, 50, 56, 0.35)');
+    snowShade.addColorStop(0, 'rgba(40, 65, 115, 0)');
+    snowShade.addColorStop(1, 'rgba(28, 48, 92, 0.40)');
     ctx.fillStyle = snowShade;
     ctx.fillRect(0, gndY1, W, H - gndY1);
 
@@ -5283,7 +5283,7 @@ function drawRegionBackdrop(reg) {
 
       [150, 620, 1090].forEach(off => {
         const sx = bx + off, sy = getSnowGndY(sx) + 7;
-        ctx.fillStyle = '#95aec7';
+        ctx.fillStyle = '#8cb2f0';
         ctx.beginPath();
         ctx.arc(sx, sy, 32, Math.PI, Math.PI * 2);
         ctx.arc(sx + 30, sy + 2, 20, Math.PI, Math.PI * 2);
@@ -5311,17 +5311,25 @@ function drawRegionBackdrop(reg) {
       }
     }
 
-    // 7. Мягкая метель и кружащиеся снежинки Снежной
-    ctx.globalAlpha = 0.85;
-    bgSeeds.forEach((s, idx) => {
-      const wind = state === 'playing' ? bgScroll * 0.78 * s.spd : now * 0.030 * s.spd;
-      const sx = (s.x - wind + Math.sin(now * 0.002 + s.phase) * 16 + W * 20) % W;
-      const sy = (s.y + now * 0.036 * s.spd) % H;
-      ctx.fillStyle = idx % 4 === 0 ? '#e1f5fe' : '#ffffff';
+    // 7. НАСТОЯЩИЙ СНЕГОПАД СНЕЖНОЙ (64 снежинки в 2 слоях — мелкий кружащийся снег + крупные пушистые хлопья!)
+    for (let i = 0; i < 64; i++) {
+      const isBig = i % 3 === 0;
+      const spd = isBig ? (0.85 + (i % 4) * 0.18) : (0.45 + (i % 5) * 0.12);
+      const baseX = (i * 97 + 19) % 560;
+      const baseY = (i * 131 + 43) % 860;
+      const phase = i * 0.75;
+
+      const wind = state === 'playing' ? bgScroll * (isBig ? 0.95 : 0.55) * spd : now * 0.025 * spd;
+      const sx = (((baseX - wind + Math.sin(now * 0.0022 + phase) * (isBig ? 22 : 12)) % W) + W) % W;
+      const sy = (((baseY + now * (isBig ? 0.055 : 0.032) * spd) % H) + H) % H;
+
+      ctx.globalAlpha = isBig ? 0.92 : 0.65;
+      ctx.fillStyle = i % 4 === 0 ? '#e1f5fe' : '#ffffff';
       ctx.beginPath();
-      ctx.arc(sx, sy, s.r * 0.9, 0, Math.PI * 2);
+      ctx.arc(sx, sy, isBig ? (2.4 + (i % 2) * 0.8) : 1.4, 0, Math.PI * 2);
       ctx.fill();
-    });
+    }
+    ctx.globalAlpha = 1;
 
   } else if (t === 'natlan') {
     // 1. Тёплое солнышко и мягкие облака в небе
