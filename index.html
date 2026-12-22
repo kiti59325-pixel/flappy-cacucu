@@ -603,175 +603,216 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
 
   } else if (id === 'owl') {
     c.save();
-    const outline = '#1e2640';
+    const outline = '#1a2238';
 
-    // 1. Аккуратный тёмно-синий хвостик сзади (как у Какуку)
-    c.fillStyle = '#2c3b66';
+    // 1. Длинный тёмно-синий клиновидный хвост с белым подбоем снизу (как на правом нижнем кадре!)
+    c.fillStyle = '#edf2fa';
     c.strokeStyle = outline;
-    c.lineWidth = 1.4;
+    c.lineWidth = 1.3;
     c.beginPath();
-    c.moveTo(-r + 4, 4);
-    c.lineTo(-r - 10, 9);
-    c.lineTo(-r - 7, 14);
-    c.lineTo(-r + 5, 10);
+    c.moveTo(-r + 6, 6);
+    c.lineTo(-r - 12, 13);
+    c.lineTo(-r - 10, 15.5);
+    c.lineTo(-r + 7, 10);
     c.closePath();
     c.fill();
     c.stroke();
 
-    // 2. Маленькие пушистые лапки снизу
+    c.fillStyle = '#25325c';
+    c.beginPath();
+    c.moveTo(-r + 5, 3);
+    c.lineTo(-r - 14, 11);
+    c.lineTo(-r - 11, 13.5);
+    c.lineTo(-r + 6, 7);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    // 2. Пушистые лапки с тёмными коготками снизу
     c.fillStyle = '#e6edf8';
     c.strokeStyle = outline;
     c.lineWidth = 1.3;
-    [-3, 3].forEach(lx => {
+    [-2.5, 4].forEach(lx => {
       c.beginPath();
-      c.roundRect(lx - 2.2, r - 2, 4.4, 5, 2.2);
+      c.roundRect(lx - 2.3, r - 2.5, 4.6, 5.2, 2.2);
       c.fill();
       c.stroke();
+      c.fillStyle = '#151a29';
+      c.beginPath();
+      c.arc(lx + 1.6, r + 2.8, 1.1, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#e6edf8';
     });
 
-    // 3. Совиные ушки-пёрышки сверху (рисуем ДО тела, чтобы основания плавно уходили в голову!)
+    // 3. Зачёсанные назад совиные ушки-перья (строго как в профиль на твоём коллаже — назад, а не вверх!)
     [
-      { x: -4.5, y: -r + 4, rot: -0.36, sc: 0.92 },
-      { x: 2.5,  y: -r + 3, rot: -0.12, sc: 1.0 }
+      { x: -1, y: -r + 3.5, rot: -0.95, sc: 0.92 },
+      { x: 4,  y: -r + 3.5, rot: -0.78, sc: 1.0 }
     ].forEach(ear => {
       c.save();
       c.translate(ear.x, ear.y);
       c.rotate(ear.rot);
       c.scale(ear.sc, ear.sc);
 
-      c.fillStyle = '#748fd4';
+      c.fillStyle = '#738fd6';
       c.strokeStyle = outline;
       c.lineWidth = 1.4;
       c.beginPath();
-      c.moveTo(-5, 5);
-      c.quadraticCurveTo(-6.5, -7, 0, -12);
-      c.quadraticCurveTo(6.5, -7, 5, 5);
+      c.moveTo(-4.5, 5);
+      c.quadraticCurveTo(-5.5, -6, 0, -12.5);
+      c.quadraticCurveTo(5.5, -6, 4.5, 5);
       c.closePath();
       c.fill();
       c.stroke();
 
-      c.fillStyle = '#232a42';
+      c.fillStyle = '#222940';
       c.beginPath();
-      c.moveTo(-2.5, 3);
-      c.quadraticCurveTo(-3, -5, 0, -8.5);
-      c.quadraticCurveTo(3, -5, 2.5, 3);
+      c.moveTo(-2.2, 3);
+      c.quadraticCurveTo(-2.6, -5, 0, -9);
+      c.quadraticCurveTo(2.6, -5, 2.2, 3);
       c.closePath();
       c.fill();
 
       c.restore();
     });
 
-    // 4. Один круглый пухлый корпус-шарик (как у Какуку и Дотторыша!)
+    // 4. Пухлое круглое тельце-шарик
     c.fillStyle = '#f2f6fc';
     c.beginPath();
     c.arc(0, 0, r, 0, Math.PI * 2);
     c.fill();
 
-    // Сине-лавандовое оперение сверху и на спинке (внутри круга через clip)
+    // Сине-лавандовая голова и спинка + пушистый зубчатый воротник-грива внутри шарика
     c.save();
     c.beginPath();
     c.arc(0, 0, r, 0, Math.PI * 2);
     c.clip();
 
+    // Сине-лавандовая шапочка головы сверху
     c.fillStyle = '#627ec7';
     c.beginPath();
     c.moveTo(-r - 2, -r - 2);
     c.lineTo(r + 2, -r - 2);
-    c.lineTo(r + 2, -3);
-    c.quadraticCurveTo(6, -6, 1, -3.5);
-    c.quadraticCurveTo(-6, -5, -r - 2, 2);
+    c.lineTo(r + 2, -4);
+    c.quadraticCurveTo(7, -6, 3, -3.5);
+    c.quadraticCurveTo(-4, -5, -r - 2, 1);
     c.closePath();
     c.fill();
 
-    // Фирменная тёмная полосочка по центру лба (с 1-го рефа)
-    c.fillStyle = '#232a42';
+    // Белый пушистый воротник с 3 мягкими зубчиками-пёрышками (главная деталь с твоих рефов!)
+    c.fillStyle = '#ffffff';
+    c.strokeStyle = '#9bb0de';
+    c.lineWidth = 1.3;
     c.beginPath();
-    c.moveTo(-1, -r);
-    c.lineTo(3, -r);
-    c.lineTo(1.2, -7);
+    c.moveTo(-r, 2);
+    c.lineTo(-9, 6.5);
+    c.lineTo(-4.5, 4);
+    c.lineTo(0, 8);
+    c.lineTo(4.5, 4.5);
+    c.lineTo(9.5, 7.5);
+    c.lineTo(r + 2, 2);
+    c.lineTo(r + 2, -4.5);
+    c.quadraticCurveTo(6, -6, 2.5, -3.5);
+    c.quadraticCurveTo(-4, -5, -r, 1);
     c.closePath();
     c.fill();
+    c.stroke();
 
-    // Нежно-жёлтый акцент на щёчке сбоку
+    // Жёлтая дуга-акцент на щёчке по краю белой маски
     c.fillStyle = '#ffe082';
     c.beginPath();
-    c.ellipse(0.5, 1.5, 2.4, 4.8, -0.15, 0, Math.PI * 2);
+    c.ellipse(2.5, -0.5, 1.8, 4.0, -0.2, 0, Math.PI * 2);
     c.fill();
 
     c.restore();
 
-    // Чёткий тёмный контур вокруг всего шарика (чтобы не сливалась со снегом и небом!)
+    // Чёткий тёмный контур вокруг всего шарика (чтобы нигде не сливалась!)
     c.strokeStyle = outline;
     c.lineWidth = 1.6;
     c.beginPath();
     c.arc(0, 0, r, 0, Math.PI * 2);
     c.stroke();
 
-    // 5. Большой милый золотисто-янтарный глаз с двойным бликом и мягкой бровкой
-    c.fillStyle = '#ffb300';
-    c.strokeStyle = outline;
-    c.lineWidth = 1.2;
+    // 5. Выразительный глаз с янтарной радужкой, двойным бликом, густой бровкой и клювиком
+    c.fillStyle = '#222940';
     c.beginPath();
-    c.arc(7.5, -1.2, 3.8, 0, Math.PI * 2);
+    c.arc(9.4, -2.2, 3.6, 0, Math.PI * 2);
     c.fill();
-    c.stroke();
 
-    c.fillStyle = '#191f33';
+    c.fillStyle = '#ffb300';
     c.beginPath();
-    c.arc(8.0, -1.2, 1.9, 0, Math.PI * 2);
+    c.arc(9.8, -2.0, 2.4, 0, Math.PI * 2);
     c.fill();
 
     c.fillStyle = '#ffffff';
     c.beginPath();
-    c.arc(9.0, -2.3, 1.25, 0, Math.PI * 2);
-    c.arc(7.1, -0.2, 0.6, 0, Math.PI * 2);
+    c.arc(10.5, -3.0, 1.05, 0, Math.PI * 2);
     c.fill();
 
-    // Мягкая аккуратная бровка
-    c.strokeStyle = '#252e4a';
-    c.lineWidth = 1.8;
-    c.lineCap = 'round';
+    // Густая тёмная бровка над глазом (как на 1-м и 8-м кадрах коллажа)
+    c.fillStyle = '#222940';
     c.beginPath();
-    c.moveTo(4.0, -5.2);
-    c.quadraticCurveTo(7.8, -6.6, 11.2, -4.8);
-    c.stroke();
-
-    // Аккуратный маленький клювик спереди (как у Какуку!)
-    c.fillStyle = '#1f263b';
-    c.beginPath();
-    c.moveTo(r - 1, -0.8);
-    c.lineTo(r + 5.2, 1.5);
-    c.lineTo(r - 1, 3.8);
+    c.moveTo(5.2, -5.8);
+    c.quadraticCurveTo(9.2, -7.8, 13.5, -5.2);
+    c.lineTo(12.5, -3.8);
+    c.quadraticCurveTo(9.0, -5.8, 5.5, -4.4);
     c.closePath();
     c.fill();
 
-    // 6. Милое крылышко строго сбоку внизу (синее сверху + кремово-золотистый край снизу)
-    c.save();
-    c.translate(-4, 3.5 + flap * 0.5);
-    c.rotate(-0.15 + flap * 0.04);
+    // Аккуратный тёмный загнутый клювик спереди
+    c.fillStyle = '#1d2336';
+    c.strokeStyle = outline;
+    c.lineWidth = 1.1;
+    c.beginPath();
+    c.moveTo(r - 1.5, -1.8);
+    c.quadraticCurveTo(r + 5.8, -0.8, r + 5.0, 3.6);
+    c.quadraticCurveTo(r + 1.8, 1.8, r - 1.5, 2.6);
+    c.closePath();
+    c.fill();
+    c.stroke();
 
+    // 6. Трёхцветное крыло сбоку сзади (точно как на нижнем правом кадре: синее плечо + тёмно-синий зигзаг + кремовый низ!)
+    c.save();
+    c.translate(-6.2, 3.2 + flap * 0.45);
+    c.rotate(-0.28 + flap * 0.04);
+
+    // Нижний слой — кремово-жёлтые маховые перья с зубчиками
     c.fillStyle = '#f2e0a6';
     c.strokeStyle = outline;
-    c.lineWidth = 1.3;
+    c.lineWidth = 1.2;
     c.beginPath();
-    c.ellipse(0, 1.8, 8.2, 3.8, 0.05, 0, Math.PI * 2);
-    c.fill();
-    c.stroke();
-
-    c.fillStyle = '#5273c2';
-    c.beginPath();
-    c.moveTo(-8.2, -0.5);
-    c.quadraticCurveTo(-2, -4.2, 7.5, -1.2);
-    c.quadraticCurveTo(3, 2.8, -8.2, 1.8);
+    c.moveTo(5.5, -1);
+    c.quadraticCurveTo(1.5, 6.2, -8.5, 5.2);
+    c.lineTo(-6.8, 3.0);
+    c.lineTo(-9.5, 2.2);
+    c.lineTo(-7.0, 0.2);
     c.closePath();
     c.fill();
     c.stroke();
 
-    c.fillStyle = '#1e2a4a';
+    // Средний слой — яркий тёмно-синий пояс перьев с зубчиками
+    c.fillStyle = '#1f2b54';
     c.beginPath();
-    c.arc(-6.0, 0.8, 1.8, 0, Math.PI * 2);
-    c.arc(-2.5, 1.3, 1.6, 0, Math.PI * 2);
+    c.moveTo(5.8, -1.2);
+    c.quadraticCurveTo(0.5, 3.6, -8.8, 2.2);
+    c.lineTo(-7.2, 0.4);
+    c.lineTo(-9.2, -0.5);
+    c.lineTo(-5.0, -2.2);
+    c.closePath();
     c.fill();
+
+    // Верхний слой — светло-синее плечо крыла
+    c.fillStyle = '#5e7ec9';
+    c.beginPath();
+    c.moveTo(6.0, -1.5);
+    c.quadraticCurveTo(0.5, -5.2, -7.8, -1.8);
+    c.lineTo(-5.5, -0.2);
+    c.lineTo(-3.0, 0.8);
+    c.lineTo(-0.5, -0.4);
+    c.lineTo(2.2, 0.6);
+    c.closePath();
+    c.fill();
+    c.stroke();
 
     c.restore();
     c.restore();
