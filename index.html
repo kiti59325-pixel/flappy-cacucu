@@ -260,7 +260,7 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     // 4. Красный с оранжевым хохолок на макушке (всегда зачёсан встречным ветром НАЗАД!)
     c.save();
     c.translate(2, -r + 4);
-    const crestTilt = state === 'menu' ? 0 : (-0.25 - wingDown * 0.42 + Math.max(0, airDrag) * 0.25);
+    const crestTilt = state === 'menu' ? 0 : (-player.rot - 0.12 - wingDown * 0.58 + Math.max(0, airDrag) * 0.22);
     c.rotate(crestTilt);
     c.fillStyle = '#e53935';
     c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-7, -15, 1, -21);
