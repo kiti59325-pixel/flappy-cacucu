@@ -640,10 +640,15 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     const outline = '#1e2742';
 
     const airDrag = state === 'menu' ? 0 : Math.max(-0.55, Math.min(0.65, player.vy * 0.11));
-    const flapT = (state !== 'menu' && player.vy < -0.8) ? Math.min(1, (-player.vy - 0.8) / 5.5) : 0;
+    // При падении вниз (player.vy > 0) крылья широко расправляются для планирования!
+    // При взлёте (player.vy < 0) крылья отталкиваются вниз вдоль тела
+    const glide = state === 'menu' ? 0 : Math.max(0, Math.min(1, (player.vy + 0.5) / 3.8));
+    const flapT = (state !== 'menu' && player.vy < -0.5) ? Math.min(1, (-player.vy - 0.5) / 5.5) : 0;
     const wingDown = Math.sin(flapT * Math.PI);
+    // Итоговое раскрытие крыльев в стороны: 0 = сложены (в меню/взмахе), 1 = широко расправлены при планировании вниз
+    const wingSpread = state === 'menu' ? 0 : Math.max(0, Math.min(1.1, glide * 1.15 - wingDown * 0.45));
 
-    // 1. Хвостик сдвинут левее (-5.5) и живо колышется от потока воздуха и при взлёте!
+    // 1. Хвостик сдвинут левее (-5.5) и живо колышется от потока воздуха и при взлёте
     c.save();
     c.translate(-5.5, r - 2.5);
     c.rotate(0.28 + airDrag * 1.15 - wingDown * 0.35);
@@ -688,10 +693,10 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
       c.restore();
     });
 
-    // 3. Дальнее (правое) крыло — в покое сложено вдоль бока, а при взлёте раскрывается вправо как на рисунке!
+    // 3. Дальнее (правое) крыло — в покое сложено вдоль бока, а при планировании вниз широко раскрывается вправо
     c.save();
     c.translate(r - 2.5, 0.5);
-    c.rotate(-0.10 - wingDown * 1.38);
+    c.rotate(-0.10 - wingSpread * 1.38);
 
     c.fillStyle = '#f5ebd1';
     c.strokeStyle = outline;
@@ -848,10 +853,10 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.fill();
     c.stroke();
 
-    // 7. Ближнее (левое) крыло — в покое сложено вдоль левого бока, а при взлёте широко раскрывается влево как на красном контуре!
+    // 7. Ближнее (левое) крыло — в покое сложено вдоль левого бока, а при планировании вниз широко раскрывается влево
     c.save();
     c.translate(-r + 3.5, 0.5);
-    c.rotate(0.14 + wingDown * 1.48);
+    c.rotate(0.14 + wingSpread * 1.48);
 
     c.fillStyle = '#f5ebd1';
     c.strokeStyle = outline;
