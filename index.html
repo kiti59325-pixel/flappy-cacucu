@@ -217,6 +217,9 @@ let columns = new Array(), bonuses = new Array(), portals = new Array(), particl
 let clouds = new Array({ x: 60, y: 90, s: 1 }, { x: 240, y: 150, s: 0.8 }, { x: 420, y: 75, s: 1.15 });
 let quoteBubble = { text: '', timer: 0 };
 let score = 0, speed = 2.3, columnsSpawned = 0, nextPortalAt = 11, lastTopH = 180;
+let skipColumnsCount = 0;   // сколько столбов пропустить после портала (по сложности)
+let warpState = null;       // активный Звёздный коридор или Пространственный прыжок
+let abyssRushTimer = 0;     // таймер ускорения «Разлом Бездны» (множитель моры и очков x2!)
 function showQuote(type) {
   const char = CHARACTERS.find(c => c.id === saveData.selected) || CHARACTERS.at(0);
   const list = char.quotes[type];
@@ -951,6 +954,13 @@ function renderShop() {
 
 function spawnColumn(xPos) {
   const cfg = DIFFS[currentDiff];
+  // Не спавним обычные столбы во время Звёздного коридора/прыжка и пропускаем 1-2 столба после выхода из портала!
+  if (warpState) return;
+  if (skipColumnsCount > 0) {
+    skipColumnsCount--;
+    return;
+  }
+
   const minTop = 80, maxTop = H - cfg.gap - 105;
   const delta = (Math.random() * 2 - 1) * cfg.maxStep;
   let topH = Math.round(lastTopH + delta);
@@ -959,11 +969,35 @@ function spawnColumn(xPos) {
   const gapCenter = topH + cfg.gap / 2;
   columns.push({ x: xPos, w: 60, topH: topH, gap: cfg.gap, passed: false, broken: false });
   columnsSpawned++;
-  if (columnsSpawned >= nextPortalAt) {
-    portals.push({ x: xPos + cfg.spacing * 0.5, y: gapCenter, r: 26, used: false });
+
+  if (columnsSpawned >= nextPortalAt && portals.length === 0) {
+    const pickRandomRegion = (excludeIdx) => {
+      let next = Math.floor(Math.random() * REGIONS.length);
+      if (next === excludeIdx) next = (next + 1) % REGIONS.length;
+      return next;
+    };
+
+    const roll = Math.random();
+    const px = xPos + cfg.spacing * 0.5;
+    if (roll < 0.34) {
+      // ВАРИАЦИЯ 1: Золотой Звёздный коридор (3.2 сек космоса с волной моры + смена локации)
+      portals.push({ x: px, y: gapCenter, rx: 19, ry: 38, kind: 'corridor', targetRegion: pickRandomRegion(regionIdx), used: false });
+    } else if (roll < 0.68) {
+      // ВАРИАЦИЯ 2: Бирюзовый Пространственный прыжок (1.4 сек анимация + 3 моры + смена локации)
+      portals.push({ x: px, y: gapCenter, rx: 19, ry: 38, kind: 'warp', targetRegion: pickRandomRegion(regionIdx), used: false });
+    } else {
+      // ВАРИАЦИЯ 3: Двойной разлом на выбор (верхний мирный со щитом vs нижний ускоренный Бездны x2)
+      const tTop = pickRandomRegion(regionIdx);
+      let tBot = pickRandomRegion(regionIdx);
+      if (tBot === tTop) tBot = (tTop + 1) % REGIONS.length;
+      const pairId = Date.now() + Math.random();
+      portals.push({ x: px, y: Math.max(105, H * 0.31), rx: 17, ry: 33, kind: 'heaven', targetRegion: tTop, pairId, used: false });
+      portals.push({ x: px, y: Math.min(H - 115, H * 0.67), rx: 17, ry: 33, kind: 'abyss', targetRegion: tBot, pairId, used: false });
+    }
     nextPortalAt = columnsSpawned + 10 + Math.floor(Math.random() * 5);
     return;
   }
+
   const roll = Math.random();
   if (roll < 0.36) bonuses.push({ x: xPos + cfg.spacing * 0.5, y: gapCenter + (Math.random() * 34 - 17), type: 'mora' });
   else if (roll > 0.86 && !player.shield) bonuses.push({ x: xPos + cfg.spacing * 0.5, y: gapCenter, type: 'shield' });
@@ -980,6 +1014,7 @@ function startGame() {
   state = 'playing'; score = 0; speed = cfg.speed;
   columns = new Array(); bonuses = new Array(); portals = new Array(); particles = new Array();
   columnsSpawned = 0; nextPortalAt = 10 + Math.floor(Math.random() * 4);
+  skipColumnsCount = 0; warpState = null; abyssRushTimer = 0;
   lastTopH = Math.round((H - cfg.gap) * 0.45);
   player.x = Math.round(W * 0.25); player.y = Math.round(H * 0.45);
   player.vy = 0; player.rot = 0; player.shield = false;
@@ -1041,9 +1076,46 @@ function update() {
       if (player.shield) { player.shield = false; player.y = H - player.r - 4; player.vy = -6.0; addParticles(player.x, player.y, '#00e5ff', 14); playTone(400, 'triangle', 0.2); }
       else triggerDeath();
     }
+    // Активный режим «Разлом Бездны x2» и его таймер
+    if (abyssRushTimer > 0) abyssRushTimer -= 1 / 60;
+    const curSpeed = speed * (abyssRushTimer > 0 ? 1.25 : 1.0);
+    const safeSkipAfterPortal = currentDiff === 'hard' ? 1 : 2; // на сложном 1 столб паузы, на лёгком/среднем — 2
+
+    // Обработка активного Звёздного коридора или Пространственного прыжка
+    if (warpState) {
+      warpState.timer -= 1 / 60;
+      if (warpState.mode === 'corridor') {
+        warpState.coinTick++;
+        if (warpState.coinTick % 16 === 0 && warpState.coinsLeft > 0) {
+          warpState.coinsLeft--;
+          const waveY = H * 0.48 + Math.sin(warpState.coinTick * 0.14) * (H * 0.18);
+          bonuses.push({ x: W + 25, y: waveY, type: 'mora' });
+        }
+      }
+      if (warpState.timer <= 0) {
+        regionIdx = warpState.targetRegion;
+        localStorage.setItem('cacucu_region', regionIdx);
+        skipColumnsCount = safeSkipAfterPortal;
+        warpState = null;
+        updateCounters();
+        addParticles(player.x, player.y, '#80deea', 20);
+      }
+    }
+
     columns.forEach(col => {
-      col.x -= speed;
-      if (!col.passed && col.x + col.w < player.x) { col.passed = true; score++; updateCounters(); playTone(580, 'sine', 0.08, 0.05); }
+      col.x -= curSpeed;
+      if (!col.passed && col.x + col.w < player.x) {
+        col.passed = true;
+        if (abyssRushTimer > 0) {
+          score += 2;
+          saveData.mora += 2; // в режиме Бездны x2 двойная награда за пролёт!
+          save();
+        } else {
+          score += 1;
+        }
+        updateCounters();
+        playTone(580, 'sine', 0.08, 0.05);
+      }
       if (!col.broken) {
         const hitR = player.r - 4;
         const botY = col.topH + col.gap;
@@ -1068,7 +1140,6 @@ function update() {
         }
 
         if (hit) {
-
           if (player.shield) {
             player.shield = false; col.broken = true;
             addParticles(col.x + col.w / 2, player.y, '#00e5ff', 22);
@@ -1079,23 +1150,69 @@ function update() {
       }
     });
     if (columns.length && columns.at(0).x + columns.at(0).w < -40) columns.shift();
-    if (columns.length && columns.at(-1).x < W - cfg.spacing + 60) spawnColumn(columns.at(-1).x + cfg.spacing);
+    if (!warpState) {
+      if (columns.length === 0) spawnColumn(W + 120);
+      else if (columns.at(-1).x < W - cfg.spacing + 60) spawnColumn(columns.at(-1).x + cfg.spacing);
+    }
+
     for (let i = bonuses.length - 1; i >= 0; i--) {
-      const b = bonuses.at(i); b.x -= speed;
+      const b = bonuses.at(i); b.x -= curSpeed;
       if (Math.hypot(player.x - b.x, player.y - b.y) < player.r + 16) {
-        if (b.type === 'mora') { saveData.mora++; save(); showQuote('mora'); addParticles(b.x, b.y, '#ffd54f', 12); playTone(780, 'sine', 0.14, 0.08, 1040); }
-        else { player.shield = true; showQuote('shield'); addParticles(b.x, b.y, '#00e5ff', 14); playTone(480, 'triangle', 0.2, 0.09, 760); }
+        if (b.type === 'mora') {
+          const mult = abyssRushTimer > 0 ? 2 : 1; // множитель моры x2 во время Разлома Бездны!
+          saveData.mora += mult;
+          save();
+          showQuote('mora');
+          addParticles(b.x, b.y, '#ffd54f', mult === 2 ? 18 : 12);
+          playTone(780, 'sine', 0.14, 0.08, mult === 2 ? 1240 : 1040);
+        } else {
+          player.shield = true; showQuote('shield'); addParticles(b.x, b.y, '#00e5ff', 14); playTone(480, 'triangle', 0.2, 0.09, 760);
+        }
         bonuses.splice(i, 1);
       } else if (b.x < -30) bonuses.splice(i, 1);
     }
+
     for (let i = portals.length - 1; i >= 0; i--) {
-      const p = portals.at(i); p.x -= speed;
-      if (!p.used && Math.hypot(player.x - p.x, player.y - p.y) < player.r + p.r) {
-               p.used = true; regionIdx = (regionIdx + 1) % REGIONS.length; localStorage.setItem('cacucu_region', regionIdx); updateCounters(); showQuote('portal');
-        addParticles(p.x, p.y, '#e040fb', 24); playTone(420, 'sine', 0.35, 0.1, 900);
+      const p = portals.at(i); p.x -= curSpeed;
+      const dx = (player.x - p.x) / (p.rx + player.r * 0.7);
+      const dy = (player.y - p.y) / (p.ry + player.r * 0.7);
+      if (!p.used && (dx * dx + dy * dy <= 1.0)) {
+        p.used = true;
+        if (p.pairId) portals = portals.filter(other => other.pairId !== p.pairId);
+        else portals.splice(i, 1);
+
+        // Убираем впереди стоящие столбы, чтобы после телепорта была честная передышка
+        columns = columns.filter(col => col.x + col.w < player.x);
+        showQuote('portal');
+        playTone(420, 'sine', 0.35, 0.1, 920);
+
+        if (p.kind === 'corridor') {
+          warpState = { mode: 'corridor', timer: 3.2, targetRegion: p.targetRegion, coinTick: 0, coinsLeft: 9 };
+          addParticles(p.x, p.y, '#ffd54f', 26, 'star');
+        } else if (p.kind === 'warp') {
+          saveData.mora += 3; save();
+          warpState = { mode: 'warp', timer: 1.4, targetRegion: p.targetRegion, coinTick: 0, coinsLeft: 0 };
+          addParticles(p.x, p.y, '#64ffda', 26, 'star');
+        } else if (p.kind === 'heaven') {
+          player.shield = true;
+          regionIdx = p.targetRegion;
+          localStorage.setItem('cacucu_region', regionIdx);
+          skipColumnsCount = safeSkipAfterPortal;
+          updateCounters();
+          addParticles(p.x, p.y, '#80deea', 28, 'star');
+        } else if (p.kind === 'abyss') {
+          abyssRushTimer = 4.5;
+          regionIdx = p.targetRegion;
+          localStorage.setItem('cacucu_region', regionIdx);
+          skipColumnsCount = safeSkipAfterPortal;
+          updateCounters();
+          addParticles(p.x, p.y, '#ff5252', 28, 'star');
+        }
+        break;
       }
-      if (p.x < -50) portals.splice(i, 1);
+      if (p.x + p.rx < -60) portals.splice(i, 1);
     }
+
   } else if (state === 'dying') {
     player.vy += 0.45; player.y += player.vy; player.rot += 0.18;
     if (player.y > H + 40) finishGameOver();
@@ -6186,27 +6303,156 @@ function drawRegionBackdrop(reg) {
 
 function draw() {
   const reg = REGIONS.at(regionIdx);
-  const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, reg.skyTop); grad.addColorStop(1, reg.skyBot);
-  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
-  if (reg.pillarType !== 'fontaine') {
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-    clouds.forEach(cl => {
-      ctx.beginPath();
-      ctx.arc(cl.x, cl.y, 24 * cl.s, 0, Math.PI * 2);
-      ctx.arc(cl.x + 20 * cl.s, cl.y - 6 * cl.s, 20 * cl.s, 0, Math.PI * 2);
-      ctx.arc(cl.x + 38 * cl.s, cl.y + 2 * cl.s, 18 * cl.s, 0, Math.PI * 2);
-      ctx.fill();
-    });
+  const now = Date.now();
+
+  if (warpState) {
+    // Космический фон Звёздного Запределья во время гиперпрыжка/коридора!
+    const spaceGrad = ctx.createLinearGradient(0, 0, 0, H);
+    spaceGrad.addColorStop(0, '#090d24');
+    spaceGrad.addColorStop(0.5, '#191f4d');
+    spaceGrad.addColorStop(1, '#2b1b54');
+    ctx.fillStyle = spaceGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Летящие навстречу звёзды и космические полосы скорости
+    for (let i = 0; i < 48; i++) {
+      const sx = (((i * 137 - now * (0.25 + (i % 4) * 0.08)) % W) + W) % W;
+      const sy = (i * 89) % H;
+      ctx.fillStyle = i % 3 === 0 ? '#ffe082' : (i % 2 === 0 ? '#80deea' : '#ffffff');
+      ctx.globalAlpha = 0.4 + 0.55 * Math.abs(Math.sin(now * 0.004 + i));
+      ctx.fillRect(sx, sy, i % 4 === 0 ? 14 : 3, 2);
+    }
+    ctx.globalAlpha = 1;
+  } else {
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, reg.skyTop); grad.addColorStop(1, reg.skyBot);
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+    if (reg.pillarType !== 'fontaine') {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+      clouds.forEach(cl => {
+        ctx.beginPath();
+        ctx.arc(cl.x, cl.y, 24 * cl.s, 0, Math.PI * 2);
+        ctx.arc(cl.x + 20 * cl.s, cl.y - 6 * cl.s, 20 * cl.s, 0, Math.PI * 2);
+        ctx.arc(cl.x + 38 * cl.s, cl.y + 2 * cl.s, 18 * cl.s, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+    drawRegionBackdrop(reg);
   }
-  drawRegionBackdrop(reg);
+
   ctx.globalAlpha = 1;
+
+  // Красивые звёздные порталы-разломы Тейвата вместо фиолетовых дыр!
   portals.forEach(p => {
-    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Date.now() * 0.004);
-    ctx.strokeStyle = '#e040fb'; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.ellipse(0, 0, 14, p.r, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = 'rgba(124, 77, 255, 0.35)'; ctx.fill(); ctx.restore();
+    const palette = p.kind === 'corridor'
+      ? { rim: '#ffd54f', glow: 'rgba(255, 213, 79, 0.48)', core: '#161b47', label: '✨ Звёздный коридор' }
+      : p.kind === 'warp'
+      ? { rim: '#64ffda', glow: 'rgba(100, 255, 218, 0.45)', core: '#0d263b', label: '🌀 Прыжок +3 ✦' }
+      : p.kind === 'heaven'
+      ? { rim: '#80deea', glow: 'rgba(128, 222, 234, 0.48)', core: '#102a4a', label: '🛡️ Небеса (+Щит)' }
+      : { rim: '#ff5252', glow: 'rgba(255, 82, 82, 0.52)', core: '#2b0918', label: '🔥 Бездна x2 Мора' };
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+
+    // 1. Внешнее сияние пространственного разлома
+    const aura = ctx.createRadialGradient(0, 0, 6, 0, 0, p.ry + 18);
+    aura.addColorStop(0, palette.glow);
+    aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, 0, p.ry + 18, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Вытянутый заострённый контур разлома с космическим небом внутри
+    const drawRiftShape = (rx, ry) => {
+      ctx.beginPath();
+      ctx.moveTo(0, -ry);
+      ctx.bezierCurveTo(rx * 1.15, -ry * 0.45, rx * 1.15, ry * 0.45, 0, ry);
+      ctx.bezierCurveTo(-rx * 1.15, ry * 0.45, -rx * 1.15, -ry * 0.45, 0, -ry);
+      ctx.closePath();
+    };
+
+    drawRiftShape(p.rx, p.ry);
+    ctx.fillStyle = palette.core;
+    ctx.fill();
+
+    // Звёзды и искры внутри разлома
+    ctx.save();
+    ctx.clip();
+    for (let s = 0; s < 7; s++) {
+      const sx = Math.sin(now * 0.002 + s * 1.9) * (p.rx * 0.55);
+      const sy = ((s * 17 - now * 0.025) % (p.ry * 1.8) + p.ry * 1.8) % (p.ry * 1.8) - p.ry * 0.9;
+      ctx.fillStyle = s % 2 === 0 ? '#ffffff' : palette.rim;
+      ctx.beginPath();
+      ctx.arc(sx, sy, s % 3 === 0 ? 1.8 : 1.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 3. Светящаяся рамка и вращающееся руническое кольцо вокруг портала
+    drawRiftShape(p.rx, p.ry);
+    ctx.strokeStyle = palette.rim;
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.rotate(now * 0.003);
+    ctx.strokeStyle = palette.rim;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, p.rx + 6, p.ry + 6, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // 4. Аккуратная плашка над порталом (видно тип портала и куда он ведёт!)
+    const targetName = REGIONS.at(p.targetRegion).name;
+    ctx.font = 'bold 11px sans-serif';
+    const text1 = palette.label;
+    const text2 = `→ ${targetName}`;
+    const boxW = Math.max(ctx.measureText(text1).width, ctx.measureText(text2).width) + 14;
+    const boxY = -p.ry - 34;
+
+    ctx.fillStyle = 'rgba(16, 12, 28, 0.85)';
+    ctx.beginPath();
+    ctx.roundRect(-boxW / 2, boxY, boxW, 28, 8);
+    ctx.fill();
+    ctx.strokeStyle = palette.rim;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = palette.rim;
+    ctx.fillText(text1, 0, boxY + 9);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(text2, 0, boxY + 20);
+
+    ctx.restore();
   });
+
+  // Плашка множителя x2 вверху экрана, пока активен режим «Разлом Бездны»
+  if (abyssRushTimer > 0 && state === 'playing') {
+    ctx.save();
+    ctx.font = '900 13px sans-serif';
+    const label = `🔥 БЕЗДНА x2 МОРА И ОЧКИ (${abyssRushTimer.toFixed(1)}с)`;
+    const bw = ctx.measureText(label).width + 20;
+    ctx.fillStyle = 'rgba(136, 14, 79, 0.88)';
+    ctx.beginPath();
+    ctx.roundRect(W / 2 - bw / 2, 56, bw, 24, 12);
+    ctx.fill();
+    ctx.strokeStyle = '#ff8a80';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = '#ffe082';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, W / 2, 68);
+    ctx.restore();
+  }
+
   drawStyledColumns(reg);
 
   bonuses.forEach(b => {
