@@ -230,21 +230,45 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
   const flap = Math.sin(wingAngle) * 4;
 
   if (id === 'cacucu') {
+    const airDrag = state === 'menu' ? 0 : Math.max(-0.55, Math.min(0.65, player.vy * 0.11));
+    const flapT = (state !== 'menu' && player.vy < -0.8) ? Math.min(1, (-player.vy - 0.8) / 5.5) : 0;
+    const wingDown = Math.sin(flapT * Math.PI);
+
+    // 1. Хвостик с пушистым белым кончиком (поднимается при падении и опускается при взлёте!)
+    c.save();
+    c.translate(-r + 5, 6);
+    c.rotate(airDrag * 0.90);
     c.fillStyle = '#f06292';
-    c.beginPath(); c.moveTo(-r + 5, 6); c.lineTo(-r - 12, 13); c.lineTo(-r - 8, 17); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(-17, 7); c.lineTo(-13, 11); c.closePath(); c.fill();
     c.fillStyle = '#fff';
-    c.beginPath(); c.arc(-r - 10, 14, 3, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(-15, 8, 3, 0, Math.PI * 2); c.fill();
+    c.restore();
+
+    // 2. Рюкзачок-аптечка сзади
     c.fillStyle = '#5d4037';
     c.beginPath(); c.roundRect(-r - 8, -9, 11, 16, 3); c.fill();
     c.strokeStyle = '#3e2723'; c.lineWidth = 1.4; c.stroke();
     c.beginPath(); c.moveTo(-r - 5, 6); c.lineTo(-r - 10, 19); c.stroke();
+
+    // 3. Лапки (слегка отклоняются от потока воздуха)
+    c.save();
+    c.rotate(airDrag * 0.35);
     c.strokeStyle = '#e6b88a'; c.lineWidth = 2.2;
-    c.beginPath(); c.moveTo(-2, r - 1); c.lineTo(-2, r + 5); c.moveTo(4, r - 1); c.lineTo(4, r + 5); c.stroke();
+    c.beginPath(); c.moveTo(-2, r - 1); c.lineTo(-2, r + 5); c.lineTo(4, r - 1); c.lineTo(4, r + 5); c.stroke();
+    c.restore();
+
+    // 4. Красный с оранжевым хохолок на макушке (колышется от потока воздуха при взлёте и падении!)
+    c.save();
+    c.translate(2, -r + 2);
+    c.rotate(airDrag * 0.85);
     c.fillStyle = '#e53935';
-    c.beginPath(); c.moveTo(2, -r + 2); c.quadraticCurveTo(-5, -r - 13, 3, -r - 19);
-    c.quadraticCurveTo(10, -r - 20, 11, -r - 13); c.quadraticCurveTo(5, -r - 15, 2, -r + 2); c.fill();
+    c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-7, -15, 1, -21);
+    c.quadraticCurveTo(8, -22, 9, -15); c.quadraticCurveTo(3, -17, 0, 0); c.fill();
     c.fillStyle = '#ffb74d';
-    c.beginPath(); c.moveTo(7, -r - 18); c.quadraticCurveTo(13, -r - 15, 11, -r - 8); c.quadraticCurveTo(9, -r - 13, 7, -r - 18); c.fill();
+    c.beginPath(); c.moveTo(5, -20); c.quadraticCurveTo(11, -17, 9, -10); c.quadraticCurveTo(7, -15, 5, -20); c.fill();
+    c.restore();
+
+    // 5. Розовое круглое тельце и голова Какуку
     c.fillStyle = '#f48fb1';
     c.beginPath(); c.arc(0, 1, r, 0, Math.PI * 2);
     c.moveTo(3, -r + 1); c.lineTo(6, -r - 4); c.lineTo(9, -r + 2);
@@ -253,14 +277,23 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.beginPath(); c.arc(0, 1, r, 0, Math.PI * 2); c.stroke();
     c.strokeStyle = '#4e342e'; c.lineWidth = 3;
     c.beginPath(); c.arc(-2, 1, r - 2, Math.PI * 0.65, Math.PI * 1.45); c.stroke();
-    c.fillStyle = '#f06292';
-    c.beginPath(); c.ellipse(-4, 2 + flap, 8.5, 4.5, -0.25, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = '#ad1457'; c.lineWidth = 1; c.stroke();
-    c.fillStyle = '#3e2723'; c.beginPath(); c.arc(8, -2, 3.6, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#ff9800'; c.beginPath(); c.arc(8.5, -1.5, 2.1, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#f48fb1'; c.fillRect(4, -6, 8, 3);
+
+    // 6. Глаз, веко и клювик (рисуем ДО крыла)
+    c.fillStyle = '#3e2723'; c.beginPath(); c.arc(8, -2.5, 3.6, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ff9800'; c.beginPath(); c.arc(8.5, -2.0, 2.1, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#f48fb1'; c.fillRect(4, -6.5, 8, 3);
     c.fillStyle = '#8d6e63';
-    c.beginPath(); c.moveTo(r - 1, 0); c.lineTo(r + 6, 2); c.lineTo(r - 1, 5); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(r - 1, -0.5); c.lineTo(r + 6, 1.5); c.lineTo(r - 1, 4.5); c.closePath(); c.fill();
+
+    // 7. Крылышко ниже на плече (y = 4.2 — больше НЕ налезает на глаз!) с правильным взмахом ВНИЗ при тапе
+    c.save();
+    c.translate(-4.5, 4.2 + wingDown * 2.5);
+    c.rotate(-0.22 - wingDown * 0.55);
+    c.fillStyle = '#f06292';
+    c.beginPath(); c.ellipse(0, 0, 8.0, 4.2, 0, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#ad1457'; c.lineWidth = 1; c.stroke();
+    c.restore();
+
   } else if (id === 'ajaw') {
     const p = 3.0;
     c.fillStyle = '#9e9d24'; c.fillRect(-9.0 * p, -1.5 * p, 5.5 * p, 5.3 * p);
