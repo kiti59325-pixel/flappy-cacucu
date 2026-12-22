@@ -639,197 +639,222 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.save();
     const outline = '#1e2742';
 
-    // Поток воздуха: при взлёте (vy < 0) прижимает ушки и хвостик вниз (-), при падении (vy > 0) — задирает вверх (+)
+    // Поток воздуха: при взлёте (vy < 0) прижимает ушки и хвостик вниз, при падении (vy > 0) — задирает вверх
     const airDrag = state === 'menu' ? 0 : Math.max(-0.55, Math.min(0.65, player.vy * 0.11));
-
-    // Взмах крыла при тапе: плавно опускается вниз и возвращается в исходное положение
+    // Взмах крыльев при тапе
     const flapT = (state !== 'menu' && player.vy < -0.8) ? Math.min(1, (-player.vy - 0.8) / 5.5) : 0;
-    const wingDown = Math.sin(flapT * Math.PI); // 0 -> 1 -> 0 за время прыжка
+    const wingDown = Math.sin(flapT * Math.PI);
 
-    // 1. Хвостик сзади (заметно поднимается при падении и опускается при взлёте!)
+    // 1. Хвостик сзади слева
     c.save();
-    c.translate(-r + 6, 6);
-    c.rotate(airDrag * 0.95);
-
-    c.fillStyle = '#f2f6fc';
+    c.translate(-r + 4, 7);
+    c.rotate(airDrag * 0.90);
+    c.fillStyle = '#263461';
     c.strokeStyle = outline;
     c.lineWidth = 1.3;
     c.beginPath();
     c.moveTo(0, 0);
-    c.lineTo(-17, 6);
-    c.lineTo(-15, 9);
-    c.lineTo(1, 4);
-    c.closePath();
-    c.fill();
-    c.stroke();
-
-    c.fillStyle = '#263461';
-    c.beginPath();
-    c.moveTo(-1, -3);
-    c.lineTo(-19, 4);
-    c.lineTo(-16, 6.5);
-    c.lineTo(0, 1);
+    c.lineTo(-13, 6);
+    c.lineTo(-10, 10);
+    c.lineTo(1, 5);
     c.closePath();
     c.fill();
     c.stroke();
     c.restore();
 
-    // 2. Маленькие пушистые белые лапки снизу
+    // 2. Пушистые белые лапки снизу
     c.fillStyle = '#eef3fa';
     c.strokeStyle = outline;
     c.lineWidth = 1.3;
-    [-3, 3.5].forEach(lx => {
+    [-3.5, 4.5].forEach(lx => {
       c.save();
       c.translate(lx, r - 2.2);
-      c.rotate(airDrag * 0.45);
+      c.rotate(airDrag * 0.4);
       c.beginPath();
-      c.roundRect(-2.2, 0, 4.4, 4.8, 2.2);
+      c.roundRect(-2.4, 0, 4.8, 4.8, 2.2);
       c.fill();
       c.stroke();
       c.restore();
     });
 
-    // 3. Совиные ушки-перья (заметно поднимаются вверх при падении и прижимаются при взлёте!)
+    // 3. Дальнее (правое) крылышко на краю силуэта (взмахивает при тапе)
+    c.save();
+    c.translate(r - 2, 3 + wingDown * 2.5);
+    c.rotate(0.25 + wingDown * 0.55);
+    c.fillStyle = '#4c6cb8';
+    c.strokeStyle = outline;
+    c.lineWidth = 1.3;
+    c.beginPath();
+    c.ellipse(2.5, 1.5, 5.5, 3.0, 0.3, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+    c.restore();
+
+    // 4. БОЛЬШИЕ стоячие перьевые ушки совы (как на портрете, с тёмной серединкой и боковым пёрышком!)
     [
-      { x: -2, y: -r + 3.5, rot: -0.75, sc: 0.92 },
-      { x: 3.5, y: -r + 3.5, rot: -0.55, sc: 1.0 }
-    ].forEach(ear => {
+      { x: -6.5, y: -r + 5.5, rot: -0.26, sc: 0.96 },
+      { x: 6.5,  y: -r + 5.5, rot: 0.22,  sc: 0.96 }
+    ].forEach((ear, idx) => {
       c.save();
       c.translate(ear.x, ear.y);
-      c.rotate(ear.rot + airDrag * 0.90);
-      c.scale(ear.sc, ear.sc);
+      c.rotate(ear.rot + airDrag * 0.75);
+      c.scale(idx === 0 ? ear.sc : -ear.sc, ear.sc);
 
-      c.fillStyle = '#7593d9';
+      // Внешние сине-лавандовые перья ушка с боковым перьевым выступом
+      c.fillStyle = '#738fd6';
       c.strokeStyle = outline;
       c.lineWidth = 1.4;
       c.beginPath();
-      c.moveTo(-4.2, 5);
-      c.quadraticCurveTo(-5, -5.5, 0, -11.5);
-      c.quadraticCurveTo(5, -5.5, 4.2, 5);
+      c.moveTo(-5.5, 6);
+      c.lineTo(-8.2, -1.5);
+      c.lineTo(-5.2, -2.5);
+      c.quadraticCurveTo(-6.0, -11.5, 0, -14.5);
+      c.quadraticCurveTo(5.8, -11.5, 5.2, 6);
       c.closePath();
       c.fill();
       c.stroke();
 
-      c.fillStyle = '#232c4a';
+      // Тёмно-угольная внутренняя часть ушка (главная черта с портрета!)
+      c.fillStyle = '#222940';
       c.beginPath();
-      c.moveTo(-2, 3);
-      c.quadraticCurveTo(-2.2, -4.5, 0, -8);
-      c.quadraticCurveTo(2.2, -4.5, 2, 3);
+      c.moveTo(-2.8, 4);
+      c.quadraticCurveTo(-3.4, -7.5, 0, -11);
+      c.quadraticCurveTo(3.4, -7.5, 2.8, 4);
       c.closePath();
       c.fill();
 
       c.restore();
     });
 
-    // 4. Пухлое круглое тельце-шарик
-    c.fillStyle = '#f4f7fc';
+    // 5. Пухлое круглое тело-голова совы (в три четверти анфас, как Додоко в магазине!)
+    c.fillStyle = '#eef3fa';
     c.beginPath();
-    c.arc(0, 0, r, 0, Math.PI * 2);
+    c.arc(0, 1, r, 0, Math.PI * 2);
     c.fill();
 
-    // Оперение головы и мягкий пушистый воротник внутри круга
+    // Внутренняя раскраска совиного «лицевого диска» (с портрета image_oUlHGh.png!)
     c.save();
     c.beginPath();
-    c.arc(0, 0, r, 0, Math.PI * 2);
+    c.arc(0, 1, r, 0, Math.PI * 2);
     c.clip();
 
+    // Сине-лавандовая верхняя часть головы с перьевым V-вырезом ко лбу и пушистыми «щёчками» по бокам
     c.fillStyle = '#6c8ad4';
     c.beginPath();
     c.moveTo(-r - 2, -r - 2);
     c.lineTo(r + 2, -r - 2);
-    c.lineTo(r + 2, -4.5);
-    c.quadraticCurveTo(8, -6.5, 4, -4.5);
-    c.quadraticCurveTo(-3, -6, -r - 2, 0);
+    c.lineTo(r + 2, 1);
+    c.lineTo(13, -1);
+    c.quadraticCurveTo(9, -6, 3.5, -2.5); // мысик над переносицей
+    c.quadraticCurveTo(-2, -6, -8, -1);
+    c.lineTo(-r - 2, 1);
     c.closePath();
     c.fill();
 
-    // Мягкий V-образный совиный узор на лбу
-    c.fillStyle = '#4762ab';
+    // Тёмный клин по центру макушки между ушками
+    c.fillStyle = '#252e4a';
     c.beginPath();
-    c.moveTo(-2.5, -r + 1);
-    c.quadraticCurveTo(1, -r + 5, 4.5, -r + 1);
-    c.quadraticCurveTo(2.2, -9.5, 1.0, -7.5);
-    c.quadraticCurveTo(-0.2, -9.5, -2.5, -r + 1);
+    c.moveTo(-1, -r);
+    c.lineTo(4.5, -r);
+    c.lineTo(2.0, -7);
     c.closePath();
     c.fill();
 
-    // Мягкий волнистый воротничок-пушок на грудке
+    // Ярко-жёлтые дуги по краям белой лицевой маски (как на твоём портрете!)
+    c.fillStyle = '#ffe066';
+    c.beginPath();
+    c.ellipse(-7.5, -1, 1.8, 4.5, -0.25, 0, Math.PI * 2);
+    c.ellipse(12.2, -1, 1.6, 4.2, 0.25, 0, Math.PI * 2);
+    c.fill();
+
+    // Мягкий пышный воротничок на грудке (плавные дуги)
     c.strokeStyle = '#a8bce6';
     c.lineWidth = 1.4;
     c.lineCap = 'round';
     c.beginPath();
-    c.moveTo(-8, 3.5);
-    c.quadraticCurveTo(-4, 7.5, 0, 5);
-    c.quadraticCurveTo(4, 8, 8.5, 4.5);
-    c.quadraticCurveTo(12, 7, 15, 3.5);
+    c.moveTo(-12, 6);
+    c.quadraticCurveTo(-6, 10, -1, 7.5);
+    c.quadraticCurveTo(4, 11, 9, 7.5);
+    c.quadraticCurveTo(13, 9.5, 16, 6);
     c.stroke();
-
-    // Светло-жёлтая полосочка на щёчке сбоку
-    c.fillStyle = '#ffe066';
-    c.beginPath();
-    c.ellipse(2.8, -0.8, 1.8, 3.8, -0.15, 0, Math.PI * 2);
-    c.fill();
 
     c.restore();
 
-    // Чёткий тёмный контур всего шарика
+    // Чёткий тёмный контур всего шарика (чтобы нигде не сливалась)
     c.strokeStyle = outline;
     c.lineWidth = 1.6;
     c.beginPath();
-    c.arc(0, 0, r, 0, Math.PI * 2);
+    c.arc(0, 1, r, 0, Math.PI * 2);
     c.stroke();
 
-    // 5. Добрый, круглый золотисто-янтарный глаз и аккуратный клювик
-    c.fillStyle = '#232c4a';
+    // 6. ДВА совиных золотисто-янтарных глаза в три четверти + мягкие надбровные дуги + чёрный клювик между глаз!
+    // Надбровные дуги (плавные, не злые!)
+    c.strokeStyle = '#252e4a';
+    c.lineWidth = 2.0;
+    c.lineCap = 'round';
     c.beginPath();
-    c.arc(9.0, -1.6, 3.7, 0, Math.PI * 2);
-    c.fill();
+    c.moveTo(-5.8, -4.2);
+    c.quadraticCurveTo(-1.8, -5.8, 1.5, -2.5);
+    c.moveTo(5.8, -2.5);
+    c.quadraticCurveTo(9.0, -5.8, 12.5, -4.0);
+    c.stroke();
 
-    c.fillStyle = '#ffca28';
-    c.beginPath();
-    c.arc(9.3, -1.5, 2.5, 0, Math.PI * 2);
-    c.fill();
+    // Левый и правый круглые янтарные глаза совы
+    [
+      { ex: -1.8, ey: -1.4, er: 3.1 },
+      { ex: 8.8,  ey: -1.4, er: 3.0 }
+    ].forEach(eye => {
+      c.fillStyle = '#232c4a';
+      c.beginPath();
+      c.arc(eye.ex, eye.ey, eye.er, 0, Math.PI * 2);
+      c.fill();
 
-    c.fillStyle = '#ffffff';
-    c.beginPath();
-    c.arc(10.1, -2.5, 1.25, 0, Math.PI * 2);
-    c.arc(8.4, -0.6, 0.55, 0, Math.PI * 2);
-    c.fill();
+      c.fillStyle = '#ffca28';
+      c.beginPath();
+      c.arc(eye.ex + 0.3, eye.ey + 0.1, eye.er * 0.68, 0, Math.PI * 2);
+      c.fill();
 
-    c.fillStyle = '#232c4a';
+      c.fillStyle = '#ffffff';
+      c.beginPath();
+      c.arc(eye.ex + 1.0, eye.ey - 0.8, eye.er * 0.34, 0, Math.PI * 2);
+      c.fill();
+    });
+
+    // Треугольный чёрный совиный клювик строго между глазами (как на твоём портрете!)
+    c.fillStyle = '#1b2236';
+    c.strokeStyle = outline;
+    c.lineWidth = 1.0;
     c.beginPath();
-    c.moveTo(r - 1.2, -1.2);
-    c.lineTo(r + 5.2, 1.0);
-    c.lineTo(r - 1.2, 3.2);
+    c.moveTo(2.0, -1.6);
+    c.lineTo(5.4, -1.6);
+    c.lineTo(3.8, 3.6);
     c.closePath();
     c.fill();
+    c.stroke();
 
-    // 6. Трёхцветное крылышко ниже по бочку (y = 2.2) с правильным взмахом ВНИЗ при тапе!
+    // 7. Ближнее (левое) трёхцветное крылышко сбоку (взмахивает вниз при тапе!)
     c.save();
-    c.translate(-2.0, 2.2 + wingDown * 2.8);
-    c.rotate(-0.15 - wingDown * 0.55);
+    c.translate(-11.5, 3.5 + wingDown * 2.8);
+    c.rotate(-0.25 - wingDown * 0.55);
 
-    // Кремово-белый нижний край маховых перьев
     c.fillStyle = '#f5ebd1';
     c.strokeStyle = outline;
     c.lineWidth = 1.2;
     c.beginPath();
-    c.ellipse(-1.2, 1.6, 7.2, 3.4, 0.08, 0, Math.PI * 2);
+    c.ellipse(-1, 1.5, 6.2, 3.2, 0.1, 0, Math.PI * 2);
     c.fill();
     c.stroke();
 
-    // Тёмно-синяя полоска посередине крыла
     c.fillStyle = '#222e59';
     c.beginPath();
-    c.ellipse(-1.6, 0.3, 6.6, 2.3, 0.05, 0, Math.PI * 2);
+    c.ellipse(-1.4, 0.3, 5.6, 2.1, 0.05, 0, Math.PI * 2);
     c.fill();
 
-    // Светло-голубое верхнее плечо крыла
     c.fillStyle = '#6c8ad4';
     c.beginPath();
-    c.moveTo(5.2, -1.0);
-    c.quadraticCurveTo(-0.5, -4.4, -7.2, -1.0);
-    c.quadraticCurveTo(-1.8, 1.6, 5.2, -1.0);
+    c.moveTo(4.2, -1.0);
+    c.quadraticCurveTo(-0.8, -4.2, -6.2, -1.0);
+    c.quadraticCurveTo(-1.5, 1.4, 4.2, -1.0);
     c.closePath();
     c.fill();
     c.stroke();
