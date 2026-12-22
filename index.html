@@ -605,16 +605,17 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.save();
     const outline = '#1e2742';
 
-    // Физика потока воздуха: при взлёте (vy < 0) прижимает ушки и хвостик вниз, при падении (vy > 0) — поднимает вверх
-    const airDrag = state === 'menu' ? 0 : Math.max(-0.45, Math.min(0.55, player.vy * 0.08));
-    // Крыло активно машет только в момент тапа (когда скорость резкая вверх), а при планировании спокойно лежит
-    const isFlapping = state !== 'menu' && player.vy < -1.4;
-    const wingBeat = isFlapping ? Math.sin(wingAngle * 1.9) * 3.8 : 0;
+    // Поток воздуха: при взлёте (vy < 0) прижимает ушки и хвостик вниз (-), при падении (vy > 0) — задирает вверх (+)
+    const airDrag = state === 'menu' ? 0 : Math.max(-0.55, Math.min(0.65, player.vy * 0.11));
 
-    // 1. Хвостик сзади (плавно отклоняется вверх/вниз от потока воздуха)
+    // Взмах крыла при тапе: плавно опускается вниз и возвращается в исходное положение
+    const flapT = (state !== 'menu' && player.vy < -0.8) ? Math.min(1, (-player.vy - 0.8) / 5.5) : 0;
+    const wingDown = Math.sin(flapT * Math.PI); // 0 -> 1 -> 0 за время прыжка
+
+    // 1. Хвостик сзади (заметно поднимается при падении и опускается при взлёте!)
     c.save();
     c.translate(-r + 6, 6);
-    c.rotate(-airDrag * 0.65);
+    c.rotate(airDrag * 0.95);
 
     c.fillStyle = '#f2f6fc';
     c.strokeStyle = outline;
@@ -639,14 +640,14 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.stroke();
     c.restore();
 
-    // 2. Маленькие пушистые белые лапки снизу (слегка поджимаются при взлёте)
+    // 2. Маленькие пушистые белые лапки снизу
     c.fillStyle = '#eef3fa';
     c.strokeStyle = outline;
     c.lineWidth = 1.3;
     [-3, 3.5].forEach(lx => {
       c.save();
       c.translate(lx, r - 2.2);
-      c.rotate(airDrag * 0.25);
+      c.rotate(airDrag * 0.45);
       c.beginPath();
       c.roundRect(-2.2, 0, 4.4, 4.8, 2.2);
       c.fill();
@@ -654,14 +655,14 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
       c.restore();
     });
 
-    // 3. Совиные ушки-перья (плавно колышутся вверх при падении и прижимаются при взлёте)
+    // 3. Совиные ушки-перья (заметно поднимаются вверх при падении и прижимаются при взлёте!)
     [
       { x: -2, y: -r + 3.5, rot: -0.75, sc: 0.92 },
       { x: 3.5, y: -r + 3.5, rot: -0.55, sc: 1.0 }
     ].forEach(ear => {
       c.save();
       c.translate(ear.x, ear.y);
-      c.rotate(ear.rot - airDrag * 0.55);
+      c.rotate(ear.rot + airDrag * 0.90);
       c.scale(ear.sc, ear.sc);
 
       c.fillStyle = '#7593d9';
@@ -769,10 +770,10 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.closePath();
     c.fill();
 
-    // 6. Трёхцветное крылышко ровно на плече (не на попе и не в глазу), машет только при тапе
+    // 6. Трёхцветное крылышко ниже по бочку (y = 2.2) с правильным взмахом ВНИЗ при тапе!
     c.save();
-    c.translate(-2.2, -0.8 + wingBeat);
-    c.rotate(-0.18 + wingBeat * 0.14);
+    c.translate(-2.0, 2.2 + wingDown * 2.8);
+    c.rotate(-0.15 - wingDown * 0.55);
 
     // Кремово-белый нижний край маховых перьев
     c.fillStyle = '#f5ebd1';
