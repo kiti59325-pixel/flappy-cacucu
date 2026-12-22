@@ -639,14 +639,15 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.save();
     const outline = '#1e2742';
 
-    const airDrag = state === 'menu' ? 0 : Math.max(-0.55, Math.min(0.65, player.vy * 0.11));
-    // При падении вниз (player.vy > 0) крылья широко расправляются для планирования!
-    // При взлёте (player.vy < 0) крылья отталкиваются вниз вдоль тела
-    const glide = state === 'menu' ? 0 : Math.max(0, Math.min(1, (player.vy + 0.5) / 3.8));
-    const flapT = (state !== 'menu' && player.vy < -0.5) ? Math.min(1, (-player.vy - 0.5) / 5.5) : 0;
-    const wingDown = Math.sin(flapT * Math.PI);
-    // Итоговое раскрытие крыльев в стороны: 0 = сложены (в меню/взмахе), 1 = широко расправлены при планировании вниз
-    const wingSpread = state === 'menu' ? 0 : Math.max(0, Math.min(1.1, glide * 1.15 - wingDown * 0.45));
+      const airDrag = state === 'menu' ? 0 : Math.max(-0.55, Math.min(0.65, player.vy * 0.11));
+    // 1. При подлёте вверх (player.vy < 0) — энергичные взмахи крыльями!
+    const flapEnv = (state !== 'menu' && player.vy < -0.3) ? Math.min(1, (-player.vy - 0.3) / 4.5) : 0;
+    const flapWave = flapEnv * (0.55 + 0.45 * Math.sin(performance.now() * 0.032));
+    // 2. При планировании вниз (player.vy > 0) — крылья широко расправлены в стороны!
+    const glide = state === 'menu' ? 0 : Math.max(0, Math.min(1, (player.vy + 0.3) / 3.5));
+    // Итоговый угол раскрытия крыльев: либо взмахи при подъёме, либо плавное парение при спуске
+    const wingSpread = state === 'menu' ? 0 : Math.max(glide * 1.05, flapWave * 1.15);
+    const wingDown = flapEnv;
 
     // 1. Хвостик сдвинут левее (-5.5) и живо колышется от потока воздуха и при взлёте
     c.save();
