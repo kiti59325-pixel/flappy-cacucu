@@ -257,10 +257,10 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.beginPath(); c.moveTo(-2, r - 1); c.lineTo(-2, r + 5); c.moveTo(4, r - 1); c.lineTo(4, r + 5); c.stroke();
     c.restore();
 
-      // 4. Красный с оранжевым хохолок на макушке (чётко реагирует на встречный поток воздуха при взлёте и падении!)
+    // 4. Красный с оранжевым хохолок на макушке (мягко пружинит и не отрывается от головы!)
     c.save();
-    c.translate(2, -r + 2);
-    c.rotate(airDrag * 1.15);
+    c.translate(2, -r + 4);
+    c.rotate(airDrag * 0.45);
     c.fillStyle = '#e53935';
     c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-7, -15, 1, -21);
     c.quadraticCurveTo(8, -22, 9, -15); c.quadraticCurveTo(3, -17, 0, 0); c.fill();
