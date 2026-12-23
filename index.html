@@ -979,20 +979,17 @@ function spawnColumn(xPos) {
 
     const roll = Math.random();
     const px = xPos + cfg.spacing * 0.5;
+    const target = pickRandomRegion(regionIdx);
+
     if (roll < 0.34) {
-      // ВАРИАЦИЯ 1: Золотой Звёздный коридор (3.2 сек космоса с волной моры + смена локации)
-      portals.push({ x: px, y: gapCenter, rx: 19, ry: 38, kind: 'corridor', targetRegion: pickRandomRegion(regionIdx), used: false });
+      // ВАРИАЦИЯ 1: Золотой Звёздный коридор с волной моры
+      portals.push({ x: px, y: gapCenter, rx: 19, ry: 38, kind: 'corridor', targetRegion: target, used: false });
     } else if (roll < 0.68) {
-      // ВАРИАЦИЯ 2: Бирюзовый Пространственный прыжок (1.4 сек анимация + 3 моры + смена локации)
-      portals.push({ x: px, y: gapCenter, rx: 19, ry: 38, kind: 'warp', targetRegion: pickRandomRegion(regionIdx), used: false });
+      // ВАРИАЦИЯ 2: Бирюзовый Пространственный прыжок (+3 моры)
+      portals.push({ x: px, y: gapCenter, rx: 19, ry: 38, kind: 'warp', targetRegion: target, used: false });
     } else {
-      // ВАРИАЦИЯ 3: Двойной разлом на выбор (верхний мирный со щитом vs нижний ускоренный Бездны x2)
-      const tTop = pickRandomRegion(regionIdx);
-      let tBot = pickRandomRegion(regionIdx);
-      if (tBot === tTop) tBot = (tTop + 1) % REGIONS.length;
-      const pairId = Date.now() + Math.random();
-      portals.push({ x: px, y: Math.max(105, H * 0.31), rx: 17, ry: 33, kind: 'heaven', targetRegion: tTop, pairId, used: false });
-      portals.push({ x: px, y: Math.min(H - 115, H * 0.67), rx: 17, ry: 33, kind: 'abyss', targetRegion: tBot, pairId, used: false });
+      // ВАРИАЦИЯ 3: Багровый Разлом Бездны (множитель моры и очков x2 на 4.5 сек)
+      portals.push({ x: px, y: gapCenter, rx: 19, ry: 38, kind: 'abyss', targetRegion: target, used: false });
     }
     nextPortalAt = columnsSpawned + 10 + Math.floor(Math.random() * 5);
     return;
@@ -1172,14 +1169,13 @@ function update() {
       } else if (b.x < -30) bonuses.splice(i, 1);
     }
 
-    for (let i = portals.length - 1; i >= 0; i--) {
+     for (let i = portals.length - 1; i >= 0; i--) {
       const p = portals.at(i); p.x -= curSpeed;
       const dx = (player.x - p.x) / (p.rx + player.r * 0.7);
       const dy = (player.y - p.y) / (p.ry + player.r * 0.7);
       if (!p.used && (dx * dx + dy * dy <= 1.0)) {
         p.used = true;
-        if (p.pairId) portals = portals.filter(other => other.pairId !== p.pairId);
-        else portals.splice(i, 1);
+        portals.splice(i, 1);
 
         // Убираем впереди стоящие столбы, чтобы после телепорта была честная передышка
         columns = columns.filter(col => col.x + col.w < player.x);
@@ -1193,13 +1189,6 @@ function update() {
           saveData.mora += 3; save();
           warpState = { mode: 'warp', timer: 1.4, targetRegion: p.targetRegion, coinTick: 0, coinsLeft: 0 };
           addParticles(p.x, p.y, '#64ffda', 26, 'star');
-        } else if (p.kind === 'heaven') {
-          player.shield = true;
-          regionIdx = p.targetRegion;
-          localStorage.setItem('cacucu_region', regionIdx);
-          skipColumnsCount = safeSkipAfterPortal;
-          updateCounters();
-          addParticles(p.x, p.y, '#80deea', 28, 'star');
         } else if (p.kind === 'abyss') {
           abyssRushTimer = 4.5;
           regionIdx = p.targetRegion;
@@ -6342,20 +6331,17 @@ function draw() {
 
   ctx.globalAlpha = 1;
 
-  // Красивые звёздные порталы-разломы Тейвата вместо фиолетовых дыр!
+  // Красивые звёздные порталы-разломы Тейвата (без названия региона — пусть будет сюрпризом!)
   portals.forEach(p => {
     const palette = p.kind === 'corridor'
       ? { rim: '#ffd54f', glow: 'rgba(255, 213, 79, 0.48)', core: '#161b47', label: '✨ Звёздный коридор' }
       : p.kind === 'warp'
       ? { rim: '#64ffda', glow: 'rgba(100, 255, 218, 0.45)', core: '#0d263b', label: '🌀 Прыжок +3 ✦' }
-      : p.kind === 'heaven'
-      ? { rim: '#80deea', glow: 'rgba(128, 222, 234, 0.48)', core: '#102a4a', label: '🛡️ Небеса (+Щит)' }
       : { rim: '#ff5252', glow: 'rgba(255, 82, 82, 0.52)', core: '#2b0918', label: '🔥 Бездна x2 Мора' };
 
     ctx.save();
     ctx.translate(p.x, p.y);
 
-    // 1. Внешнее сияние пространственного разлома
     const aura = ctx.createRadialGradient(0, 0, 6, 0, 0, p.ry + 18);
     aura.addColorStop(0, palette.glow);
     aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
@@ -6364,7 +6350,6 @@ function draw() {
     ctx.arc(0, 0, p.ry + 18, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Вытянутый заострённый контур разлома с космическим небом внутри
     const drawRiftShape = (rx, ry) => {
       ctx.beginPath();
       ctx.moveTo(0, -ry);
@@ -6377,7 +6362,6 @@ function draw() {
     ctx.fillStyle = palette.core;
     ctx.fill();
 
-    // Звёзды и искры внутри разлома
     ctx.save();
     ctx.clip();
     for (let s = 0; s < 7; s++) {
@@ -6390,7 +6374,6 @@ function draw() {
     }
     ctx.restore();
 
-    // 3. Светящаяся рамка и вращающееся руническое кольцо вокруг портала
     drawRiftShape(p.rx, p.ry);
     ctx.strokeStyle = palette.rim;
     ctx.lineWidth = 2.6;
@@ -6407,17 +6390,15 @@ function draw() {
     ctx.stroke();
     ctx.restore();
 
-    // 4. Аккуратная плашка над порталом (видно тип портала и куда он ведёт!)
-    const targetName = REGIONS.at(p.targetRegion).name;
+    // Компактная плашка над порталом без названия региона
     ctx.font = 'bold 11px sans-serif';
     const text1 = palette.label;
-    const text2 = `→ ${targetName}`;
-    const boxW = Math.max(ctx.measureText(text1).width, ctx.measureText(text2).width) + 14;
-    const boxY = -p.ry - 34;
+    const boxW = ctx.measureText(text1).width + 14;
+    const boxY = -p.ry - 24;
 
     ctx.fillStyle = 'rgba(16, 12, 28, 0.85)';
     ctx.beginPath();
-    ctx.roundRect(-boxW / 2, boxY, boxW, 28, 8);
+    ctx.roundRect(-boxW / 2, boxY, boxW, 18, 7);
     ctx.fill();
     ctx.strokeStyle = palette.rim;
     ctx.lineWidth = 1.2;
@@ -6427,8 +6408,6 @@ function draw() {
     ctx.textBaseline = 'middle';
     ctx.fillStyle = palette.rim;
     ctx.fillText(text1, 0, boxY + 9);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(text2, 0, boxY + 20);
 
     ctx.restore();
   });
