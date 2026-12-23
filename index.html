@@ -954,12 +954,7 @@ function renderShop() {
 
 function spawnColumn(xPos) {
   const cfg = DIFFS[currentDiff];
-  // Не спавним обычные столбы во время Звёздного коридора/прыжка и пропускаем 1-2 столба после выхода из портала!
   if (warpState) return;
-  if (skipColumnsCount > 0) {
-    skipColumnsCount--;
-    return;
-  }
 
   const minTop = 80, maxTop = H - cfg.gap - 105;
   const delta = (Math.random() * 2 - 1) * cfg.maxStep;
@@ -1073,10 +1068,10 @@ function update() {
       if (player.shield) { player.shield = false; player.y = H - player.r - 4; player.vy = -6.0; addParticles(player.x, player.y, '#00e5ff', 14); playTone(400, 'triangle', 0.2); }
       else triggerDeath();
     }
-    // Активный режим «Разлом Бездны x2» и его таймер
+      // Активный режим «Разлом Бездны x2» и его таймер
     if (abyssRushTimer > 0) abyssRushTimer -= 1 / 60;
     const curSpeed = speed * (abyssRushTimer > 0 ? 1.25 : 1.0);
-    const safeSkipAfterPortal = currentDiff === 'hard' ? 1 : 2; // на сложном 1 столб паузы, на лёгком/среднем — 2
+    const safeSkipAfterPortal = currentDiff === 'hard' ? 1 : 2;
 
     // Обработка активного Звёздного коридора или Пространственного прыжка
     if (warpState) {
@@ -1085,17 +1080,18 @@ function update() {
         warpState.coinTick++;
         if (warpState.coinTick % 16 === 0 && warpState.coinsLeft > 0) {
           warpState.coinsLeft--;
-      const waveY = H * 0.46 + Math.sin(warpState.coinTick * 0.09) * (H * 0.075);
+          const waveY = H * 0.46 + Math.sin(warpState.coinTick * 0.09) * (H * 0.075);
           bonuses.push({ x: W + 25, y: waveY, type: 'mora' });
         }
       }
       if (warpState.timer <= 0) {
         regionIdx = warpState.targetRegion;
         localStorage.setItem('cacucu_region', regionIdx);
-        skipColumnsCount = safeSkipAfterPortal;
         warpState = null;
         updateCounters();
         addParticles(player.x, player.y, '#80deea', 20);
+        // Ставим следующий столб на безопасной дистанции в 1-2 пролёта без пустых циклов и дублей
+        spawnColumn(W + cfg.spacing * safeSkipAfterPortal);
       }
     }
 
@@ -1105,7 +1101,7 @@ function update() {
         col.passed = true;
         if (abyssRushTimer > 0) {
           score += 2;
-          saveData.mora += 2; // в режиме Бездны x2 двойная награда за пролёт!
+          saveData.mora += 2;
           save();
         } else {
           score += 1;
@@ -1147,16 +1143,15 @@ function update() {
       }
     });
     if (columns.length && columns.at(0).x + columns.at(0).w < -40) columns.shift();
-    if (!warpState) {
-      if (columns.length === 0) spawnColumn(W + 120);
-      else if (columns.at(-1).x < W - cfg.spacing + 60) spawnColumn(columns.at(-1).x + cfg.spacing);
+    if (!warpState && columns.length > 0 && columns.at(-1).x < W - cfg.spacing + 60) {
+      spawnColumn(columns.at(-1).x + cfg.spacing);
     }
 
     for (let i = bonuses.length - 1; i >= 0; i--) {
       const b = bonuses.at(i); b.x -= curSpeed;
-    if (Math.hypot(player.x - b.x, player.y - b.y) < player.r + 22) {
+      if (Math.hypot(player.x - b.x, player.y - b.y) < player.r + 22) {
         if (b.type === 'mora') {
-          const mult = abyssRushTimer > 0 ? 2 : 1; // множитель моры x2 во время Разлома Бездны!
+          const mult = abyssRushTimer > 0 ? 2 : 1;
           saveData.mora += mult;
           save();
           showQuote('mora');
@@ -1169,7 +1164,7 @@ function update() {
       } else if (b.x < -30) bonuses.splice(i, 1);
     }
 
-     for (let i = portals.length - 1; i >= 0; i--) {
+    for (let i = portals.length - 1; i >= 0; i--) {
       const p = portals.at(i); p.x -= curSpeed;
       const dx = (player.x - p.x) / (p.rx + player.r * 0.7);
       const dy = (player.y - p.y) / (p.ry + player.r * 0.7);
@@ -1177,8 +1172,9 @@ function update() {
         p.used = true;
         portals.splice(i, 1);
 
-        // Убираем впереди стоящие столбы, чтобы после телепорта была честная передышка
+        // Убираем впереди стоящие столбы и бонусы, чтобы не было наложений и растроенных щитов
         columns = columns.filter(col => col.x + col.w < player.x);
+        bonuses = bonuses.filter(b => b.x < player.x);
         showQuote('portal');
         playTone(420, 'sine', 0.35, 0.1, 920);
 
@@ -1193,9 +1189,10 @@ function update() {
           abyssRushTimer = 4.5;
           regionIdx = p.targetRegion;
           localStorage.setItem('cacucu_region', regionIdx);
-          skipColumnsCount = safeSkipAfterPortal;
           updateCounters();
           addParticles(p.x, p.y, '#ff5252', 28, 'star');
+          // Сразу ставим следующий столб на безопасной дистанции (без пустого массива)
+          spawnColumn(W + cfg.spacing * safeSkipAfterPortal);
         }
         break;
       }
@@ -6331,83 +6328,119 @@ function draw() {
 
   ctx.globalAlpha = 1;
 
-  // Красивые звёздные порталы-разломы Тейвата (без названия региона — пусть будет сюрпризом!)
+  // Красивые звёздные порталы-разломы Тейвата (без надписей — только космическая графика)
   portals.forEach(p => {
     const palette = p.kind === 'corridor'
-      ? { rim: '#ffd54f', glow: 'rgba(255, 213, 79, 0.48)', core: '#161b47', label: '✨ Звёздный коридор' }
+      ? { rim: '#ffd54f', inner: '#ff8f00', glow: 'rgba(255, 213, 79, 0.55)', core1: '#1b1442', core2: '#09071a' }
       : p.kind === 'warp'
-      ? { rim: '#64ffda', glow: 'rgba(100, 255, 218, 0.45)', core: '#0d263b', label: '🌀 Прыжок +3 ✦' }
-      : { rim: '#ff5252', glow: 'rgba(255, 82, 82, 0.52)', core: '#2b0918', label: '🔥 Бездна x2 Мора' };
+      ? { rim: '#64ffda', inner: '#00b0ff', glow: 'rgba(100, 255, 218, 0.52)', core1: '#0a2b42', core2: '#04101c' }
+      : { rim: '#ff5252', inner: '#d500f9', glow: 'rgba(255, 82, 82, 0.58)', core1: '#330824', core2: '#12030e' };
 
+    const pulse = 0.92 + 0.08 * Math.sin(now * 0.006);
     ctx.save();
     ctx.translate(p.x, p.y);
 
-    const aura = ctx.createRadialGradient(0, 0, 6, 0, 0, p.ry + 18);
+    // 1. Многослойное космическое сияние вокруг разлома
+    const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, p.ry + 24);
     aura.addColorStop(0, palette.glow);
+    aura.addColorStop(0.55, 'rgba(124, 77, 255, 0.18)');
     aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = aura;
     ctx.beginPath();
-    ctx.arc(0, 0, p.ry + 18, 0, Math.PI * 2);
+    ctx.arc(0, 0, p.ry + 24, 0, Math.PI * 2);
     ctx.fill();
 
+    // 2. Внешнее руническое кольцо с вращением
+    ctx.save();
+    ctx.rotate(now * 0.0025);
+    ctx.strokeStyle = palette.rim;
+    ctx.globalAlpha = 0.45;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([8, 6, 2, 6]);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, p.rx + 8, p.ry + 8, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // 3. Вытянутый заострённый пространственный разлом с глубоким звёздным небом внутри
     const drawRiftShape = (rx, ry) => {
       ctx.beginPath();
       ctx.moveTo(0, -ry);
-      ctx.bezierCurveTo(rx * 1.15, -ry * 0.45, rx * 1.15, ry * 0.45, 0, ry);
-      ctx.bezierCurveTo(-rx * 1.15, ry * 0.45, -rx * 1.15, -ry * 0.45, 0, -ry);
+      ctx.bezierCurveTo(rx * 1.2, -ry * 0.45, rx * 1.2, ry * 0.45, 0, ry);
+      ctx.bezierCurveTo(-rx * 1.2, ry * 0.45, -rx * 1.2, -ry * 0.45, 0, -ry);
       ctx.closePath();
     };
 
-    drawRiftShape(p.rx, p.ry);
-    ctx.fillStyle = palette.core;
+    const coreGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, p.ry);
+    coreGrad.addColorStop(0, palette.inner);
+    coreGrad.addColorStop(0.45, palette.core1);
+    coreGrad.addColorStop(1, palette.core2);
+
+    drawRiftShape(p.rx * pulse, p.ry * pulse);
+    ctx.fillStyle = coreGrad;
     ctx.fill();
 
+    // 4. Внутренняя закрученная туманность и мерцающие звёздочки внутри разлома
     ctx.save();
     ctx.clip();
-    for (let s = 0; s < 7; s++) {
-      const sx = Math.sin(now * 0.002 + s * 1.9) * (p.rx * 0.55);
-      const sy = ((s * 17 - now * 0.025) % (p.ry * 1.8) + p.ry * 1.8) % (p.ry * 1.8) - p.ry * 0.9;
-      ctx.fillStyle = s % 2 === 0 ? '#ffffff' : palette.rim;
+
+    for (let w = 0; w < 3; w++) {
+      ctx.save();
+      ctx.rotate(now * 0.0035 * (w % 2 === 0 ? 1 : -1) + w * 2.1);
+      ctx.strokeStyle = w === 0 ? '#ffffff' : palette.rim;
+      ctx.globalAlpha = 0.35;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.arc(sx, sy, s % 3 === 0 ? 1.8 : 1.1, 0, Math.PI * 2);
+      ctx.arc(0, 0, 6 + w * 5.5, 0.2, Math.PI * 1.25);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (let s = 0; s < 10; s++) {
+      const sx = Math.sin(now * 0.0022 + s * 1.7) * (p.rx * 0.62);
+      const sy = ((s * 13 - now * 0.028) % (p.ry * 1.8) + p.ry * 1.8) % (p.ry * 1.8) - p.ry * 0.9;
+      ctx.fillStyle = s % 2 === 0 ? '#ffffff' : palette.rim;
+      ctx.globalAlpha = 0.55 + 0.45 * Math.sin(now * 0.005 + s);
+      ctx.beginPath();
+      ctx.arc(sx, sy, s % 3 === 0 ? 1.8 : 1.0, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
 
-    drawRiftShape(p.rx, p.ry);
+    // 5. Двойной светящийся контур разлома
+    drawRiftShape(p.rx * pulse, p.ry * pulse);
     ctx.strokeStyle = palette.rim;
     ctx.lineWidth = 2.6;
     ctx.stroke();
 
-    ctx.save();
-    ctx.rotate(now * 0.003);
-    ctx.strokeStyle = palette.rim;
-    ctx.globalAlpha = 0.55;
-    ctx.lineWidth = 1.4;
-    ctx.setLineDash([6, 6]);
-    ctx.beginPath();
-    ctx.ellipse(0, 0, p.rx + 6, p.ry + 6, 0, 0, Math.PI * 2);
+    drawRiftShape(p.rx * 0.72, p.ry * 0.72);
+    ctx.strokeStyle = '#ffffff';
+    ctx.globalAlpha = 0.45;
+    ctx.lineWidth = 1.1;
     ctx.stroke();
-    ctx.restore();
+    ctx.globalAlpha = 1;
 
-    // Компактная плашка над порталом без названия региона
-    ctx.font = 'bold 11px sans-serif';
-    const text1 = palette.label;
-    const boxW = ctx.measureText(text1).width + 14;
-    const boxY = -p.ry - 24;
+    // 6. Сияющие 4-конечные звёзды Тейвата на вершинах и по краям разлома
+    const drawStar4 = (sx, sy, sr, col) => {
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - sr);
+      ctx.lineTo(sx + sr * 0.28, sy - sr * 0.28);
+      ctx.lineTo(sx + sr, sy);
+      ctx.lineTo(sx + sr * 0.28, sy + sr * 0.28);
+      ctx.lineTo(sx, sy + sr);
+      ctx.lineTo(sx - sr * 0.28, sy + sr * 0.28);
+      ctx.lineTo(sx - sr, sy);
+      ctx.lineTo(sx - sr * 0.28, sy - sr * 0.28);
+      ctx.closePath();
+      ctx.fill();
+    };
 
-    ctx.fillStyle = 'rgba(16, 12, 28, 0.85)';
-    ctx.beginPath();
-    ctx.roundRect(-boxW / 2, boxY, boxW, 18, 7);
-    ctx.fill();
-    ctx.strokeStyle = palette.rim;
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = palette.rim;
-    ctx.fillText(text1, 0, boxY + 9);
+    const starScale = 5.5 + Math.sin(now * 0.007) * 1.2;
+    drawStar4(0, -p.ry * pulse, starScale, '#ffffff');
+    drawStar4(0, p.ry * pulse, starScale * 0.85, palette.rim);
+    drawStar4(-p.rx - 5, -6, 3.4, palette.rim);
+    drawStar4(p.rx + 5, 8, 3.8, '#ffffff');
 
     ctx.restore();
   });
