@@ -217,9 +217,11 @@ let columns = new Array(), bonuses = new Array(), portals = new Array(), particl
 let clouds = new Array({ x: 60, y: 90, s: 1 }, { x: 240, y: 150, s: 0.8 }, { x: 420, y: 75, s: 1.15 });
 let quoteBubble = { text: '', timer: 0 };
 let score = 0, speed = 2.3, columnsSpawned = 0, nextPortalAt = 11, lastTopH = 180;
-let portalEffect = null;    // активный переход через портал ('corridor' или 'rift')
-let miniTimer = 0;          // таймер уменьшения персонажа (№2 Миниатюра, 7 сек)
-let invGravTimer = 0;       // таймер обратной гравитации (№4 Инверсия, 5 сек)
+let portalEffect = null;    // активный переход/анимация входа ('corridor', 'mini_in', 'grav_in', 'rainbow_in', 'twilight_in', 'rift')
+let miniTimer = 0;          // таймер уменьшения персонажа (7 сек)
+let invGravTimer = 0;       // таймер обратной гравитации (6.5 сек)
+let rainbowTimer = 0;       // таймер радужной локации и монет x2 (6 сек)
+let twilightTimer = 0;      // таймер сумеречной монохромной локации (5 сек)
 function showQuote(type) {
   const char = CHARACTERS.find(c => c.id === saveData.selected) || CHARACTERS.at(0);
   const list = char.quotes[type];
@@ -968,7 +970,7 @@ function spawnColumn(xPos) {
   if (columnsSpawned >= nextPortalAt && portals.length === 0) {
     let target = Math.floor(Math.random() * REGIONS.length);
     if (target === regionIdx) target = (target + 1) % REGIONS.length;
-    const kinds = ['corridor', 'mini', 'gravity', 'rift'];
+    const kinds = ['corridor', 'mini', 'gravity', 'rift', 'rainbow', 'twilight'];
     const kind = kinds[Math.floor(Math.random() * kinds.length)];
     portals.push({ x: xPos + cfg.spacing * 0.5, y: gapCenter, rx: 18, ry: 36, kind, targetRegion: target, used: false });
     nextPortalAt = columnsSpawned + 10 + Math.floor(Math.random() * 5);
@@ -991,7 +993,7 @@ function startGame() {
   state = 'playing'; score = 0; speed = cfg.speed;
   columns = new Array(); bonuses = new Array(); portals = new Array(); particles = new Array();
   columnsSpawned = 0; nextPortalAt = 10 + Math.floor(Math.random() * 4);
-  portalEffect = null; miniTimer = 0; invGravTimer = 0;
+  portalEffect = null; miniTimer = 0; invGravTimer = 0; rainbowTimer = 0; twilightTimer = 0;
   lastTopH = Math.round((H - cfg.gap) * 0.45);
   player.x = Math.round(W * 0.25); player.y = Math.round(H * 0.45);
   player.vy = 0; player.rot = 0; player.shield = false;
@@ -1007,6 +1009,7 @@ function startGame() {
 
 function flap() {
   if (state !== 'playing') return;
+  if (portalEffect && portalEffect.mode !== 'corridor') return;
   player.vy = invGravTimer > 0 ? -DIFFS[currentDiff].jump * 0.88 : DIFFS[currentDiff].jump;
   player.wingAngle += 2.2;
   playTone(invGravTimer > 0 ? 280 : 340, 'sine', 0.11, 0.07, invGravTimer > 0 ? 190 : 520);
@@ -1041,18 +1044,39 @@ function update() {
     if (speed < cfg.maxSpeed) speed += 0.00042;
 
     if (miniTimer > 0) miniTimer -= 1 / 60;
-    if (invGravTimer > 0) invGravTimer -= 1 / 60;
+    if (rainbowTimer > 0) rainbowTimer -= 1 / 60;
+    if (twilightTimer > 0) twilightTimer -= 1 / 60;
 
-    const curGrav = invGravTimer > 0 ? -cfg.grav * 0.82 : cfg.grav;
-    player.vy += curGrav;
-    player.y += player.vy;
-    player.rot = Math.max(-0.45, Math.min(0.65, player.vy * 0.07));
+    if (invGravTimer > 0) {
+      invGravTimer -= 1 / 60;
+      if (invGravTimer <= 0) {
+        invGravTimer = 0;
+        player.vy = -2.2;
+        addParticles(player.x, player.y, '#ea80fc', 16, 'star');
+      }
+    }
+
+    const isIntroAnim = portalEffect && portalEffect.mode !== 'corridor';
+    if (isIntroAnim) {
+      player.vy *= 0.85;
+      player.y += player.vy;
+      player.rot *= 0.85;
+    } else {
+      const curGrav = invGravTimer > 0 ? -cfg.grav * 0.82 : cfg.grav;
+      player.vy += curGrav;
+      player.y += player.vy;
+      player.rot = Math.max(-0.45, Math.min(0.65, player.vy * 0.07));
+    }
     player.wingAngle += 0.25;
 
     const curR = miniTimer > 0 ? player.r * 0.55 : player.r;
 
-    if (Math.random() < 0.48) {
-      particles.push({ x: player.x - 14, y: player.y + (Math.random() * 10 - 5), vx: -speed * 0.6, vy: (Math.random() - 0.5) * 1.2, life: 20, color: char.trailColor, shape: char.trailShape });
+    if (Math.random() < 0.55) {
+      const trailCol = rainbowTimer > 0
+        ? `hsl(${(Date.now() * 0.35) % 360}, 95%, 65%)`
+        : (twilightTimer > 0 ? '#e0e0e0' : char.trailColor);
+      const trailShp = rainbowTimer > 0 ? 'star' : char.trailShape;
+      particles.push({ x: player.x - 14, y: player.y + (Math.random() * 10 - 5), vx: -speed * 0.6, vy: (Math.random() - 0.5) * 1.2, life: 22, color: trailCol, shape: trailShp });
     }
     if (player.y - curR < 0) {
       if (player.shield || invGravTimer > 0) {
@@ -1068,7 +1092,7 @@ function update() {
       } else triggerDeath();
     }
 
-    const safeSkip = currentDiff === 'hard' ? 1.3 : 1.7;
+    const safeSkip = currentDiff === 'hard' ? 1.2 : 1.5;
 
     if (portalEffect) {
       portalEffect.timer -= 1 / 60;
@@ -1079,16 +1103,23 @@ function update() {
           bonuses.push({ x: W + 25, y: waveY, type: 'mora' });
         }
       }
-      if (portalEffect.timer <= 0) {
+      if (!portalEffect.switched && portalEffect.timer <= portalEffect.duration * 0.5) {
+        portalEffect.switched = true;
         regionIdx = portalEffect.targetRegion;
         localStorage.setItem('cacucu_region', regionIdx);
+        updateCounters();
         if (portalEffect.mode === 'rift') {
-          player.y = Math.round(H * (0.28 + Math.random() * 0.42));
+          player.y = Math.round(H * (0.18 + Math.random() * 0.60));
           player.vy = 0;
         }
+      }
+      if (portalEffect.timer <= 0) {
+        const mode = portalEffect.mode;
         portalEffect = null;
-        updateCounters();
-        addParticles(player.x, player.y, '#ffe082', 18);
+        if (mode === 'mini_in') miniTimer = 7.0;
+        else if (mode === 'grav_in') { invGravTimer = 6.5; player.vy = 1.0; }
+        else if (mode === 'rainbow_in') rainbowTimer = 6.0;
+        else if (mode === 'twilight_in') twilightTimer = 5.0;
         spawnColumn(W + cfg.spacing * safeSkip);
       }
     }
@@ -1145,11 +1176,12 @@ function update() {
 
       if (Math.hypot(player.x - b.x, player.y - b.y) < curR + 22) {
         if (b.type === 'mora') {
-          saveData.mora += 1;
+          const mult = rainbowTimer > 0 ? 2 : 1;
+          saveData.mora += mult;
           save();
           showQuote('mora');
-          addParticles(b.x, b.y, '#ffd54f', 12);
-          playTone(780, 'sine', 0.14, 0.08, 1040);
+          addParticles(b.x, b.y, rainbowTimer > 0 ? `hsl(${(Date.now() * 0.4) % 360}, 95%, 65%)` : '#ffd54f', 14);
+          playTone(780, 'sine', 0.14, 0.08, mult === 2 ? 1240 : 1040);
         } else {
           player.shield = true; showQuote('shield'); addParticles(b.x, b.y, '#00e5ff', 14); playTone(480, 'triangle', 0.2, 0.09, 760);
         }
@@ -1164,32 +1196,28 @@ function update() {
       if (!p.used && (dx * dx + dy * dy <= 1.0)) {
         p.used = true;
         portals.splice(i, 1);
-
         columns = columns.filter(col => col.x + col.w < player.x);
         bonuses = bonuses.filter(b => b.x < player.x);
         showQuote('portal');
         playTone(420, 'sine', 0.35, 0.1, 920);
 
         if (p.kind === 'corridor') {
-          portalEffect = { mode: 'corridor', timer: 5.0, targetRegion: p.targetRegion, tick: 0 };
+          portalEffect = { mode: 'corridor', timer: 5.0, duration: 5.0, targetRegion: p.targetRegion, tick: 0, switched: false };
           addParticles(p.x, p.y, '#ffe082', 22, 'star');
         } else if (p.kind === 'mini') {
-          miniTimer = 7.0;
-          regionIdx = p.targetRegion;
-          localStorage.setItem('cacucu_region', regionIdx);
-          updateCounters();
-          spawnColumn(W + cfg.spacing * safeSkip);
+          portalEffect = { mode: 'mini_in', timer: 0.7, duration: 0.7, targetRegion: p.targetRegion, tick: 0, switched: false };
           addParticles(p.x, p.y, '#64ffda', 22, 'star');
         } else if (p.kind === 'gravity') {
-          invGravTimer = 5.0;
-          player.vy = 1.5;
-          regionIdx = p.targetRegion;
-          localStorage.setItem('cacucu_region', regionIdx);
-          updateCounters();
-          spawnColumn(W + cfg.spacing * (safeSkip + 0.4));
+          portalEffect = { mode: 'grav_in', timer: 0.75, duration: 0.75, targetRegion: p.targetRegion, tick: 0, switched: false };
           addParticles(p.x, p.y, '#e040fb', 22, 'star');
+        } else if (p.kind === 'rainbow') {
+          portalEffect = { mode: 'rainbow_in', timer: 1.0, duration: 1.0, targetRegion: p.targetRegion, tick: 0, switched: false };
+          addParticles(p.x, p.y, '#ff80ab', 24, 'star');
+        } else if (p.kind === 'twilight') {
+          portalEffect = { mode: 'twilight_in', timer: 0.75, duration: 0.75, targetRegion: p.targetRegion, tick: 0, switched: false };
+          addParticles(p.x, p.y, '#ffffff', 24, 'star');
         } else {
-          portalEffect = { mode: 'rift', timer: 0.75, targetRegion: p.targetRegion, tick: 0 };
+          portalEffect = { mode: 'rift', timer: 0.75, duration: 0.75, targetRegion: p.targetRegion, tick: 0, switched: false };
           addParticles(p.x, p.y, '#80d8ff', 24, 'star');
         }
         break;
@@ -6289,18 +6317,16 @@ function draw() {
   const reg = REGIONS.at(regionIdx);
   const now = Date.now();
 
-  if (portalEffect) {
-    const isRift = portalEffect.mode === 'rift';
+  if (portalEffect && portalEffect.mode === 'corridor') {
     const spaceGrad = ctx.createLinearGradient(0, 0, 0, H);
-    spaceGrad.addColorStop(0, isRift ? '#09192f' : '#0c1436');
-    spaceGrad.addColorStop(1, isRift ? '#153b66' : '#1e326e');
+    spaceGrad.addColorStop(0, '#0c1436');
+    spaceGrad.addColorStop(1, '#1e326e');
     ctx.fillStyle = spaceGrad;
     ctx.fillRect(0, 0, W, H);
 
-    ctx.fillStyle = isRift ? '#b3e5fc' : '#fff59d';
+    ctx.fillStyle = '#fff59d';
     for (let i = 0; i < 36; i++) {
-      const spd = isRift ? 0.65 : 0.25;
-      const sx = (((i * 149 - now * spd) % W) + W) % W;
+      const sx = (((i * 149 - now * 0.25) % W) + W) % W;
       const sy = (i * 97) % H;
       ctx.beginPath();
       ctx.arc(sx, sy, i % 3 === 0 ? 1.8 : 1.1, 0, Math.PI * 2);
@@ -6326,12 +6352,17 @@ function draw() {
   ctx.globalAlpha = 1;
 
   portals.forEach(p => {
+    const hue = (now * 0.16) % 360;
     const pal = p.kind === 'corridor'
       ? { aura: 'rgba(255, 213, 79, 0.45)', s1: '#0b102b', s2: '#1d3273', s3: '#3949ab', rim: '#ffe082', star: '#fffde7' }
       : p.kind === 'mini'
       ? { aura: 'rgba(100, 255, 218, 0.45)', s1: '#04241f', s2: '#00695c', s3: '#26a69a', rim: '#64ffda', star: '#e0f2f1' }
       : p.kind === 'gravity'
       ? { aura: 'rgba(224, 64, 251, 0.48)', s1: '#1a0533', s2: '#4a148c', s3: '#7b1fa2', rim: '#ea80fc', star: '#f3e5f5' }
+      : p.kind === 'rainbow'
+      ? { aura: `hsla(${hue}, 95%, 65%, 0.45)`, s1: '#1f0c38', s2: `hsl(${hue}, 70%, 35%)`, s3: `hsl(${(hue + 90) % 360}, 75%, 45%)`, rim: `hsl(${hue}, 95%, 72%)`, star: '#ffffff' }
+      : p.kind === 'twilight'
+      ? { aura: 'rgba(224, 224, 224, 0.42)', s1: '#0d0d12', s2: '#262630', s3: '#454554', rim: '#f5f5f5', star: '#ffffff' }
       : { aura: 'rgba(128, 216, 255, 0.48)', s1: '#071b30', s2: '#0d47a1', s3: '#1976d2', rim: '#80d8ff', star: '#e1f5fe' };
 
     const pulse = 0.96 + 0.04 * Math.sin(now * 0.004);
@@ -6410,31 +6441,36 @@ function draw() {
     ctx.restore();
   });
 
-  if (invGravTimer > 0 && state === 'playing') {
-    ctx.save();
-    ctx.font = '900 13px sans-serif';
-    const label = `🔄 ГРАВИТАЦИЯ ВВЕРХ (${invGravTimer.toFixed(1)}с)`;
-    const bw = ctx.measureText(label).width + 20;
-    ctx.fillStyle = 'rgba(74, 20, 140, 0.88)';
-    ctx.beginPath();
-    ctx.roundRect(W / 2 - bw / 2, 56, bw, 24, 12);
-    ctx.fill();
-    ctx.strokeStyle = '#ea80fc';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.fillStyle = '#f3e5f5';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(label, W / 2, 68);
-    ctx.restore();
-  }
-
   drawStyledColumns(reg);
+
+  if (rainbowTimer > 0) {
+    const rbGrad = ctx.createLinearGradient(0, 0, W, H);
+    rbGrad.addColorStop(0, 'rgba(255, 82, 82, 0.16)');
+    rbGrad.addColorStop(0.25, 'rgba(255, 215, 64, 0.16)');
+    rbGrad.addColorStop(0.5, 'rgba(105, 240, 174, 0.16)');
+    rbGrad.addColorStop(0.75, 'rgba(64, 196, 255, 0.16)');
+    rbGrad.addColorStop(1, 'rgba(224, 64, 251, 0.16)');
+    ctx.fillStyle = rbGrad;
+    ctx.fillRect(0, 0, W, H);
+  } else if (twilightTimer > 0) {
+    ctx.fillStyle = 'rgba(15, 18, 28, 0.48)';
+    ctx.fillRect(0, 0, W, H);
+  }
 
   bonuses.forEach(b => {
     const bobY = b.y + Math.sin(Date.now() * 0.006) * 4;
-    if (b.type === 'mora') drawMoraCoin(b.x, bobY);
-    else { ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🛡️', b.x, bobY); }
+    if (b.type === 'mora') {
+      drawMoraCoin(b.x, bobY);
+      if (rainbowTimer > 0) {
+        ctx.strokeStyle = `hsl(${(now * 0.4) % 360}, 95%, 65%)`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(b.x, bobY, 16, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else {
+      ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🛡️', b.x, bobY);
+    }
   });
   particles.forEach(pt => {
     ctx.globalAlpha = Math.max(0, pt.life / 30); ctx.fillStyle = pt.color;
@@ -6456,13 +6492,102 @@ function draw() {
     }
   } else { dodocoTail = new Array(); }
 
-  const scaleChar = miniTimer > 0 ? 0.55 : 1.0;
+  let scaleX = miniTimer > 0 ? 0.55 : 1.0;
+  let scaleY = miniTimer > 0 ? 0.55 : 1.0;
+  let flipSign = invGravTimer > 0 ? -1 : 1;
+
+  if (portalEffect) {
+    const p = 1 - Math.max(0, portalEffect.timer / portalEffect.duration);
+    if (portalEffect.mode === 'mini_in') {
+      const s = 1 - 0.45 * p;
+      scaleX = s; scaleY = s;
+    } else if (portalEffect.mode === 'grav_in') {
+      flipSign = Math.cos(p * Math.PI);
+    }
+  }
+
+  const warnBlink = ((miniTimer > 0 && miniTimer < 1.5) || (invGravTimer > 0 && invGravTimer < 1.5))
+    && Math.floor(now / 120) % 2 === 0;
+
   ctx.save();
   ctx.translate(player.x, player.y);
-  ctx.rotate(player.rot);
-  ctx.scale(scaleChar, scaleChar);
+  ctx.rotate(flipSign < 0 ? -player.rot : player.rot);
+  ctx.scale(scaleX, scaleY * flipSign);
   drawCharacter(ctx, saveData.selected, 0, 0, player.r, player.wingAngle, player.shield);
+  if (warnBlink) {
+    ctx.strokeStyle = '#ffd54f';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, player.r + 7, 0, Math.PI * 2);
+    ctx.stroke();
+  }
   ctx.restore();
+
+  if (portalEffect) {
+    const p = 1 - Math.max(0, portalEffect.timer / portalEffect.duration);
+
+    if (portalEffect.mode === 'mini_in') {
+      ctx.save();
+      ctx.strokeStyle = '#64ffda';
+      ctx.lineWidth = 2.5;
+      for (let k = 0; k < 3; k++) {
+        const rad = Math.max(6, (54 - p * 42) + k * 12);
+        ctx.globalAlpha = Math.max(0, 1 - p);
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, rad, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+    } else if (portalEffect.mode === 'grav_in') {
+      ctx.save();
+      ctx.strokeStyle = '#ea80fc';
+      ctx.lineWidth = 2.5;
+      for (let k = 0; k < 3; k++) {
+        const offY = 26 - ((p * 52 + k * 16) % 52);
+        ctx.globalAlpha = Math.max(0, 1 - Math.abs(offY) / 30);
+        ctx.beginPath();
+        ctx.arc(player.x, player.y + offY, 20, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+    } else if (portalEffect.mode === 'rainbow_in') {
+      ctx.save();
+      const arcProg = Math.min(1, p * 1.6);
+      const endAng = Math.PI + Math.PI * arcProg;
+      const cxArc = W * 0.5, cyArc = H * 0.62, baseR = Math.min(W * 0.44, 195);
+      const cols = ['#ff5252', '#ffab40', '#ffd740', '#69f0ae', '#40c4ff', '#7c4dff'];
+      cols.forEach((col, idx) => {
+        ctx.strokeStyle = col;
+        ctx.globalAlpha = 0.78 * (1 - Math.max(0, p - 0.65) / 0.35);
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.arc(cxArc, cyArc, baseR - idx * 8, Math.PI, endAng);
+        ctx.stroke();
+      });
+
+      if (p > 0.35) {
+        const washAlpha = Math.sin(((p - 0.35) / 0.65) * Math.PI) * 0.55;
+        const wash = ctx.createLinearGradient(0, 0, W, H);
+        wash.addColorStop(0, `rgba(255, 82, 82, ${washAlpha})`);
+        wash.addColorStop(0.35, `rgba(255, 215, 64, ${washAlpha})`);
+        wash.addColorStop(0.7, `rgba(64, 196, 255, ${washAlpha})`);
+        wash.addColorStop(1, `rgba(224, 64, 251, ${washAlpha})`);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = wash;
+        ctx.fillRect(0, 0, W, H);
+      }
+      ctx.restore();
+
+    } else if (portalEffect.mode === 'twilight_in' || portalEffect.mode === 'rift') {
+      const flashAlpha = Math.sin(p * Math.PI) * 0.85;
+      ctx.fillStyle = portalEffect.mode === 'twilight_in'
+        ? `rgba(255, 255, 255, ${flashAlpha})`
+        : `rgba(179, 229, 252, ${flashAlpha * 0.85})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
 
   if (quoteBubble.timer > 0 && state !== 'menu') {
     ctx.font = 'bold 13px sans-serif';
