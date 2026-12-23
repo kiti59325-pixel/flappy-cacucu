@@ -217,9 +217,8 @@ let columns = new Array(), bonuses = new Array(), portals = new Array(), particl
 let clouds = new Array({ x: 60, y: 90, s: 1 }, { x: 240, y: 150, s: 0.8 }, { x: 420, y: 75, s: 1.15 });
 let quoteBubble = { text: '', timer: 0 };
 let score = 0, speed = 2.3, columnsSpawned = 0, nextPortalAt = 11, lastTopH = 180;
-let skipColumnsCount = 0;   // сколько столбов пропустить после портала (по сложности)
-let warpState = null;       // активный Звёздный коридор или Пространственный прыжок
-let abyssRushTimer = 0;     // таймер ускорения «Разлом Бездны» (множитель моры и очков x2)
+let monoTransition = null;  // активный 1.1-сек чёрно-белый переход со сменой региона
+let prismBonusTimer = 0;    // таймер радужного шлейфа (+1 мора за каждый столб на 6 сек)
 function showQuote(type) {
   const char = CHARACTERS.find(c => c.id === saveData.selected) || CHARACTERS.at(0);
   const list = char.quotes[type];
@@ -954,7 +953,7 @@ function renderShop() {
 
 function spawnColumn(xPos) {
   const cfg = DIFFS[currentDiff];
-  if (warpState) return;
+  if (monoTransition) return;
 
   const minTop = 80, maxTop = H - cfg.gap - 105;
   const delta = (Math.random() * 2 - 1) * cfg.maxStep;
@@ -966,26 +965,10 @@ function spawnColumn(xPos) {
   columnsSpawned++;
 
   if (columnsSpawned >= nextPortalAt && portals.length === 0) {
-    const pickRandomRegion = (excludeIdx) => {
-      let next = Math.floor(Math.random() * REGIONS.length);
-      if (next === excludeIdx) next = (next + 1) % REGIONS.length;
-      return next;
-    };
-
-    const roll = Math.random();
-    const px = xPos + cfg.spacing * 0.5;
-    const target = pickRandomRegion(regionIdx);
-
-    if (roll < 0.34) {
-      // ВАРИАЦИЯ 1: Золотой Звёздный коридор с волной моры
-      portals.push({ x: px, y: gapCenter, rx: 19, ry: 38, kind: 'corridor', targetRegion: target, used: false });
-    } else if (roll < 0.68) {
-      // ВАРИАЦИЯ 2: Бирюзовый Пространственный прыжок (+3 моры)
-      portals.push({ x: px, y: gapCenter, rx: 19, ry: 38, kind: 'warp', targetRegion: target, used: false });
-    } else {
-      // ВАРИАЦИЯ 3: Багровый Разлом Бездны (множитель моры и очков x2 на 4.5 сек)
-      portals.push({ x: px, y: gapCenter, rx: 19, ry: 38, kind: 'abyss', targetRegion: target, used: false });
-    }
+    let target = Math.floor(Math.random() * REGIONS.length);
+    if (target === regionIdx) target = (target + 1) % REGIONS.length;
+    const kind = Math.random() < 0.5 ? 'mono' : 'prism';
+    portals.push({ x: xPos + cfg.spacing * 0.5, y: gapCenter, rx: 19, ry: 36, kind, targetRegion: target, used: false });
     nextPortalAt = columnsSpawned + 10 + Math.floor(Math.random() * 5);
     return;
   }
@@ -1006,7 +989,7 @@ function startGame() {
   state = 'playing'; score = 0; speed = cfg.speed;
   columns = new Array(); bonuses = new Array(); portals = new Array(); particles = new Array();
   columnsSpawned = 0; nextPortalAt = 10 + Math.floor(Math.random() * 4);
-  skipColumnsCount = 0; warpState = null; abyssRushTimer = 0;
+  monoTransition = null; prismBonusTimer = 0;
   lastTopH = Math.round((H - cfg.gap) * 0.45);
   player.x = Math.round(W * 0.25); player.y = Math.round(H * 0.45);
   player.vy = 0; player.rot = 0; player.shield = false;
@@ -1057,8 +1040,15 @@ function update() {
     player.vy += cfg.grav; player.y += player.vy;
     player.rot = Math.max(-0.45, Math.min(0.65, player.vy * 0.07));
     player.wingAngle += 0.25;
-    if (Math.random() < 0.48) {
-      particles.push({ x: player.x - 14, y: player.y + (Math.random() * 10 - 5), vx: -speed * 0.6, vy: (Math.random() - 0.5) * 1.2, life: 20, color: char.trailColor, shape: char.trailShape });
+
+    if (prismBonusTimer > 0) prismBonusTimer -= 1 / 60;
+
+    if (Math.random() < 0.55) {
+      const trailCol = prismBonusTimer > 0
+        ? `hsl(${(Date.now() * 0.35) % 360}, 95%, 65%)`
+        : char.trailColor;
+      const trailShp = prismBonusTimer > 0 ? 'star' : char.trailShape;
+      particles.push({ x: player.x - 14, y: player.y + (Math.random() * 10 - 5), vx: -speed * 0.6, vy: (Math.random() - 0.5) * 1.2, life: 22, color: trailCol, shape: trailShp });
     }
     if (player.y - player.r < 0) {
       if (player.shield) { player.shield = false; player.y = player.r + 4; player.vy = 3.5; addParticles(player.x, player.y, '#00e5ff', 14); playTone(400, 'triangle', 0.2); }
@@ -1068,43 +1058,34 @@ function update() {
       if (player.shield) { player.shield = false; player.y = H - player.r - 4; player.vy = -6.0; addParticles(player.x, player.y, '#00e5ff', 14); playTone(400, 'triangle', 0.2); }
       else triggerDeath();
     }
-      // Активный режим «Разлом Бездны x2» и его таймер
-    if (abyssRushTimer > 0) abyssRushTimer -= 1 / 60;
-    const curSpeed = speed * (abyssRushTimer > 0 ? 1.25 : 1.0);
+
     const safeSkipAfterPortal = currentDiff === 'hard' ? 1 : 2;
 
-    // Обработка активного Звёздного коридора или Пространственного прыжка
-    if (warpState) {
-      warpState.timer -= 1 / 60;
-      if (warpState.mode === 'corridor') {
-        warpState.coinTick++;
-        if (warpState.coinTick % 16 === 0 && warpState.coinsLeft > 0) {
-          warpState.coinsLeft--;
-          const waveY = H * 0.46 + Math.sin(warpState.coinTick * 0.09) * (H * 0.075);
-          bonuses.push({ x: W + 25, y: waveY, type: 'mora' });
-        }
-      }
-      if (warpState.timer <= 0) {
-        regionIdx = warpState.targetRegion;
+    if (monoTransition) {
+      monoTransition.timer -= 1 / 60;
+      if (!monoTransition.switched && monoTransition.timer <= 0.45) {
+        monoTransition.switched = true;
+        regionIdx = monoTransition.targetRegion;
         localStorage.setItem('cacucu_region', regionIdx);
-        warpState = null;
+        saveData.mora += 4;
+        save();
         updateCounters();
-        addParticles(player.x, player.y, '#80deea', 20);
-        // Ставим следующий столб на безопасной дистанции в 1-2 пролёта без пустых циклов и дублей
         spawnColumn(W + cfg.spacing * safeSkipAfterPortal);
+      }
+      if (monoTransition.timer <= 0) {
+        monoTransition = null;
       }
     }
 
     columns.forEach(col => {
-      col.x -= curSpeed;
+      col.x -= speed;
       if (!col.passed && col.x + col.w < player.x) {
         col.passed = true;
-        if (abyssRushTimer > 0) {
-          score += 2;
-          saveData.mora += 2;
+        score += 1;
+        if (prismBonusTimer > 0) {
+          saveData.mora += 1;
           save();
-        } else {
-          score += 1;
+          addParticles(player.x, player.y - 16, `hsl(${(Date.now() * 0.4) % 360}, 95%, 65%)`, 10);
         }
         updateCounters();
         playTone(580, 'sine', 0.08, 0.05);
@@ -1143,20 +1124,19 @@ function update() {
       }
     });
     if (columns.length && columns.at(0).x + columns.at(0).w < -40) columns.shift();
-    if (!warpState && columns.length > 0 && columns.at(-1).x < W - cfg.spacing + 60) {
+    if (!monoTransition && columns.length > 0 && columns.at(-1).x < W - cfg.spacing + 60) {
       spawnColumn(columns.at(-1).x + cfg.spacing);
     }
 
     for (let i = bonuses.length - 1; i >= 0; i--) {
-      const b = bonuses.at(i); b.x -= curSpeed;
-      if (Math.hypot(player.x - b.x, player.y - b.y) < player.r + 22) {
+      const b = bonuses.at(i); b.x -= speed;
+      if (Math.hypot(player.x - b.x, player.y - b.y) < player.r + 20) {
         if (b.type === 'mora') {
-          const mult = abyssRushTimer > 0 ? 2 : 1;
-          saveData.mora += mult;
+          saveData.mora += 1;
           save();
           showQuote('mora');
-          addParticles(b.x, b.y, '#ffd54f', mult === 2 ? 18 : 12);
-          playTone(780, 'sine', 0.14, 0.08, mult === 2 ? 1240 : 1040);
+          addParticles(b.x, b.y, '#ffd54f', 12);
+          playTone(780, 'sine', 0.14, 0.08, 1040);
         } else {
           player.shield = true; showQuote('shield'); addParticles(b.x, b.y, '#00e5ff', 14); playTone(480, 'triangle', 0.2, 0.09, 760);
         }
@@ -1165,34 +1145,28 @@ function update() {
     }
 
     for (let i = portals.length - 1; i >= 0; i--) {
-      const p = portals.at(i); p.x -= curSpeed;
+      const p = portals.at(i); p.x -= speed;
       const dx = (player.x - p.x) / (p.rx + player.r * 0.7);
       const dy = (player.y - p.y) / (p.ry + player.r * 0.7);
       if (!p.used && (dx * dx + dy * dy <= 1.0)) {
         p.used = true;
         portals.splice(i, 1);
 
-        // Убираем впереди стоящие столбы и бонусы, чтобы не было наложений и растроенных щитов
         columns = columns.filter(col => col.x + col.w < player.x);
         bonuses = bonuses.filter(b => b.x < player.x);
         showQuote('portal');
         playTone(420, 'sine', 0.35, 0.1, 920);
 
-        if (p.kind === 'corridor') {
-          warpState = { mode: 'corridor', timer: 3.2, targetRegion: p.targetRegion, coinTick: 0, coinsLeft: 9 };
-          addParticles(p.x, p.y, '#ffd54f', 26, 'star');
-        } else if (p.kind === 'warp') {
-          saveData.mora += 3; save();
-          warpState = { mode: 'warp', timer: 1.4, targetRegion: p.targetRegion, coinTick: 0, coinsLeft: 0 };
-          addParticles(p.x, p.y, '#64ffda', 26, 'star');
-        } else if (p.kind === 'abyss') {
-          abyssRushTimer = 4.5;
+        if (p.kind === 'mono') {
+          monoTransition = { timer: 1.1, targetRegion: p.targetRegion, switched: false };
+          addParticles(p.x, p.y, '#ffffff', 22, 'leaf');
+        } else {
+          prismBonusTimer = 6.0;
           regionIdx = p.targetRegion;
           localStorage.setItem('cacucu_region', regionIdx);
           updateCounters();
-          addParticles(p.x, p.y, '#ff5252', 28, 'star');
-          // Сразу ставим следующий столб на безопасной дистанции (без пустого массива)
           spawnColumn(W + cfg.spacing * safeSkipAfterPortal);
+          addParticles(p.x, p.y, '#80deea', 24, 'star');
         }
         break;
       }
@@ -1204,7 +1178,7 @@ function update() {
     if (player.y > H + 40) finishGameOver();
   }
   if (state !== 'paused') {
-      if (state === 'playing') bgScroll += speed * 0.35;
+    if (state === 'playing') bgScroll += speed * 0.35;
     for (let i = particles.length - 1; i >= 0; i--) {
       const pt = particles.at(i); pt.x += pt.vx; pt.y += pt.vy; pt.life--;
       if (pt.life <= 0) particles.splice(i, 1);
@@ -1212,7 +1186,7 @@ function update() {
     if (quoteBubble.timer > 0) quoteBubble.timer--;
   }
 }
-  
+
 function drawMoraCoin(x, y) {
   ctx.save(); ctx.translate(x, y);
   ctx.fillStyle = '#ffb300'; ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill();
@@ -6291,179 +6265,143 @@ function draw() {
   const reg = REGIONS.at(regionIdx);
   const now = Date.now();
 
-  if (warpState) {
-    // Космический фон Звёздного Запределья во время гиперпрыжка/коридора!
-    const spaceGrad = ctx.createLinearGradient(0, 0, 0, H);
-    spaceGrad.addColorStop(0, '#090d24');
-    spaceGrad.addColorStop(0.5, '#191f4d');
-    spaceGrad.addColorStop(1, '#2b1b54');
-    ctx.fillStyle = spaceGrad;
-    ctx.fillRect(0, 0, W, H);
-
-    // Летящие навстречу звёзды и космические полосы скорости
-    for (let i = 0; i < 48; i++) {
-      const sx = (((i * 137 - now * (0.25 + (i % 4) * 0.08)) % W) + W) % W;
-      const sy = (i * 89) % H;
-      ctx.fillStyle = i % 3 === 0 ? '#ffe082' : (i % 2 === 0 ? '#80deea' : '#ffffff');
-      ctx.globalAlpha = 0.4 + 0.55 * Math.abs(Math.sin(now * 0.004 + i));
-      ctx.fillRect(sx, sy, i % 4 === 0 ? 14 : 3, 2);
-    }
-    ctx.globalAlpha = 1;
-  } else {
-    const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, reg.skyTop); grad.addColorStop(1, reg.skyBot);
-    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
-    if (reg.pillarType !== 'fontaine') {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-      clouds.forEach(cl => {
-        ctx.beginPath();
-        ctx.arc(cl.x, cl.y, 24 * cl.s, 0, Math.PI * 2);
-        ctx.arc(cl.x + 20 * cl.s, cl.y - 6 * cl.s, 20 * cl.s, 0, Math.PI * 2);
-        ctx.arc(cl.x + 38 * cl.s, cl.y + 2 * cl.s, 18 * cl.s, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    }
-    drawRegionBackdrop(reg);
+  ctx.save();
+  if (monoTransition) {
+    ctx.filter = 'grayscale(100%) contrast(115%)';
   }
 
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, reg.skyTop); grad.addColorStop(1, reg.skyBot);
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+  if (reg.pillarType !== 'fontaine') {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+    clouds.forEach(cl => {
+      ctx.beginPath();
+      ctx.arc(cl.x, cl.y, 24 * cl.s, 0, Math.PI * 2);
+      ctx.arc(cl.x + 20 * cl.s, cl.y - 6 * cl.s, 20 * cl.s, 0, Math.PI * 2);
+      ctx.arc(cl.x + 38 * cl.s, cl.y + 2 * cl.s, 18 * cl.s, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+  drawRegionBackdrop(reg);
   ctx.globalAlpha = 1;
 
-  // Красивые звёздные порталы-разломы Тейвата (без надписей — только космическая графика)
   portals.forEach(p => {
-    const palette = p.kind === 'corridor'
-      ? { rim: '#ffd54f', inner: '#ff8f00', glow: 'rgba(255, 213, 79, 0.55)', core1: '#1b1442', core2: '#09071a' }
-      : p.kind === 'warp'
-      ? { rim: '#64ffda', inner: '#00b0ff', glow: 'rgba(100, 255, 218, 0.52)', core1: '#0a2b42', core2: '#04101c' }
-      : { rim: '#ff5252', inner: '#d500f9', glow: 'rgba(255, 82, 82, 0.58)', core1: '#330824', core2: '#12030e' };
-
-    const pulse = 0.92 + 0.08 * Math.sin(now * 0.006);
     ctx.save();
     ctx.translate(p.x, p.y);
 
-    // 1. Многослойное космическое сияние вокруг разлома
-    const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, p.ry + 24);
-    aura.addColorStop(0, palette.glow);
-    aura.addColorStop(0.55, 'rgba(124, 77, 255, 0.18)');
-    aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = aura;
-    ctx.beginPath();
-    ctx.arc(0, 0, p.ry + 24, 0, Math.PI * 2);
-    ctx.fill();
+    if (p.kind === 'mono') {
+      const pulse = 0.95 + 0.05 * Math.sin(now * 0.005);
 
-    // 2. Внешнее руническое кольцо с вращением
-    ctx.save();
-    ctx.rotate(now * 0.0025);
-    ctx.strokeStyle = palette.rim;
-    ctx.globalAlpha = 0.45;
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([8, 6, 2, 6]);
-    ctx.beginPath();
-    ctx.ellipse(0, 0, p.rx + 8, p.ry + 8, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
+      const aura = ctx.createRadialGradient(0, 0, 6, 0, 0, p.ry + 18);
+      aura.addColorStop(0, 'rgba(255, 255, 255, 0.52)');
+      aura.addColorStop(0.6, 'rgba(30, 30, 35, 0.25)');
+      aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, p.ry + 18, 0, Math.PI * 2);
+      ctx.fill();
 
-    // 3. Вытянутый заострённый пространственный разлом с глубоким звёздным небом внутри
-    const drawRiftShape = (rx, ry) => {
+      const drawRift = (rx, ry) => {
+        ctx.beginPath();
+        ctx.moveTo(0, -ry);
+        ctx.bezierCurveTo(rx * 1.15, -ry * 0.48, rx * 1.15, ry * 0.48, 0, ry);
+        ctx.bezierCurveTo(-rx * 1.15, ry * 0.48, -rx * 1.15, -ry * 0.48, 0, -ry);
+        ctx.closePath();
+      };
+
+      drawRift(p.rx * pulse, p.ry * pulse);
+      ctx.fillStyle = '#0d0d10';
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      drawRift(p.rx * 0.72, p.ry * 0.72);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+
+      for (let i = 0; i < 8; i++) {
+        const ang = now * 0.0018 + i * 0.85;
+        const lx = Math.cos(ang * 1.3) * (p.rx + 6);
+        const ly = ((i * 11 + now * 0.024) % (p.ry * 2.1)) - p.ry * 1.05;
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(ang * 2);
+        ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#1c1c22';
+        ctx.strokeStyle = i % 2 === 0 ? '#1c1c22' : '#ffffff';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 3.8, 2.0, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    } else {
+      const hue = (now * 0.14) % 360;
+      const rot = Math.sin(now * 0.0022) * 0.18;
+
+      const prismGlow = ctx.createRadialGradient(0, 0, 4, 0, 0, p.ry + 20);
+      prismGlow.addColorStop(0, `hsla(${hue}, 95%, 70%, 0.55)`);
+      prismGlow.addColorStop(0.55, `hsla(${(hue + 120) % 360}, 90%, 60%, 0.25)`);
+      prismGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = prismGlow;
+      ctx.beginPath();
+      ctx.arc(0, 0, p.ry + 20, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.rotate(rot);
+
+      const rx = p.rx * 1.05;
+      const ry = p.ry * 0.96;
+
+      const facets = [
+        { pts: [[0, -ry], [rx, -ry * 0.25], [0, 0]], hOff: 0 },
+        { pts: [[rx, -ry * 0.25], [rx, ry * 0.25], [0, 0]], hOff: 55 },
+        { pts: [[rx, ry * 0.25], [0, ry], [0, 0]], hOff: 110 },
+        { pts: [[0, ry], [-rx, ry * 0.25], [0, 0]], hOff: 175 },
+        { pts: [[-rx, ry * 0.25], [-rx, -ry * 0.25], [0, 0]], hOff: 240 },
+        { pts: [[-rx, -ry * 0.25], [0, -ry], [0, 0]], hOff: 300 }
+      ];
+
+      facets.forEach(f => {
+        ctx.fillStyle = `hsla(${(hue + f.hOff) % 360}, 92%, 66%, 0.85)`;
+        ctx.beginPath();
+        ctx.moveTo(f.pts[0][0], f.pts[0][1]);
+        ctx.lineTo(f.pts[1][0], f.pts[1][1]);
+        ctx.lineTo(f.pts[2][0], f.pts[2][1]);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.beginPath();
+      ctx.moveTo(0, -ry * 0.45);
+      ctx.lineTo(rx * 0.42, 0);
+      ctx.lineTo(0, ry * 0.45);
+      ctx.lineTo(-rx * 0.42, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.0;
       ctx.beginPath();
       ctx.moveTo(0, -ry);
-      ctx.bezierCurveTo(rx * 1.2, -ry * 0.45, rx * 1.2, ry * 0.45, 0, ry);
-      ctx.bezierCurveTo(-rx * 1.2, ry * 0.45, -rx * 1.2, -ry * 0.45, 0, -ry);
+      ctx.lineTo(rx, -ry * 0.25);
+      ctx.lineTo(rx, ry * 0.25);
+      ctx.lineTo(0, ry);
+      ctx.lineTo(-rx, ry * 0.25);
+      ctx.lineTo(-rx, -ry * 0.25);
       ctx.closePath();
-    };
-
-    const coreGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, p.ry);
-    coreGrad.addColorStop(0, palette.inner);
-    coreGrad.addColorStop(0.45, palette.core1);
-    coreGrad.addColorStop(1, palette.core2);
-
-    drawRiftShape(p.rx * pulse, p.ry * pulse);
-    ctx.fillStyle = coreGrad;
-    ctx.fill();
-
-    // 4. Внутренняя закрученная туманность и мерцающие звёздочки внутри разлома
-    ctx.save();
-    ctx.clip();
-
-    for (let w = 0; w < 3; w++) {
-      ctx.save();
-      ctx.rotate(now * 0.0035 * (w % 2 === 0 ? 1 : -1) + w * 2.1);
-      ctx.strokeStyle = w === 0 ? '#ffffff' : palette.rim;
-      ctx.globalAlpha = 0.35;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.arc(0, 0, 6 + w * 5.5, 0.2, Math.PI * 1.25);
       ctx.stroke();
+
       ctx.restore();
     }
 
-    for (let s = 0; s < 10; s++) {
-      const sx = Math.sin(now * 0.0022 + s * 1.7) * (p.rx * 0.62);
-      const sy = ((s * 13 - now * 0.028) % (p.ry * 1.8) + p.ry * 1.8) % (p.ry * 1.8) - p.ry * 0.9;
-      ctx.fillStyle = s % 2 === 0 ? '#ffffff' : palette.rim;
-      ctx.globalAlpha = 0.55 + 0.45 * Math.sin(now * 0.005 + s);
-      ctx.beginPath();
-      ctx.arc(sx, sy, s % 3 === 0 ? 1.8 : 1.0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-
-    // 5. Двойной светящийся контур разлома
-    drawRiftShape(p.rx * pulse, p.ry * pulse);
-    ctx.strokeStyle = palette.rim;
-    ctx.lineWidth = 2.6;
-    ctx.stroke();
-
-    drawRiftShape(p.rx * 0.72, p.ry * 0.72);
-    ctx.strokeStyle = '#ffffff';
-    ctx.globalAlpha = 0.45;
-    ctx.lineWidth = 1.1;
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-
-    // 6. Сияющие 4-конечные звёзды Тейвата на вершинах и по краям разлома
-    const drawStar4 = (sx, sy, sr, col) => {
-      ctx.fillStyle = col;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy - sr);
-      ctx.lineTo(sx + sr * 0.28, sy - sr * 0.28);
-      ctx.lineTo(sx + sr, sy);
-      ctx.lineTo(sx + sr * 0.28, sy + sr * 0.28);
-      ctx.lineTo(sx, sy + sr);
-      ctx.lineTo(sx - sr * 0.28, sy + sr * 0.28);
-      ctx.lineTo(sx - sr, sy);
-      ctx.lineTo(sx - sr * 0.28, sy - sr * 0.28);
-      ctx.closePath();
-      ctx.fill();
-    };
-
-    const starScale = 5.5 + Math.sin(now * 0.007) * 1.2;
-    drawStar4(0, -p.ry * pulse, starScale, '#ffffff');
-    drawStar4(0, p.ry * pulse, starScale * 0.85, palette.rim);
-    drawStar4(-p.rx - 5, -6, 3.4, palette.rim);
-    drawStar4(p.rx + 5, 8, 3.8, '#ffffff');
-
     ctx.restore();
   });
-
-  // Плашка множителя x2 вверху экрана, пока активен режим «Разлом Бездны»
-  if (abyssRushTimer > 0 && state === 'playing') {
-    ctx.save();
-    ctx.font = '900 13px sans-serif';
-    const label = `🔥 БЕЗДНА x2 МОРА И ОЧКИ (${abyssRushTimer.toFixed(1)}с)`;
-    const bw = ctx.measureText(label).width + 20;
-    ctx.fillStyle = 'rgba(136, 14, 79, 0.88)';
-    ctx.beginPath();
-    ctx.roundRect(W / 2 - bw / 2, 56, bw, 24, 12);
-    ctx.fill();
-    ctx.strokeStyle = '#ff8a80';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.fillStyle = '#ffe082';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(label, W / 2, 68);
-    ctx.restore();
-  }
 
   drawStyledColumns(reg);
 
@@ -6502,6 +6440,14 @@ function draw() {
     ctx.fillStyle = 'rgba(20, 15, 32, 0.84)'; ctx.beginPath(); ctx.roundRect(bx, by, tw, 24, 10); ctx.fill();
     ctx.fillStyle = '#ffd97d'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(quoteBubble.text, bx + tw / 2, by + 12);
+  }
+
+  ctx.restore();
+
+  if (monoTransition && monoTransition.timer > 0.30 && monoTransition.timer < 0.60) {
+    const flashAlpha = 1 - Math.abs(monoTransition.timer - 0.45) / 0.15;
+    ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0, flashAlpha * 0.85)})`;
+    ctx.fillRect(0, 0, W, H);
   }
 }
 
