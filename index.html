@@ -218,8 +218,8 @@ let clouds = new Array({ x: 60, y: 90, s: 1 }, { x: 240, y: 150, s: 0.8 }, { x: 
 let quoteBubble = { text: '', timer: 0 };
 let score = 0, speed = 2.3, columnsSpawned = 0, nextPortalAt = 11, lastTopH = 180;
 let portalEffect = null;    // активный переход через портал ('corridor' или 'rift')
-let windSlowTimer = 0;      // таймер изумрудного замедления ветра (6 сек)
-let dragonDashTimer = 0;    // таймер огненного тарана дракона (3.5 сек)
+let miniTimer = 0;          // таймер уменьшения персонажа (№2 Миниатюра, 7 сек)
+let invGravTimer = 0;       // таймер обратной гравитации (№4 Инверсия, 5 сек)
 function showQuote(type) {
   const char = CHARACTERS.find(c => c.id === saveData.selected) || CHARACTERS.at(0);
   const list = char.quotes[type];
@@ -968,9 +968,9 @@ function spawnColumn(xPos) {
   if (columnsSpawned >= nextPortalAt && portals.length === 0) {
     let target = Math.floor(Math.random() * REGIONS.length);
     if (target === regionIdx) target = (target + 1) % REGIONS.length;
-    const kinds = ['corridor', 'wind', 'dragon', 'rift'];
+    const kinds = ['corridor', 'mini', 'gravity', 'rift'];
     const kind = kinds[Math.floor(Math.random() * kinds.length)];
-    portals.push({ x: xPos + cfg.spacing * 0.5, y: gapCenter, r: 26, kind, targetRegion: target, used: false });
+    portals.push({ x: xPos + cfg.spacing * 0.5, y: gapCenter, rx: 18, ry: 36, kind, targetRegion: target, used: false });
     nextPortalAt = columnsSpawned + 10 + Math.floor(Math.random() * 5);
     return;
   }
@@ -991,7 +991,7 @@ function startGame() {
   state = 'playing'; score = 0; speed = cfg.speed;
   columns = new Array(); bonuses = new Array(); portals = new Array(); particles = new Array();
   columnsSpawned = 0; nextPortalAt = 10 + Math.floor(Math.random() * 4);
-  portalEffect = null; windSlowTimer = 0; dragonDashTimer = 0;
+  portalEffect = null; miniTimer = 0; invGravTimer = 0;
   lastTopH = Math.round((H - cfg.gap) * 0.45);
   player.x = Math.round(W * 0.25); player.y = Math.round(H * 0.45);
   player.vy = 0; player.rot = 0; player.shield = false;
@@ -1007,9 +1007,9 @@ function startGame() {
 
 function flap() {
   if (state !== 'playing') return;
-  player.vy = DIFFS[currentDiff].jump;
+  player.vy = invGravTimer > 0 ? -DIFFS[currentDiff].jump * 0.88 : DIFFS[currentDiff].jump;
   player.wingAngle += 2.2;
-  playTone(340, 'sine', 0.11, 0.07, 520);
+  playTone(invGravTimer > 0 ? 280 : 340, 'sine', 0.11, 0.07, invGravTimer > 0 ? 190 : 520);
 }
 
 function triggerDeath() {
@@ -1039,35 +1039,36 @@ function update() {
   }
   if (state === 'playing') {
     if (speed < cfg.maxSpeed) speed += 0.00042;
-    player.vy += cfg.grav; player.y += player.vy;
+
+    if (miniTimer > 0) miniTimer -= 1 / 60;
+    if (invGravTimer > 0) invGravTimer -= 1 / 60;
+
+    const curGrav = invGravTimer > 0 ? -cfg.grav * 0.82 : cfg.grav;
+    player.vy += curGrav;
+    player.y += player.vy;
     player.rot = Math.max(-0.45, Math.min(0.65, player.vy * 0.07));
     player.wingAngle += 0.25;
 
-    if (windSlowTimer > 0) windSlowTimer -= 1 / 60;
-    if (dragonDashTimer > 0) dragonDashTimer -= 1 / 60;
+    const curR = miniTimer > 0 ? player.r * 0.55 : player.r;
 
-    if (Math.random() < 0.55) {
-      const trailCol = dragonDashTimer > 0 ? '#ff6d00' : (windSlowTimer > 0 ? '#64ffda' : char.trailColor);
-      particles.push({ x: player.x - 14, y: player.y + (Math.random() * 10 - 5), vx: -speed * 0.6, vy: (Math.random() - 0.5) * 1.2, life: 20, color: trailCol, shape: char.trailShape });
+    if (Math.random() < 0.48) {
+      particles.push({ x: player.x - 14, y: player.y + (Math.random() * 10 - 5), vx: -speed * 0.6, vy: (Math.random() - 0.5) * 1.2, life: 20, color: char.trailColor, shape: char.trailShape });
     }
-    if (player.y - player.r < 0) {
-      if (player.shield || dragonDashTimer > 0) {
-        if (!dragonDashTimer) player.shield = false;
-        player.y = player.r + 4; player.vy = 3.5;
-        addParticles(player.x, player.y, dragonDashTimer > 0 ? '#ff9100' : '#00e5ff', 14);
-        playTone(400, 'triangle', 0.2);
+    if (player.y - curR < 0) {
+      if (player.shield || invGravTimer > 0) {
+        if (!invGravTimer) player.shield = false;
+        player.y = curR + 4; player.vy = 2.8;
+        addParticles(player.x, player.y, '#00e5ff', 14); playTone(400, 'triangle', 0.2);
       } else triggerDeath();
     }
-    if (player.y + player.r > H) {
-      if (player.shield || dragonDashTimer > 0) {
-        if (!dragonDashTimer) player.shield = false;
-        player.y = H - player.r - 4; player.vy = -6.0;
-        addParticles(player.x, player.y, dragonDashTimer > 0 ? '#ff9100' : '#00e5ff', 14);
-        playTone(400, 'triangle', 0.2);
+    if (player.y + curR > H) {
+      if (player.shield) {
+        player.shield = false; player.y = H - curR - 4; player.vy = -6.0;
+        addParticles(player.x, player.y, '#00e5ff', 14); playTone(400, 'triangle', 0.2);
       } else triggerDeath();
     }
 
-    const safeSkip = currentDiff === 'hard' ? 1.2 : 1.5;
+    const safeSkip = currentDiff === 'hard' ? 1.3 : 1.7;
 
     if (portalEffect) {
       portalEffect.timer -= 1 / 60;
@@ -1081,6 +1082,10 @@ function update() {
       if (portalEffect.timer <= 0) {
         regionIdx = portalEffect.targetRegion;
         localStorage.setItem('cacucu_region', regionIdx);
+        if (portalEffect.mode === 'rift') {
+          player.y = Math.round(H * (0.28 + Math.random() * 0.42));
+          player.vy = 0;
+        }
         portalEffect = null;
         updateCounters();
         addParticles(player.x, player.y, '#ffe082', 18);
@@ -1088,10 +1093,8 @@ function update() {
       }
     }
 
-    const curSpeed = speed * (dragonDashTimer > 0 ? 1.3 : (windSlowTimer > 0 ? 0.72 : 1.0));
-
     columns.forEach(col => {
-      col.x -= curSpeed;
+      col.x -= speed;
       if (!col.passed && col.x + col.w < player.x) {
         col.passed = true;
         score += 1;
@@ -1099,7 +1102,7 @@ function update() {
         playTone(580, 'sine', 0.08, 0.05);
       }
       if (!col.broken) {
-        const hitR = player.r - 4;
+        const hitR = curR - 3;
         const botY = col.topH + col.gap;
         const isTree = REGIONS.at(regionIdx).pillarType === 'snezhnaya';
         let hit = false;
@@ -1122,14 +1125,7 @@ function update() {
         }
 
         if (hit) {
-          if (dragonDashTimer > 0) {
-            col.broken = true;
-            saveData.mora += 1;
-            save();
-            addParticles(col.x + col.w / 2, player.y, '#ff9100', 22);
-            addParticles(col.x + col.w / 2, player.y, '#ffd54f', 14);
-            playTone(460, 'triangle', 0.18, 0.1, 820);
-          } else if (player.shield) {
+          if (player.shield) {
             player.shield = false; col.broken = true;
             addParticles(col.x + col.w / 2, player.y, '#00e5ff', 22);
             addParticles(col.x + col.w / 2, player.y, REGIONS.at(regionIdx).colTop, 16);
@@ -1145,9 +1141,9 @@ function update() {
 
     for (let i = bonuses.length - 1; i >= 0; i--) {
       const b = bonuses.at(i);
-      b.x -= curSpeed;
+      b.x -= speed;
 
-      if (Math.hypot(player.x - b.x, player.y - b.y) < player.r + 22) {
+      if (Math.hypot(player.x - b.x, player.y - b.y) < curR + 22) {
         if (b.type === 'mora') {
           saveData.mora += 1;
           save();
@@ -1162,8 +1158,10 @@ function update() {
     }
 
     for (let i = portals.length - 1; i >= 0; i--) {
-      const p = portals.at(i); p.x -= curSpeed;
-      if (!p.used && Math.hypot(player.x - p.x, player.y - p.y) < player.r + p.r) {
+      const p = portals.at(i); p.x -= speed;
+      const dx = (player.x - p.x) / (p.rx + curR * 0.7);
+      const dy = (player.y - p.y) / (p.ry + curR * 0.7);
+      if (!p.used && (dx * dx + dy * dy <= 1.0)) {
         p.used = true;
         portals.splice(i, 1);
 
@@ -1174,31 +1172,29 @@ function update() {
 
         if (p.kind === 'corridor') {
           portalEffect = { mode: 'corridor', timer: 5.0, targetRegion: p.targetRegion, tick: 0 };
-          addParticles(p.x, p.y, '#ffe082', 20, 'star');
-        } else if (p.kind === 'wind') {
-          windSlowTimer = 6.0;
-          player.shield = true;
-          saveData.mora += 3;
-          save();
+          addParticles(p.x, p.y, '#ffe082', 22, 'star');
+        } else if (p.kind === 'mini') {
+          miniTimer = 7.0;
           regionIdx = p.targetRegion;
           localStorage.setItem('cacucu_region', regionIdx);
           updateCounters();
           spawnColumn(W + cfg.spacing * safeSkip);
           addParticles(p.x, p.y, '#64ffda', 22, 'star');
-        } else if (p.kind === 'dragon') {
-          dragonDashTimer = 3.5;
+        } else if (p.kind === 'gravity') {
+          invGravTimer = 5.0;
+          player.vy = 1.5;
           regionIdx = p.targetRegion;
           localStorage.setItem('cacucu_region', regionIdx);
           updateCounters();
-          spawnColumn(W + cfg.spacing * safeSkip);
-          addParticles(p.x, p.y, '#ff9100', 24, 'spark');
+          spawnColumn(W + cfg.spacing * (safeSkip + 0.4));
+          addParticles(p.x, p.y, '#e040fb', 22, 'star');
         } else {
-          portalEffect = { mode: 'rift', timer: 1.0, targetRegion: p.targetRegion, tick: 0 };
-          addParticles(p.x, p.y, '#ea80fc', 22, 'star');
+          portalEffect = { mode: 'rift', timer: 0.75, targetRegion: p.targetRegion, tick: 0 };
+          addParticles(p.x, p.y, '#80d8ff', 24, 'star');
         }
         break;
       }
-      if (p.x + p.r < -60) portals.splice(i, 1);
+      if (p.x + p.rx < -60) portals.splice(i, 1);
     }
 
   } else if (state === 'dying') {
@@ -6296,14 +6292,14 @@ function draw() {
   if (portalEffect) {
     const isRift = portalEffect.mode === 'rift';
     const spaceGrad = ctx.createLinearGradient(0, 0, 0, H);
-    spaceGrad.addColorStop(0, isRift ? '#1a0836' : '#0e1638');
-    spaceGrad.addColorStop(1, isRift ? '#3c1361' : '#233575');
+    spaceGrad.addColorStop(0, isRift ? '#09192f' : '#0c1436');
+    spaceGrad.addColorStop(1, isRift ? '#153b66' : '#1e326e');
     ctx.fillStyle = spaceGrad;
     ctx.fillRect(0, 0, W, H);
 
-    ctx.fillStyle = isRift ? '#e1bee7' : '#fff59d';
-    for (let i = 0; i < 32; i++) {
-      const spd = isRift ? 0.55 : 0.25;
+    ctx.fillStyle = isRift ? '#b3e5fc' : '#fff59d';
+    for (let i = 0; i < 36; i++) {
+      const spd = isRift ? 0.65 : 0.25;
       const sx = (((i * 149 - now * spd) % W) + W) % W;
       const sy = (i * 97) % H;
       ctx.beginPath();
@@ -6330,55 +6326,108 @@ function draw() {
   ctx.globalAlpha = 1;
 
   portals.forEach(p => {
-    const style = p.kind === 'corridor'
-      ? { glow: 'rgba(255, 213, 79, 0.52)', c1: '#4fc3f7', c2: '#1a237e', c3: '#090d26', swirl: 'rgba(255, 245, 157, 0.72)', rim: '#ffe082' }
-      : p.kind === 'wind'
-      ? { glow: 'rgba(100, 255, 218, 0.52)', c1: '#64ffda', c2: '#00695c', c3: '#04241f', swirl: 'rgba(178, 235, 242, 0.72)', rim: '#64ffda' }
-      : p.kind === 'dragon'
-      ? { glow: 'rgba(255, 111, 0, 0.55)', c1: '#ffab00', c2: '#bf360c', c3: '#2b0902', swirl: 'rgba(255, 224, 130, 0.75)', rim: '#ff9100' }
-      : { glow: 'rgba(213, 0, 249, 0.50)', c1: '#ea80fc', c2: '#4a148c', c3: '#140426', swirl: 'rgba(243, 229, 245, 0.68)', rim: '#e040fb' };
+    const pal = p.kind === 'corridor'
+      ? { aura: 'rgba(255, 213, 79, 0.45)', s1: '#0b102b', s2: '#1d3273', s3: '#3949ab', rim: '#ffe082', star: '#fffde7' }
+      : p.kind === 'mini'
+      ? { aura: 'rgba(100, 255, 218, 0.45)', s1: '#04241f', s2: '#00695c', s3: '#26a69a', rim: '#64ffda', star: '#e0f2f1' }
+      : p.kind === 'gravity'
+      ? { aura: 'rgba(224, 64, 251, 0.48)', s1: '#1a0533', s2: '#4a148c', s3: '#7b1fa2', rim: '#ea80fc', star: '#f3e5f5' }
+      : { aura: 'rgba(128, 216, 255, 0.48)', s1: '#071b30', s2: '#0d47a1', s3: '#1976d2', rim: '#80d8ff', star: '#e1f5fe' };
+
+    const pulse = 0.96 + 0.04 * Math.sin(now * 0.004);
+    const rx = p.rx * pulse;
+    const ry = p.ry * pulse;
 
     ctx.save();
     ctx.translate(p.x, p.y);
 
-    const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, p.r + 14);
-    glow.addColorStop(0, style.glow);
-    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = glow;
+    const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, ry + 18);
+    aura.addColorStop(0, pal.aura);
+    aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = aura;
     ctx.beginPath();
-    ctx.arc(0, 0, p.r + 14, 0, Math.PI * 2);
+    ctx.arc(0, 0, ry + 18, 0, Math.PI * 2);
     ctx.fill();
 
-    const core = ctx.createRadialGradient(0, 0, 2, 0, 0, p.r);
-    core.addColorStop(0, style.c1);
-    core.addColorStop(0.55, style.c2);
-    core.addColorStop(1, style.c3);
-    ctx.fillStyle = core;
-    ctx.beginPath();
-    ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+    const traceGate = (gx, gy) => {
+      ctx.beginPath();
+      ctx.moveTo(0, -gy);
+      ctx.bezierCurveTo(gx * 1.15, -gy * 0.48, gx * 1.15, gy * 0.48, 0, gy);
+      ctx.bezierCurveTo(-gx * 1.15, gy * 0.48, -gx * 1.15, -gy * 0.48, 0, -gy);
+      ctx.closePath();
+    };
+
+    const skyInside = ctx.createLinearGradient(0, -ry, 0, ry);
+    skyInside.addColorStop(0, pal.s1);
+    skyInside.addColorStop(0.5, pal.s2);
+    skyInside.addColorStop(1, pal.s3);
+
+    traceGate(rx, ry);
+    ctx.fillStyle = skyInside;
     ctx.fill();
 
     ctx.save();
-    ctx.rotate(now * 0.0045);
-    ctx.strokeStyle = style.swirl;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 0, p.r * 0.64, 0.2, Math.PI * 1.3);
-    ctx.stroke();
-    ctx.rotate(Math.PI);
-    ctx.beginPath();
-    ctx.arc(0, 0, p.r * 0.38, 0.2, Math.PI * 1.3);
-    ctx.stroke();
+    ctx.clip();
+    for (let i = 0; i < 9; i++) {
+      const sx = Math.sin(i * 2.1 + now * 0.0015) * (rx * 0.55);
+      const sy = ((i * 13 - now * 0.02) % (ry * 1.7) + ry * 1.7) % (ry * 1.7) - ry * 0.85;
+      ctx.fillStyle = pal.star;
+      ctx.beginPath();
+      ctx.arc(sx, sy, i % 3 === 0 ? 1.5 : 0.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
 
-    ctx.strokeStyle = style.rim;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+    traceGate(rx, ry);
+    ctx.strokeStyle = pal.rim;
+    ctx.lineWidth = 2.2;
     ctx.stroke();
+
+    traceGate(rx * 0.78, ry * 0.82);
+    ctx.strokeStyle = pal.star;
+    ctx.globalAlpha = 0.45;
+    ctx.lineWidth = 1.0;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    const drawStar4 = (sx, sy, sr) => {
+      ctx.fillStyle = pal.star;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - sr);
+      ctx.lineTo(sx + sr * 0.26, sy - sr * 0.26);
+      ctx.lineTo(sx + sr, sy);
+      ctx.lineTo(sx + sr * 0.26, sy + sr * 0.26);
+      ctx.lineTo(sx, sy + sr);
+      ctx.lineTo(sx - sr * 0.26, sy + sr * 0.26);
+      ctx.lineTo(sx - sr, sy);
+      ctx.lineTo(sx - sr * 0.26, sy - sr * 0.26);
+      ctx.closePath();
+      ctx.fill();
+    };
+    drawStar4(0, -ry, 5.2);
+    drawStar4(0, ry, 4.4);
 
     ctx.restore();
   });
+
+  if (invGravTimer > 0 && state === 'playing') {
+    ctx.save();
+    ctx.font = '900 13px sans-serif';
+    const label = `🔄 ГРАВИТАЦИЯ ВВЕРХ (${invGravTimer.toFixed(1)}с)`;
+    const bw = ctx.measureText(label).width + 20;
+    ctx.fillStyle = 'rgba(74, 20, 140, 0.88)';
+    ctx.beginPath();
+    ctx.roundRect(W / 2 - bw / 2, 56, bw, 24, 12);
+    ctx.fill();
+    ctx.strokeStyle = '#ea80fc';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = '#f3e5f5';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, W / 2, 68);
+    ctx.restore();
+  }
 
   drawStyledColumns(reg);
 
@@ -6407,15 +6456,12 @@ function draw() {
     }
   } else { dodocoTail = new Array(); }
 
-  ctx.save(); ctx.translate(player.x, player.y); ctx.rotate(player.rot);
+  const scaleChar = miniTimer > 0 ? 0.55 : 1.0;
+  ctx.save();
+  ctx.translate(player.x, player.y);
+  ctx.rotate(player.rot);
+  ctx.scale(scaleChar, scaleChar);
   drawCharacter(ctx, saveData.selected, 0, 0, player.r, player.wingAngle, player.shield);
-  if (dragonDashTimer > 0) {
-    ctx.strokeStyle = '#ff9100';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(0, 0, player.r + 10 + Math.sin(now * 0.02) * 2, 0, Math.PI * 2);
-    ctx.stroke();
-  }
   ctx.restore();
 
   if (quoteBubble.timer > 0 && state !== 'menu') {
