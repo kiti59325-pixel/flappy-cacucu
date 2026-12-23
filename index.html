@@ -217,11 +217,11 @@ let columns = new Array(), bonuses = new Array(), portals = new Array(), particl
 let clouds = new Array({ x: 60, y: 90, s: 1 }, { x: 240, y: 150, s: 0.8 }, { x: 420, y: 75, s: 1.15 });
 let quoteBubble = { text: '', timer: 0 };
 let score = 0, speed = 2.3, columnsSpawned = 0, nextPortalAt = 11, lastTopH = 180;
-let portalEffect = null;    // активный переход/анимация входа ('corridor', 'mini_in', 'grav_in', 'rainbow_in', 'twilight_in', 'rift')
-let miniTimer = 0;          // таймер уменьшения персонажа (7 сек)
-let invGravTimer = 0;       // таймер обратной гравитации (6.5 сек)
-let rainbowTimer = 0;       // таймер радужной локации и монет x2 (6 сек)
-let twilightTimer = 0;      // таймер сумеречной монохромной локации (5 сек)
+let portalEffect = null;    // активный переход/анимация входа ('corridor', 'mini_in', 'rainbow_in', 'twilight_in', 'rift')
+let miniTimer = 0;          // таймер уменьшения персонажа (8 сек)
+let rainbowTimer = 0;       // таймер гипно-радужного трипа и монет x2 (11 сек)
+let twilightTimer = 0;      // таймер чёрно-белого нуара (11 сек)
+let tripTrail = [];         // психоделический радужный шлейф-эхо за персонажем
 function showQuote(type) {
   const char = CHARACTERS.find(c => c.id === saveData.selected) || CHARACTERS.at(0);
   const list = char.quotes[type];
@@ -970,7 +970,7 @@ function spawnColumn(xPos) {
   if (columnsSpawned >= nextPortalAt && portals.length === 0) {
     let target = Math.floor(Math.random() * REGIONS.length);
     if (target === regionIdx) target = (target + 1) % REGIONS.length;
-    const kinds = ['corridor', 'mini', 'gravity', 'rift', 'rainbow', 'twilight'];
+    const kinds = ['corridor', 'mini', 'rift', 'rainbow', 'twilight'];
     const kind = kinds[Math.floor(Math.random() * kinds.length)];
     portals.push({ x: xPos + cfg.spacing * 0.5, y: gapCenter, rx: 18, ry: 36, kind, targetRegion: target, used: false });
     nextPortalAt = columnsSpawned + 10 + Math.floor(Math.random() * 5);
@@ -991,9 +991,9 @@ function addParticles(x, y, color, count, shape = 'spark') {
 function startGame() {
   const cfg = DIFFS[currentDiff];
   state = 'playing'; score = 0; speed = cfg.speed;
-  columns = new Array(); bonuses = new Array(); portals = new Array(); particles = new Array();
+  columns = new Array(); bonuses = new Array(); portals = new Array(); particles = new Array(); tripTrail = [];
   columnsSpawned = 0; nextPortalAt = 10 + Math.floor(Math.random() * 4);
-  portalEffect = null; miniTimer = 0; invGravTimer = 0; rainbowTimer = 0; twilightTimer = 0;
+  portalEffect = null; miniTimer = 0; rainbowTimer = 0; twilightTimer = 0;
   lastTopH = Math.round((H - cfg.gap) * 0.45);
   player.x = Math.round(W * 0.25); player.y = Math.round(H * 0.45);
   player.vy = 0; player.rot = 0; player.shield = false;
@@ -1009,9 +1009,9 @@ function startGame() {
 
 function flap() {
   if (state !== 'playing') return;
-  player.vy = invGravTimer > 0 ? -DIFFS[currentDiff].jump * 0.72 : DIFFS[currentDiff].jump;
+  player.vy = DIFFS[currentDiff].jump;
   player.wingAngle += 2.2;
-  playTone(invGravTimer > 0 ? 280 : 340, 'sine', 0.11, 0.07, invGravTimer > 0 ? 190 : 520);
+  playTone(340, 'sine', 0.11, 0.07, 520);
 }
 
 function triggerDeath() {
@@ -1043,20 +1043,16 @@ function update() {
     if (speed < cfg.maxSpeed) speed += 0.00042;
 
     if (miniTimer > 0) miniTimer -= 1 / 60;
-    if (rainbowTimer > 0) rainbowTimer -= 1 / 60;
+    if (rainbowTimer > 0) {
+      rainbowTimer -= 1 / 60;
+      tripTrail.unshift({ x: player.x, y: player.y, rot: player.rot, hue: (Date.now() * 0.35) % 360 });
+      if (tripTrail.length > 14) tripTrail.pop();
+    } else if (tripTrail.length > 0) {
+      tripTrail = [];
+    }
     if (twilightTimer > 0) twilightTimer -= 1 / 60;
 
-    if (invGravTimer > 0) {
-      invGravTimer -= 1 / 60;
-      if (invGravTimer <= 0) {
-        invGravTimer = 0;
-        player.vy = -2.2;
-        addParticles(player.x, player.y, '#ea80fc', 16, 'star');
-      }
-    }
-
-    const curGrav = invGravTimer > 0 ? -cfg.grav * 0.62 : cfg.grav;
-    player.vy += curGrav;
+    player.vy += cfg.grav;
     player.y += player.vy;
     player.rot = Math.max(-0.45, Math.min(0.65, player.vy * 0.07));
     player.wingAngle += 0.25;
@@ -1071,9 +1067,8 @@ function update() {
       particles.push({ x: player.x - 14, y: player.y + (Math.random() * 10 - 5), vx: -speed * 0.6, vy: (Math.random() - 0.5) * 1.2, life: 22, color: trailCol, shape: trailShp });
     }
     if (player.y - curR < 0) {
-      if (player.shield || invGravTimer > 0) {
-        if (!invGravTimer) player.shield = false;
-        player.y = curR + 4; player.vy = 2.2;
+      if (player.shield) {
+        player.shield = false; player.y = curR + 4; player.vy = 2.8;
         addParticles(player.x, player.y, '#00e5ff', 14); playTone(400, 'triangle', 0.2);
       } else triggerDeath();
     }
@@ -1090,7 +1085,8 @@ function update() {
       portalEffect.timer -= 1 / 60;
       if (portalEffect.mode === 'corridor') {
         portalEffect.tick++;
-        if (portalEffect.tick % 16 === 0 && portalEffect.timer > 0.35) {
+        // Полные 5 секунд спавна монеток без обрезки!
+        if (portalEffect.tick % 16 === 0) {
           const waveY = H * 0.46 + Math.sin(portalEffect.tick * 0.08) * (H * 0.085);
           bonuses.push({ x: W + 25, y: waveY, type: 'mora' });
         }
@@ -1100,43 +1096,35 @@ function update() {
         regionIdx = portalEffect.targetRegion;
         localStorage.setItem('cacucu_region', regionIdx);
         updateCounters();
+
         if (portalEffect.mode === 'rift') {
           let newY = player.y;
           for (let tries = 0; tries < 10; tries++) {
             const candidate = Math.round(H * (0.16 + Math.random() * 0.66));
-            if (Math.abs(candidate - player.y) >= 190) {
-              newY = candidate;
-              break;
-            }
+            if (Math.abs(candidate - player.y) >= 190) { newY = candidate; break; }
           }
           player.y = newY;
           player.vy = 0;
+        } else if (portalEffect.mode === 'rainbow_in') {
+          rainbowTimer = 11.0;
+        } else if (portalEffect.mode === 'twilight_in') {
+          twilightTimer = 11.0;
+        } else if (portalEffect.mode === 'mini_in') {
+          miniTimer = 8.0;
         }
       }
       if (portalEffect.timer <= 0) {
         const mode = portalEffect.mode;
         portalEffect = null;
 
-        if (mode === 'mini_in') {
-          miniTimer = 7.0;
-          if (columns.length > 0) spawnColumn(Math.max(W + 40, columns.at(-1).x + cfg.spacing));
-          else spawnColumn(W + cfg.spacing * 0.8);
-        } else if (mode === 'grav_in') {
-          invGravTimer = 6.0;
-          player.vy = 0.8;
+        if (mode === 'corridor') {
+          // Остатки монет из фармилки НЕ пропадают — ставим первый столб новой локи с запасом за ними!
+          const lastCoinX = bonuses.length > 0 ? Math.max(...bonuses.map(b => b.x)) : W;
+          spawnColumn(Math.max(W + cfg.spacing * safeSkip, lastCoinX + cfg.spacing * 0.95));
+        } else if (mode === 'mini_in') {
+          // Пропускаем 1 первый столбик при входе в уменьшалку для плавного перехода
           columns = columns.filter(col => col.x + col.w < player.x);
-          bonuses = bonuses.filter(b => b.x < player.x);
-          spawnColumn(W + cfg.spacing * (safeSkip + 0.5));
-        } else if (mode === 'rainbow_in') {
-          rainbowTimer = 6.0;
-          columns = columns.filter(col => col.x + col.w < player.x);
-          bonuses = bonuses.filter(b => b.x < player.x);
-          spawnColumn(W + cfg.spacing * safeSkip);
-        } else if (mode === 'twilight_in') {
-          twilightTimer = 5.0;
-          columns = columns.filter(col => col.x + col.w < player.x);
-          bonuses = bonuses.filter(b => b.x < player.x);
-          spawnColumn(W + cfg.spacing * safeSkip);
+          spawnColumn(W + cfg.spacing * 1.15);
         } else {
           columns = columns.filter(col => col.x + col.w < player.x);
           bonuses = bonuses.filter(b => b.x < player.x);
@@ -1144,6 +1132,7 @@ function update() {
         }
       }
     }
+
     columns.forEach(col => {
       col.x -= speed;
       if (!col.passed && col.x + col.w < player.x) {
@@ -1216,20 +1205,17 @@ function update() {
       if (!p.used && (dx * dx + dy * dy <= 1.0)) {
         p.used = true;
         portals.splice(i, 1);
+        columns = columns.filter(col => col.x + col.w < player.x);
+        bonuses = bonuses.filter(b => b.x < player.x);
         showQuote('portal');
         playTone(420, 'sine', 0.35, 0.1, 920);
 
         if (p.kind === 'corridor') {
-          columns = columns.filter(col => col.x + col.w < player.x);
-          bonuses = bonuses.filter(b => b.x < player.x);
           portalEffect = { mode: 'corridor', timer: 5.0, duration: 5.0, targetRegion: p.targetRegion, tick: 0, switched: false };
           addParticles(p.x, p.y, '#ffe082', 22, 'star');
         } else if (p.kind === 'mini') {
-          portalEffect = { mode: 'mini_in', timer: 0.65, duration: 0.65, targetRegion: p.targetRegion, tick: 0, switched: false };
+          portalEffect = { mode: 'mini_in', timer: 0.55, duration: 0.55, targetRegion: p.targetRegion, tick: 0, switched: false };
           addParticles(p.x, p.y, '#64ffda', 22, 'star');
-        } else if (p.kind === 'gravity') {
-          portalEffect = { mode: 'grav_in', timer: 0.70, duration: 0.70, targetRegion: p.targetRegion, tick: 0, switched: false };
-          addParticles(p.x, p.y, '#e040fb', 22, 'star');
         } else if (p.kind === 'rainbow') {
           portalEffect = { mode: 'rainbow_in', timer: 0.75, duration: 0.75, targetRegion: p.targetRegion, tick: 0, switched: false };
           addParticles(p.x, p.y, '#ff80ab', 24, 'star');
@@ -1237,8 +1223,6 @@ function update() {
           portalEffect = { mode: 'twilight_in', timer: 0.75, duration: 0.75, targetRegion: p.targetRegion, tick: 0, switched: false };
           addParticles(p.x, p.y, '#ffffff', 24, 'star');
         } else {
-          columns = columns.filter(col => col.x + col.w < player.x);
-          bonuses = bonuses.filter(b => b.x < player.x);
           portalEffect = { mode: 'rift', timer: 0.75, duration: 0.75, targetRegion: p.targetRegion, tick: 0, switched: false };
           addParticles(p.x, p.y, '#80d8ff', 24, 'star');
         }
@@ -6338,7 +6322,22 @@ function drawRegionBackdrop(reg) {
 function draw() {
   const reg = REGIONS.at(regionIdx);
   const now = Date.now();
-  const hueBase = (now * 0.12) % 360;
+  const hueBase = (now * 0.18) % 360;
+
+  // Плавное затухание эффектов за последние 1.8 сек, чтобы переход обратно в цвет не был резким!
+  const rbFade = rainbowTimer > 0 ? Math.min(1, rainbowTimer / 1.8) : 0;
+  const twFade = twilightTimer > 0 ? Math.min(1, twilightTimer / 1.8) : 0;
+
+  ctx.save();
+  // Психоделическое покачивание и «дыхание» камеры в Радужном трипе
+  if (rbFade > 0) {
+    const wobble = Math.sin(now * 0.0032) * 0.032 * rbFade;
+    const zoom = 1 + Math.sin(now * 0.0045) * 0.025 * rbFade;
+    ctx.translate(W * 0.5, H * 0.5);
+    ctx.rotate(wobble);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-W * 0.5, -H * 0.5);
+  }
 
   if (portalEffect && portalEffect.mode === 'corridor') {
     const spaceGrad = ctx.createLinearGradient(0, 0, 0, H);
@@ -6355,72 +6354,6 @@ function draw() {
       ctx.arc(sx, sy, i % 3 === 0 ? 1.8 : 1.1, 0, Math.PI * 2);
       ctx.fill();
     }
-  } else if (twilightTimer > 0) {
-    const bwGrad = ctx.createLinearGradient(0, 0, 0, H);
-    bwGrad.addColorStop(0, '#0b0b0e');
-    bwGrad.addColorStop(0.55, '#2b2b33');
-    bwGrad.addColorStop(1, '#7a7a85');
-    ctx.fillStyle = bwGrad;
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.fillStyle = '#ffffff';
-    for (let i = 0; i < 32; i++) {
-      const sx = ((i * 149 + 23) % Math.max(W, 400));
-      const sy = 16 + ((i * 71) % Math.floor(H * 0.45));
-      ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(now * 0.002 + i));
-      ctx.beginPath();
-      ctx.arc(sx, sy, i % 4 === 0 ? 2.0 : 1.1, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 0.88;
-    ctx.beginPath();
-    ctx.arc(W * 0.8, H * 0.16, 20, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = '#1c1c21';
-    ctx.beginPath();
-    ctx.moveTo(0, H);
-    ctx.lineTo(0, H * 0.72);
-    ctx.quadraticCurveTo(W * 0.35, H * 0.62, W * 0.7, H * 0.71);
-    ctx.lineTo(W, H * 0.66);
-    ctx.lineTo(W, H);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
-    clouds.forEach(cl => {
-      ctx.beginPath();
-      ctx.arc(cl.x, cl.y, 24 * cl.s, 0, Math.PI * 2);
-      ctx.arc(cl.x + 20 * cl.s, cl.y - 6 * cl.s, 20 * cl.s, 0, Math.PI * 2);
-      ctx.arc(cl.x + 38 * cl.s, cl.y + 2 * cl.s, 18 * cl.s, 0, Math.PI * 2);
-      ctx.fill();
-    });
-  } else if (rainbowTimer > 0) {
-    const rbSky = ctx.createLinearGradient(0, 0, 0, H);
-    rbSky.addColorStop(0, `hsl(${hueBase}, 85%, 52%)`);
-    rbSky.addColorStop(0.35, `hsl(${(hueBase + 70) % 360}, 90%, 60%)`);
-    rbSky.addColorStop(0.7, `hsl(${(hueBase + 150) % 360}, 90%, 65%)`);
-    rbSky.addColorStop(1, `hsl(${(hueBase + 230) % 360}, 88%, 72%)`);
-    ctx.fillStyle = rbSky;
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-    clouds.forEach(cl => {
-      ctx.beginPath();
-      ctx.arc(cl.x, cl.y, 24 * cl.s, 0, Math.PI * 2);
-      ctx.arc(cl.x + 20 * cl.s, cl.y - 6 * cl.s, 20 * cl.s, 0, Math.PI * 2);
-      ctx.arc(cl.x + 38 * cl.s, cl.y + 2 * cl.s, 18 * cl.s, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    drawRegionBackdrop(reg);
-
-    const rbTint = ctx.createLinearGradient(0, 0, W, H);
-    rbTint.addColorStop(0, `hsla(${hueBase}, 95%, 60%, 0.34)`);
-    rbTint.addColorStop(0.5, `hsla(${(hueBase + 120) % 360}, 95%, 60%, 0.34)`);
-    rbTint.addColorStop(1, `hsla(${(hueBase + 240) % 360}, 95%, 60%, 0.34)`);
-    ctx.fillStyle = rbTint;
-    ctx.fillRect(0, 0, W, H);
   } else {
     const grad = ctx.createLinearGradient(0, 0, 0, H);
     grad.addColorStop(0, reg.skyTop); grad.addColorStop(1, reg.skyBot);
@@ -6436,6 +6369,84 @@ function draw() {
       });
     }
     drawRegionBackdrop(reg);
+
+    // 1. Чёрно-белый арт-нуар (с плавным затуханием twFade при выходе!)
+    if (twFade > 0) {
+      ctx.save();
+      ctx.globalAlpha = twFade;
+      const bwGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bwGrad.addColorStop(0, '#09090c');
+      bwGrad.addColorStop(0.55, '#2c2c34');
+      bwGrad.addColorStop(1, '#c8c8d0');
+      ctx.fillStyle = bwGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = '#ffffff';
+      for (let i = 0; i < 34; i++) {
+        const sx = ((i * 149 + 23) % Math.max(W, 400));
+        const sy = 16 + ((i * 71) % Math.floor(H * 0.45));
+        ctx.globalAlpha = twFade * (0.35 + 0.65 * Math.abs(Math.sin(now * 0.002 + i)));
+        ctx.beginPath();
+        ctx.arc(sx, sy, i % 4 === 0 ? 2.1 : 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = twFade * 0.92;
+      ctx.beginPath();
+      ctx.arc(W * 0.8, H * 0.16, 21, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = twFade;
+      ctx.fillStyle = '#141418';
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      ctx.lineTo(0, H * 0.72);
+      ctx.quadraticCurveTo(W * 0.35, H * 0.60, W * 0.7, H * 0.71);
+      ctx.lineTo(W, H * 0.65);
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 2. Жёсткий гипно-радужный трип (вращающиеся лучи + пульсирующие радужные кольца + радужные дуги!)
+    if (rbFade > 0) {
+      ctx.save();
+      ctx.globalAlpha = rbFade * 0.78;
+      const rbSky = ctx.createLinearGradient(0, 0, W, H);
+      rbSky.addColorStop(0, `hsl(${hueBase}, 95%, 52%)`);
+      rbSky.addColorStop(0.33, `hsl(${(hueBase + 90) % 360}, 95%, 56%)`);
+      rbSky.addColorStop(0.66, `hsl(${(hueBase + 180) % 360}, 95%, 56%)`);
+      rbSky.addColorStop(1, `hsl(${(hueBase + 270) % 360}, 95%, 52%)`);
+      ctx.fillStyle = rbSky;
+      ctx.fillRect(0, 0, W, H);
+
+      // Вращающиеся лучи калейдоскопа из центра
+      ctx.save();
+      ctx.translate(W * 0.5, H * 0.42);
+      ctx.rotate(now * 0.0012);
+      for (let r = 0; r < 12; r++) {
+        ctx.rotate(Math.PI / 6);
+        ctx.fillStyle = `hsla(${(hueBase + r * 30) % 360}, 100%, 62%, 0.26)`;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-24, -H);
+        ctx.lineTo(24, -H);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Пульсирующие гипно-кольца и яркая радужная дуга
+      for (let c = 0; c < 5; c++) {
+        const ringR = ((now * 0.09 + c * 95) % 460) + 18;
+        ctx.strokeStyle = `hsla(${(hueBase + c * 65) % 360}, 100%, 68%, ${0.55 * (1 - ringR / 480) * rbFade})`;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(W * 0.5, H * 0.42, ringR, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
   }
 
   ctx.globalAlpha = 1;
@@ -6446,8 +6457,6 @@ function draw() {
       ? { aura: 'rgba(255, 213, 79, 0.45)', s1: '#0b102b', s2: '#1d3273', s3: '#3949ab', rim: '#ffe082', star: '#fffde7' }
       : p.kind === 'mini'
       ? { aura: 'rgba(100, 255, 218, 0.45)', s1: '#04241f', s2: '#00695c', s3: '#26a69a', rim: '#64ffda', star: '#e0f2f1' }
-      : p.kind === 'gravity'
-      ? { aura: 'rgba(224, 64, 251, 0.48)', s1: '#1a0533', s2: '#4a148c', s3: '#7b1fa2', rim: '#ea80fc', star: '#f3e5f5' }
       : p.kind === 'rainbow'
       ? { aura: `hsla(${hue}, 95%, 65%, 0.45)`, s1: '#1f0c38', s2: `hsl(${hue}, 70%, 35%)`, s3: `hsl(${(hue + 90) % 360}, 75%, 45%)`, rim: `hsl(${hue}, 95%, 72%)`, star: '#ffffff' }
       : p.kind === 'twilight'
@@ -6529,47 +6538,56 @@ function draw() {
 
     ctx.restore();
   });
-  if (twilightTimer > 0) {
+  if (twFade > 0) {
+    drawStyledColumns(reg);
+    ctx.save();
+    ctx.globalAlpha = twFade;
     columns.forEach(col => {
       if (col.broken) return;
       const botY = col.topH + col.gap;
       [{ y: 0, h: col.topH, top: true }, { y: botY, h: H - botY, top: false }].forEach(pt => {
         if (pt.h <= 4) return;
         const g = ctx.createLinearGradient(col.x, 0, col.x + col.w, 0);
-        g.addColorStop(0, '#303038');
-        g.addColorStop(0.5, '#141418');
-        g.addColorStop(1, '#303038');
+        g.addColorStop(0, '#383842');
+        g.addColorStop(0.5, '#121216');
+        g.addColorStop(1, '#383842');
         ctx.fillStyle = g;
         ctx.fillRect(col.x, pt.y, col.w, pt.h);
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.2;
         ctx.strokeRect(col.x, pt.y, col.w, pt.h);
         const capY = pt.top ? pt.y + pt.h - 14 : pt.y;
-        ctx.fillStyle = '#e0e0e0';
+        ctx.fillStyle = '#e8e8ee';
         ctx.fillRect(col.x - 4, capY, col.w + 8, 14);
       });
     });
-  } else if (rainbowTimer > 0) {
+    ctx.restore();
+  } else if (rbFade > 0) {
+    drawStyledColumns(reg);
+    ctx.save();
+    ctx.globalAlpha = rbFade;
     columns.forEach((col, idx) => {
       if (col.broken) return;
       const botY = col.topH + col.gap;
+      const pulseW = Math.sin(now * 0.008 + idx) * 3;
       [{ y: 0, h: col.topH, top: true }, { y: botY, h: H - botY, top: false }].forEach(pt => {
         if (pt.h <= 4) return;
-        const cHue = (hueBase + idx * 45) % 360;
+        const cHue = (hueBase + idx * 55) % 360;
         const g = ctx.createLinearGradient(0, pt.y, 0, pt.y + pt.h);
-        g.addColorStop(0, `hsl(${cHue}, 92%, 58%)`);
-        g.addColorStop(0.5, `hsl(${(cHue + 110) % 360}, 92%, 60%)`);
-        g.addColorStop(1, `hsl(${(cHue + 220) % 360}, 92%, 58%)`);
+        g.addColorStop(0, `hsl(${cHue}, 95%, 56%)`);
+        g.addColorStop(0.5, `hsl(${(cHue + 120) % 360}, 95%, 60%)`);
+        g.addColorStop(1, `hsl(${(cHue + 240) % 360}, 95%, 56%)`);
         ctx.fillStyle = g;
-        ctx.fillRect(col.x, pt.y, col.w, pt.h);
+        ctx.fillRect(col.x - pulseW * 0.5, pt.y, col.w + pulseW, pt.h);
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(col.x, pt.y, col.w, pt.h);
+        ctx.lineWidth = 2.2;
+        ctx.strokeRect(col.x - pulseW * 0.5, pt.y, col.w + pulseW, pt.h);
         const capY = pt.top ? pt.y + pt.h - 14 : pt.y;
-        ctx.fillStyle = '#fff9c4';
-        ctx.fillRect(col.x - 4, capY, col.w + 8, 14);
+        ctx.fillStyle = '#fffde7';
+        ctx.fillRect(col.x - 5 - pulseW * 0.5, capY, col.w + 10 + pulseW, 14);
       });
     });
+    ctx.restore();
   } else {
     drawStyledColumns(reg);
   }
@@ -6595,6 +6613,24 @@ function draw() {
     else { ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.shape === 'leaf' ? 4.5 : 3.5, 0, Math.PI * 2); ctx.fill(); }
   });
   ctx.globalAlpha = 1;
+
+  // Призрачное радужное эхо за персонажем в режиме трипа
+  if (rbFade > 0 && tripTrail.length > 2) {
+    [4, 8, 12].forEach((idx, k) => {
+      const tr = tripTrail[idx];
+      if (!tr) return;
+      ctx.save();
+      ctx.globalAlpha = rbFade * (0.38 - k * 0.10);
+      ctx.translate(tr.x - (k + 1) * 14, tr.y + Math.sin(now * 0.015 + k) * 4);
+      ctx.rotate(tr.rot);
+      ctx.fillStyle = `hsl(${(tr.hue + k * 80) % 360}, 95%, 65%)`;
+      ctx.beginPath();
+      ctx.arc(0, 0, player.r + 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+
   if (saveData.selected === 'dodoco' && state !== 'menu') {
     if (state !== 'paused') {
       dodocoTail.unshift({ x: player.x - 12, y: player.y + 2 });
@@ -6611,25 +6647,18 @@ function draw() {
 
   let scaleX = miniTimer > 0 ? 0.55 : 1.0;
   let scaleY = miniTimer > 0 ? 0.55 : 1.0;
-  let flipSign = invGravTimer > 0 ? -1 : 1;
-
-  if (portalEffect) {
+  if (portalEffect && portalEffect.mode === 'mini_in') {
     const p = 1 - Math.max(0, portalEffect.timer / portalEffect.duration);
-    if (portalEffect.mode === 'mini_in') {
-      const s = 1 - 0.45 * p;
-      scaleX = s; scaleY = s;
-    } else if (portalEffect.mode === 'grav_in') {
-      flipSign = Math.cos(p * Math.PI);
-    }
+    const s = 1 - 0.45 * p;
+    scaleX = s; scaleY = s;
   }
 
-  const warnBlink = ((miniTimer > 0 && miniTimer < 1.5) || (invGravTimer > 0 && invGravTimer < 1.5))
-    && Math.floor(now / 120) % 2 === 0;
+  const warnBlink = (miniTimer > 0 && miniTimer < 1.5) && Math.floor(now / 120) % 2 === 0;
 
   ctx.save();
   ctx.translate(player.x, player.y);
-  ctx.rotate(flipSign < 0 ? -player.rot : player.rot);
-  ctx.scale(scaleX, scaleY * flipSign);
+  ctx.rotate(player.rot);
+  ctx.scale(scaleX, scaleY);
   drawCharacter(ctx, saveData.selected, 0, 0, player.r, player.wingAngle, player.shield);
   if (warnBlink) {
     ctx.strokeStyle = '#ffd54f';
@@ -6638,6 +6667,8 @@ function draw() {
     ctx.arc(0, 0, player.r + 7, 0, Math.PI * 2);
     ctx.stroke();
   }
+  ctx.restore();
+
   ctx.restore();
 
   if (portalEffect) {
@@ -6655,28 +6686,17 @@ function draw() {
         ctx.arc(player.x, player.y, rad, 0, Math.PI * 2);
         ctx.stroke();
       }
-    } else if (portalEffect.mode === 'grav_in') {
-      ctx.fillStyle = `rgba(224, 64, 251, ${wave * 0.48})`;
-      ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = '#f3e5f5';
-      ctx.lineWidth = 3;
-      for (let k = 0; k < 3; k++) {
-        const offY = 34 - ((p * 68 + k * 20) % 68);
-        ctx.beginPath();
-        ctx.arc(player.x, player.y + offY, 26, Math.PI * 1.15, Math.PI * 1.85);
-        ctx.stroke();
-      }
     } else if (portalEffect.mode === 'rainbow_in') {
       const wash = ctx.createLinearGradient(0, 0, W, H);
-      wash.addColorStop(0, `rgba(255, 82, 82, ${wave * 0.65})`);
-      wash.addColorStop(0.25, `rgba(255, 215, 64, ${wave * 0.65})`);
-      wash.addColorStop(0.5, `rgba(105, 240, 174, ${wave * 0.65})`);
-      wash.addColorStop(0.75, `rgba(64, 196, 255, ${wave * 0.65})`);
-      wash.addColorStop(1, `rgba(224, 64, 251, ${wave * 0.65})`);
+      wash.addColorStop(0, `rgba(255, 82, 82, ${wave * 0.72})`);
+      wash.addColorStop(0.25, `rgba(255, 215, 64, ${wave * 0.72})`);
+      wash.addColorStop(0.5, `rgba(105, 240, 174, ${wave * 0.72})`);
+      wash.addColorStop(0.75, `rgba(64, 196, 255, ${wave * 0.72})`);
+      wash.addColorStop(1, `rgba(224, 64, 251, ${wave * 0.72})`);
       ctx.fillStyle = wash;
       ctx.fillRect(0, 0, W, H);
     } else if (portalEffect.mode === 'twilight_in') {
-      ctx.fillStyle = `rgba(255, 255, 255, ${wave * 0.88})`;
+      ctx.fillStyle = `rgba(255, 255, 255, ${wave * 0.90})`;
       ctx.fillRect(0, 0, W, H);
     } else if (portalEffect.mode === 'rift') {
       ctx.fillStyle = `rgba(128, 216, 255, ${wave * 0.52})`;
