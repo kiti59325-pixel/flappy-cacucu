@@ -6346,17 +6346,19 @@ function draw() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   const reg = REGIONS.at(regionIdx);
   const now = Date.now();
-  const hueBase = (now * 0.22) % 360;
+  const hueBase = (now * 0.24) % 360;
 
   const rbFade = rainbowTimer > 0 ? Math.min(1, rainbowTimer / 1.5) : 0;
   const twFade = twilightTimer > 0 ? Math.min(1, twilightTimer / 1.5) : 0;
 
   ctx.save();
   if (rbFade > 0 && state === 'playing') {
-    // Психоделическая качка и «дыхание» в духе PUSS!
-    const wobble = Math.sin(now * 0.0042) * 0.048 * rbFade;
-    const zoom = 1 + Math.sin(now * 0.0055) * 0.036 * rbFade;
-    ctx.translate(W * 0.5, H * 0.5);
+    // Безумная «алко-грибная» качка и «дыхание» камеры в духе PUSS!
+    const wobble = Math.sin(now * 0.0048) * 0.068 * rbFade;
+    const zoom = 1 + Math.sin(now * 0.0062) * 0.045 * rbFade;
+    const driftX = Math.cos(now * 0.0052) * 9 * rbFade;
+    const driftY = Math.sin(now * 0.0074) * 7 * rbFade;
+    ctx.translate(W * 0.5 + driftX, H * 0.5 + driftY);
     ctx.rotate(wobble);
     ctx.scale(zoom, zoom);
     ctx.translate(-W * 0.5, -H * 0.5);
@@ -6378,20 +6380,23 @@ function draw() {
       ctx.fill();
     }
   } else {
-    const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, reg.skyTop); grad.addColorStop(1, reg.skyBot);
-    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
-    if (reg.pillarType !== 'fontaine') {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-      clouds.forEach(cl => {
-        ctx.beginPath();
-        ctx.arc(cl.x, cl.y, 24 * cl.s, 0, Math.PI * 2);
-        ctx.arc(cl.x + 20 * cl.s, cl.y - 6 * cl.s, 20 * cl.s, 0, Math.PI * 2);
-        ctx.arc(cl.x + 38 * cl.s, cl.y + 2 * cl.s, 18 * cl.s, 0, Math.PI * 2);
-        ctx.fill();
-      });
+    // Рисуем обычный фон, только если радужный трип не перекрывает экран на 100%
+    if (rbFade < 0.99) {
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, reg.skyTop); grad.addColorStop(1, reg.skyBot);
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+      if (reg.pillarType !== 'fontaine') {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+        clouds.forEach(cl => {
+          ctx.beginPath();
+          ctx.arc(cl.x, cl.y, 24 * cl.s, 0, Math.PI * 2);
+          ctx.arc(cl.x + 20 * cl.s, cl.y - 6 * cl.s, 20 * cl.s, 0, Math.PI * 2);
+          ctx.arc(cl.x + 38 * cl.s, cl.y + 2 * cl.s, 18 * cl.s, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+      drawRegionBackdrop(reg);
     }
-    drawRegionBackdrop(reg);
 
     if (twFade > 0) {
       ctx.save();
@@ -6432,31 +6437,50 @@ function draw() {
 
     if (rbFade > 0) {
       ctx.save();
-      ctx.globalAlpha = rbFade * 0.85;
+      // 100% перекрытие фона в разгар трипа — обычную локацию вообще не видно!
+      ctx.globalAlpha = rbFade;
       const rbSky = ctx.createLinearGradient(0, 0, W, H);
-      rbSky.addColorStop(0, `hsl(${hueBase}, 95%, 48%)`);
-      rbSky.addColorStop(0.33, `hsl(${(hueBase + 90) % 360}, 95%, 54%)`);
-      rbSky.addColorStop(0.66, `hsl(${(hueBase + 180) % 360}, 95%, 54%)`);
-      rbSky.addColorStop(1, `hsl(${(hueBase + 270) % 360}, 95%, 48%)`);
+      rbSky.addColorStop(0, `hsl(${hueBase}, 98%, 48%)`);
+      rbSky.addColorStop(0.33, `hsl(${(hueBase + 90) % 360}, 98%, 54%)`);
+      rbSky.addColorStop(0.66, `hsl(${(hueBase + 180) % 360}, 98%, 54%)`);
+      rbSky.addColorStop(1, `hsl(${(hueBase + 270) % 360}, 98%, 48%)`);
       ctx.fillStyle = rbSky;
-      ctx.fillRect(0, 0, W, H);
+      ctx.fillRect(-40, -40, W + 80, H + 80);
 
-      // Гипнотический туннель из вращающихся кислотно-радужных ромбов в духе PUSS! (60 FPS!)
+      // 8 вращающихся лучей калейдоскопа из центра (60 FPS!)
       ctx.translate(W * 0.5, H * 0.45);
-      for (let k = 0; k < 6; k++) {
-        const dSize = ((now * 0.14 + k * 75) % 450) + 18;
-        ctx.save();
-        ctx.rotate(now * 0.0018 * (k % 2 === 0 ? 1 : -1) + k * 0.35);
-        ctx.strokeStyle = `hsla(${(hueBase + k * 60) % 360}, 100%, 68%, ${(1 - dSize / 470) * 0.75 * rbFade})`;
+      ctx.save();
+      ctx.rotate(now * 0.0016);
+      for (let r = 0; r < 8; r++) {
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = `hsla(${(hueBase + r * 45) % 360}, 100%, 64%, 0.32)`;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-34, -H);
+        ctx.lineTo(34, -H);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Пульсирующие гипно-кольца + вращающиеся неоновые ромбы PUSS!
+      for (let k = 0; k < 5; k++) {
+        const ringR = ((now * 0.12 + k * 90) % 440) + 16;
+        const alpha = (1 - ringR / 460) * 0.72 * rbFade;
+        ctx.strokeStyle = `hsla(${(hueBase + k * 70) % 360}, 100%, 70%, ${alpha})`;
         ctx.lineWidth = 5;
-        ctx.strokeRect(-dSize * 0.5, -dSize * 0.5, dSize, dSize);
+        ctx.beginPath();
+        ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.rotate(now * 0.0022 * (k % 2 === 0 ? 1 : -1) + k * 0.4);
+        ctx.strokeRect(-ringR * 0.75, -ringR * 0.75, ringR * 1.5, ringR * 1.5);
         ctx.restore();
       }
       ctx.restore();
     }
   }
-
-  ctx.globalAlpha = 1;
 
   portals.forEach(p => {
     const hue = (now * 0.16) % 360;
