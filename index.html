@@ -6445,7 +6445,7 @@ function draw() {
       rbSky.addColorStop(0.66, `hsl(${(hueBase + 180) % 360}, 98%, 54%)`);
       rbSky.addColorStop(1, `hsl(${(hueBase + 270) % 360}, 98%, 48%)`);
       ctx.fillStyle = rbSky;
-      ctx.fillRect(-40, -40, W + 80, H + 80);
+    ctx.fillRect(-100, -100, W + 200, H + 200);
 
       // 8 вращающихся лучей калейдоскопа из центра (60 FPS!)
       ctx.translate(W * 0.5, H * 0.45);
