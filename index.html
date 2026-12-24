@@ -956,7 +956,8 @@ function renderShop() {
 
 function spawnColumn(xPos) {
   const cfg = DIFFS[currentDiff];
-  if (portalEffect) return;
+  const endingSoon = (rainbowTimer > 0 && rainbowTimer < 1.5) || (twilightTimer > 0 && twilightTimer < 1.5);
+  if (portalEffect || endingSoon) return;
 
   const minTop = 80, maxTop = H - cfg.gap - 105;
   const delta = (Math.random() * 2 - 1) * cfg.maxStep;
@@ -1045,7 +1046,13 @@ function update() {
 
     const safeExitGap = currentDiff === 'hard' ? 1.3 : 1.7;
 
-    if (miniTimer > 0) miniTimer -= 1 / 60;
+    if (miniTimer > 0) {
+      miniTimer -= 1 / 60;
+      if (miniTimer <= 0) {
+        miniTimer = 0;
+        nextPortalAt = columnsSpawned + 10 + Math.floor(Math.random() * 5);
+      }
+    }
     if (rainbowTimer > 0) {
       rainbowTimer -= 1 / 60;
       tripTrail.unshift({ x: player.x, y: player.y, rot: player.rot, hue: (Date.now() * 0.35) % 360 });
@@ -1054,7 +1061,8 @@ function update() {
         rainbowTimer = 0;
         tripTrail = [];
         columns = columns.filter(col => col.x + col.w < player.x);
-        spawnColumn(W + cfg.spacing * safeExitGap);
+        nextPortalAt = columnsSpawned + 10 + Math.floor(Math.random() * 5);
+        spawnColumn(W + cfg.spacing * 1.1);
       }
     }
     if (twilightTimer > 0) {
@@ -1062,7 +1070,8 @@ function update() {
       if (twilightTimer <= 0) {
         twilightTimer = 0;
         columns = columns.filter(col => col.x + col.w < player.x);
-        spawnColumn(W + cfg.spacing * safeExitGap);
+        nextPortalAt = columnsSpawned + 10 + Math.floor(Math.random() * 5);
+        spawnColumn(W + cfg.spacing * 1.1);
       }
     }
 
@@ -1099,7 +1108,6 @@ function update() {
       portalEffect.timer -= 1 / 60;
       if (portalEffect.mode === 'corridor') {
         portalEffect.tick++;
-        // Полные 5 секунд спавна монеток без обрезки!
         if (portalEffect.tick % 16 === 0) {
           const waveY = H * 0.46 + Math.sin(portalEffect.tick * 0.08) * (H * 0.085);
           bonuses.push({ x: W + 25, y: waveY, type: 'mora' });
@@ -1132,16 +1140,17 @@ function update() {
         portalEffect = null;
 
         if (mode === 'corridor') {
-          // Остатки монет из фармилки НЕ пропадают — ставим первый столб новой локи с запасом за ними!
           const lastCoinX = bonuses.length > 0 ? Math.max(...bonuses.map(b => b.x)) : W;
+          nextPortalAt = columnsSpawned + 10 + Math.floor(Math.random() * 5);
           spawnColumn(Math.max(W + cfg.spacing * safeSkip, lastCoinX + cfg.spacing * 0.95));
         } else if (mode === 'mini_in') {
-          // Пропускаем 1 первый столбик при входе в уменьшалку для плавного перехода
+          // Убираем ровно 1 первый столбик, остальные не трогаем
           columns = columns.filter(col => col.x + col.w < player.x);
-          spawnColumn(W + cfg.spacing * 1.15);
+          spawnColumn(W + cfg.spacing * 0.72);
         } else {
           columns = columns.filter(col => col.x + col.w < player.x);
           bonuses = bonuses.filter(b => b.x < player.x);
+          nextPortalAt = columnsSpawned + 10 + Math.floor(Math.random() * 5);
           spawnColumn(W + cfg.spacing * safeSkip);
         }
       }
@@ -6337,15 +6346,16 @@ function draw() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   const reg = REGIONS.at(regionIdx);
   const now = Date.now();
-  const hueBase = (now * 0.18) % 360;
+  const hueBase = (now * 0.22) % 360;
 
-  const rbFade = rainbowTimer > 0 ? Math.min(1, rainbowTimer / 1.8) : 0;
-  const twFade = twilightTimer > 0 ? Math.min(1, twilightTimer / 1.8) : 0;
+  const rbFade = rainbowTimer > 0 ? Math.min(1, rainbowTimer / 1.5) : 0;
+  const twFade = twilightTimer > 0 ? Math.min(1, twilightTimer / 1.5) : 0;
 
   ctx.save();
   if (rbFade > 0 && state === 'playing') {
-    const wobble = Math.sin(now * 0.0032) * 0.032 * rbFade;
-    const zoom = 1 + Math.sin(now * 0.0045) * 0.024 * rbFade;
+    // Психоделическая качка и «дыхание» в духе PUSS!
+    const wobble = Math.sin(now * 0.0042) * 0.048 * rbFade;
+    const zoom = 1 + Math.sin(now * 0.0055) * 0.036 * rbFade;
     ctx.translate(W * 0.5, H * 0.5);
     ctx.rotate(wobble);
     ctx.scale(zoom, zoom);
@@ -6422,23 +6432,25 @@ function draw() {
 
     if (rbFade > 0) {
       ctx.save();
-      ctx.globalAlpha = rbFade * 0.72;
+      ctx.globalAlpha = rbFade * 0.85;
       const rbSky = ctx.createLinearGradient(0, 0, W, H);
-      rbSky.addColorStop(0, `hsl(${hueBase}, 95%, 52%)`);
-      rbSky.addColorStop(0.33, `hsl(${(hueBase + 90) % 360}, 95%, 56%)`);
-      rbSky.addColorStop(0.66, `hsl(${(hueBase + 180) % 360}, 95%, 56%)`);
-      rbSky.addColorStop(1, `hsl(${(hueBase + 270) % 360}, 95%, 52%)`);
+      rbSky.addColorStop(0, `hsl(${hueBase}, 95%, 48%)`);
+      rbSky.addColorStop(0.33, `hsl(${(hueBase + 90) % 360}, 95%, 54%)`);
+      rbSky.addColorStop(0.66, `hsl(${(hueBase + 180) % 360}, 95%, 54%)`);
+      rbSky.addColorStop(1, `hsl(${(hueBase + 270) % 360}, 95%, 48%)`);
       ctx.fillStyle = rbSky;
       ctx.fillRect(0, 0, W, H);
 
-      // Лёгкие радужные дуги в небе (без тяжёлых 12-лучевых заливок — 60 FPS!)
-      const cxArc = W * 0.5, cyArc = H * 0.66, baseR = Math.min(W * 0.45, 200);
-      for (let idx = 0; idx < 5; idx++) {
-        ctx.strokeStyle = `hsla(${(hueBase + idx * 55) % 360}, 100%, 66%, ${0.42 * rbFade})`;
-        ctx.lineWidth = 7;
-        ctx.beginPath();
-        ctx.arc(cxArc, cyArc, baseR - idx * 10, Math.PI, Math.PI * 2);
-        ctx.stroke();
+      // Гипнотический туннель из вращающихся кислотно-радужных ромбов в духе PUSS! (60 FPS!)
+      ctx.translate(W * 0.5, H * 0.45);
+      for (let k = 0; k < 6; k++) {
+        const dSize = ((now * 0.14 + k * 75) % 450) + 18;
+        ctx.save();
+        ctx.rotate(now * 0.0018 * (k % 2 === 0 ? 1 : -1) + k * 0.35);
+        ctx.strokeStyle = `hsla(${(hueBase + k * 60) % 360}, 100%, 68%, ${(1 - dSize / 470) * 0.75 * rbFade})`;
+        ctx.lineWidth = 5;
+        ctx.strokeRect(-dSize * 0.5, -dSize * 0.5, dSize, dSize);
+        ctx.restore();
       }
       ctx.restore();
     }
@@ -6534,6 +6546,9 @@ function draw() {
     ctx.restore();
   });
   if (twilightTimer > 0) {
+    ctx.save();
+    // В последние 1.5 сек столбы плавно растворяются (twFade -> 0), освобождая экран!
+    ctx.globalAlpha = twFade;
     columns.forEach(col => {
       if (col.broken) return;
       const botY = col.topH + col.gap;
@@ -6553,11 +6568,15 @@ function draw() {
         ctx.fillRect(col.x - 4, capY, col.w + 8, 14);
       });
     });
+    ctx.restore();
   } else if (rainbowTimer > 0) {
+    ctx.save();
+    // В последние 1.5 сек радужные столбы плавно растворяются (rbFade -> 0), освобождая экран!
+    ctx.globalAlpha = rbFade;
     columns.forEach((col, idx) => {
       if (col.broken) return;
       const botY = col.topH + col.gap;
-      const pulseW = Math.sin(now * 0.008 + idx) * 2.5;
+      const pulseW = Math.sin(now * 0.01 + idx) * 3.5;
       [{ y: 0, h: col.topH, top: true }, { y: botY, h: H - botY, top: false }].forEach(pt => {
         if (pt.h <= 4) return;
         const cHue = (hueBase + idx * 55) % 360;
@@ -6575,6 +6594,7 @@ function draw() {
         ctx.fillRect(col.x - 5 - pulseW * 0.5, capY, col.w + 10 + pulseW, 14);
       });
     });
+    ctx.restore();
   } else {
     drawStyledColumns(reg);
   }
@@ -6602,16 +6622,16 @@ function draw() {
   ctx.globalAlpha = 1;
 
   if (rbFade > 0 && tripTrail.length > 2) {
-    [4, 8, 12].forEach((idx, k) => {
+    [3, 6, 9, 12].forEach((idx, k) => {
       const tr = tripTrail[idx];
       if (!tr) return;
       ctx.save();
-      ctx.globalAlpha = rbFade * (0.38 - k * 0.10);
-      ctx.translate(tr.x - (k + 1) * 14, tr.y + Math.sin(now * 0.015 + k) * 4);
+      ctx.globalAlpha = rbFade * (0.45 - k * 0.09);
+      ctx.translate(tr.x - (k + 1) * 13, tr.y + Math.sin(now * 0.018 + k) * 5);
       ctx.rotate(tr.rot);
-      ctx.fillStyle = `hsl(${(tr.hue + k * 80) % 360}, 95%, 65%)`;
+      ctx.fillStyle = `hsl(${(tr.hue + k * 75) % 360}, 98%, 64%)`;
       ctx.beginPath();
-      ctx.arc(0, 0, player.r + 3, 0, Math.PI * 2);
+      ctx.arc(0, 0, player.r + 3.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     });
