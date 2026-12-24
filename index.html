@@ -6353,13 +6353,16 @@ function draw() {
 
   ctx.save();
   if (rbFade > 0 && state === 'playing') {
-    // Максимальный «алко-грибной» шторм камеры в духе PUSS! (с авто-сбросом в конце кадра)
-    const wobble = (Math.sin(now * 0.0055) * 0.13 + Math.cos(now * 0.009) * 0.045) * rbFade;
-    const zoom = 1 + (Math.sin(now * 0.0072) * 0.085 + Math.cos(now * 0.011) * 0.035) * rbFade;
-    const driftX = (Math.cos(now * 0.006) * 18 + Math.sin(now * 0.01) * 8) * rbFade;
-    const driftY = (Math.sin(now * 0.008) * 14 + Math.cos(now * 0.013) * 6) * rbFade;
+    // «Жидкий» психоделический трип: сильный крен + диагональный перекос осей (как в PUSS!)
+    const wobble = (Math.sin(now * 0.0055) * 0.18 + Math.cos(now * 0.0092) * 0.06) * rbFade;
+    const zoom = 1 + (Math.sin(now * 0.007) * 0.09 + Math.cos(now * 0.011) * 0.04) * rbFade;
+    const skewX = Math.sin(now * 0.0064) * 0.14 * rbFade;
+    const skewY = Math.cos(now * 0.0058) * 0.11 * rbFade;
+    const driftX = (Math.cos(now * 0.006) * 20 + Math.sin(now * 0.01) * 9) * rbFade;
+    const driftY = (Math.sin(now * 0.008) * 16 + Math.cos(now * 0.013) * 7) * rbFade;
     ctx.translate(W * 0.5 + driftX, H * 0.5 + driftY);
     ctx.rotate(wobble);
+    ctx.transform(1, skewY, skewX, 1, 0, 0);
     ctx.scale(zoom, zoom);
     ctx.translate(-W * 0.5, -H * 0.5);
   }
@@ -6445,7 +6448,7 @@ function draw() {
       rbSky.addColorStop(0.66, `hsl(${(hueBase + 180) % 360}, 98%, 54%)`);
       rbSky.addColorStop(1, `hsl(${(hueBase + 270) % 360}, 98%, 48%)`);
       ctx.fillStyle = rbSky;
-    ctx.fillRect(-100, -100, W + 200, H + 200);
+    ctx.fillRect(-200, -200, W + 400, H + 400);
 
       // 8 вращающихся лучей калейдоскопа из центра (60 FPS!)
       ctx.translate(W * 0.5, H * 0.45);
@@ -6593,26 +6596,28 @@ function draw() {
       });
     });
     ctx.restore();
-  } else if (rainbowTimer > 0) {
+   } else if (rainbowTimer > 0) {
     ctx.save();
-    // В последние 1.5 сек радужные столбы плавно растворяются (rbFade -> 0), освобождая экран!
     ctx.globalAlpha = rbFade;
+    const ext = 180; // вытягиваем столбы на 180px за край экрана, чтобы они не «отрывались» при крене!
     columns.forEach((col, idx) => {
       if (col.broken) return;
       const botY = col.topH + col.gap;
       const pulseW = Math.sin(now * 0.01 + idx) * 3.5;
       [{ y: 0, h: col.topH, top: true }, { y: botY, h: H - botY, top: false }].forEach(pt => {
         if (pt.h <= 4) return;
+        const drawY = pt.top ? -ext : pt.y;
+        const drawH = pt.h + ext;
         const cHue = (hueBase + idx * 55) % 360;
-        const g = ctx.createLinearGradient(0, pt.y, 0, pt.y + pt.h);
+        const g = ctx.createLinearGradient(0, drawY, 0, drawY + drawH);
         g.addColorStop(0, `hsl(${cHue}, 95%, 56%)`);
         g.addColorStop(0.5, `hsl(${(cHue + 120) % 360}, 95%, 60%)`);
         g.addColorStop(1, `hsl(${(cHue + 240) % 360}, 95%, 56%)`);
         ctx.fillStyle = g;
-        ctx.fillRect(col.x - pulseW * 0.5, pt.y, col.w + pulseW, pt.h);
+        ctx.fillRect(col.x - pulseW * 0.5, drawY, col.w + pulseW, drawH);
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 2.2;
-        ctx.strokeRect(col.x - pulseW * 0.5, pt.y, col.w + pulseW, pt.h);
+        ctx.strokeRect(col.x - pulseW * 0.5, drawY, col.w + pulseW, drawH);
         const capY = pt.top ? pt.y + pt.h - 14 : pt.y;
         ctx.fillStyle = '#fffde7';
         ctx.fillRect(col.x - 5 - pulseW * 0.5, capY, col.w + 10 + pulseW, 14);
@@ -6620,6 +6625,7 @@ function draw() {
     });
     ctx.restore();
   } else {
+
     drawStyledColumns(reg);
   }
 
