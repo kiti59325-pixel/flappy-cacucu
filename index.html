@@ -6353,11 +6353,11 @@ function draw() {
 
   ctx.save();
   if (rbFade > 0 && state === 'playing') {
-    // Безумная «алко-грибная» качка и «дыхание» камеры в духе PUSS!
-    const wobble = Math.sin(now * 0.0048) * 0.068 * rbFade;
-    const zoom = 1 + Math.sin(now * 0.0062) * 0.045 * rbFade;
-    const driftX = Math.cos(now * 0.0052) * 9 * rbFade;
-    const driftY = Math.sin(now * 0.0074) * 7 * rbFade;
+    // Максимальный «алко-грибной» шторм камеры в духе PUSS! (с авто-сбросом в конце кадра)
+    const wobble = (Math.sin(now * 0.0055) * 0.13 + Math.cos(now * 0.009) * 0.045) * rbFade;
+    const zoom = 1 + (Math.sin(now * 0.0072) * 0.085 + Math.cos(now * 0.011) * 0.035) * rbFade;
+    const driftX = (Math.cos(now * 0.006) * 18 + Math.sin(now * 0.01) * 8) * rbFade;
+    const driftY = (Math.sin(now * 0.008) * 14 + Math.cos(now * 0.013) * 6) * rbFade;
     ctx.translate(W * 0.5 + driftX, H * 0.5 + driftY);
     ctx.rotate(wobble);
     ctx.scale(zoom, zoom);
