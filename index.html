@@ -6355,7 +6355,6 @@ function drawRegionBackdrop(reg) {
 function draw() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
-  ctx.filter = 'none';
 
   const reg = REGIONS.at(regionIdx);
   const now = Date.now();
@@ -6364,10 +6363,6 @@ function draw() {
   const rbFade = rainbowTimer > 0 ? Math.min(1, rainbowTimer / 1.5) : 0;
 
   ctx.save();
-  if (twilightTimer > 0) {
-    const bwPct = Math.round(Math.min(1, twilightTimer / 1.5) * 100);
-    ctx.filter = `grayscale(${bwPct}%) contrast(${100 + Math.round(bwPct * 0.15)}%)`;
-  }
 
   if (rbFade > 0 && state === 'playing') {
     const wobble = (Math.sin(now * 0.0055) * 0.18 + Math.cos(now * 0.0092) * 0.06) * rbFade;
@@ -6659,9 +6654,17 @@ function draw() {
   ctx.restore();
 
   ctx.restore();
-  ctx.filter = 'none';
   ctx.globalAlpha = 1;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+  // Аппаратное обесцвечивание всего кадра на GPU (0% лагов, никаких ctx.filter!)
+  if (twilightTimer > 0) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'saturation';
+    ctx.fillStyle = '#808080';
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
 
   if (quoteBubble.timer > 0 && state !== 'menu') {
     ctx.font = 'bold 13px sans-serif';
