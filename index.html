@@ -977,8 +977,12 @@ function spawnColumn(xPos) {
     recentRegions.push(target);
     if (recentRegions.length > 4) recentRegions.shift();
 
-    const kinds = ['corridor', 'mini', 'rift', 'rainbow', 'twilight'];
-    const kind = kinds[Math.floor(Math.random() * kinds.length)];
+     const rKind = Math.random();
+    const kind = rKind < 0.31 ? 'mini'
+               : rKind < 0.63 ? 'rift'
+               : rKind < 0.83 ? 'twilight'
+               : rKind < 0.93 ? 'corridor'
+               : 'rainbow';
     portals.push({ x: xPos + cfg.spacing * 0.5, y: gapCenter, rx: 18, ry: 36, kind, targetRegion: target, used: false });
     nextPortalAt = columnsSpawned + 10 + Math.floor(Math.random() * 5);
     return;
