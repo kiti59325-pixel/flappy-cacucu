@@ -222,6 +222,7 @@ let miniTimer = 0;          // таймер уменьшения персона�
 let rainbowTimer = 0;       // таймер гипно-радужного трипа и монет x2 (11 сек)
 let twilightTimer = 0;      // таймер чёрно-белого нуара (11 сек)
 let tripTrail = [];         // психоделический радужный шлейф-эхо за персонажем
+let recentRegions = [regionIdx]; // история последних 3 регионов, чтобы они не повторялись подряд
 function showQuote(type) {
   const char = CHARACTERS.find(c => c.id === saveData.selected) || CHARACTERS.at(0);
   const list = char.quotes[type];
@@ -970,8 +971,12 @@ function spawnColumn(xPos) {
 
   const anyModeActive = rainbowTimer > 0 || twilightTimer > 0 || miniTimer > 0;
   if (!anyModeActive && columnsSpawned >= nextPortalAt && portals.length === 0) {
-    let target = Math.floor(Math.random() * REGIONS.length);
-    if (target === regionIdx) target = (target + 1) % REGIONS.length;
+    let pool = REGIONS.map((_, idx) => idx).filter(idx => !recentRegions.includes(idx));
+    if (pool.length === 0) pool = REGIONS.map((_, idx) => idx).filter(idx => idx !== regionIdx);
+    const target = pool[Math.floor(Math.random() * pool.length)];
+    recentRegions.push(target);
+    if (recentRegions.length > 4) recentRegions.shift();
+
     const kinds = ['corridor', 'mini', 'rift', 'rainbow', 'twilight'];
     const kind = kinds[Math.floor(Math.random() * kinds.length)];
     portals.push({ x: xPos + cfg.spacing * 0.5, y: gapCenter, rx: 18, ry: 36, kind, targetRegion: target, used: false });
@@ -996,6 +1001,7 @@ function startGame() {
   columns = new Array(); bonuses = new Array(); portals = new Array(); particles = new Array(); tripTrail = [];
   columnsSpawned = 0; nextPortalAt = 10 + Math.floor(Math.random() * 4);
   portalEffect = null; miniTimer = 0; rainbowTimer = 0; twilightTimer = 0;
+  recentRegions = [regionIdx];
   lastTopH = Math.round((H - cfg.gap) * 0.45);
   player.x = Math.round(W * 0.25); player.y = Math.round(H * 0.45);
   player.vy = 0; player.rot = 0; player.shield = false;
