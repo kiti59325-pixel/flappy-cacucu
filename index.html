@@ -957,7 +957,7 @@ function renderShop() {
 
 function spawnColumn(xPos) {
   const cfg = DIFFS[currentDiff];
-  const endingSoon = (rainbowTimer > 0 && rainbowTimer < 1.5) || (twilightTimer > 0 && twilightTimer < 1.5);
+  const endingSoon = (rainbowTimer > 0 && rainbowTimer < 1.5);
   if (portalEffect || endingSoon) return;
 
   const minTop = 80, maxTop = H - cfg.gap - 105;
@@ -1075,9 +1075,7 @@ function update() {
       twilightTimer -= 1 / 60;
       if (twilightTimer <= 0) {
         twilightTimer = 0;
-        columns = columns.filter(col => col.x + col.w < player.x);
         nextPortalAt = columnsSpawned + 10 + Math.floor(Math.random() * 5);
-        spawnColumn(W + cfg.spacing * 1.1);
       }
     }
 
@@ -1149,10 +1147,14 @@ function update() {
           const lastCoinX = bonuses.length > 0 ? Math.max(...bonuses.map(b => b.x)) : W;
           nextPortalAt = columnsSpawned + 10 + Math.floor(Math.random() * 5);
           spawnColumn(Math.max(W + cfg.spacing * safeSkip, lastCoinX + cfg.spacing * 0.95));
-        } else if (mode === 'mini_in') {
-          // Убираем ровно 1 первый столбик, остальные не трогаем
+             } else if (mode === 'mini_in') {
           columns = columns.filter(col => col.x + col.w < player.x);
           spawnColumn(W + cfg.spacing * 0.72);
+        } else if (mode === 'twilight_in') {
+          // В ч/б режиме не убираем столбы — просто продолжаем обычный ритм!
+          nextPortalAt = columnsSpawned + 10 + Math.floor(Math.random() * 5);
+          if (columns.length > 0) spawnColumn(Math.max(W + 40, columns.at(-1).x + cfg.spacing));
+          else spawnColumn(W + cfg.spacing * 0.8);
         } else {
           columns = columns.filter(col => col.x + col.w < player.x);
           bonuses = bonuses.filter(b => b.x < player.x);
@@ -1234,8 +1236,10 @@ function update() {
       if (!p.used && (dx * dx + dy * dy <= 1.0)) {
         p.used = true;
         portals.splice(i, 1);
-        columns = columns.filter(col => col.x + col.w < player.x);
-        bonuses = bonuses.filter(b => b.x < player.x);
+        if (p.kind !== 'twilight') {
+          columns = columns.filter(col => col.x + col.w < player.x);
+          bonuses = bonuses.filter(b => b.x < player.x);
+        }
         showQuote('portal');
         playTone(420, 'sine', 0.35, 0.1, 920);
 
@@ -1247,9 +1251,8 @@ function update() {
           addParticles(p.x, p.y, '#64ffda', 22, 'star');
         } else if (p.kind === 'rainbow') {
           portalEffect = { mode: 'rainbow_in', timer: 0.75, duration: 0.75, targetRegion: p.targetRegion, tick: 0, switched: false };
-          addParticles(p.x, p.y, '#ff80ab', 24, 'star');
-        } else if (p.kind === 'twilight') {
-          portalEffect = { mode: 'twilight_in', timer: 0.75, duration: 0.75, targetRegion: p.targetRegion, tick: 0, switched: false };
+            } else if (p.kind === 'twilight') {
+          portalEffect = { mode: 'twilight_in', timer: 0.42, duration: 0.42, targetRegion: p.targetRegion, tick: 0, switched: false };
           addParticles(p.x, p.y, '#ffffff', 24, 'star');
         } else {
           portalEffect = { mode: 'rift', timer: 0.75, duration: 0.75, targetRegion: p.targetRegion, tick: 0, switched: false };
@@ -6542,15 +6545,45 @@ function draw() {
     ctx.restore();
   });
   if (twilightTimer > 0) {
+    // 1. В ч/б режиме поверх цветного фона ложится строгий монохромный нуар-слой (0% лагов!)
     ctx.save();
-    // В последние 1.5 сек столбы плавно растворяются (twFade -> 0), освобождая экран!
-    ctx.globalAlpha = twFade;
+    ctx.globalAlpha = twFade * 0.88;
+    const monoBg = ctx.createLinearGradient(0, 0, 0, H);
+    monoBg.addColorStop(0, '#141418');
+    monoBg.addColorStop(0.55, '#3b3b42');
+    monoBg.addColorStop(1, '#9e9ea8');
+    ctx.fillStyle = monoBg;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+
+    // 2. Чёрно-белые столбы (обычные резные при плавном выходе + графитовые в разгар ч/б)
     drawStyledColumns(reg);
+    ctx.save();
+    ctx.globalAlpha = twFade;
+    columns.forEach(col => {
+      if (col.broken) return;
+      const botY = col.topH + col.gap;
+      [{ y: 0, h: col.topH, top: true }, { y: botY, h: H - botY, top: false }].forEach(pt => {
+        if (pt.h <= 4) return;
+        const g = ctx.createLinearGradient(col.x, 0, col.x + col.w, 0);
+        g.addColorStop(0, '#424248');
+        g.addColorStop(0.5, '#16161a');
+        g.addColorStop(1, '#424248');
+        ctx.fillStyle = g;
+        ctx.fillRect(col.x, pt.y, col.w, pt.h);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(col.x, pt.y, col.w, pt.h);
+        const capY = pt.top ? pt.y + pt.h - 14 : pt.y;
+        ctx.fillStyle = '#e4e4ea';
+        ctx.fillRect(col.x - 4, capY, col.w + 8, 14);
+      });
+    });
     ctx.restore();
   } else if (rainbowTimer > 0) {
     ctx.save();
     ctx.globalAlpha = rbFade;
-    const ext = 180; // вытягиваем столбы на 180px за край экрана, чтобы они не «отрывались» при крене!
+    const ext = 180;
     columns.forEach((col, idx) => {
       if (col.broken) return;
       const botY = col.topH + col.gap;
@@ -6576,14 +6609,28 @@ function draw() {
     });
     ctx.restore();
   } else {
-
     drawStyledColumns(reg);
   }
 
   bonuses.forEach(b => {
     const bobY = b.y + Math.sin(Date.now() * 0.006) * 4;
     if (b.type === 'mora') {
-      drawMoraCoin(b.x, bobY);
+      if (twFade > 0.35) {
+        // Серебряно-белая ч/б мора (0% лагов!)
+        ctx.save();
+        ctx.translate(b.x, bobY);
+        ctx.fillStyle = '#9e9e9e'; ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#e0e0e0'; ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#212121';
+        ctx.beginPath();
+        ctx.moveTo(0, -6); ctx.lineTo(2, -2); ctx.lineTo(6, 0); ctx.lineTo(2, 2);
+        ctx.lineTo(0, 6); ctx.lineTo(-2, 2); ctx.lineTo(-6, 0); ctx.lineTo(-2, -2);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      } else {
+        drawMoraCoin(b.x, bobY);
+      }
       if (rainbowTimer > 0) {
         ctx.strokeStyle = `hsl(${(now * 0.4) % 360}, 95%, 65%)`;
         ctx.lineWidth = 2.5;
@@ -6592,11 +6639,27 @@ function draw() {
         ctx.stroke();
       }
     } else {
-      ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🛡️', b.x, bobY);
+      if (twFade > 0.35) {
+        // Ч/б щит-сфера
+        ctx.save();
+        ctx.translate(b.x, bobY);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(0, -7); ctx.lineTo(6, -4); ctx.lineTo(5, 3); ctx.lineTo(0, 8); ctx.lineTo(-5, 3); ctx.lineTo(-6, -4);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      } else {
+        ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🛡️', b.x, bobY);
+      }
     }
   });
   particles.forEach(pt => {
-    ctx.globalAlpha = Math.max(0, pt.life / 30); ctx.fillStyle = pt.color;
+    ctx.globalAlpha = Math.max(0, pt.life / 30);
+    ctx.fillStyle = twFade > 0.35 ? '#f5f5f5' : pt.color;
     if (pt.shape === 'pixel') ctx.fillRect(pt.x - 3, pt.y - 3, 6, 6);
     else { ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.shape === 'leaf' ? 4.5 : 3.5, 0, Math.PI * 2); ctx.fill(); }
   });
@@ -6627,7 +6690,7 @@ function draw() {
       const pt = dodocoTail.at(i);
       if (state !== 'paused') pt.x -= speed * 0.85;
       const rad = Math.max(3, 8.5 - i * 0.65);
-      ctx.fillStyle = i >= 6 ? '#9c5221' : '#fff3d6';
+      ctx.fillStyle = twFade > 0.35 ? (i >= 6 ? '#424242' : '#eeeeee') : (i >= 6 ? '#9c5221' : '#fff3d6');
       ctx.beginPath(); ctx.arc(pt.x, pt.y, rad, 0, Math.PI * 2); ctx.fill();
     }
   } else { dodocoTail = new Array(); }
@@ -6646,7 +6709,23 @@ function draw() {
   ctx.translate(player.x, player.y);
   ctx.rotate(player.rot);
   ctx.scale(scaleX, scaleY);
-  drawCharacter(ctx, saveData.selected, 0, 0, player.r, player.wingAngle, player.shield);
+  if (twFade > 0.35) {
+    // Чёрно-белый силуэт персонажа с белым контуром (0% лагов на выходе!)
+    ctx.fillStyle = '#18181c';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(0, 0, player.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(6, -3, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#111114';
+    ctx.beginPath(); ctx.arc(7, -3, 1.5, 0, Math.PI * 2); ctx.fill();
+    if (player.shield) {
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.arc(0, 0, player.r + 9, 0, Math.PI * 2); ctx.stroke();
+    }
+  } else {
+    drawCharacter(ctx, saveData.selected, 0, 0, player.r, player.wingAngle, player.shield);
+  }
   if (warnBlink) {
     ctx.strokeStyle = '#ffd54f';
     ctx.lineWidth = 3;
@@ -6659,17 +6738,18 @@ function draw() {
   ctx.restore();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 
-  // Быстрый GPU-режим 'color' (0% лагов и без артефактов наверху экрана при выходе!)
-  if (twFade > 0) {
-    ctx.save();
-    ctx.globalCompositeOperation = 'color';
-    ctx.fillStyle = `rgba(135, 135, 140, ${twFade})`;
-    ctx.fillRect(0, 0, W, H);
-    ctx.restore();
+  if (quoteBubble.timer > 0 && state !== 'menu') {
+    ctx.font = 'bold 13px sans-serif';
+    const tw = ctx.measureText(quoteBubble.text).width + 16;
+    const bx = Math.min(Math.max(player.x - tw / 2, 10), W - tw - 10);
+    const by = Math.max(player.y - 48, 56);
+    ctx.fillStyle = 'rgba(20, 15, 32, 0.84)'; ctx.beginPath(); ctx.roundRect(bx, by, tw, 24, 10); ctx.fill();
+    ctx.fillStyle = twFade > 0.35 ? '#ffffff' : '#ffd97d'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(quoteBubble.text, bx + tw / 2, by + 12);
   }
 
+  // Вспышки рисуем САМЫМ ПОСЛЕДНИМ слоем — поверх вообще всего, включая фразу персонажа!
   if (portalEffect) {
-
     const p = 1 - Math.max(0, portalEffect.timer / portalEffect.duration);
     const wave = Math.sin(p * Math.PI);
 
@@ -6693,10 +6773,10 @@ function draw() {
       wash.addColorStop(1, `rgba(224, 64, 251, ${wave * 0.72})`);
       ctx.fillStyle = wash;
       ctx.fillRect(0, 0, W, H);
-     } else if (portalEffect.mode === 'twilight_in') {
-      // Та самая ослепительно-белая вспышка на 100% экрана как в первый раз!
-      const whiteAlpha = Math.min(1, wave * 1.25);
-      ctx.fillStyle = `rgba(255, 255, 255, ${whiteAlpha})`;
+    } else if (portalEffect.mode === 'twilight_in') {
+      // Резкая ослепительно-белая фотовспышка поверх фразы и всего экрана!
+      const sharpFlash = p < 0.35 ? (p / 0.35) : Math.max(0, 1 - (p - 0.35) / 0.65);
+      ctx.fillStyle = `rgba(255, 255, 255, ${sharpFlash})`;
       ctx.fillRect(0, 0, W, H);
     } else if (portalEffect.mode === 'rift') {
       ctx.fillStyle = `rgba(128, 216, 255, ${wave * 0.52})`;
@@ -6707,16 +6787,6 @@ function draw() {
       ctx.arc(player.x, player.y, 14 + p * 140, 0, Math.PI * 2);
       ctx.stroke();
     }
-  }
-
-  if (quoteBubble.timer > 0 && state !== 'menu') {
-    ctx.font = 'bold 13px sans-serif';
-    const tw = ctx.measureText(quoteBubble.text).width + 16;
-    const bx = Math.min(Math.max(player.x - tw / 2, 10), W - tw - 10);
-    const by = Math.max(player.y - 48, 56);
-    ctx.fillStyle = 'rgba(20, 15, 32, 0.84)'; ctx.beginPath(); ctx.roundRect(bx, by, tw, 24, 10); ctx.fill();
-    ctx.fillStyle = '#ffd97d'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(quoteBubble.text, bx + tw / 2, by + 12);
   }
 }
 
