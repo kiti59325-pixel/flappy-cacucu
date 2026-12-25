@@ -1151,7 +1151,7 @@ function update() {
           const lastCoinX = bonuses.length > 0 ? Math.max(...bonuses.map(b => b.x)) : W;
           nextPortalAt = columnsSpawned + 10 + Math.floor(Math.random() * 5);
           spawnColumn(Math.max(W + cfg.spacing * safeSkip, lastCoinX + cfg.spacing * 0.95));
-             } else if (mode === 'mini_in') {
+        } else if (mode === 'mini_in') {
           columns = columns.filter(col => col.x + col.w < player.x);
           spawnColumn(W + cfg.spacing * 0.72);
         } else if (mode === 'twilight_in') {
@@ -1163,7 +1163,7 @@ function update() {
           columns = columns.filter(col => col.x + col.w < player.x);
           bonuses = bonuses.filter(b => b.x < player.x);
           nextPortalAt = columnsSpawned + 10 + Math.floor(Math.random() * 5);
-          spawnColumn(W + cfg.spacing * safeSkip);
+          spawnColumn(W + cfg.spacing * (mode === 'rift' ? 0.72 : safeSkip));
         }
       }
     }
