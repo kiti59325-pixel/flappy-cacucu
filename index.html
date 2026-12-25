@@ -94,6 +94,23 @@
     <button class="main-btn btn-play" id="restart-btn">ЗАНОВО</button>
     <button class="main-btn btn-menu" id="to-menu-btn">В МЕНЮ</button>
   </div>
+    <div class="overlay hidden" id="shop-screen">
+    <div class="shop-header">
+      <button class="back-top-btn" id="close-shop-btn">← Назад</button>
+      <div style="font-weight:900; font-size:18px; color:#ffd97d;">МАГАЗИН</div>
+      <div class="pill"><span class="mora-icon">✦</span> <span id="shop-mora">0</span></div>
+    </div>
+    <div class="shop-grid" id="shop-grid"></div>
+  </div>
+  <div class="pause-fab-wrap right hidden" id="pause-wrap">
+    <button class="pause-fab" id="pause-btn">⏸</button>
+  </div>
+  <div class="overlay hidden" id="pause-screen">
+    <div class="title">ПАУЗА</div>
+    <div class="subtitle">Полёт приостановлен</div>
+    <button class="main-btn btn-play" id="resume-btn">ПРОДОЛЖИТЬ</button>
+    <button class="main-btn btn-menu" id="pause-menu-btn">В МЕНЮ</button>
+  </div>
   <div class="overlay hidden" id="settings-screen" style="overflow-y:auto;">
     <div class="shop-header">
       <button class="back-top-btn" id="close-settings-btn">← Назад</button>
@@ -6768,6 +6785,49 @@ document.getElementById('close-shop-btn').onclick = () => {
 };
 
 let pauseSide = localStorage.getItem('cacucu_pause_side') || 'right';
+let seenLocNew = localStorage.getItem('cacucu_seen_loc_new') === 'true';
+
+function updateNewBadges() {
+  const mBadge = document.getElementById('menu-new-badge');
+  const lBadge = document.getElementById('loc-new-badge');
+  if (mBadge) mBadge.classList.toggle('hidden', seenLocNew);
+  if (lBadge) lBadge.classList.toggle('hidden', seenLocNew);
+}
+
+function renderLocButtons() {
+  const grid = document.getElementById('loc-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  const allBtn = document.createElement('button');
+  allBtn.className = 'loc-btn full' + (fixedRegion === 'all' ? ' active' : '');
+  allBtn.textContent = '🌍 Все локации (с порталами)';
+  allBtn.onclick = () => {
+    fixedRegion = 'all';
+    localStorage.setItem('cacucu_fixed_region', 'all');
+    playTone(520, 'sine', 0.1);
+    renderLocButtons();
+    updateCounters();
+  };
+  grid.appendChild(allBtn);
+
+  REGIONS.forEach((reg, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'loc-btn' + (fixedRegion === idx ? ' active' : '');
+    btn.textContent = reg.name;
+    btn.onclick = () => {
+      fixedRegion = idx;
+      regionIdx = idx;
+      localStorage.setItem('cacucu_fixed_region', String(idx));
+      localStorage.setItem('cacucu_region', String(idx));
+      playTone(520, 'sine', 0.1);
+      renderLocButtons();
+      updateCounters();
+    };
+    grid.appendChild(btn);
+  });
+}
+
 function applySettingsUI() {
   localStorage.setItem('cacucu_sound', soundOn);
   const pWrap = document.getElementById('pause-wrap');
@@ -6777,6 +6837,8 @@ function applySettingsUI() {
   document.getElementById('set-sound-off').classList.toggle('active', !soundOn);
   document.getElementById('set-pause-left').classList.toggle('active', pauseSide === 'left');
   document.getElementById('set-pause-right').classList.toggle('active', pauseSide === 'right');
+  renderLocButtons();
+  updateNewBadges();
 }
 document.getElementById('sound-btn').onclick = () => { soundOn = !soundOn; applySettingsUI(); };
 document.getElementById('set-sound-on').onclick = () => { soundOn = true; applySettingsUI(); };
@@ -6785,11 +6847,19 @@ document.getElementById('set-pause-left').onclick = () => { pauseSide = 'left'; 
 document.getElementById('set-pause-right').onclick = () => { pauseSide = 'right'; localStorage.setItem('cacucu_pause_side', 'right'); applySettingsUI(); };
 document.getElementById('open-settings-btn').onclick = () => {
   document.getElementById('menu-screen').classList.add('hidden');
-  document.getElementById('settings-screen').classList.remove('hidden'); applySettingsUI();
+  document.getElementById('settings-screen').classList.remove('hidden');
+  applySettingsUI();
+  if (!seenLocNew) {
+    seenLocNew = true;
+    localStorage.setItem('cacucu_seen_loc_new', 'true');
+    const mBadge = document.getElementById('menu-new-badge');
+    if (mBadge) mBadge.classList.add('hidden');
+  }
 };
 document.getElementById('close-settings-btn').onclick = () => {
   document.getElementById('settings-screen').classList.add('hidden');
   document.getElementById('menu-screen').classList.remove('hidden');
+  updateNewBadges();
 };
 document.getElementById('pause-btn').onclick = () => {
   if (state !== 'playing') return;
