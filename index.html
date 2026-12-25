@@ -6659,16 +6659,11 @@ function draw() {
   ctx.restore();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 
-  // Аппаратное обесцвечивание ВСЕГО экрана (персонаж, мора, щиты, фон и столбы — 0% лагов!)
+  // Быстрый GPU-режим 'color' (0% лагов и без артефактов наверху экрана при выходе!)
   if (twFade > 0) {
     ctx.save();
-    ctx.globalCompositeOperation = 'saturation';
-    ctx.fillStyle = `rgba(128, 128, 128, ${twFade})`;
-    ctx.fillRect(0, 0, W, H);
-
-    // Лёгкий контрастный блик для выразительности ч/б графики
-    ctx.globalCompositeOperation = 'soft-light';
-    ctx.fillStyle = `rgba(20, 20, 25, ${twFade * 0.35})`;
+    ctx.globalCompositeOperation = 'color';
+    ctx.fillStyle = `rgba(135, 135, 140, ${twFade})`;
     ctx.fillRect(0, 0, W, H);
     ctx.restore();
   }
@@ -6698,8 +6693,10 @@ function draw() {
       wash.addColorStop(1, `rgba(224, 64, 251, ${wave * 0.72})`);
       ctx.fillStyle = wash;
       ctx.fillRect(0, 0, W, H);
-    } else if (portalEffect.mode === 'twilight_in') {
-      ctx.fillStyle = `rgba(255, 255, 255, ${wave * 0.90})`;
+     } else if (portalEffect.mode === 'twilight_in') {
+      // Та самая ослепительно-белая вспышка на 100% экрана как в первый раз!
+      const whiteAlpha = Math.min(1, wave * 1.25);
+      ctx.fillStyle = `rgba(255, 255, 255, ${whiteAlpha})`;
       ctx.fillRect(0, 0, W, H);
     } else if (portalEffect.mode === 'rift') {
       ctx.fillStyle = `rgba(128, 216, 255, ${wave * 0.52})`;
