@@ -1176,9 +1176,15 @@ function update() {
           const lastCoinX = bonuses.length > 0 ? Math.max(...bonuses.map(b => b.x)) : W;
           nextPortalAt = columnsSpawned + 10 + Math.floor(Math.random() * 5);
           spawnColumn(Math.max(W + cfg.spacing * safeSkip, lastCoinX + cfg.spacing * 0.95));
-        } else if (mode === 'mini_in') {
-          columns = columns.filter(col => col.x + col.w < player.x);
-          spawnColumn(W + cfg.spacing * 0.72);
+             } else if (mode === 'mini_in') {
+          if (fixedRegion === 'all') {
+            columns = columns.filter(col => col.x + col.w < player.x);
+            spawnColumn(W + cfg.spacing * 0.72);
+          } else {
+            if (columns.length > 0) spawnColumn(Math.max(W + 40, columns.at(-1).x + cfg.spacing));
+            else spawnColumn(W + cfg.spacing * 0.8);
+          }
+
         } else if (mode === 'twilight_in') {
           nextPortalAt = columnsSpawned + (fixedRegion !== 'all' ? (22 + Math.floor(Math.random() * 9)) : (10 + Math.floor(Math.random() * 5)));
           if (columns.length > 0) spawnColumn(Math.max(W + 40, columns.at(-1).x + cfg.spacing));
@@ -1264,7 +1270,7 @@ function update() {
       if (!p.used && (dx * dx + dy * dy <= 1.0)) {
         p.used = true;
         portals.splice(i, 1);
-        if (p.kind !== 'twilight') {
+        if (p.kind !== 'twilight' && !(p.kind === 'mini' && fixedRegion !== 'all')) {
           columns = columns.filter(col => col.x + col.w < player.x);
           bonuses = bonuses.filter(b => b.x < player.x);
         }
