@@ -6407,43 +6407,6 @@ function draw() {
       drawRegionBackdrop(reg);
     }
 
-    if (twFade > 0) {
-      ctx.save();
-      ctx.globalAlpha = twFade;
-      const bwGrad = ctx.createLinearGradient(0, 0, 0, H);
-      bwGrad.addColorStop(0, '#09090c');
-      bwGrad.addColorStop(0.55, '#2c2c34');
-      bwGrad.addColorStop(1, '#c8c8d0');
-      ctx.fillStyle = bwGrad;
-      ctx.fillRect(0, 0, W, H);
-
-      ctx.fillStyle = '#ffffff';
-      for (let i = 0; i < 28; i++) {
-        const sx = ((i * 149 + 23) % Math.max(W, 400));
-        const sy = 16 + ((i * 71) % Math.floor(H * 0.45));
-        ctx.globalAlpha = twFade * (0.35 + 0.65 * Math.abs(Math.sin(now * 0.002 + i)));
-        ctx.beginPath();
-        ctx.arc(sx, sy, i % 4 === 0 ? 2.1 : 1.1, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = twFade * 0.92;
-      ctx.beginPath();
-      ctx.arc(W * 0.8, H * 0.16, 21, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.globalAlpha = twFade;
-      ctx.fillStyle = '#141418';
-      ctx.beginPath();
-      ctx.moveTo(0, H);
-      ctx.lineTo(0, H * 0.72);
-      ctx.quadraticCurveTo(W * 0.35, H * 0.60, W * 0.7, H * 0.71);
-      ctx.lineTo(W, H * 0.65);
-      ctx.lineTo(W, H);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    }
-
     if (rbFade > 0) {
       ctx.save();
       // 100% перекрытие фона в разгар трипа — обычную локацию вообще не видно!
@@ -6582,27 +6545,9 @@ function draw() {
     ctx.save();
     // В последние 1.5 сек столбы плавно растворяются (twFade -> 0), освобождая экран!
     ctx.globalAlpha = twFade;
-    columns.forEach(col => {
-      if (col.broken) return;
-      const botY = col.topH + col.gap;
-      [{ y: 0, h: col.topH, top: true }, { y: botY, h: H - botY, top: false }].forEach(pt => {
-        if (pt.h <= 4) return;
-        const g = ctx.createLinearGradient(col.x, 0, col.x + col.w, 0);
-        g.addColorStop(0, '#383842');
-        g.addColorStop(0.5, '#121216');
-        g.addColorStop(1, '#383842');
-        ctx.fillStyle = g;
-        ctx.fillRect(col.x, pt.y, col.w, pt.h);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.2;
-        ctx.strokeRect(col.x, pt.y, col.w, pt.h);
-        const capY = pt.top ? pt.y + pt.h - 14 : pt.y;
-        ctx.fillStyle = '#e8e8ee';
-        ctx.fillRect(col.x - 4, capY, col.w + 8, 14);
-      });
-    });
+    drawStyledColumns(reg);
     ctx.restore();
-   } else if (rainbowTimer > 0) {
+  } else if (rainbowTimer > 0) {
     ctx.save();
     ctx.globalAlpha = rbFade;
     const ext = 180; // вытягиваем столбы на 180px за край экрана, чтобы они не «отрывались» при крене!
@@ -6714,7 +6659,22 @@ function draw() {
   ctx.restore();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 
+  // Аппаратное обесцвечивание ВСЕГО экрана (персонаж, мора, щиты, фон и столбы — 0% лагов!)
+  if (twFade > 0) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'saturation';
+    ctx.fillStyle = `rgba(128, 128, 128, ${twFade})`;
+    ctx.fillRect(0, 0, W, H);
+
+    // Лёгкий контрастный блик для выразительности ч/б графики
+    ctx.globalCompositeOperation = 'soft-light';
+    ctx.fillStyle = `rgba(20, 20, 25, ${twFade * 0.35})`;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+
   if (portalEffect) {
+
     const p = 1 - Math.max(0, portalEffect.timer / portalEffect.duration);
     const wave = Math.sin(p * Math.PI);
 
