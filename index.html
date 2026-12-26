@@ -6794,6 +6794,39 @@ function updateCounters() {
   applyRegionTheme();
 }
 
+canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (state === 'playing') flap(); });
+window.addEventListener('keydown', (e) => { if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (state === 'playing') flap(); } });
+document.querySelectorAll('.diff-btn').forEach(btn => {
+  if (btn.dataset.diff) {
+    btn.classList.toggle('active', btn.dataset.diff === currentDiff);
+    btn.onclick = () => {
+      document.querySelectorAll('.diff-btn[data-diff]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentDiff = btn.dataset.diff;
+      localStorage.setItem('cacucu_diff', currentDiff);
+      updateCounters();
+    };
+  }
+});
+;
+document.getElementById('start-btn').onclick = startGame;
+document.getElementById('restart-btn').onclick = startGame;
+document.getElementById('to-menu-btn').onclick = () => {
+  state = 'menu'; document.getElementById('gameover-screen').classList.add('hidden');
+  document.getElementById('menu-screen').classList.remove('hidden'); updateCounters();
+};
+document.getElementById('open-shop-btn').onclick = () => {
+  document.getElementById('menu-screen').classList.add('hidden');
+  document.getElementById('shop-screen').classList.remove('hidden'); renderShop();
+};
+document.getElementById('close-shop-btn').onclick = () => {
+  document.getElementById('shop-screen').classList.add('hidden');
+  document.getElementById('menu-screen').classList.remove('hidden');
+};
+
+let pauseSide = localStorage.getItem('cacucu_pause_side') || 'right';
+let seenLocNew = localStorage.getItem('cacucu_seen_loc_new') === 'true';
+
 function updateNewBadges() {
   const mBadge = document.getElementById('menu-new-badge');
   const lBadge = document.getElementById('loc-new-badge');
