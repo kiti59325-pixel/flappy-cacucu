@@ -107,7 +107,7 @@
     <div class="overlay hidden" id="shop-screen">
     <div class="shop-header">
       <button class="back-top-btn" id="close-shop-btn">← Назад</button>
-      <div style="font-weight:900; font-size:18px; color:#ffd97d;">МАГАЗИН</div>
+      <div style="font-weight:900; font-size:18px; color:var(--btn-accent);">МАГАЗИН</div>
       <div class="pill"><span class="mora-icon">✦</span> <span id="shop-mora">0</span></div>
     </div>
     <div class="shop-grid" id="shop-grid"></div>
@@ -1059,20 +1059,10 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.arc(0, 1, r, 0, Math.PI * 2);
     c.stroke();
 
-    // 6. Те самые красивые глаза со скриншота (чисто-лимонный жёлтый, крупный зрачок и дуга-бровь без заплаток!)
-    c.strokeStyle = outline;
-    c.lineWidth = 1.9;
-    c.lineCap = 'round';
-    c.beginPath();
-    c.moveTo(-5.8, -4.2);
-    c.quadraticCurveTo(-1.8, -5.2, 1.6, -2.5);
-    c.moveTo(5.6, -2.5);
-    c.quadraticCurveTo(8.8, -5.2, 12.2, -4.0);
-    c.stroke();
-
+    // 6. Спокойные глаза в стиле Какуку (тёмный глаз + ярко-жёлтый блик + мягкое веко сверху)
     [
-      { ex: -1.8, ey: -1.5, er: 3.1 },
-      { ex: 8.8,  ey: -1.5, er: 3.0 }
+      { ex: -1.8, ey: -1.5, er: 3.3 },
+      { ex: 8.8,  ey: -1.5, er: 3.2 }
     ].forEach(eye => {
       c.fillStyle = '#261712';
       c.beginPath();
@@ -1081,18 +1071,12 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
 
       c.fillStyle = '#ffeb3b';
       c.beginPath();
-      c.arc(eye.ex + 0.15, eye.ey + 0.1, eye.er * 0.72, 0, Math.PI * 2);
+      c.arc(eye.ex + 0.5, eye.ey + 0.4, eye.er * 0.62, 0, Math.PI * 2);
       c.fill();
 
-      c.fillStyle = '#18100c';
-      c.beginPath();
-      c.arc(eye.ex + 0.35, eye.ey + 0.1, eye.er * 0.44, 0, Math.PI * 2);
-      c.fill();
-
-      c.fillStyle = '#ffffff';
-      c.beginPath();
-      c.arc(eye.ex + 1.0, eye.ey - 0.8, eye.er * 0.28, 0, Math.PI * 2);
-      c.fill();
+      // Мягкое белое веко сверху (как у Какуку — делает взгляд живым и не пучеглазым)
+      c.fillStyle = '#fcfaf5';
+      c.fillRect(eye.ex - eye.er - 0.5, eye.ey - eye.er - 0.5, eye.er * 2 + 1, eye.er * 0.62);
     });
 
     // Чёрный хищный клювик
