@@ -928,18 +928,20 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     const glide = state === 'menu' ? 0 : Math.max(0, Math.min(1, (player.vy + 0.4) / 3.8));
     const wingSpread = state === 'menu' ? 0 : Math.max(glide * 0.92, flapBeat * 1.05);
 
-    // 1. Тёплый коричнево-кремовый хвост с шоколадной полоской (в цвет спины и крыльев!)
+    // 1. Кремово-белый хвост с тёмно-коричневыми кончиками (строго по новому рефу!)
     c.save();
     c.translate(-6.0, r - 2.5);
     c.rotate(0.30 + airDrag * 1.15 - flapBeat * 0.35);
-    c.fillStyle = '#f5ebd6';
+    c.fillStyle = '#f5efe6';
     c.strokeStyle = outline;
     c.lineWidth = 1.2;
     c.beginPath();
     c.moveTo(-3.5, 0);
-    c.lineTo(-5.0, 7.8);
-    c.lineTo(0, 9.4);
-    c.lineTo(4.0, 7.4);
+    c.lineTo(-5.2, 8.2);
+    c.lineTo(-1.8, 9.2);
+    c.lineTo(0, 10.2);
+    c.lineTo(2.0, 9.0);
+    c.lineTo(4.2, 7.8);
     c.lineTo(3.0, 0);
     c.closePath();
     c.fill();
@@ -947,17 +949,17 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
 
     c.fillStyle = '#4e342e';
     c.beginPath();
-    c.moveTo(-4.3, 4.8);
-    c.lineTo(-5.0, 7.8);
-    c.lineTo(0, 9.4);
-    c.lineTo(4.0, 7.4);
-    c.lineTo(3.5, 4.6);
+    c.moveTo(-4.4, 5.2);
+    c.lineTo(-5.2, 8.2);
+    c.lineTo(0, 10.2);
+    c.lineTo(4.2, 7.8);
+    c.lineTo(3.6, 5.0);
     c.closePath();
     c.fill();
     c.restore();
 
     // 2. Жёлтые лапки снизу
-    c.fillStyle = '#fbc02d';
+    c.fillStyle = '#fdd835';
     c.strokeStyle = outline;
     c.lineWidth = 1.3;
     [-4.5, 5.5].forEach(lx => {
@@ -971,11 +973,11 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
       c.restore();
     });
 
-    // 3. Дальнее (правое) крыло
+    // 3. Дальнее (правое) крыло (тёмно-коричневое со светлой кромкой перьев)
     c.save();
-    c.translate(r - 2.5, 0.5);
+    c.translate(r - 2.5, 1.0);
     c.rotate(-0.10 - wingSpread * 1.38);
-    c.fillStyle = '#3e2723';
+    c.fillStyle = '#d7ccc8';
     c.strokeStyle = outline;
     c.lineWidth = 1.2;
     c.beginPath();
@@ -983,37 +985,19 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.fill();
     c.stroke();
 
-    c.fillStyle = '#795548';
+    c.fillStyle = '#5d4037';
     c.beginPath();
     c.moveTo(-0.5, -1);
-    c.quadraticCurveTo(5.8, 2.5, 4.6, 10.2);
-    c.lineTo(1.8, 8.2);
-    c.lineTo(-0.5, 9.6);
+    c.quadraticCurveTo(5.8, 2.5, 4.6, 9.6);
+    c.lineTo(1.8, 7.8);
+    c.lineTo(-0.5, 9.0);
     c.closePath();
     c.fill();
     c.stroke();
     c.restore();
 
-    // 4. Плавные зачёсанные назад коричнево-кремовые перья на затылке (без торчащего рога!)
-    c.save();
-    c.translate(-5.5, -r + 4.5);
-    c.rotate(-0.12 + airDrag * 0.50);
-    c.fillStyle = '#5d4037';
-    c.strokeStyle = outline;
-    c.lineWidth = 1.3;
-    c.beginPath();
-    c.moveTo(4, 1);
-    c.quadraticCurveTo(-4, -4, -9, -1);
-    c.quadraticCurveTo(-5, 2, -1, 3);
-    c.quadraticCurveTo(-5, 3, -8, 5);
-    c.quadraticCurveTo(-2, 6, 4, 5);
-    c.closePath();
-    c.fill();
-    c.stroke();
-    c.restore();
-
-    // 5. Тело-голова сокола: кремово-белая грудка + коричневая перьевая «шапочка-маска» (как у Совы, больше НЕ лысый!)
-    c.fillStyle = '#fbf6ee';
+    // 4. Белая голова и кремово-белая грудка + зигзагообразный коричневый перьевой плащ на плечах (по рефу!)
+    c.fillStyle = '#fcfaf5';
     c.beginPath();
     c.arc(0, 1, r, 0, Math.PI * 2);
     c.fill();
@@ -1023,101 +1007,113 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.arc(0, 1, r, 0, Math.PI * 2);
     c.clip();
 
-    // Шоколадно-коричневый перьевой «шлем» сверху и по спинке (повторяет форму шапочки Совы!)
-    c.fillStyle = '#6d4c41';
+    // Тёмно-коричневая спинка и перьевой зигзаг-воротник на плечах (как на новой картинке!)
+    c.fillStyle = '#5d4037';
     c.beginPath();
-    c.moveTo(-r - 2, -r - 2);
-    c.lineTo(r + 2, -r - 2);
-    c.lineTo(r + 2, 0.5);
-    c.lineTo(13, -1.5);
-    c.quadraticCurveTo(9, -6.5, 3.5, -3.0);
-    c.quadraticCurveTo(-2, -6.5, -8, -1.5);
-    c.quadraticCurveTo(-9, 8, -4, r + 3);
+    c.moveTo(-r - 2, -2);
+    c.lineTo(-8, 1.5);
+    c.lineTo(-4, 5.2);
+    c.lineTo(-0.5, 2.8);
+    c.lineTo(3.5, 6.8);
+    c.lineTo(7.5, 3.2);
+    c.lineTo(11.5, 5.6);
+    c.lineTo(r + 2, 2.0);
+    c.lineTo(r + 2, 5.2);
+    c.lineTo(11.5, 8.2);
+    c.lineTo(7.5, 5.8);
+    c.lineTo(3.5, 9.5);
+    c.lineTo(-0.5, 5.8);
+    c.lineTo(-4.5, 8.5);
+    c.lineTo(-6, r + 3);
     c.lineTo(-r - 2, r + 3);
     c.closePath();
     c.fill();
 
-    // Тёмно-шоколадный треугольник-хохолок на лбу (как на рефах у сокола!)
-    c.fillStyle = '#3e2723';
+    // Тёплый кремовый оттенок на нижней части грудки
+    c.fillStyle = '#f2eadc';
     c.beginPath();
-    c.moveTo(-1, -r);
-    c.lineTo(5.0, -r);
-    c.lineTo(2.4, -7.2);
-    c.closePath();
+    c.ellipse(3, 13, 12, 6, 0, 0, Math.PI * 2);
     c.fill();
-
-    // Тёплые золотисто-ореховые перьевые блики по бокам
-    c.fillStyle = '#d7ccc8';
-    c.beginPath();
-    c.ellipse(-7.5, -0.5, 1.7, 4.2, -0.25, 0, Math.PI * 2);
-    c.ellipse(12.2, -0.5, 1.5, 4.0, 0.25, 0, Math.PI * 2);
-    c.fill();
-
-    // Мягкие перьевые волны на кремовой грудке
-    c.strokeStyle = '#d7ccc8';
-    c.lineWidth = 1.4;
-    c.lineCap = 'round';
-    c.beginPath();
-    c.moveTo(-6, 7);
-    c.quadraticCurveTo(-1, 10.5, 3.5, 8);
-    c.quadraticCurveTo(8, 11, 13, 8);
-    c.stroke();
 
     c.restore();
 
+    // Плавный перьевой хохолок на затылке (3 острых белых пера с лёгкой серой тенью — вписаны в голову!)
+    c.save();
+    c.translate(-4.5, -r + 3.2);
+    c.rotate(-0.08 + airDrag * 0.45);
+    c.fillStyle = '#fcfaf5';
+    c.strokeStyle = outline;
+    c.lineWidth = 1.4;
+    c.beginPath();
+    c.moveTo(4, 1);
+    c.quadraticCurveTo(-4, -5, -10, -4);
+    c.lineTo(-6, 0);
+    c.lineTo(-12, 1);
+    c.lineTo(-7, 4);
+    c.lineTo(-11, 6);
+    c.quadraticCurveTo(-3, 7, 3, 5);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    c.restore();
+
+    // Контур тела
     c.strokeStyle = outline;
     c.lineWidth = 1.6;
     c.beginPath();
     c.arc(0, 1, r, 0, Math.PI * 2);
     c.stroke();
 
-    // 6. ДВА выразительных жёлто-янтарных глаза + гордые брови + чёрный клювик
+    // 5. Хищный прищур и ЧИСТО-ЛИМОННЫЕ ЖЁЛТЫЕ глаза (не рыжие!) + чёрный загнутый клювик
     c.strokeStyle = outline;
-    c.lineWidth = 1.9;
+    c.lineWidth = 2.0;
     c.lineCap = 'round';
     c.beginPath();
-    c.moveTo(-5.8, -4.4);
-    c.quadraticCurveTo(-1.8, -5.6, 1.5, -2.5);
-    c.moveTo(5.8, -2.5);
-    c.quadraticCurveTo(9.0, -5.6, 12.5, -4.0);
+    c.moveTo(-5.8, -4.6);
+    c.lineTo(1.6, -2.5);
+    c.moveTo(5.6, -2.5);
+    c.lineTo(12.4, -4.4);
     c.stroke();
 
     [
-      { ex: -1.8, ey: -1.4, er: 3.1 },
-      { ex: 8.8,  ey: -1.4, er: 3.0 }
+      { ex: -1.8, ey: -1.6, er: 2.9 },
+      { ex: 8.8,  ey: -1.6, er: 2.8 }
     ].forEach(eye => {
       c.fillStyle = '#261712';
       c.beginPath();
       c.arc(eye.ex, eye.ey, eye.er, 0, Math.PI * 2);
       c.fill();
 
-      c.fillStyle = '#ffca28';
+      // Яркий чисто-жёлтый лимонный цвет радужки
+      c.fillStyle = '#ffeb3b';
       c.beginPath();
-      c.arc(eye.ex + 0.3, eye.ey + 0.1, eye.er * 0.68, 0, Math.PI * 2);
+      c.arc(eye.ex + 0.2, eye.ey + 0.1, eye.er * 0.68, 0, Math.PI * 2);
       c.fill();
 
       c.fillStyle = '#ffffff';
       c.beginPath();
-      c.arc(eye.ex + 1.0, eye.ey - 0.8, eye.er * 0.34, 0, Math.PI * 2);
+      c.arc(eye.ex + 0.9, eye.ey - 0.8, eye.er * 0.34, 0, Math.PI * 2);
       c.fill();
     });
 
+    // Чёрный хищный клювик с крючком
     c.fillStyle = '#263238';
     c.strokeStyle = '#101417';
-    c.lineWidth = 1.0;
+    c.lineWidth = 1.1;
     c.beginPath();
-    c.moveTo(2.0, -1.6);
-    c.lineTo(5.4, -1.6);
-    c.lineTo(3.7, 3.6);
+    c.moveTo(1.9, -1.8);
+    c.lineTo(5.3, -1.8);
+    c.quadraticCurveTo(5.5, 2.0, 3.6, 4.2);
+    c.quadraticCurveTo(1.9, 1.8, 1.9, -1.8);
     c.closePath();
     c.fill();
     c.stroke();
 
-    // 7. Ближнее (левое) крыло
+    // 6. Ближнее (левое) тёмно-коричневое крыло со светлой кромкой перьев (как на рефе!)
     c.save();
-    c.translate(-r + 3.5, 0.5);
+    c.translate(-r + 3.5, 1.0);
     c.rotate(0.14 + wingSpread * 1.48);
-    c.fillStyle = '#3e2723';
+    c.fillStyle = '#d7ccc8';
     c.strokeStyle = outline;
     c.lineWidth = 1.2;
     c.beginPath();
@@ -1125,21 +1121,15 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.fill();
     c.stroke();
 
-    c.fillStyle = '#795548';
+    c.fillStyle = '#5d4037';
     c.beginPath();
     c.moveTo(1.2, -1.2);
-    c.quadraticCurveTo(-6.2, 2.5, -5.0, 11.2);
-    c.lineTo(-2.4, 9.4);
-    c.lineTo(-0.6, 10.8);
-    c.lineTo(1.4, 8.6);
+    c.quadraticCurveTo(-6.2, 2.5, -5.0, 10.6);
+    c.lineTo(-2.4, 8.8);
+    c.lineTo(-0.6, 10.2);
+    c.lineTo(1.4, 8.2);
     c.closePath();
     c.fill();
-    c.stroke();
-
-    c.strokeStyle = '#d7ccc8';
-    c.lineWidth = 1.1;
-    c.beginPath();
-    c.arc(-1.8, 4.5, 2.6, 0.2, Math.PI * 0.9);
     c.stroke();
 
     c.restore();
