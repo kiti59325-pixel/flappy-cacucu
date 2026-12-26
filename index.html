@@ -926,201 +926,228 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     const flapEnv = (state !== 'menu' && player.vy < -0.4) ? Math.min(1, (-player.vy - 0.4) / 5.2) : 0;
     const flapBeat = Math.sin(flapEnv * Math.PI);
     const glide = state === 'menu' ? 0 : Math.max(0, Math.min(1, (player.vy + 0.4) / 3.8));
-    const wingBeat = state === 'menu' ? Math.sin(wingAngle * 0.6) * 0.25 : (flapBeat * 1.15 - glide * 0.45);
+    const wingSpread = state === 'menu' ? 0 : Math.max(glide * 0.92, flapBeat * 1.05);
 
-    // 1. Бело-серый полосатый хвост с тёмной окантовкой на кончиках
+    // 1. Полосатый бело-серый хвостик слева снизу (как у Совы, колышется от потока воздуха)
     c.save();
-    c.translate(-r + 4, 5);
-    c.rotate(0.18 + airDrag * 0.95 - flapBeat * 0.35);
+    c.translate(-6.5, r - 2.5);
+    c.rotate(0.32 + airDrag * 1.15 - flapBeat * 0.35);
+
     c.fillStyle = '#eceff1';
     c.strokeStyle = outline;
-    c.lineWidth = 1.3;
+    c.lineWidth = 1.2;
     c.beginPath();
-    c.moveTo(0, -3);
-    c.lineTo(-19, 1);
-    c.lineTo(-18, 5);
-    c.lineTo(-20, 8);
-    c.lineTo(-16, 11);
-    c.lineTo(0, 6);
+    c.moveTo(-3.5, 0);
+    c.lineTo(-5.5, 8.5);
+    c.lineTo(-1.5, 9.5);
+    c.lineTo(0, 10.5);
+    c.lineTo(2.0, 9.2);
+    c.lineTo(4.5, 8.0);
+    c.lineTo(3.0, 0);
     c.closePath();
     c.fill();
     c.stroke();
 
-    // Тёмно-серая полоса у кончика хвоста
-    c.fillStyle = '#546e7a';
+    // Тёмно-серая полоса на кончике хвоста
+    c.fillStyle = '#455a64';
     c.beginPath();
-    c.moveTo(-13, 0.2);
-    c.lineTo(-19, 1);
-    c.lineTo(-18, 5);
-    c.lineTo(-20, 8);
-    c.lineTo(-16, 11);
-    c.lineTo(-11, 9.2);
+    c.moveTo(-4.5, 5.2);
+    c.lineTo(-5.5, 8.5);
+    c.lineTo(0, 10.5);
+    c.lineTo(4.5, 8.0);
+    c.lineTo(3.8, 5.0);
     c.closePath();
     c.fill();
     c.restore();
 
-    // 2. Жёлтые хищные лапки с когтями
-    c.strokeStyle = '#fbc02d';
-    c.lineWidth = 2.2;
-    c.lineCap = 'round';
-    [-3, 3].forEach(lx => {
+    // 2. Жёлтые хищные лапки снизу
+    c.fillStyle = '#fbc02d';
+    c.strokeStyle = outline;
+    c.lineWidth = 1.3;
+    [-4.5, 5.5].forEach(lx => {
       c.save();
-      c.translate(lx, r - 1);
-      c.rotate(airDrag * 0.45);
+      c.translate(lx, r - 2.2);
+      c.rotate(airDrag * 0.35);
       c.beginPath();
-      c.moveTo(0, 0);
-      c.lineTo(-2, 5);
-      c.lineTo(1, 6);
-      c.moveTo(-2, 5);
-      c.lineTo(-4, 6.5);
+      c.roundRect(-2.4, 0, 4.8, 4.8, 2.0);
+      c.fill();
       c.stroke();
       c.restore();
     });
 
-    // 3. Дальнее (правое) тёмно-коричневое крыло с волнистым узором перьев
+    // 3. Дальнее (правое) крыло — в покое сложено вдоль правого бока, при полёте раскрывается вправо
     c.save();
-    c.translate(2, -3);
-    c.rotate(-0.25 + wingBeat * 0.75);
-    c.fillStyle = '#4e342e';
+    c.translate(r - 2.5, 0.5);
+    c.rotate(-0.10 - wingSpread * 1.38);
+
+    c.fillStyle = '#3e2723';
     c.strokeStyle = outline;
-    c.lineWidth = 1.3;
-    c.beginPath();
-    c.moveTo(0, 0);
-    c.quadraticCurveTo(-8, -15, -18, -12);
-    c.quadraticCurveTo(-13, -2, -2, 3);
-    c.closePath();
-    c.fill();
-    c.stroke();
-    c.restore();
-
-    // 4. Круглое пушистое тельце и голова сокола (белый верх + тёмно-коричневая спина и ошейник + белая грудка)
-    c.fillStyle = '#fafafa';
-    c.beginPath();
-    c.arc(0, 0, r, 0, Math.PI * 2);
-    c.fill();
-
-    c.save();
-    c.beginPath();
-    c.arc(0, 0, r, 0, Math.PI * 2);
-    c.clip();
-
-    // Тёмно-коричневая спинка с волнистыми чешуйками перьев
-    c.fillStyle = '#5d4037';
-    c.beginPath();
-    c.moveTo(-r - 2, -2);
-    c.quadraticCurveTo(-2, -3, 3, r + 2);
-    c.lineTo(-r - 2, r + 2);
-    c.closePath();
-    c.fill();
-
-    // Светло-коричневые дуги-чешуйки на спинке
-    c.strokeStyle = '#8d6e63';
-    c.lineWidth = 1.3;
-    [[-10, 4], [-7, 9], [-12, 10]].forEach(sc => {
-      c.beginPath();
-      c.arc(sc[0], sc[1], 3.5, -0.3, Math.PI * 0.9);
-      c.stroke();
-    });
-
-    // Шоколадная полоса-ошейник на шее (как на рефах!)
-    c.strokeStyle = '#4e342e';
-    c.lineWidth = 4.2;
-    c.beginPath();
-    c.moveTo(-r, -3);
-    c.quadraticCurveTo(3, -1, r + 2, 3);
-    c.stroke();
-
-    c.restore();
-
-    // Зачёсанные назад белые пёрышки-хохолок на затылке
-    c.fillStyle = '#fafafa';
-    c.strokeStyle = outline;
-    c.lineWidth = 1.4;
-    c.beginPath();
-    c.moveTo(-6, -r + 3);
-    c.lineTo(-14, -r - 2);
-    c.lineTo(-11, -r + 4);
-    c.lineTo(-16, -r + 4);
-    c.lineTo(-11, -r + 8);
-    c.stroke();
-    c.fill();
-
-    // Чёткий контур тела
-    c.strokeStyle = outline;
-    c.lineWidth = 1.5;
-    c.beginPath();
-    c.arc(0, 0, r, 0, Math.PI * 2);
-    c.stroke();
-
-    // 5. Ярко-жёлтый хищный глаз с суровым белым надбровьем (как у Дилюка!)
-    c.fillStyle = '#fdd835';
-    c.beginPath();
-    c.arc(7.5, -4.5, 3.6, 0, Math.PI * 2);
-    c.fill();
-
-    c.fillStyle = '#111111';
-    c.beginPath();
-    c.arc(8.3, -4.5, 1.7, 0, Math.PI * 2);
-    c.fill();
-
-    c.fillStyle = '#ffffff';
-    c.beginPath();
-    c.arc(9.0, -5.3, 0.8, 0, Math.PI * 2);
-    c.fill();
-
-    // Нависшее белое надбровье (строгий прищур)
-    c.fillStyle = '#fafafa';
-    c.strokeStyle = outline;
-    c.lineWidth = 1.3;
-    c.beginPath();
-    c.moveTo(3.2, -7.8);
-    c.lineTo(12.2, -5.5);
-    c.lineTo(11.5, -8.8);
-    c.lineTo(4.0, -9.5);
-    c.closePath();
-    c.fill();
-    c.beginPath();
-    c.moveTo(3.2, -7.8);
-    c.lineTo(12.2, -5.5);
-    c.stroke();
-
-    // 6. Чёрный загнутый вниз хищный клюв
-    c.fillStyle = '#263238';
-    c.strokeStyle = '#101417';
     c.lineWidth = 1.2;
     c.beginPath();
-    c.moveTo(r - 2, -5.5);
-    c.quadraticCurveTo(r + 8.5, -5.5, r + 7.5, 1.8);
-    c.quadraticCurveTo(r + 4.5, -1.0, r - 2, -0.5);
+    c.ellipse(1.5, 6.2, 3.2, 6.8, -0.15, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = '#6d4c41';
+    c.beginPath();
+    c.moveTo(-0.5, -1);
+    c.quadraticCurveTo(5.8, 2.5, 4.6, 10.2);
+    c.lineTo(1.8, 8.2);
+    c.lineTo(-0.5, 9.6);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    c.restore();
+
+    // 4. Зачёсанные назад белые пёрышки-хохолок на макушке/затылке
+    c.save();
+    c.translate(-4.5, -r + 3.5);
+    c.rotate(-0.15 + airDrag * 0.55);
+    c.fillStyle = '#fafafa';
+    c.strokeStyle = outline;
+    c.lineWidth = 1.3;
+    c.beginPath();
+    c.moveTo(2, 2);
+    c.lineTo(-7, -7);
+    c.lineTo(-4, -1);
+    c.lineTo(-10, -2);
+    c.lineTo(-4, 4);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    c.restore();
+
+    // 5. Пухлое круглое тело-голова сокола в три четверти анфас
+    c.fillStyle = '#fafafa';
+    c.beginPath();
+    c.arc(0, 1, r, 0, Math.PI * 2);
+    c.fill();
+
+    c.save();
+    c.beginPath();
+    c.arc(0, 1, r, 0, Math.PI * 2);
+    c.clip();
+
+    // Тёмно-коричневый «плащ» на спинке и боках (как у сокола на рефах)
+    c.fillStyle = '#5d4037';
+    c.beginPath();
+    c.moveTo(-r - 2, 1);
+    c.quadraticCurveTo(-8, 1, -4, r + 3);
+    c.lineTo(-r - 2, r + 3);
+    c.closePath();
+    c.fill();
+
+    // Фирменный шоколадно-коричневый ошейник-воротничок на шее
+    c.fillStyle = '#4e342e';
+    c.beginPath();
+    c.moveTo(-r - 2, 0.5);
+    c.quadraticCurveTo(3, 5.5, r + 2, 1.5);
+    c.lineTo(r + 2, 5.0);
+    c.quadraticCurveTo(3, 9.0, -r - 2, 4.2);
+    c.closePath();
+    c.fill();
+
+    // Мягкие перьевые штрихи на белой грудке
+    c.strokeStyle = '#cfd8dc';
+    c.lineWidth = 1.3;
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(-4, 10);
+    c.quadraticCurveTo(1, 13, 6, 10.5);
+    c.stroke();
+
+    c.restore();
+
+    // Контур тела
+    c.strokeStyle = outline;
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.arc(0, 1, r, 0, Math.PI * 2);
+    c.stroke();
+
+    // 6. ДВА ярко-жёлтых хищных глаза со строгим прищуром + чёрный хищный клювик по центру
+    [
+      { ex: -1.6, ey: -1.6, er: 2.9 },
+      { ex: 8.6,  ey: -1.6, er: 2.8 }
+    ].forEach(eye => {
+      c.fillStyle = '#fdd835';
+      c.strokeStyle = outline;
+      c.lineWidth = 1.1;
+      c.beginPath();
+      c.arc(eye.ex, eye.ey, eye.er, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+
+      c.fillStyle = '#111111';
+      c.beginPath();
+      c.arc(eye.ex + 0.3, eye.ey + 0.1, eye.er * 0.52, 0, Math.PI * 2);
+      c.fill();
+
+      c.fillStyle = '#ffffff';
+      c.beginPath();
+      c.arc(eye.ex + 0.9, eye.ey - 0.8, eye.er * 0.28, 0, Math.PI * 2);
+      c.fill();
+    });
+
+    // Нависшие белые надбровные дуги (суровый взгляд Дилюка!)
+    c.fillStyle = '#fafafa';
+    c.strokeStyle = outline;
+    c.lineWidth = 1.5;
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(-5.4, -4.6);
+    c.lineTo(1.8, -2.4);
+    c.moveTo(5.4, -2.4);
+    c.lineTo(12.2, -4.6);
+    c.stroke();
+
+    // Аккуратный чёрный хищный клювик с лёгким крючком ровно между глазами
+    c.fillStyle = '#263238';
+    c.strokeStyle = '#101417';
+    c.lineWidth = 1.1;
+    c.beginPath();
+    c.moveTo(1.8, -1.8);
+    c.lineTo(5.4, -1.8);
+    c.quadraticCurveTo(5.6, 2.2, 3.6, 4.4);
+    c.quadraticCurveTo(1.8, 2.0, 1.8, -1.8);
     c.closePath();
     c.fill();
     c.stroke();
 
-    // 7. Ближнее тёмно-коричневое крыло с волнистыми перьями (живо машет при тапе!)
+    // 7. Ближнее (левое) тёмно-коричневое крыло с волнистыми перьями (сложено в покое, раскрывается при полёте)
     c.save();
-    c.translate(-3, 2);
-    c.rotate(-0.18 + wingBeat * 0.95);
-    c.fillStyle = '#5d4037';
+    c.translate(-r + 3.5, 0.5);
+    c.rotate(0.14 + wingSpread * 1.48);
+
+    c.fillStyle = '#3e2723';
     c.strokeStyle = outline;
-    c.lineWidth = 1.4;
+    c.lineWidth = 1.2;
     c.beginPath();
-    c.moveTo(2, -3);
-    c.quadraticCurveTo(-10, -6, -15, 4);
-    c.quadraticCurveTo(-7, 8, 3, 3);
+    c.ellipse(-1.5, 6.8, 3.6, 7.6, 0.14, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = '#6d4c41';
+    c.beginPath();
+    c.moveTo(1.2, -1.2);
+    c.quadraticCurveTo(-6.2, 2.5, -5.0, 11.2);
+    c.lineTo(-2.4, 9.4);
+    c.lineTo(-0.6, 10.8);
+    c.lineTo(1.4, 8.6);
     c.closePath();
     c.fill();
     c.stroke();
 
     // Волнистый рисунок перьев на крыле
-    c.strokeStyle = '#a1887f';
+    c.strokeStyle = '#bcaaa4';
     c.lineWidth = 1.1;
     c.beginPath();
-    c.arc(-5, 1, 4.2, 0.2, Math.PI * 1.1);
+    c.arc(-1.8, 4.5, 2.6, 0.2, Math.PI * 0.9);
     c.stroke();
-    c.restore();
 
     c.restore();
-    
+    c.restore();
+
   } else if (id === 'dodoco') {
     if (dodocoTail.length === 0) {
       c.fillStyle = '#fff3d6';
