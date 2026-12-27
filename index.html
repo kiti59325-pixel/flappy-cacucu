@@ -1137,7 +1137,7 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
 
   } else if (id === 'phoenix') {
     c.save();
-    const outline = '#4a0e08';
+    const outline = '#5c1808';
     const now = Date.now();
     const flicker = Math.sin(now * 0.015) * 1.4;
     const airDrag = state === 'menu' ? 0 : Math.max(-0.55, Math.min(0.65, player.vy * 0.11));
@@ -1146,25 +1146,25 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     const glide = state === 'menu' ? 0 : Math.max(0, Math.min(1, (player.vy + 0.4) / 3.8));
     const wingSpread = state === 'menu' ? 0 : Math.max(glide * 0.95, flapBeat * 1.12);
 
-    // 0. Мягкое огненное свечение Рассвета вокруг Феникса
+    // 0. Мягкое золотисто-огненное сияние Рассвета
     const aura = c.createRadialGradient(0, 0, r * 0.4, 0, 0, r + 13);
-    aura.addColorStop(0, 'rgba(255, 213, 79, 0.38)');
-    aura.addColorStop(0.55, 'rgba(255, 87, 34, 0.22)');
+    aura.addColorStop(0, 'rgba(255, 238, 88, 0.42)');
+    aura.addColorStop(0.55, 'rgba(255, 112, 67, 0.24)');
     aura.addColorStop(1, 'rgba(213, 0, 0, 0)');
     c.fillStyle = aura;
     c.beginPath();
     c.arc(0, 0, r + 13, 0, Math.PI * 2);
     c.fill();
 
-    // 1. Развевающийся огненный хвост-пламя слева снизу (как на арте Дилюка!)
+    // 1. Развевающийся огненный хвост-пламя слева снизу
     c.save();
     c.translate(-6.5, r - 2.5);
     c.rotate(0.32 + airDrag * 1.15 - flapBeat * 0.35);
 
     const tailGrad = c.createLinearGradient(0, 0, -4, 14);
-    tailGrad.addColorStop(0, '#ffd54f');
-    tailGrad.addColorStop(0.5, '#ff5722');
-    tailGrad.addColorStop(1, '#b71c1c');
+    tailGrad.addColorStop(0, '#fff59d');
+    tailGrad.addColorStop(0.5, '#ff7043');
+    tailGrad.addColorStop(1, '#c62828');
     c.fillStyle = tailGrad;
     c.strokeStyle = outline;
     c.lineWidth = 1.1;
@@ -1180,7 +1180,7 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.stroke();
     c.restore();
 
-    // 2. Золотисто-огненные лапки снизу
+    // 2. Золотистые лапки снизу
     c.fillStyle = '#ffb300';
     c.strokeStyle = outline;
     c.lineWidth = 1.2;
@@ -1195,14 +1195,14 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
       c.restore();
     });
 
-    // 3. Дальнее (правое) огненное крыло с острыми перьями (градиент от золота к алому)
+    // 3. Дальнее (правое) крыло (от светло-золотого у основания к ало-багряному на кончиках, как на арте!)
     c.save();
     c.translate(r - 2.5, 1.0);
     c.rotate(-0.10 - wingSpread * 1.42);
     const rWingGrad = c.createLinearGradient(0, -1, 4, 11);
-    rWingGrad.addColorStop(0, '#fff176');
-    rWingGrad.addColorStop(0.45, '#ff7043');
-    rWingGrad.addColorStop(1, '#b71c1c');
+    rWingGrad.addColorStop(0, '#fff9c4');
+    rWingGrad.addColorStop(0.45, '#ff8a65');
+    rWingGrad.addColorStop(1, '#c62828');
     c.fillStyle = rWingGrad;
     c.strokeStyle = outline;
     c.lineWidth = 1.2;
@@ -1217,33 +1217,34 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.stroke();
     c.restore();
 
-    // 4. Огненный хохолок-пламя на макушке (3 золотисто-алых пера, как на арте!)
+    // 4. Зачёсанные назад перья пламени от затылка (как на арте!)
     c.save();
-    c.translate(-1.5, -r + 2.5);
-    c.rotate(-0.12 + airDrag * 0.45);
-    const crestGrad = c.createLinearGradient(0, 2, -8, -9);
+    c.translate(-2.5, -r + 3.0);
+    c.rotate(-0.15 + airDrag * 0.45);
+    const crestGrad = c.createLinearGradient(3, 2, -10, -8);
     crestGrad.addColorStop(0, '#fff59d');
-    crestGrad.addColorStop(0.5, '#ff6d00');
+    crestGrad.addColorStop(0.55, '#ff7043');
     crestGrad.addColorStop(1, '#c62828');
     c.fillStyle = crestGrad;
     c.strokeStyle = outline;
     c.lineWidth = 1.3;
     c.beginPath();
-    c.moveTo(4.5, 2);
-    c.quadraticCurveTo(1.5, -7.5, -3.5 - flicker * 0.4, -9.5);
-    c.lineTo(-1.8, -3.5);
-    c.quadraticCurveTo(-6.5, -8.5, -10.5 + flicker * 0.4, -7.0);
-    c.lineTo(-5.5, 2.5);
+    c.moveTo(4.0, 2);
+    c.quadraticCurveTo(0.5, -7.0, -4.5 - flicker * 0.4, -8.5);
+    c.lineTo(-2.5, -3.0);
+    c.quadraticCurveTo(-7.0, -7.5, -11.0 + flicker * 0.4, -5.5);
+    c.lineTo(-5.5, 3.0);
     c.closePath();
     c.fill();
     c.stroke();
     c.restore();
 
-    // 5. Тело-голова Феникса: сияющая золотая грудка и лицо + ало-рубиновый перьевой верх и спина
-    const bodyGrad = c.createRadialGradient(4, 3, 2, 0, 1, r + 2);
-    bodyGrad.addColorStop(0, '#fff9c4');
-    bodyGrad.addColorStop(0.55, '#ffd54f');
-    bodyGrad.addColorStop(1, '#ff8f00');
+    // 5. Тело-голова Феникса строго по арту: сияющая светло-золотая голова и грудка + ало-оранжевая спинка!
+    const bodyGrad = c.createRadialGradient(5, -2, 2, 0, 1, r + 2);
+    bodyGrad.addColorStop(0, '#fffde7');
+    bodyGrad.addColorStop(0.5, '#ffe082');
+    bodyGrad.addColorStop(0.85, '#ff9800');
+    bodyGrad.addColorStop(1, '#e65100');
     c.fillStyle = bodyGrad;
     c.beginPath();
     c.arc(0, 1, r, 0, Math.PI * 2);
@@ -1254,35 +1255,27 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.arc(0, 1, r, 0, Math.PI * 2);
     c.clip();
 
-    // Ало-багряный перьевой «шлем» и зигзаг-плащ на плечах (переход цвета как на втором рефе!)
-    const fireCape = c.createLinearGradient(0, -r, 0, 10);
-    fireCape.addColorStop(0, '#9e0000');
-    fireCape.addColorStop(0.6, '#e53935');
-    fireCape.addColorStop(1, '#ff6d00');
-    c.fillStyle = fireCape;
+    // Ало-оранжевый перьевой плащ только по спинке и плечам (голова остаётся светло-золотой, без ромба!)
+    const backFlame = c.createLinearGradient(-r, 0, 2, r);
+    backFlame.addColorStop(0, '#d32f2f');
+    backFlame.addColorStop(0.6, '#ff6d00');
+    backFlame.addColorStop(1, 'rgba(255, 160, 0, 0)');
+    c.fillStyle = backFlame;
     c.beginPath();
-    c.moveTo(-r - 2, -r - 2);
-    c.lineTo(r + 2, -r - 2);
-    c.lineTo(r + 2, 2.5);
-    c.lineTo(11.5, 5.2);
-    c.lineTo(8.5, 1.5);
-    c.lineTo(3.5, 5.8);
-    c.lineTo(-1.5, 1.8);
-    c.lineTo(-5.0, 5.5);
-    c.lineTo(-6.5, r + 3);
+    c.moveTo(-r - 2, -6);
+    c.quadraticCurveTo(-6, 0, -4, r + 3);
     c.lineTo(-r - 2, r + 3);
     c.closePath();
     c.fill();
 
-    // Золотой перьевой клин на лбу (как на втором рефе!)
-    c.fillStyle = '#ffe082';
+    // Мягкие золотистые перьевые дуги на грудке
+    c.strokeStyle = 'rgba(230, 81, 0, 0.35)';
+    c.lineWidth = 1.3;
+    c.lineCap = 'round';
     c.beginPath();
-    c.moveTo(0, -8);
-    c.lineTo(3.5, -13);
-    c.lineTo(6.8, -8);
-    c.lineTo(3.5, -2.5);
-    c.closePath();
-    c.fill();
+    c.moveTo(-1, 9);
+    c.quadraticCurveTo(4, 12.5, 9.5, 9.5);
+    c.stroke();
 
     c.restore();
 
@@ -1292,7 +1285,7 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.arc(0, 1, r, 0, Math.PI * 2);
     c.stroke();
 
-    // 6. Гордые огненные глаза с прищуром + острый золотой клювик
+    // 6. Выразительные глаза (чётко читаются на светло-золотой мордочке!) + острый золотой клювик
     c.strokeStyle = outline;
     c.lineWidth = 1.9;
     c.lineCap = 'round';
@@ -1312,14 +1305,14 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
       c.arc(eye.ex, eye.ey, eye.er, 0, Math.PI * 2);
       c.fill();
 
-      c.fillStyle = '#fff176';
+      c.fillStyle = '#ffeb3b';
       c.beginPath();
       c.arc(eye.ex + 0.15, eye.ey + 0.1, eye.er * 0.75, 0, Math.PI * 2);
       c.fill();
 
-      c.fillStyle = '#b71c1c';
+      c.fillStyle = '#180804';
       c.beginPath();
-      c.arc(eye.ex + 0.35, eye.ey + 0.1, eye.er * 0.50, 0, Math.PI * 2);
+      c.arc(eye.ex + 0.35, eye.ey + 0.1, eye.er * 0.52, 0, Math.PI * 2);
       c.fill();
 
       c.fillStyle = '#ffffff';
@@ -1329,7 +1322,7 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     });
 
     // Острый золотисто-оранжевый клювик
-    c.fillStyle = '#ffb300';
+    c.fillStyle = '#ff9800';
     c.strokeStyle = outline;
     c.lineWidth = 1.1;
     c.beginPath();
@@ -1341,14 +1334,14 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.fill();
     c.stroke();
 
-    // 7. Ближнее (левое) огненное крыло с зубчатыми перьями пламени
+    // 7. Ближнее (левое) огненное крыло (от светло-золотого у плеча к ало-рубиновому на кончиках перьев!)
     c.save();
     c.translate(-r + 3.5, 1.0);
     c.rotate(0.14 + wingSpread * 1.52);
     const lWingGrad = c.createLinearGradient(0, -1, -4, 12);
-    lWingGrad.addColorStop(0, '#fff59d');
-    lWingGrad.addColorStop(0.45, '#ff6d00');
-    lWingGrad.addColorStop(1, '#b71c1c');
+    lWingGrad.addColorStop(0, '#fff9c4');
+    lWingGrad.addColorStop(0.45, '#ff7043');
+    lWingGrad.addColorStop(1, '#c62828');
     c.fillStyle = lWingGrad;
     c.strokeStyle = outline;
     c.lineWidth = 1.2;
@@ -1366,7 +1359,6 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
 
     c.restore();
 
-    
   } else if (id === 'dodoco') {
     if (dodocoTail.length === 0) {
       c.fillStyle = '#fff3d6';
