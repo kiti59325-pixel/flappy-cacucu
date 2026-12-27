@@ -196,7 +196,7 @@ function playTone(freq, type, duration, vol = 0.08, slideTo = null) {
 }
 
 const CHARACTERS = new Array(
-  { id: 'cacucu', name: 'Какуку', price: 0, desc: 'Кукузавр-медик Ифы. Огненные искры.', trailColor: '#ff7b39', trailShape: 'spark',
+  { id: 'cacucu', name: 'Какуку', price: 0, desc: 'Кукузавр-медик Ифы. Розовые пёрышки.', trailColor: '#f48fb1', trailShape: 'feather',
     quotes: { mora: new Array('Кент! Блестящая мора!', 'Опа, монетка!'), shield: new Array('Кент под защитой!', 'Броня есть!'), portal: new Array('Куда летим, кент?!', 'Новый мир!'), hit: new Array('Кент! Больно же!', 'Ай-ай, крылышки!') } },
   { id: 'paimon', name: 'Паймон', price: 15, desc: 'Лучший компаньон! Звёздная пыль.', trailColor: '#ffe875', trailShape: 'star',
     quotes: { mora: new Array('Ого, мора! Хватит на пир!', 'Сокровище для Паймон!'), shield: new Array('Паймон в безопасности!', 'Ура, защитный пузырь!'), portal: new Array('У Паймон голова кружится!', 'Куда нас занесло?!'), hit: new Array('Паймон не консерва!', 'Ой-ой, шишка!') } },
@@ -208,9 +208,9 @@ const CHARACTERS = new Array(
     quotes: { mora: new Array('Вся мора мира — моя!', 'Дань Великому Ахаву!'), shield: new Array('Жалкий щит, но сойдёт!', 'Неуязвимый дракон!'), portal: new Array('Покоряем измерение!', 'Склонитесь перед Ахавом!'), hit: new Array('КТО ПОСТАВИЛ СТОЛБ?!', 'ЭТО НЕ СЧИТАЕТСЯ!') } },
   { id: 'dottoresh', name: 'Дотторыш', price: 75, desc: 'Срез Дотторе. Ледяные искры.', trailColor: '#b3e5fc', trailShape: 'spark',
     quotes: { mora: new Array('Любопытный образец!', 'Пойдёт на опыты!'), shield: new Array('Защитный барьер активирован!', 'Неплохая защита!'), portal: new Array('Новый полигон для тестов!', 'Интересная аномалия...'), hit: new Array('Неудачный эксперимент!', 'Сегмент повреждён!') } },
-  { id: 'owl', name: 'Сова', price: 90, desc: 'Северная сова. Морозные перья и звёзды.', trailColor: '#90caf9', trailShape: 'star',
+  { id: 'owl', name: 'Сова', price: 90, desc: 'Северная сова. Морозные пёрышки.', trailColor: '#90caf9', trailShape: 'feather',
     quotes: { mora: new Array('Ух-ух! Блестящая добыча!', 'Золото в гнездо!'), shield: new Array('Морозный барьер!', 'Перья не пробить!'), portal: new Array('В новое небо!', 'Ночной полёт!'), hit: new Array('Ух-ух! Врезалась!', 'Крылышко задела!') } },
-  { id: 'falcon', name: 'Сокол', price: 105, desc: 'Верный сокол Дилюка. Огненные искры.', trailColor: '#ff7043', trailShape: 'spark',
+  { id: 'falcon', name: 'Сокол', price: 105, desc: 'Верный сокол Дилюка. Тёмные перья.', trailColor: '#6d4c41', trailShape: 'feather',
     quotes: { mora: new Array('Добыча для винокурни!', 'Блестящий трофей!'), shield: new Array('Пламенная защита!', 'Не пробить!'), portal: new Array('В небеса над Мондштадтом!', 'Новый горизонт!'), hit: new Array('Кхх! Задел препятствие!', 'Неожиданный удар!') } }
 
 );
@@ -1347,7 +1347,13 @@ function update() {
         ? `hsl(${(Date.now() * 0.35) % 360}, 95%, 65%)`
         : (twilightTimer > 0 ? '#ffffff' : char.trailColor);
       const trailShp = rainbowTimer > 0 ? 'star' : char.trailShape;
-      particles.push({ x: player.x - 14, y: player.y + (Math.random() * 10 - 5), vx: -speed * 0.6, vy: (Math.random() - 0.5) * 1.2, life: 22, color: trailCol, shape: trailShp });
+      let finalTrailCol = trailCol;
+      if (trailShp === 'feather' && rainbowTimer <= 0 && twilightTimer <= 0) {
+        if (char.id === 'falcon') finalTrailCol = Math.random() < 0.55 ? '#6d4c41' : '#efe6d5';
+        else if (char.id === 'owl') finalTrailCol = Math.random() < 0.55 ? '#bbdefb' : '#ffffff';
+        else if (char.id === 'cacucu') finalTrailCol = Math.random() < 0.55 ? '#f48fb1' : '#ffccbc';
+      }
+      particles.push({ x: player.x - 14, y: player.y + (Math.random() * 10 - 5), vx: -speed * 0.6, vy: (Math.random() - 0.5) * 1.2, life: 26, color: finalTrailCol, shape: trailShp, rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.14 });
     }
     if (player.y - curR < 0) {
       if (player.shield) {
@@ -6856,10 +6862,31 @@ function draw() {
     }
   });
   particles.forEach(pt => {
-    ctx.globalAlpha = Math.max(0, pt.life / 30); ctx.fillStyle = pt.color;
-    if (pt.shape === 'pixel') ctx.fillRect(pt.x - 3, pt.y - 3, 6, 6);
-    else { ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.shape === 'leaf' ? 4.5 : 3.5, 0, Math.PI * 2); ctx.fill(); }
+    ctx.globalAlpha = Math.max(0, pt.life / 30);
+    ctx.fillStyle = pt.color;
+    if (pt.shape === 'pixel') {
+      ctx.fillRect(pt.x - 3, pt.y - 3, 6, 6);
+    } else if (pt.shape === 'feather') {
+      ctx.save();
+      ctx.translate(pt.x, pt.y);
+      ctx.rotate((pt.rot || 0) + (26 - pt.life) * (pt.vrot || 0.06));
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 6.2, 2.3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(30, 20, 15, 0.45)';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(-6.8, 0);
+      ctx.lineTo(5.2, 0);
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.shape === 'leaf' ? 4.5 : 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
   });
+
   ctx.globalAlpha = 1;
 
   if (rbFade > 0 && tripTrail.length > 2) {
