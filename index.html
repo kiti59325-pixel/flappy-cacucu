@@ -1342,7 +1342,8 @@ function update() {
 
     const curR = miniTimer > 0 ? player.r * 0.55 : player.r;
 
-    if (Math.random() < 0.55) {
+    const spawnChance = (char.trailShape === 'feather' && rainbowTimer <= 0) ? 0.18 : 0.55;
+    if (Math.random() < spawnChance) {
       const trailCol = rainbowTimer > 0
         ? `hsl(${(Date.now() * 0.35) % 360}, 95%, 65%)`
         : (twilightTimer > 0 ? '#ffffff' : char.trailColor);
