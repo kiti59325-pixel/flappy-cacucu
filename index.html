@@ -1262,15 +1262,7 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
       { ex: -1.6, ey: -1.6, rx: 3.0, ry: 2.8, dir: -1 },
       { ex: 9.8,  ey: -1.6, rx: 2.5, ry: 2.8, dir: 1 }
     ].forEach(eye => {
-      // Огненное пёрышко-стрелка от внешнего уголка глаза назад (вместо бровей совы!)
-      c.fillStyle = '#e53935';
-      c.beginPath();
-      c.moveTo(eye.ex, eye.ey - eye.ry * 0.6);
-      c.lineTo(eye.ex + eye.dir * 5.2, eye.ey - eye.ry * 1.15);
-      c.lineTo(eye.ex + eye.dir * 2.2, eye.ey + 0.2);
-      c.closePath();
-      c.fill();
-
+      
       // Основа глаза
       c.fillStyle = '#3b0602';
       c.beginPath();
