@@ -211,8 +211,9 @@ const CHARACTERS = new Array(
   { id: 'owl', name: 'Сова', price: 90, desc: 'Северная сова. Морозные пёрышки.', trailColor: '#90caf9', trailShape: 'feather',
     quotes: { mora: new Array('Ух-ух! Блестящая добыча!', 'Золото в гнездо!'), shield: new Array('Морозный барьер!', 'Перья не пробить!'), portal: new Array('В новое небо!', 'Ночной полёт!'), hit: new Array('Ух-ух! Врезалась!', 'Крылышко задела!') } },
   { id: 'falcon', name: 'Сокол', price: 105, desc: 'Верный сокол Дилюка. Тёмные перья.', trailColor: '#6d4c41', trailShape: 'feather',
-    quotes: { mora: new Array('Добыча для винокурни!', 'Блестящий трофей!'), shield: new Array('Пламенная защита!', 'Не пробить!'), portal: new Array('В небеса над Мондштадтом!', 'Новый горизонт!'), hit: new Array('Кхх! Задел препятствие!', 'Неожиданный удар!') } }
-
+    quotes: { mora: new Array('Добыча для винокурни!', 'Блестящий трофей!'), shield: new Array('Пламенная защита!', 'Не пробить!'), portal: new Array('В небеса над Мондштадтом!', 'Новый горизонт!'), hit: new Array('Кхх! Задел препятствие!', 'Неожиданный удар!') } },
+  { id: 'phoenix', name: 'Феникс', price: 120, desc: 'Дух Рассвета. Огненные перья и искры.', trailColor: '#ff6d00', trailShape: 'flame',
+    quotes: { mora: new Array('Пламя озаряет золото!', 'Рассвет приносит дары!'), shield: new Array('Неугасимый щит!', 'Огонь хранит нас!'), portal: new Array('Сквозь пепел в новый мир!', 'Пламенный рывок!'), hit: new Array('Искра не угасла!', 'Жаркий удар!') } }
 );
 
 
@@ -1134,6 +1135,238 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.restore();
     c.restore();
 
+  } else if (id === 'phoenix') {
+    c.save();
+    const outline = '#4a0e08';
+    const now = Date.now();
+    const flicker = Math.sin(now * 0.015) * 1.4;
+    const airDrag = state === 'menu' ? 0 : Math.max(-0.55, Math.min(0.65, player.vy * 0.11));
+    const flapEnv = (state !== 'menu' && player.vy < -0.4) ? Math.min(1, (-player.vy - 0.4) / 5.2) : 0;
+    const flapBeat = Math.sin(flapEnv * Math.PI);
+    const glide = state === 'menu' ? 0 : Math.max(0, Math.min(1, (player.vy + 0.4) / 3.8));
+    const wingSpread = state === 'menu' ? 0 : Math.max(glide * 0.95, flapBeat * 1.12);
+
+    // 0. Мягкое огненное свечение Рассвета вокруг Феникса
+    const aura = c.createRadialGradient(0, 0, r * 0.4, 0, 0, r + 13);
+    aura.addColorStop(0, 'rgba(255, 213, 79, 0.38)');
+    aura.addColorStop(0.55, 'rgba(255, 87, 34, 0.22)');
+    aura.addColorStop(1, 'rgba(213, 0, 0, 0)');
+    c.fillStyle = aura;
+    c.beginPath();
+    c.arc(0, 0, r + 13, 0, Math.PI * 2);
+    c.fill();
+
+    // 1. Развевающийся огненный хвост-пламя слева снизу (как на арте Дилюка!)
+    c.save();
+    c.translate(-6.5, r - 2.5);
+    c.rotate(0.32 + airDrag * 1.15 - flapBeat * 0.35);
+
+    const tailGrad = c.createLinearGradient(0, 0, -4, 14);
+    tailGrad.addColorStop(0, '#ffd54f');
+    tailGrad.addColorStop(0.5, '#ff5722');
+    tailGrad.addColorStop(1, '#b71c1c');
+    c.fillStyle = tailGrad;
+    c.strokeStyle = outline;
+    c.lineWidth = 1.1;
+    c.beginPath();
+    c.moveTo(-3.5, 0);
+    c.quadraticCurveTo(-8.5, 6, -5.5 + flicker * 0.5, 13.5);
+    c.lineTo(-1.5, 9.5);
+    c.lineTo(0.5 - flicker * 0.4, 14.5);
+    c.lineTo(3.0, 9.2);
+    c.quadraticCurveTo(6.5, 5, 3.0, 0);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    c.restore();
+
+    // 2. Золотисто-огненные лапки снизу
+    c.fillStyle = '#ffb300';
+    c.strokeStyle = outline;
+    c.lineWidth = 1.2;
+    [-4.5, 5.5].forEach(lx => {
+      c.save();
+      c.translate(lx, r - 2.0);
+      c.rotate(airDrag * 0.35);
+      c.beginPath();
+      c.roundRect(-2.3, 0, 4.6, 4.4, 2.0);
+      c.fill();
+      c.stroke();
+      c.restore();
+    });
+
+    // 3. Дальнее (правое) огненное крыло с острыми перьями (градиент от золота к алому)
+    c.save();
+    c.translate(r - 2.5, 1.0);
+    c.rotate(-0.10 - wingSpread * 1.42);
+    const rWingGrad = c.createLinearGradient(0, -1, 4, 11);
+    rWingGrad.addColorStop(0, '#fff176');
+    rWingGrad.addColorStop(0.45, '#ff7043');
+    rWingGrad.addColorStop(1, '#b71c1c');
+    c.fillStyle = rWingGrad;
+    c.strokeStyle = outline;
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.moveTo(-0.5, -1);
+    c.quadraticCurveTo(6.2, 2.0, 5.2, 10.8);
+    c.lineTo(2.6, 8.2);
+    c.lineTo(1.5, 11.4);
+    c.lineTo(-0.5, 8.6);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    c.restore();
+
+    // 4. Огненный хохолок-пламя на макушке (3 золотисто-алых пера, как на арте!)
+    c.save();
+    c.translate(-1.5, -r + 2.5);
+    c.rotate(-0.12 + airDrag * 0.45);
+    const crestGrad = c.createLinearGradient(0, 2, -8, -9);
+    crestGrad.addColorStop(0, '#fff59d');
+    crestGrad.addColorStop(0.5, '#ff6d00');
+    crestGrad.addColorStop(1, '#c62828');
+    c.fillStyle = crestGrad;
+    c.strokeStyle = outline;
+    c.lineWidth = 1.3;
+    c.beginPath();
+    c.moveTo(4.5, 2);
+    c.quadraticCurveTo(1.5, -7.5, -3.5 - flicker * 0.4, -9.5);
+    c.lineTo(-1.8, -3.5);
+    c.quadraticCurveTo(-6.5, -8.5, -10.5 + flicker * 0.4, -7.0);
+    c.lineTo(-5.5, 2.5);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    c.restore();
+
+    // 5. Тело-голова Феникса: сияющая золотая грудка и лицо + ало-рубиновый перьевой верх и спина
+    const bodyGrad = c.createRadialGradient(4, 3, 2, 0, 1, r + 2);
+    bodyGrad.addColorStop(0, '#fff9c4');
+    bodyGrad.addColorStop(0.55, '#ffd54f');
+    bodyGrad.addColorStop(1, '#ff8f00');
+    c.fillStyle = bodyGrad;
+    c.beginPath();
+    c.arc(0, 1, r, 0, Math.PI * 2);
+    c.fill();
+
+    c.save();
+    c.beginPath();
+    c.arc(0, 1, r, 0, Math.PI * 2);
+    c.clip();
+
+    // Ало-багряный перьевой «шлем» и зигзаг-плащ на плечах (переход цвета как на втором рефе!)
+    const fireCape = c.createLinearGradient(0, -r, 0, 10);
+    fireCape.addColorStop(0, '#9e0000');
+    fireCape.addColorStop(0.6, '#e53935');
+    fireCape.addColorStop(1, '#ff6d00');
+    c.fillStyle = fireCape;
+    c.beginPath();
+    c.moveTo(-r - 2, -r - 2);
+    c.lineTo(r + 2, -r - 2);
+    c.lineTo(r + 2, 2.5);
+    c.lineTo(11.5, 5.2);
+    c.lineTo(8.5, 1.5);
+    c.lineTo(3.5, 5.8);
+    c.lineTo(-1.5, 1.8);
+    c.lineTo(-5.0, 5.5);
+    c.lineTo(-6.5, r + 3);
+    c.lineTo(-r - 2, r + 3);
+    c.closePath();
+    c.fill();
+
+    // Золотой перьевой клин на лбу (как на втором рефе!)
+    c.fillStyle = '#ffe082';
+    c.beginPath();
+    c.moveTo(0, -8);
+    c.lineTo(3.5, -13);
+    c.lineTo(6.8, -8);
+    c.lineTo(3.5, -2.5);
+    c.closePath();
+    c.fill();
+
+    c.restore();
+
+    c.strokeStyle = outline;
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.arc(0, 1, r, 0, Math.PI * 2);
+    c.stroke();
+
+    // 6. Гордые огненные глаза с прищуром + острый золотой клювик
+    c.strokeStyle = outline;
+    c.lineWidth = 1.9;
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(-5.8, -4.2);
+    c.quadraticCurveTo(-1.8, -5.2, 1.6, -2.5);
+    c.moveTo(5.6, -2.5);
+    c.quadraticCurveTo(8.8, -5.2, 12.2, -4.0);
+    c.stroke();
+
+    [
+      { ex: -1.8, ey: -1.5, er: 3.1 },
+      { ex: 8.8,  ey: -1.5, er: 3.0 }
+    ].forEach(eye => {
+      c.fillStyle = '#3b0904';
+      c.beginPath();
+      c.arc(eye.ex, eye.ey, eye.er, 0, Math.PI * 2);
+      c.fill();
+
+      c.fillStyle = '#fff176';
+      c.beginPath();
+      c.arc(eye.ex + 0.15, eye.ey + 0.1, eye.er * 0.75, 0, Math.PI * 2);
+      c.fill();
+
+      c.fillStyle = '#b71c1c';
+      c.beginPath();
+      c.arc(eye.ex + 0.35, eye.ey + 0.1, eye.er * 0.50, 0, Math.PI * 2);
+      c.fill();
+
+      c.fillStyle = '#ffffff';
+      c.beginPath();
+      c.arc(eye.ex + 1.0, eye.ey - 0.8, eye.er * 0.28, 0, Math.PI * 2);
+      c.fill();
+    });
+
+    // Острый золотисто-оранжевый клювик
+    c.fillStyle = '#ffb300';
+    c.strokeStyle = outline;
+    c.lineWidth = 1.1;
+    c.beginPath();
+    c.moveTo(1.9, -1.8);
+    c.lineTo(5.3, -1.8);
+    c.quadraticCurveTo(5.5, 2.0, 3.6, 4.2);
+    c.quadraticCurveTo(1.9, 1.8, 1.9, -1.8);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    // 7. Ближнее (левое) огненное крыло с зубчатыми перьями пламени
+    c.save();
+    c.translate(-r + 3.5, 1.0);
+    c.rotate(0.14 + wingSpread * 1.52);
+    const lWingGrad = c.createLinearGradient(0, -1, -4, 12);
+    lWingGrad.addColorStop(0, '#fff59d');
+    lWingGrad.addColorStop(0.45, '#ff6d00');
+    lWingGrad.addColorStop(1, '#b71c1c');
+    c.fillStyle = lWingGrad;
+    c.strokeStyle = outline;
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.moveTo(1.2, -1.2);
+    c.quadraticCurveTo(-6.5, 2.0, -5.6, 11.6);
+    c.lineTo(-3.2, 9.0);
+    c.lineTo(-1.8, 12.2);
+    c.lineTo(0.2, 9.2);
+    c.lineTo(1.6, 10.6);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    c.restore();
+
+    c.restore();
+
+    
   } else if (id === 'dodoco') {
     if (dodocoTail.length === 0) {
       c.fillStyle = '#fff3d6';
@@ -1354,6 +1587,11 @@ function update() {
         else if (char.id === 'owl') finalTrailCol = Math.random() < 0.55 ? '#bbdefb' : '#ffffff';
         else if (char.id === 'cacucu') finalTrailCol = Math.random() < 0.55 ? '#f48fb1' : '#ffccbc';
       }
+            if (trailShp === 'flame' && rainbowTimer <= 0 && twilightTimer <= 0) {
+        const rFlame = Math.random();
+        finalTrailCol = rFlame < 0.4 ? '#ffeb3b' : (rFlame < 0.8 ? '#ff6d00' : '#b71c1c');
+      }
+
       particles.push({ x: player.x - 14, y: player.y + (Math.random() * 10 - 5), vx: -speed * 0.6, vy: (Math.random() - 0.5) * 1.2, life: 26, color: finalTrailCol, shape: trailShp, rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.14 });
     }
     if (player.y - curR < 0) {
@@ -6880,6 +7118,18 @@ function draw() {
       ctx.moveTo(-6.8, 0);
       ctx.lineTo(5.2, 0);
       ctx.stroke();
+      ctx.restore();
+       } else if (pt.shape === 'flame') {
+      ctx.save();
+      ctx.translate(pt.x, pt.y);
+      ctx.rotate((pt.rot || 0) * 0.25);
+      const sc = Math.max(0.35, pt.life / 26);
+      ctx.scale(sc, sc);
+      ctx.beginPath();
+      ctx.moveTo(6, 0);
+      ctx.quadraticCurveTo(0, -5, -8, 0);
+      ctx.quadraticCurveTo(0, 5, 6, 0);
+      ctx.fill();
       ctx.restore();
     } else {
       ctx.beginPath();
