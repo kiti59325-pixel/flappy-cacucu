@@ -1395,23 +1395,24 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.strokeStyle = '#a65e26'; c.lineWidth = 2;
     c.beginPath(); c.moveTo(3.5, 1); c.lineTo(5.2, -1.2); c.lineTo(7, 1); c.stroke();
   }
-    if (charSleepState || charBlinkState) {
+   if (charSleepState || charBlinkState) {
     c.save();
     c.lineCap = 'round';
     if (id === 'cacucu') {
-      c.fillStyle = '#f48fb1'; c.beginPath(); c.arc(8, -2.5, 4.0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#f48fb1'; c.beginPath(); c.arc(8, -2.5, 4.3, 0, Math.PI * 2); c.fill();
       c.strokeStyle = '#3e2723'; c.lineWidth = 1.8; c.beginPath(); c.arc(8, -2.8, 3.2, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
     } else if (id === 'paimon') {
-      c.fillStyle = '#ffe0bd'; c.beginPath(); c.arc(7, 0.5, 4.0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#ffe0bd'; c.beginPath(); c.arc(7, 0.5, 4.3, 0, Math.PI * 2); c.fill();
       c.strokeStyle = '#283593'; c.lineWidth = 1.8; c.beginPath(); c.arc(7, 0.2, 3.2, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
     } else if (id === 'aranara') {
-      c.fillStyle = '#e6f2d5'; c.beginPath(); c.arc(6.2, -0.8, 3.9, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#dcedc8'; c.beginPath(); c.arc(6.2, -0.8, 4.2, 0, Math.PI * 2); c.fill();
       c.strokeStyle = '#254e12'; c.lineWidth = 1.8; c.beginPath(); c.arc(6.2, -1.0, 3.0, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
     } else if (id === 'dottoresh') {
-      c.fillStyle = '#f5f5f7'; c.beginPath(); c.ellipse(3.2, -1, 6.4, 4.6, -0.08, 0, Math.PI * 2); c.fill();
-      c.strokeStyle = '#18181d'; c.lineWidth = 2.0; c.beginPath(); c.moveTo(-1.5, -1); c.quadraticCurveTo(3.5, 1.8, 8.2, -1); c.stroke();
+      // Никакого белого овала — закрываем чёрным мехом и рисуем аккуратную дугу века!
+      c.fillStyle = '#18181d'; c.beginPath(); c.ellipse(3.2, -1, 8.6, 6.8, -0.08, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#b3e5fc'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(-1.8, -1.2); c.quadraticCurveTo(3.5, 2.2, 8.6, -1.2); c.stroke();
     } else if (id === 'dodoco') {
-      c.fillStyle = '#fff3d6'; c.fillRect(-1, -5.5, 12, 5);
+      c.fillStyle = '#fff3d6'; c.fillRect(-1.5, -5.8, 13, 5.5);
       c.strokeStyle = '#a65e26'; c.lineWidth = 1.6; c.beginPath();
       c.arc(1.5, -3.2, 2.2, 0.15 * Math.PI, 0.85 * Math.PI);
       c.moveTo(6.3, -3.2); c.arc(8.5, -3.2, 2.2, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
@@ -1421,7 +1422,7 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     } else if (id === 'owl' || id === 'falcon' || id === 'phoenix') {
       const skinCol = id === 'owl' ? '#eef3fa' : (id === 'falcon' ? '#fcfaf5' : '#ffd54f');
       const lineCol = id === 'owl' ? '#232c4a' : (id === 'falcon' ? '#261712' : '#5c1206');
-      [[-1.8, -1.5, 3.4], [8.8, -1.5, 3.3]].forEach(e => {
+      [[-1.8, -1.5, 3.6], [8.8, -1.5, 3.5]].forEach(e => {
         c.fillStyle = skinCol; c.beginPath(); c.arc(e[0], e[1], e[2], 0, Math.PI * 2); c.fill();
         c.strokeStyle = lineCol; c.lineWidth = 1.7; c.beginPath(); c.arc(e[0], e[1] - 0.3, e[2] * 0.78, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
       });
@@ -7572,20 +7573,21 @@ function spawnSingleHouseEntity() {
 
   const fIdx = Math.min(3, Math.max(0, Math.round(houseTargetScrollY / FLOOR_H)));
   const gY = getFloorGroundY(fIdx);
-  const kind = id === 'dottoresh' ? 'walk' : (id === 'dodoco' ? 'hop' : 'fly');
+  const kind = id === 'dottoresh' ? 'walk' : (id === 'dodoco' ? 'hop' : (id === 'paimon' ? 'float' : 'fly'));
 
   houseEntity = {
     id, floor: fIdx,
     x: Math.round(W * 0.5),
-    y: (kind === 'walk' || kind === 'hop') ? (gY - 16) : (gY - 72),
-    vx: kind === 'walk' ? 0.85 : (kind === 'hop' ? 1.1 : 1.0),
-    vy: 0, phase: 0, wing: 0,
+    y: (kind === 'walk' || kind === 'hop') ? (gY - 16) : (gY - 68),
+    vx: kind === 'walk' ? 0.85 : (kind === 'hop' ? 1.05 : 0.95),
+    vy: 0, phase: 0, wing: 0, tail: [],
     quote: '', quoteTimer: 0, kind,
     wanderTimer: 220 + Math.floor(Math.random() * 200),
     stairStep: null,
-    blinkTimer: 80 + Math.floor(Math.random() * 120)
+    blinkTimer: 120 + Math.floor(Math.random() * 140)
   };
 }
+
 function openHouseDemo() {
   houseOpen = true; houseNight = false; houseEffects = [];
   houseScrollY = 0; houseTargetScrollY = 0; draggedEntity = null;
@@ -7673,7 +7675,6 @@ hCanvasEl.addEventListener('pointerup', (e) => {
   isScrollingHouse = false;
 
   if (!houseTouchMoved) {
-    // 1. Тап по персонажу -> фраза для Домика + сердечки
     if (houseEntity && Math.hypot(mx - houseEntity.x, worldY - houseEntity.y) < 36) {
       const qList = HOUSE_QUOTES[houseEntity.id] || ['Хороший домик!'];
       houseEntity.quote = qList[Math.floor(Math.random() * qList.length)];
@@ -7685,7 +7686,6 @@ hCanvasEl.addEventListener('pointerup', (e) => {
       }
       return;
     }
-    // 2. Тап по любому окну -> переключение День / Ночь во всём доме
     for (let w of HOUSE_WIN_RECTS) {
       if (mx >= w.x && mx <= w.x + w.w && worldY >= w.y && worldY <= w.y + w.h) {
         houseNight = !houseNight;
@@ -7695,10 +7695,10 @@ hCanvasEl.addEventListener('pointerup', (e) => {
     }
   }
 });
+
 function drawCleanHouse(hc, now) {
   HOUSE_WIN_RECTS.length = 0;
 
-  // Крыша сверху
   hc.fillStyle = '#6d3b2e';
   hc.beginPath();
   hc.moveTo(4, HOUSE_TOP_PAD);
@@ -7712,14 +7712,12 @@ function drawCleanHouse(hc, now) {
     const topY = HOUSE_TOP_PAD + f * FLOOR_H;
     const gY = getFloorGroundY(f);
 
-    // Светлые тёпло-белые стены
     const wg = hc.createLinearGradient(0, topY, 0, gY);
     wg.addColorStop(0, '#faf8f5');
     wg.addColorStop(1, '#ede8df');
     hc.fillStyle = wg;
     hc.fillRect(10, topY, W - 20, gY - topY);
 
-    // Тёплый деревянный пол с досками и плинтусом
     hc.fillStyle = '#a47148';
     hc.fillRect(10, gY, W - 20, 22);
     hc.fillStyle = '#7f5539';
@@ -7729,7 +7727,6 @@ function drawCleanHouse(hc, now) {
       hc.beginPath(); hc.moveTo(px, gY); hc.lineTo(px, gY + 22); hc.stroke();
     }
 
-    // Окно на каждом этаже (День / Ночь по нажатию!)
     const winW = 78, winH = 68;
     const winX = f % 2 === 0 ? (W - winW - 44) : 44;
     const winY = topY + 36;
@@ -7773,55 +7770,62 @@ function drawCleanHouse(hc, now) {
   hc.strokeStyle = '#3e2723'; hc.lineWidth = 4;
   hc.strokeRect(10, HOUSE_TOP_PAD, W - 20, HOUSE_FLOOR_COUNT * FLOOR_H);
 
-  // Коричневые ступенчатые лестницы как на рефе (гладкие, не пиксельные!)
+  // Лестницы по форме с твоего наброска (зубчатые ступеньки сверху, наклонная балка снизу, под ней пусто + деревянные перила!)
   HOUSE_STAIRS.forEach(st => {
     const x1 = st.botX(), y1 = getFloorGroundY(st.from);
     const x2 = st.topX(), y2 = getFloorGroundY(st.to);
-    const steps = 11;
+    const steps = 8;
     const dx = (x2 - x1) / steps;
     const dy = (y2 - y1) / steps;
 
     hc.save();
-    hc.strokeStyle = '#4a2c18';
-    hc.lineWidth = 7;
-    hc.lineCap = 'round';
+    // 1. Ступенчатый марш с пустым низом (по форме твоего наброска!)
+    hc.fillStyle = '#9c6644';
+    hc.strokeStyle = '#3e2723';
+    hc.lineWidth = 2.0;
+    hc.lineJoin = 'round';
     hc.beginPath();
-    hc.moveTo(x1, y1 - 2);
-    hc.lineTo(x2, y2 + 4);
-    hc.stroke();
-
+    hc.moveTo(x1, y1);
     for (let s = 0; s < steps; s++) {
       const sx = x1 + dx * s;
       const sy = y1 + dy * s;
-      const nextX = x1 + dx * (s + 1);
-      const nextY = y1 + dy * (s + 1);
+      const nx = x1 + dx * (s + 1);
+      const ny = y1 + dy * (s + 1);
+      hc.lineTo(sx, ny);
+      hc.lineTo(nx, ny);
+    }
+    hc.lineTo(x2, y2 + 12);
+    hc.lineTo(x1 + dx * 0.6, y1);
+    hc.closePath();
+    hc.fill();
+    hc.stroke();
 
-      hc.fillStyle = '#5c3821';
-      hc.fillRect(Math.min(sx, nextX), nextY, Math.abs(dx), sy - nextY);
-
-      hc.fillStyle = '#c69363';
-      hc.strokeStyle = '#3b2110';
-      hc.lineWidth = 1.1;
-      const stepW = Math.abs(dx) + 4;
-      const stepLeft = Math.min(sx, nextX) - 2;
-      hc.fillRect(stepLeft, nextY - 2, stepW, 4);
-      hc.strokeRect(stepLeft, nextY - 2, stepW, 4);
-
-      if (s % 2 === 1) {
-        hc.strokeStyle = '#6b4226';
-        hc.lineWidth = 2;
-        hc.beginPath();
-        hc.moveTo((sx + nextX) * 0.5, nextY - 2);
-        hc.lineTo((sx + nextX) * 0.5, nextY - 26);
-        hc.stroke();
-      }
+    // Светлые деревянные проступи на каждой ступеньке
+    hc.fillStyle = '#ddb892';
+    for (let s = 0; s < steps; s++) {
+      const sx = x1 + dx * s;
+      const ny = y1 + dy * (s + 1);
+      const nx = x1 + dx * (s + 1);
+      hc.fillRect(Math.min(sx, nx), ny - 1.5, Math.abs(dx), 3);
     }
 
-    hc.strokeStyle = '#3b2110';
-    hc.lineWidth = 3.5;
+    // 2. Деревянные перила со стойками сверху
+    hc.strokeStyle = '#5c3821';
+    hc.lineWidth = 2.4;
+    for (let s = 1; s < steps; s += 2) {
+      const sx = x1 + dx * (s + 0.5);
+      const sy = y1 + dy * (s + 1);
+      hc.beginPath();
+      hc.moveTo(sx, sy);
+      hc.lineTo(sx, sy - 26);
+      hc.stroke();
+    }
+    hc.strokeStyle = '#3e2723';
+    hc.lineWidth = 4;
+    hc.lineCap = 'round';
     hc.beginPath();
-    hc.moveTo(x1, y1 - 26);
-    hc.lineTo(x2, y2 - 22);
+    hc.moveTo(x1 + dx * 0.5, y1 + dy - 26);
+    hc.lineTo(x2 - dx * 0.3, y2 - 24);
     hc.stroke();
     hc.restore();
   });
@@ -7858,32 +7862,67 @@ function houseLoop() {
   const ent = houseEntity;
   if (ent) {
     const gY = getFloorGroundY(ent.floor);
+
+    // Быстрое естественное моргание (открытые глаза 97% времени, моргает на 7 кадров)
     ent.blinkTimer--;
-    if (ent.blinkTimer <= -8) ent.blinkTimer = 85 + Math.floor(Math.random() * 150);
+    const isBlinkingNow = ent.blinkTimer <= 0 && ent.blinkTimer > -7;
+    if (ent.blinkTimer <= -7) {
+      ent.blinkTimer = 160 + Math.floor(Math.random() * 140);
+    }
 
     if (draggedEntity !== ent) {
       if (ent.stairStep) {
         const st = ent.stairStep;
         if (!st.atStart) {
+          // Подходит к лестнице (не застывая: шагает / прыгает / летит!)
           if (Math.abs(ent.x - st.startX) > 4) {
-            ent.vx = ent.x < st.startX ? 1.3 : -1.3;
+            ent.vx = ent.x < st.startX ? 1.25 : -1.25;
             ent.x += ent.vx;
+            if (ent.kind === 'hop') {
+              ent.vy += 0.24; ent.y += ent.vy;
+              if (ent.y >= gY - 16) { ent.y = gY - 16; ent.vy = -3.8; }
+            } else if (ent.kind === 'walk') {
+              ent.wing += 0.24;
+              ent.y = (gY - 16) - Math.abs(Math.sin(now * 0.013)) * 3.5;
+            } else if (ent.kind === 'float') {
+              ent.wing += 0.14;
+              ent.y = (gY - 66) + Math.sin(now * 0.004) * 10;
+            } else {
+              ent.wing += 0.22;
+              ent.y = (gY - 68) + Math.sin(now * 0.004) * 10;
+            }
           } else {
             st.atStart = true;
           }
         } else {
+          // Поднимается / спускается вдоль наклона лестницы (крылатые летят чуть выше над ней!)
           const dx = st.toX - ent.x, dy = st.toY - ent.y;
           const dist = Math.hypot(dx, dy);
           if (dist < 4) {
             ent.x = st.toX; ent.y = st.toY;
             ent.floor = st.toFloor;
             ent.stairStep = null;
+            if (ent.kind === 'hop') ent.vy = 0;
           } else {
-            ent.vx = (dx / dist) * 1.45;
-            ent.vy = (dy / dist) * 1.45;
+            ent.vx = (dx / dist) * 1.4;
             ent.x += ent.vx;
-            ent.y += ent.vy;
-            ent.wing += 0.25;
+            if (ent.kind === 'hop') {
+              const stepProgress = 1 - Math.abs(st.toX - ent.x) / Math.max(1, Math.abs(st.toX - st.startX));
+              const baseLineY = st.fromY + (st.toY - st.fromY) * Math.max(0, Math.min(1, stepProgress));
+              ent.y = baseLineY - Math.abs(Math.sin(stepProgress * Math.PI * 5)) * 12;
+              ent.vy = -Math.cos(stepProgress * Math.PI * 5) * 3.5;
+            } else if (ent.kind === 'walk') {
+              ent.y += (dy / dist) * 1.4;
+              ent.wing += 0.25;
+              ent.vy = 0;
+            } else if (ent.kind === 'float') {
+              ent.y += (dy / dist) * 1.4;
+              ent.wing += 0.14;
+              ent.vy = 0;
+            } else {
+              ent.y += (dy / dist) * 1.4;
+              ent.wing += 0.22;
+            }
           }
         }
       } else {
@@ -7897,27 +7936,41 @@ function houseLoop() {
             const goingUp = st.to === nextF;
             const startX = goingUp ? st.botX() : st.topX();
             const endX = goingUp ? st.topX() : st.botX();
-            const offY = ent.kind === 'fly' ? -46 : -16;
-            ent.stairStep = { toFloor: nextF, startX, toX: endX, toY: getFloorGroundY(nextF) + offY, atStart: false };
+            const offY = (ent.kind === 'fly' || ent.kind === 'float') ? -58 : -16;
+            ent.stairStep = {
+              toFloor: nextF,
+              startX,
+              toX: endX,
+              fromY: getFloorGroundY(ent.floor) + offY,
+              toY: getFloorGroundY(nextF) + offY,
+              atStart: false
+            };
           }
         }
 
         if (ent.kind === 'fly') {
           ent.x += ent.vx;
-          if (ent.x < 36) { ent.x = 36; ent.vx = Math.abs(ent.vx); }
-          if (ent.x > W - 36) { ent.x = W - 36; ent.vx = -Math.abs(ent.vx); }
-          const flapCycle = Math.sin(now * 0.0085);
-          ent.vy = flapCycle > 0 ? -3.6 * flapCycle : 1.8 * (-flapCycle);
-          ent.wing += 0.26;
-          const targetY = (gY - 72) + Math.sin(now * 0.004) * 14;
+          if (ent.x < 38) { ent.x = 38; ent.vx = Math.abs(ent.vx); }
+          if (ent.x > W - 38) { ent.x = W - 38; ent.vx = -Math.abs(ent.vx); }
+          ent.wing += 0.22;
+          const targetY = (gY - 68) + Math.sin(now * 0.004) * 11;
           ent.y += (targetY - ent.y) * 0.1;
+        } else if (ent.kind === 'float') {
+          // Паймон плавно парит в невесомости с мягким колыханием плаща
+          ent.x += ent.vx * 0.85;
+          if (ent.x < 38) { ent.x = 38; ent.vx = Math.abs(ent.vx); }
+          if (ent.x > W - 38) { ent.x = W - 38; ent.vx = -Math.abs(ent.vx); }
+          ent.wing += 0.14;
+          ent.vy = 0;
+          const targetY = (gY - 66) + Math.sin(now * 0.0038) * 13;
+          ent.y += (targetY - ent.y) * 0.09;
         } else if (ent.kind === 'walk') {
           ent.x += ent.vx;
           if (ent.x < 36) { ent.x = 36; ent.vx = Math.abs(ent.vx); }
           if (ent.x > W - 36) { ent.x = W - 36; ent.vx = -Math.abs(ent.vx); }
-          ent.wing += 0.22;
+          ent.wing += 0.24;
           ent.vy = 0;
-          ent.y = (gY - 16) - Math.abs(Math.sin(now * 0.012)) * 3.5;
+          ent.y = (gY - 16) - Math.abs(Math.sin(now * 0.013)) * 3.5;
         } else if (ent.kind === 'hop') {
           ent.x += ent.vx;
           if (ent.x < 36) { ent.x = 36; ent.vx = Math.abs(ent.vx); }
@@ -7932,13 +7985,33 @@ function houseLoop() {
       }
     }
 
+    // Плавный взмах только для крыльев у крылатых (без дёрганья тела и хохолков!)
+    if (ent.kind === 'fly') {
+      const wWave = Math.sin(now * 0.0075);
+      ent.vy = wWave > 0 ? -1.4 * wWave : 0.6 * (-wWave);
+    }
+
+    // Живой пушистый хвост Додоко цепочкой шариков (как в основной игре!)
     const prevState = state, prevVy = player.vy, prevRot = player.rot, prevTail = dodocoTail;
     state = 'playing';
-    dodocoTail = [];
+    if (ent.id === 'dodoco') {
+      ent.tail.unshift({ x: ent.x - (ent.vx >= 0 ? 11 : -11), y: ent.y + 2 });
+      if (ent.tail.length > 8) ent.tail.pop();
+      for (let t = ent.tail.length - 1; t >= 0; t--) {
+        const tp = ent.tail[t];
+        const rad = Math.max(2.8, 8.0 - t * 0.62);
+        hc.fillStyle = t >= 5 ? '#9c5221' : '#fff3d6';
+        hc.beginPath(); hc.arc(tp.x, tp.y, rad, 0, Math.PI * 2); hc.fill();
+      }
+      dodocoTail = ent.tail;
+    } else {
+      dodocoTail = [];
+    }
+
     player.vy = ent.vy;
     player.rot = 0;
     charSleepState = false;
-    charBlinkState = ent.blinkTimer <= 0;
+    charBlinkState = isBlinkingNow;
 
     hc.save();
     hc.translate(ent.x, ent.y);
