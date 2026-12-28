@@ -68,18 +68,15 @@
     .loc-btn.active { background: linear-gradient(180deg, var(--btn-main), var(--btn-main-dark)); border-color: #ffffff; color: #ffffff; }
     .loc-btn.full { grid-column: span 2; font-size: 13px; padding: 9px 8px; }
     .demo-tag { background: rgba(46, 184, 114, 0.25); border: 1.5px solid #69f0ae; color: #b9f6ca; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 12px; }
-    #house-screen { justify-content: flex-start !important; padding: 0 !important; background: #141020 !important; backdrop-filter: none !important; overflow: hidden !important; }
+    #house-screen { justify-content: flex-start !important; padding: 0 !important; background: #261c16 !important; backdrop-filter: none !important; overflow: hidden !important; }
     #house-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; z-index: 1; }
-    .house-ui-top { position: relative; z-index: 3; width: 100%; padding: 12px 14px 8px; background: linear-gradient(180deg, rgba(16,13,28,0.85) 0%, rgba(16,13,28,0) 100%); display: flex; flex-direction: column; align-items: center; pointer-events: none; }
-    .house-ui-top .shop-header, .house-ui-top .room-tabs { pointer-events: auto; }
-    .room-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; max-width: 400px; }
-    .room-tab { padding: 7px 4px; border-radius: 12px; border: 1.5px solid var(--btn-border); background: var(--btn-bg); backdrop-filter: blur(6px); color: rgba(255,255,255,0.92); font-size: 11px; font-weight: 800; cursor: pointer; text-align: center; }
-    .room-tab.active { background: linear-gradient(180deg, var(--btn-main), var(--btn-main-dark)); border-color: #ffffff; color: #ffffff; }
-    .house-ui-bot { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 3; width: 100%; max-width: 400px; padding: 0 14px; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
-    .house-actions { display: flex; gap: 8px; width: 100%; pointer-events: auto; margin-bottom: 4px; }
-    .house-act-btn { flex: 1; padding: 11px 10px; border-radius: 14px; border: 1.5px solid rgba(255,255,255,0.45); background: linear-gradient(180deg, var(--btn-main), var(--btn-main-dark)); color: #ffffff; font-size: 13px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
-    .house-act-btn.sec { background: var(--btn-bg); backdrop-filter: blur(6px); border-color: var(--btn-border); }
-
+    .house-ui-top { position: relative; z-index: 3; width: 100%; padding: 12px 14px 8px; background: linear-gradient(180deg, rgba(24,18,14,0.82) 0%, rgba(24,18,14,0) 100%); display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+    .house-ui-top .shop-header { pointer-events: auto; margin-bottom: 0; }
+    .house-ui-bot { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 3; width: 100%; max-width: 340px; padding: 0 14px; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+    .char-switcher { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; pointer-events: auto; background: var(--btn-bg); backdrop-filter: blur(8px); border: 1.5px solid var(--btn-border); border-radius: 16px; padding: 6px 8px; box-shadow: 0 6px 18px rgba(0,0,0,0.4); }
+    .switch-arrow { width: 42px; height: 38px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.4); background: linear-gradient(180deg, var(--btn-main), var(--btn-main-dark)); color: #ffffff; font-size: 16px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .switch-arrow:active { transform: scale(0.94); }
+    .switch-name { flex: 1; text-align: center; font-weight: 900; font-size: 15px; color: var(--btn-accent); letter-spacing: 0.3px; }
   </style>
 </head>
 <body>
@@ -167,25 +164,17 @@
   <div class="overlay hidden" id="house-screen">
     <canvas id="house-canvas"></canvas>
     <div class="house-ui-top">
-      <div class="shop-header" style="margin-bottom:8px;">
+      <div class="shop-header">
         <button class="back-top-btn" id="close-house-btn">← Назад</button>
         <div style="font-weight:900; font-size:17px; color:var(--btn-accent); text-shadow:0 2px 6px rgba(0,0,0,0.7);">ДОМИК ТЕЙВАТА</div>
         <div class="demo-tag">ДЕМО • 0 ✦</div>
       </div>
-      <div class="room-tabs" id="room-tabs">
-        <button class="room-tab active" data-floor="0">🛏️ 4 эт.</button>
-        <button class="room-tab" data-floor="1">🛋️ 3 эт.</button>
-        <button class="room-tab" data-floor="2">🍳 2 эт.</button>
-        <button class="room-tab" data-floor="3">🛁 1 эт.</button>
-      </div>
     </div>
     <div class="house-ui-bot">
-      <div class="house-actions">
-        <button class="house-act-btn" id="house-sleep-btn">💤 Уложить спать</button>
-        <button class="house-act-btn sec" id="house-mode-btn">👥 Все открытые</button>
-      </div>
-      <div style="font-size:11px; color:rgba(255,255,255,0.85); text-shadow:0 1px 4px rgba(0,0,0,0.9); text-align:center;">
-        Листай этажи вверх-вниз • Тащи персов пальцем • Тапай по предметам!
+      <div class="char-switcher">
+        <button class="switch-arrow" id="house-prev-char">◀</button>
+        <div class="switch-name" id="house-char-name">Какуку</div>
+        <button class="switch-arrow" id="house-next-char">▶</button>
       </div>
     </div>
   </div>
@@ -7523,34 +7512,40 @@ document.getElementById('settings-title-secret').onclick = () => {
 };
 
 let houseOpen = false;
-let houseShowAll = true;
-let houseEntities = [];
+let houseCharIdx = 0;
+let houseEntity = null;
 let houseEffects = [];
-let houseSleeping = false;
-let houseBubbles = false;
+let houseNight = false;
 let houseScrollY = 0;
 let houseTargetScrollY = 0;
 let draggedEntity = null;
+let dragClientY = 0;
 let isScrollingHouse = false;
 let lastHouseTouchY = 0;
 let houseTouchMoved = false;
-let houseBall = { x: 140, y: 0, vx: 0, vy: 0 };
 
-const HOUSE_FLOORS = [
-  { id: 'bedroom', name: '4 эт. • Спальня',  wallTop: '#24345c', wallBot: '#16213e', floor: '#4a3228', trim: '#90caf9' },
-  { id: 'living',  name: '3 эт. • Гостиная', wallTop: '#4a355c', wallBot: '#2e203b', floor: '#5c3d2e', trim: '#ffd166' },
-  { id: 'kitchen', name: '2 эт. • Кухня',    wallTop: '#5c4328', wallBot: '#3d2b18', floor: '#6d4c3d', trim: '#ffcc80' },
-  { id: 'bath',    name: '1 эт. • Ванная',   wallTop: '#1f5466', wallBot: '#133745', floor: '#2b586e', trim: '#80deea' }
-];
-const FLOOR_H = 235;
-const HOUSE_TOP_PAD = 104;
+const HOUSE_FLOOR_COUNT = 4;
+const FLOOR_H = 240;
+const HOUSE_TOP_PAD = 88;
+const HOUSE_WIN_RECTS = [];
 
-// Подъездные лестницы между этажами: [откуда, куда, низ X, верх X]
 const HOUSE_STAIRS = [
-  { from: 1, to: 0, botX: () => W - 95, topX: () => W - 36 }, // 3 эт -> 4 эт (справа)
-  { from: 2, to: 1, botX: () => 95,     topX: () => 36 },     // 2 эт -> 3 эт (слева)
-  { from: 3, to: 2, botX: () => W - 95, topX: () => W - 36 }  // 1 эт -> 2 эт (справа)
+  { from: 1, to: 0, botX: () => W - 122, topX: () => W - 36 },
+  { from: 2, to: 1, botX: () => 122,     topX: () => 36 },
+  { from: 3, to: 2, botX: () => W - 122, topX: () => W - 36 }
 ];
+
+const HOUSE_QUOTES = {
+  cacucu:    ['Уютно тут, кент!', 'Крылышки размял!', 'Отличное гнездо, кент!'],
+  paimon:    ['Паймон нравится этот домик!', 'Где тут спрятана вкусняшка?', 'Полёт по комнатам!'],
+  aranara:   ['Светлый дом для Нары!', 'Хорошо и спокойно...', 'Цветочек радуется!'],
+  dodoco:    ['Прыг-скок по доскам!', 'Мягко и весело!', 'Додоко тут нравится!'],
+  ajaw:      ['ЭТО МОЙ ДВОРЕЦ!', 'Поклонитесь Владыке!', 'Неплохие покои!'],
+  dottoresh: ['Любопытная планировка...', 'Проверяю акустику комнат.', 'Весьма комфортно.'],
+  owl:       ['Ух-ух! Светло и просторно!', 'Хороший обзор из окна!', 'Перья в порядке!'],
+  falcon:    ['Надёжное укрытие.', 'Как в винокурне «Рассвет».', 'Высота под контролем.'],
+  phoenix:   ['Тепло и светло!', 'Пламя согревает дом!', 'Дух Рассвета на месте!']
+};
 
 function resizeHouseCanvas() {
   const hcEl = document.getElementById('house-canvas');
@@ -7560,47 +7555,44 @@ function resizeHouseCanvas() {
 }
 
 function getFloorGroundY(fIdx) {
-  return HOUSE_TOP_PAD + (fIdx + 1) * FLOOR_H - 18;
+  return HOUSE_TOP_PAD + (fIdx + 1) * FLOOR_H - 22;
 }
 
-function initHouseEntities() {
+function getHouseMaxScroll() {
+  return Math.max(0, HOUSE_TOP_PAD + HOUSE_FLOOR_COUNT * FLOOR_H + 85 - H);
+}
+
+function spawnSingleHouseEntity() {
   resizeHouseCanvas();
-  houseBall = { x: Math.round(W * 0.45), y: getFloorGroundY(1) - 10, vx: 0, vy: 0 };
-  const ids = houseShowAll ? saveData.unlocked : [saveData.selected];
-  houseEntities = ids.map((id, idx) => {
-    const fIdx = idx % 4;
-    const gY = getFloorGroundY(fIdx);
-    const kind = id === 'dottoresh' ? 'walk' : (id === 'dodoco' ? 'hop' : 'fly');
-    const startX = 65 + ((idx * 58) % Math.max(120, W - 130));
-    const startY = (kind === 'walk' || kind === 'hop') ? (gY - 15) : (gY - 72 - (idx % 2) * 24);
-    return {
-      id, floor: fIdx, x: startX, y: startY,
-      vx: (Math.random() < 0.5 ? -1 : 1) * (kind === 'walk' ? 0.65 : kind === 'hop' ? 0.9 : 0.8),
-      vy: 0, phase: idx * 1.35, wing: 0,
-      quote: '', quoteTimer: 0, kind,
-      wanderTimer: 180 + Math.floor(Math.random() * 240),
-      targetFloor: fIdx,
-      stairStep: null,
-      inTub: false,
-      blinkTimer: 60 + Math.floor(Math.random() * 140)
-    };
-  });
-}
+  const list = saveData.unlocked.length ? saveData.unlocked : ['cacucu'];
+  houseCharIdx = ((houseCharIdx % list.length) + list.length) % list.length;
+  const id = list[houseCharIdx];
+  const ch = CHARACTERS.find(c => c.id === id);
+  document.getElementById('house-char-name').textContent = ch ? ch.name : id;
 
-function updateHouseButtonsUI() {
-  const activeF = Math.min(3, Math.max(0, Math.round(houseTargetScrollY / FLOOR_H)));
-  document.querySelectorAll('.room-tab').forEach(btn => {
-    btn.classList.toggle('active', Number(btn.dataset.floor) === activeF);
-  });
-  document.getElementById('house-sleep-btn').textContent = houseSleeping ? '☀️ Включить свет' : '💤 Выключить свет';
-  document.getElementById('house-mode-btn').textContent = houseShowAll ? '👥 Все открытые' : '⭐ Только выбранный';
-}
+  const fIdx = Math.min(3, Math.max(0, Math.round(houseTargetScrollY / FLOOR_H)));
+  const gY = getFloorGroundY(fIdx);
+  const kind = id === 'dottoresh' ? 'walk' : (id === 'dodoco' ? 'hop' : 'fly');
 
+  houseEntity = {
+    id, floor: fIdx,
+    x: Math.round(W * 0.5),
+    y: (kind === 'walk' || kind === 'hop') ? (gY - 16) : (gY - 72),
+    vx: kind === 'walk' ? 0.85 : (kind === 'hop' ? 1.1 : 1.0),
+    vy: 0, phase: 0, wing: 0,
+    quote: '', quoteTimer: 0, kind,
+    wanderTimer: 220 + Math.floor(Math.random() * 200),
+    stairStep: null,
+    blinkTimer: 80 + Math.floor(Math.random() * 120)
+  };
+}
 function openHouseDemo() {
-  houseOpen = true; houseSleeping = false; houseBubbles = false; houseEffects = [];
+  houseOpen = true; houseNight = false; houseEffects = [];
   houseScrollY = 0; houseTargetScrollY = 0; draggedEntity = null;
+  const selIdx = saveData.unlocked.indexOf(saveData.selected);
+  houseCharIdx = selIdx >= 0 ? selIdx : 0;
   document.getElementById('house-screen').classList.remove('hidden');
-  initHouseEntities(); updateHouseButtonsUI();
+  spawnSingleHouseEntity();
   requestAnimationFrame(houseLoop);
 }
 
@@ -7610,32 +7602,21 @@ document.getElementById('close-house-btn').onclick = () => {
   document.getElementById('settings-screen').classList.remove('hidden');
 };
 
-document.querySelectorAll('.room-tab').forEach(btn => {
-  btn.onclick = () => {
-    const f = Number(btn.dataset.floor);
-    const maxScroll = Math.max(0, HOUSE_TOP_PAD + HOUSE_FLOORS.length * FLOOR_H - H + 90);
-    houseTargetScrollY = Math.min(maxScroll, f * FLOOR_H);
-    playTone(480, 'sine', 0.09);
-    updateHouseButtonsUI();
-  };
-});
-
-document.getElementById('house-mode-btn').onclick = () => {
-  houseShowAll = !houseShowAll; playTone(520, 'sine', 0.09);
-  initHouseEntities(); updateHouseButtonsUI();
+document.getElementById('house-prev-char').onclick = () => {
+  houseCharIdx--; playTone(480, 'sine', 0.09); spawnSingleHouseEntity();
 };
-
-document.getElementById('house-sleep-btn').onclick = () => {
-  houseSleeping = !houseSleeping;
-  playTone(houseSleeping ? 320 : 540, 'sine', 0.18);
-  if (houseSleeping) {
-    houseTargetScrollY = 0;
-    houseEntities.forEach(ent => { ent.floor = 0; ent.targetFloor = 0; ent.stairStep = null; ent.inTub = false; });
-  }
-  updateHouseButtonsUI();
+document.getElementById('house-next-char').onclick = () => {
+  houseCharIdx++; playTone(520, 'sine', 0.09); spawnSingleHouseEntity();
 };
 
 const hCanvasEl = document.getElementById('house-canvas');
+
+hCanvasEl.addEventListener('wheel', (e) => {
+  if (!houseOpen) return;
+  e.preventDefault();
+  houseTargetScrollY = Math.max(0, Math.min(getHouseMaxScroll(), houseTargetScrollY + e.deltaY * 0.65));
+}, { passive: false });
+
 hCanvasEl.addEventListener('pointerdown', (e) => {
   const rect = hCanvasEl.getBoundingClientRect();
   const mx = (e.clientX - rect.left) * (W / rect.width);
@@ -7643,18 +7624,13 @@ hCanvasEl.addEventListener('pointerdown', (e) => {
   const worldY = my + houseScrollY;
   houseTouchMoved = false;
   lastHouseTouchY = my;
+  dragClientY = my;
 
-  for (let i = houseEntities.length - 1; i >= 0; i--) {
-    const ent = houseEntities[i];
-    if (Math.hypot(mx - ent.x, worldY - ent.y) < 32) {
-      draggedEntity = ent;
-      ent.stairStep = null;
-      ent.inTub = false;
-      houseSleeping = false;
-      updateHouseButtonsUI();
-      playTone(580, 'sine', 0.1);
-      return;
-    }
+  if (houseEntity && Math.hypot(mx - houseEntity.x, worldY - houseEntity.y) < 36) {
+    draggedEntity = houseEntity;
+    houseEntity.stairStep = null;
+    playTone(580, 'sine', 0.1);
+    return;
   }
   isScrollingHouse = true;
 });
@@ -7666,18 +7642,15 @@ hCanvasEl.addEventListener('pointermove', (e) => {
   if (Math.abs(my - lastHouseTouchY) > 5) houseTouchMoved = true;
 
   if (draggedEntity) {
-    draggedEntity.x = Math.max(30, Math.min(W - 30, mx));
-    draggedEntity.y = Math.max(HOUSE_TOP_PAD + 24, Math.min(HOUSE_TOP_PAD + 4 * FLOOR_H - 24, my + houseScrollY));
-    const newF = Math.min(3, Math.max(0, Math.floor((draggedEntity.y - HOUSE_TOP_PAD) / FLOOR_H)));
-    draggedEntity.floor = newF;
-    draggedEntity.targetFloor = newF;
+    dragClientY = my;
+    draggedEntity.x = Math.max(32, Math.min(W - 32, mx));
+    draggedEntity.y = Math.max(HOUSE_TOP_PAD + 24, Math.min(HOUSE_TOP_PAD + HOUSE_FLOOR_COUNT * FLOOR_H - 28, my + houseScrollY));
+    draggedEntity.floor = Math.min(3, Math.max(0, Math.floor((draggedEntity.y - HOUSE_TOP_PAD) / FLOOR_H)));
   } else if (isScrollingHouse) {
     const dy = my - lastHouseTouchY;
     lastHouseTouchY = my;
-    const maxScroll = Math.max(0, HOUSE_TOP_PAD + HOUSE_FLOORS.length * FLOOR_H - H + 90);
-    houseTargetScrollY = Math.max(0, Math.min(maxScroll, houseTargetScrollY - dy));
+    houseTargetScrollY = Math.max(0, Math.min(getHouseMaxScroll(), houseTargetScrollY - dy));
     houseScrollY = houseTargetScrollY;
-    updateHouseButtonsUI();
   }
 });
 
@@ -7691,193 +7664,167 @@ hCanvasEl.addEventListener('pointerup', (e) => {
     const ent = draggedEntity;
     draggedEntity = null;
     const gY = getFloorGroundY(ent.floor);
-    // Если бросили в ванну на 1 этаже — сажаем прямо внутрь ванны с пеной!
-    if (ent.floor === 3 && Math.abs(ent.x - W / 2) < 75) {
-      ent.inTub = true;
-      ent.x = W / 2 + (Math.random() * 40 - 20);
-      ent.y = gY - 32;
-      houseBubbles = true;
-      playTone(640, 'sine', 0.16);
-    } else if (ent.floor === 2 && Math.abs(ent.x - W / 2) < 75) {
-      // Если бросили на кухне у стола — кушает!
-      ent.y = gY - 46;
-      const ch = CHARACTERS.find(c => c.id === ent.id);
-      ent.quote = ch ? ch.quotes.mora[0] : 'Ням-ням!';
-      ent.quoteTimer = 95;
-      playTone(660, 'triangle', 0.18, 0.09, 880);
-      for (let k = 0; k < 4; k++) houseEffects.push({ x: ent.x + (Math.random() * 20 - 10), y: ent.y - 16, vy: -0.9, life: 50, type: 'heart' });
+    if (ent.kind === 'walk' || ent.kind === 'hop') {
+      ent.y = gY - 16;
+      ent.vy = 0;
     }
     return;
   }
   isScrollingHouse = false;
 
   if (!houseTouchMoved) {
-    const tappedFloor = Math.floor((worldY - HOUSE_TOP_PAD) / FLOOR_H);
-    if (tappedFloor === 0 && mx > W - 110) {
-      houseSleeping = !houseSleeping;
-      playTone(houseSleeping ? 320 : 540, 'sine', 0.18);
-      updateHouseButtonsUI();
-    } else if (tappedFloor === 1 && Math.hypot(mx - houseBall.x, worldY - houseBall.y) < 38) {
-      // Тап по мячику в гостиной — подпрыгивает!
-      houseBall.vy = -5.5;
-      houseBall.vx = (Math.random() < 0.5 ? -1 : 1) * 2.8;
-      playTone(500, 'sine', 0.12, 0.08, 720);
-    } else if (tappedFloor === 2 && Math.abs(mx - W / 2) < 90) {
-      playTone(660, 'triangle', 0.2, 0.09, 880);
-      houseEntities.filter(e2 => e2.floor === 2).forEach(e2 => {
-        const ch = CHARACTERS.find(c => c.id === e2.id);
-        e2.quote = ch ? ch.quotes.mora[0] : 'Вкусно!';
-        e2.quoteTimer = 95;
-        for (let k = 0; k < 4; k++) houseEffects.push({ x: e2.x + (Math.random() * 20 - 10), y: e2.y - 16, vy: -0.9, life: 50, type: 'heart' });
-      });
-    } else if (tappedFloor === 3 && Math.abs(mx - W / 2) < 105) {
-      houseBubbles = !houseBubbles;
-      playTone(620, 'sine', 0.16);
-    } else {
-      houseEntities.forEach(ent => {
-        if (Math.hypot(mx - ent.x, worldY - ent.y) < 32) {
-          const ch = CHARACTERS.find(c => c.id === ent.id);
-          ent.quote = ch ? ch.quotes.mora[Math.floor(Math.random() * ch.quotes.mora.length)] : 'Привет!';
-          ent.quoteTimer = 95;
-          if (ent.kind === 'hop') ent.vy = -4.6;
-          playTone(620, 'sine', 0.12, 0.08, 840);
-          for (let k = 0; k < 4; k++) houseEffects.push({ x: ent.x + (Math.random() * 20 - 10), y: ent.y - 16, vy: -0.9, life: 48, type: 'heart' });
-        }
-      });
+    // 1. Тап по персонажу -> фраза для Домика + сердечки
+    if (houseEntity && Math.hypot(mx - houseEntity.x, worldY - houseEntity.y) < 36) {
+      const qList = HOUSE_QUOTES[houseEntity.id] || ['Хороший домик!'];
+      houseEntity.quote = qList[Math.floor(Math.random() * qList.length)];
+      houseEntity.quoteTimer = 110;
+      if (houseEntity.kind === 'hop') houseEntity.vy = -4.6;
+      playTone(620, 'sine', 0.12, 0.08, 840);
+      for (let k = 0; k < 5; k++) {
+        houseEffects.push({ x: houseEntity.x + (Math.random() * 24 - 12), y: houseEntity.y - 18, vy: -0.95 - Math.random() * 0.5, life: 52 });
+      }
+      return;
+    }
+    // 2. Тап по любому окну -> переключение День / Ночь во всём доме
+    for (let w of HOUSE_WIN_RECTS) {
+      if (mx >= w.x && mx <= w.x + w.w && worldY >= w.y && worldY <= w.y + w.h) {
+        houseNight = !houseNight;
+        playTone(houseNight ? 340 : 560, 'sine', 0.16);
+        return;
+      }
     }
   }
 });
+function drawCleanHouse(hc, now) {
+  HOUSE_WIN_RECTS.length = 0;
 
-function drawHouseWindow(hc, wx, wy, ww, wh) {
-  hc.fillStyle = houseSleeping ? '#0d1636' : '#81d4fa';
-  hc.fillRect(wx, wy, ww, wh);
-  if (houseSleeping) {
-    hc.fillStyle = '#fff59d';
-    hc.beginPath(); hc.arc(wx + ww * 0.72, wy + wh * 0.32, 9, 0, Math.PI * 2); hc.fill();
-    hc.fillStyle = '#ffffff';
-    hc.beginPath(); hc.arc(wx + ww * 0.28, wy + wh * 0.28, 1.5, 0, Math.PI * 2); hc.arc(wx + ww * 0.45, wy + wh * 0.62, 1.3, 0, Math.PI * 2); hc.fill();
-  } else {
-    hc.fillStyle = 'rgba(255,255,255,0.85)';
-    hc.beginPath(); hc.arc(wx + ww * 0.35, wy + wh * 0.36, 9, 0, Math.PI * 2); hc.arc(wx + ww * 0.50, wy + wh * 0.34, 11, 0, Math.PI * 2); hc.fill();
-  }
-  hc.strokeStyle = '#3e2723'; hc.lineWidth = 3;
-  hc.strokeRect(wx, wy, ww, wh);
-  hc.beginPath(); hc.moveTo(wx + ww / 2, wy); hc.lineTo(wx + ww / 2, wy + wh); hc.moveTo(wx, wy + wh / 2); hc.lineTo(wx + ww, wy + wh / 2); hc.stroke();
-}
+  // Крыша сверху
+  hc.fillStyle = '#6d3b2e';
+  hc.beginPath();
+  hc.moveTo(4, HOUSE_TOP_PAD);
+  hc.lineTo(W / 2, HOUSE_TOP_PAD - 52);
+  hc.lineTo(W - 4, HOUSE_TOP_PAD);
+  hc.closePath();
+  hc.fill();
+  hc.strokeStyle = '#3e2723'; hc.lineWidth = 2.5; hc.stroke();
 
-function drawHouseFloor(hc, fIdx, now) {
-  const cfg = HOUSE_FLOORS[fIdx];
-  const topY = HOUSE_TOP_PAD + fIdx * FLOOR_H;
-  const gY = getFloorGroundY(fIdx);
+  for (let f = 0; f < HOUSE_FLOOR_COUNT; f++) {
+    const topY = HOUSE_TOP_PAD + f * FLOOR_H;
+    const gY = getFloorGroundY(f);
 
-  const wg = hc.createLinearGradient(0, topY, 0, gY);
-  wg.addColorStop(0, cfg.wallTop); wg.addColorStop(1, cfg.wallBot);
-  hc.fillStyle = wg; hc.fillRect(10, topY, W - 20, gY - topY);
+    // Светлые тёпло-белые стены
+    const wg = hc.createLinearGradient(0, topY, 0, gY);
+    wg.addColorStop(0, '#faf8f5');
+    wg.addColorStop(1, '#ede8df');
+    hc.fillStyle = wg;
+    hc.fillRect(10, topY, W - 20, gY - topY);
 
-  hc.fillStyle = cfg.floor; hc.fillRect(10, gY, W - 20, 18);
-  hc.fillStyle = cfg.trim; hc.fillRect(10, gY - 3, W - 20, 4);
+    // Тёплый деревянный пол с досками и плинтусом
+    hc.fillStyle = '#a47148';
+    hc.fillRect(10, gY, W - 20, 22);
+    hc.fillStyle = '#7f5539';
+    hc.fillRect(10, gY - 5, W - 20, 5);
+    hc.strokeStyle = '#6f4518'; hc.lineWidth = 1.2;
+    for (let px = 34; px < W - 20; px += 46) {
+      hc.beginPath(); hc.moveTo(px, gY); hc.lineTo(px, gY + 22); hc.stroke();
+    }
 
-  hc.fillStyle = 'rgba(0,0,0,0.35)';
-  hc.beginPath(); hc.roundRect(18, topY + 8, 128, 20, 8); hc.fill();
-  hc.fillStyle = cfg.trim; hc.font = 'bold 11px sans-serif'; hc.textAlign = 'left'; hc.textBaseline = 'middle';
-  hc.fillText(cfg.name, 26, topY + 18);
+    // Окно на каждом этаже (День / Ночь по нажатию!)
+    const winW = 78, winH = 68;
+    const winX = f % 2 === 0 ? (W - winW - 44) : 44;
+    const winY = topY + 36;
+    HOUSE_WIN_RECTS.push({ x: winX, y: winY, w: winW, h: winH });
 
-  if (cfg.id === 'bedroom') {
-    drawHouseWindow(hc, W - 122, topY + 34, 80, 62);
-    [24, 134].forEach((bx, bi) => {
-      if (bx + 96 > W - 64) return;
-      hc.fillStyle = '#4e342e'; hc.fillRect(bx, gY - 46, 10, 46); hc.fillRect(bx + 86, gY - 32, 10, 32);
-      hc.fillStyle = bi === 0 ? '#5c6bc0' : '#8e24aa';
-      hc.beginPath(); hc.roundRect(bx + 8, gY - 26, 80, 26, 7); hc.fill();
-      hc.fillStyle = '#ffffff'; hc.beginPath(); hc.roundRect(bx + 12, gY - 33, 24, 11, 5); hc.fill();
-    });
-    hc.fillStyle = '#5d4037'; hc.fillRect(W - 60, gY - 34, 28, 34);
-    hc.fillStyle = houseSleeping ? '#37474f' : '#ffe082';
-    hc.beginPath(); hc.moveTo(W - 54, gY - 42); hc.lineTo(W - 38, gY - 42); hc.lineTo(W - 42, gY - 54); hc.lineTo(W - 50, gY - 54); hc.closePath(); hc.fill();
-  } else if (cfg.id === 'living') {
-    drawHouseWindow(hc, 34, topY + 36, 76, 60);
-    hc.fillStyle = '#5d4037'; hc.fillRect(W - 122, gY - 82, 82, 82);
-    hc.fillStyle = '#3e2723'; hc.fillRect(W - 128, gY - 88, 94, 8);
-    hc.fillStyle = '#1a0e0b'; hc.beginPath(); hc.arc(W - 81, gY, 22, Math.PI, Math.PI * 2); hc.fill();
-    const fl = Math.sin(now * 0.015) * 3;
-    hc.fillStyle = '#ff6d00'; hc.beginPath(); hc.arc(W - 81, gY - 8, 12 + fl * 0.3, 0, Math.PI * 2); hc.fill();
-    hc.fillStyle = '#fff59d'; hc.beginPath(); hc.arc(W - 81, gY - 6, 6 - fl * 0.2, 0, Math.PI * 2); hc.fill();
+    hc.fillStyle = houseNight ? '#101935' : '#81d4fa';
+    hc.fillRect(winX, winY, winW, winH);
+    if (houseNight) {
+      hc.fillStyle = '#fff59d';
+      hc.beginPath(); hc.arc(winX + winW * 0.72, winY + 20, 9, 0, Math.PI * 2); hc.fill();
+      hc.fillStyle = '#ffffff';
+      hc.beginPath();
+      hc.arc(winX + 18, winY + 18, 1.5, 0, Math.PI * 2);
+      hc.arc(winX + 34, winY + 42, 1.3, 0, Math.PI * 2);
+      hc.arc(winX + 52, winY + 48, 1.4, 0, Math.PI * 2);
+      hc.fill();
+    } else {
+      hc.fillStyle = 'rgba(255,255,255,0.9)';
+      hc.beginPath();
+      hc.arc(winX + 24, winY + 26, 9, 0, Math.PI * 2);
+      hc.arc(winX + 36, winY + 24, 11, 0, Math.PI * 2);
+      hc.arc(winX + 48, winY + 27, 8, 0, Math.PI * 2);
+      hc.fill();
+    }
+    hc.strokeStyle = '#6f4518'; hc.lineWidth = 3.5;
+    hc.strokeRect(winX, winY, winW, winH);
+    hc.lineWidth = 2;
+    hc.beginPath();
+    hc.moveTo(winX + winW / 2, winY); hc.lineTo(winX + winW / 2, winY + winH);
+    hc.moveTo(winX, winY + winH / 2); hc.lineTo(winX + winW, winY + winH / 2);
+    hc.stroke();
+    hc.fillStyle = '#8d5b32';
+    hc.fillRect(winX - 4, winY + winH, winW + 8, 5);
 
-    hc.fillStyle = '#ad1457'; hc.beginPath(); hc.roundRect(42, gY - 36, 112, 36, 10); hc.fill();
-    hc.fillStyle = '#f48fb1'; hc.beginPath(); hc.roundRect(50, gY - 26, 96, 16, 6); hc.fill();
-
-    hc.fillStyle = '#ffca28'; hc.strokeStyle = '#e65100'; hc.lineWidth = 1.5;
-    hc.beginPath(); hc.arc(houseBall.x, houseBall.y, 10, 0, Math.PI * 2); hc.fill(); hc.stroke();
-  } else if (cfg.id === 'kitchen') {
-    drawHouseWindow(hc, W - 114, topY + 36, 74, 58);
-    hc.fillStyle = '#4e342e'; hc.fillRect(28, topY + 56, 115, 7);
-    hc.fillStyle = '#ff7043'; hc.beginPath(); hc.arc(52, topY + 49, 7, 0, Math.PI * 2); hc.fill();
-    hc.fillStyle = '#ffd54f'; hc.beginPath(); hc.arc(84, topY + 49, 7, 0, Math.PI * 2); hc.fill();
-    hc.fillStyle = '#81c784'; hc.beginPath(); hc.arc(116, topY + 49, 7, 0, Math.PI * 2); hc.fill();
-
-    const tblW = 148, tblX = (W - tblW) / 2;
-    hc.fillStyle = '#5d4037'; hc.fillRect(tblX, gY - 36, tblW, 9);
-    hc.fillRect(tblX + 14, gY - 27, 9, 27); hc.fillRect(tblX + tblW - 23, gY - 27, 9, 27);
-    hc.fillStyle = '#ffffff'; hc.beginPath(); hc.ellipse(W / 2, gY - 38, 24, 5, 0, 0, Math.PI * 2); hc.fill();
-    hc.fillStyle = '#ff5252'; hc.beginPath(); hc.arc(W / 2 - 7, gY - 42, 5.5, 0, Math.PI * 2); hc.arc(W / 2 + 7, gY - 42, 5.5, 0, Math.PI * 2); hc.fill();
-  } else if (cfg.id === 'bath') {
-    hc.strokeStyle = 'rgba(255,255,255,0.12)'; hc.lineWidth = 1;
-    for (let gx = 10; gx < W - 10; gx += 34) { hc.beginPath(); hc.moveTo(gx, topY); hc.lineTo(gx, gY); hc.stroke(); }
-    const shX = W / 2 + 72;
-    hc.strokeStyle = '#cfd8dc'; hc.lineWidth = 4;
-    hc.beginPath(); hc.moveTo(shX, gY); hc.lineTo(shX, topY + 44); hc.quadraticCurveTo(shX, topY + 30, shX - 24, topY + 36); hc.stroke();
+    if (houseNight) {
+      hc.fillStyle = 'rgba(12, 16, 36, 0.36)';
+      hc.fillRect(10, topY, W - 20, gY - topY + 22);
+    }
   }
 
-  if (houseSleeping) {
-    hc.fillStyle = 'rgba(10, 14, 34, 0.45)';
-    hc.fillRect(10, topY, W - 20, gY - topY + 18);
-  }
-}
-function drawHouseStairsAndTub(hc) {
+  hc.strokeStyle = '#3e2723'; hc.lineWidth = 4;
+  hc.strokeRect(10, HOUSE_TOP_PAD, W - 20, HOUSE_FLOOR_COUNT * FLOOR_H);
+
+  // Коричневые ступенчатые лестницы как на рефе (гладкие, не пиксельные!)
   HOUSE_STAIRS.forEach(st => {
     const x1 = st.botX(), y1 = getFloorGroundY(st.from);
     const x2 = st.topX(), y2 = getFloorGroundY(st.to);
+    const steps = 11;
+    const dx = (x2 - x1) / steps;
+    const dy = (y2 - y1) / steps;
+
     hc.save();
-    hc.strokeStyle = '#8d6e63'; hc.lineWidth = 4;
-    hc.beginPath(); hc.moveTo(x1, y1); hc.lineTo(x2, y2); hc.stroke();
-    hc.strokeStyle = '#d7ccc8'; hc.lineWidth = 2;
-    hc.beginPath(); hc.moveTo(x1, y1 - 24); hc.lineTo(x2, y2 - 24);
-    hc.moveTo(x1, y1); hc.lineTo(x1, y1 - 24); hc.moveTo(x2, y2); hc.lineTo(x2, y2 - 24);
+    hc.strokeStyle = '#4a2c18';
+    hc.lineWidth = 7;
+    hc.lineCap = 'round';
+    hc.beginPath();
+    hc.moveTo(x1, y1 - 2);
+    hc.lineTo(x2, y2 + 4);
     hc.stroke();
-    const steps = 9;
-    hc.fillStyle = '#bcaaa4';
-    for (let s = 1; s < steps; s++) {
-      const p = s / steps;
-      const sx = x1 + (x2 - x1) * p;
-      const sy = y1 + (y2 - y1) * p;
-      hc.fillRect(sx - 9, sy - 2, 18, 4);
+
+    for (let s = 0; s < steps; s++) {
+      const sx = x1 + dx * s;
+      const sy = y1 + dy * s;
+      const nextX = x1 + dx * (s + 1);
+      const nextY = y1 + dy * (s + 1);
+
+      hc.fillStyle = '#5c3821';
+      hc.fillRect(Math.min(sx, nextX), nextY, Math.abs(dx), sy - nextY);
+
+      hc.fillStyle = '#c69363';
+      hc.strokeStyle = '#3b2110';
+      hc.lineWidth = 1.1;
+      const stepW = Math.abs(dx) + 4;
+      const stepLeft = Math.min(sx, nextX) - 2;
+      hc.fillRect(stepLeft, nextY - 2, stepW, 4);
+      hc.strokeRect(stepLeft, nextY - 2, stepW, 4);
+
+      if (s % 2 === 1) {
+        hc.strokeStyle = '#6b4226';
+        hc.lineWidth = 2;
+        hc.beginPath();
+        hc.moveTo((sx + nextX) * 0.5, nextY - 2);
+        hc.lineTo((sx + nextX) * 0.5, nextY - 26);
+        hc.stroke();
+      }
     }
+
+    hc.strokeStyle = '#3b2110';
+    hc.lineWidth = 3.5;
+    hc.beginPath();
+    hc.moveTo(x1, y1 - 26);
+    hc.lineTo(x2, y2 - 22);
+    hc.stroke();
     hc.restore();
   });
-}
-
-function drawHouseTubFront(hc) {
-  const gY = getFloorGroundY(3);
-  const tubW = 148, tubX = (W - tubW) / 2;
-  hc.save();
-  hc.fillStyle = '#ffb300';
-  hc.fillRect(tubX + 18, gY - 8, 8, 8);
-  hc.fillRect(tubX + tubW - 26, gY - 8, 8, 8);
-  hc.fillStyle = '#f5f9fc'; hc.strokeStyle = '#90a4ae'; hc.lineWidth = 2;
-  hc.beginPath();
-  hc.moveTo(tubX, gY - 40); hc.lineTo(tubX + tubW, gY - 40);
-  hc.quadraticCurveTo(tubX + tubW - 8, gY - 4, W / 2, gY - 4);
-  hc.quadraticCurveTo(tubX + 8, gY - 4, tubX, gY - 40);
-  hc.fill(); hc.stroke();
-  hc.fillStyle = '#ffffff';
-  hc.beginPath(); hc.roundRect(tubX - 5, gY - 44, tubW + 10, 7, 4); hc.fill(); hc.stroke();
-  if (houseBubbles || houseEntities.some(e => e.inTub)) {
-    hc.fillStyle = 'rgba(255,255,255,0.92)';
-    for (let bx = tubX + 14; bx <= tubX + tubW - 14; bx += 18) {
-      hc.beginPath(); hc.arc(bx, gY - 43, 10, 0, Math.PI * 2); hc.fill();
-    }
-  }
-  hc.restore();
 }
 
 function houseLoop() {
@@ -7887,58 +7834,39 @@ function houseLoop() {
   const hc = hCanvas.getContext('2d');
   const now = performance.now();
 
-  houseScrollY += (houseTargetScrollY - houseScrollY) * 0.16;
+  if (draggedEntity) {
+    const maxS = getHouseMaxScroll();
+    if (dragClientY < 105 && houseTargetScrollY > 0) {
+      houseTargetScrollY = Math.max(0, houseTargetScrollY - 5.5);
+      draggedEntity.y = Math.max(HOUSE_TOP_PAD + 24, dragClientY + houseScrollY);
+    } else if (dragClientY > H - 105 && houseTargetScrollY < maxS) {
+      houseTargetScrollY = Math.min(maxS, houseTargetScrollY + 5.5);
+      draggedEntity.y = Math.min(HOUSE_TOP_PAD + HOUSE_FLOOR_COUNT * FLOOR_H - 28, dragClientY + houseScrollY);
+    }
+    draggedEntity.floor = Math.min(3, Math.max(0, Math.floor((draggedEntity.y - HOUSE_TOP_PAD) / FLOOR_H)));
+  }
 
-  const livGY = getFloorGroundY(1);
-  houseBall.x += houseBall.vx;
-  houseBall.vy += 0.25;
-  houseBall.y += houseBall.vy;
-  if (houseBall.y >= livGY - 10) { houseBall.y = livGY - 10; houseBall.vy = Math.abs(houseBall.vy) > 1.2 ? -houseBall.vy * 0.55 : 0; houseBall.vx *= 0.92; }
-  if (houseBall.x < 30) { houseBall.x = 30; houseBall.vx = Math.abs(houseBall.vx); }
-  if (houseBall.x > W - 30) { houseBall.x = W - 30; houseBall.vx = -Math.abs(houseBall.vx); }
+  houseScrollY += (houseTargetScrollY - houseScrollY) * 0.18;
 
-  hc.fillStyle = '#141020';
+  hc.fillStyle = '#261c16';
   hc.fillRect(0, 0, W, H);
   hc.save();
   hc.translate(0, -houseScrollY);
 
-  hc.fillStyle = '#5d2a1e';
-  hc.beginPath(); hc.moveTo(4, HOUSE_TOP_PAD); hc.lineTo(W / 2, HOUSE_TOP_PAD - 52); hc.lineTo(W - 4, HOUSE_TOP_PAD); hc.closePath(); hc.fill();
+  drawCleanHouse(hc, now);
 
-  for (let f = 0; f < 4; f++) drawHouseFloor(hc, f, now);
-  drawHouseStairsAndTub(hc);
-
-  if (houseBubbles && Math.random() < 0.45) {
-    const bGY = getFloorGroundY(3);
-    houseEffects.push({ x: W / 2 - 55 + Math.random() * 110, y: bGY - 42 - Math.random() * 65, vy: -0.7 - Math.random() * 0.6, life: 75, type: 'bubble' });
-  }
-
-  const prevState = state, prevVy = player.vy, prevRot = player.rot, prevTail = dodocoTail;
-  state = 'playing';
-  houseEntities.forEach((ent, idx) => {
+  const ent = houseEntity;
+  if (ent) {
     const gY = getFloorGroundY(ent.floor);
-    const isDragged = draggedEntity === ent;
-
     ent.blinkTimer--;
-    if (ent.blinkTimer <= -8) ent.blinkTimer = 85 + Math.floor(Math.random() * 160);
+    if (ent.blinkTimer <= -8) ent.blinkTimer = 85 + Math.floor(Math.random() * 150);
 
-    if (!isDragged) {
-      if (houseSleeping) {
-        ent.floor = 0; ent.stairStep = null; ent.inTub = false;
-        const bedX = 44 + (idx % 4) * 20 + (idx >= 4 ? 110 : 0);
-        const bedY = getFloorGroundY(0) - 32;
-        ent.x += (bedX - ent.x) * 0.06;
-        ent.y += (bedY - ent.y) * 0.06;
-        ent.vy = 0;
-        if (Math.random() < 0.025) houseEffects.push({ x: ent.x + 8, y: ent.y - 18, vy: -0.45, life: 60, type: 'zzz' });
-      } else if (ent.inTub) {
-        ent.y = getFloorGroundY(3) - 38 + Math.sin(now * 0.005 + ent.phase) * 2;
-        ent.vy = 0;
-      } else if (ent.stairStep) {
+    if (draggedEntity !== ent) {
+      if (ent.stairStep) {
         const st = ent.stairStep;
         if (!st.atStart) {
-          if (Math.abs(ent.x - st.startX) > 5) {
-            ent.vx = ent.x < st.startX ? 1.2 : -1.2;
+          if (Math.abs(ent.x - st.startX) > 4) {
+            ent.vx = ent.x < st.startX ? 1.3 : -1.3;
             ent.x += ent.vx;
           } else {
             st.atStart = true;
@@ -7951,8 +7879,8 @@ function houseLoop() {
             ent.floor = st.toFloor;
             ent.stairStep = null;
           } else {
-            ent.vx = (dx / dist) * 1.4;
-            ent.vy = (dy / dist) * 1.4;
+            ent.vx = (dx / dist) * 1.45;
+            ent.vy = (dy / dist) * 1.45;
             ent.x += ent.vx;
             ent.y += ent.vy;
             ent.wing += 0.25;
@@ -7961,7 +7889,7 @@ function houseLoop() {
       } else {
         ent.wanderTimer--;
         if (ent.wanderTimer <= 0) {
-          ent.wanderTimer = 220 + Math.floor(Math.random() * 280);
+          ent.wanderTimer = 260 + Math.floor(Math.random() * 240);
           const dir = ent.floor === 0 ? 1 : (ent.floor === 3 ? -1 : (Math.random() < 0.5 ? 1 : -1));
           const nextF = ent.floor + dir;
           const st = HOUSE_STAIRS.find(s => (s.from === ent.floor && s.to === nextF) || (s.to === ent.floor && s.from === nextF));
@@ -7969,78 +7897,77 @@ function houseLoop() {
             const goingUp = st.to === nextF;
             const startX = goingUp ? st.botX() : st.topX();
             const endX = goingUp ? st.topX() : st.botX();
-            const offY = ent.kind === 'fly' ? -45 : -15;
+            const offY = ent.kind === 'fly' ? -46 : -16;
             ent.stairStep = { toFloor: nextF, startX, toX: endX, toY: getFloorGroundY(nextF) + offY, atStart: false };
           }
         }
 
         if (ent.kind === 'fly') {
           ent.x += ent.vx;
-          if (ent.x < 34) { ent.x = 34; ent.vx = Math.abs(ent.vx); }
-          if (ent.x > W - 34) { ent.x = W - 34; ent.vx = -Math.abs(ent.vx); }
-          const flapCycle = Math.sin(now * 0.008 + ent.phase);
-          ent.vy = flapCycle > 0 ? -3.4 * flapCycle : 1.8 * (-flapCycle);
+          if (ent.x < 36) { ent.x = 36; ent.vx = Math.abs(ent.vx); }
+          if (ent.x > W - 36) { ent.x = W - 36; ent.vx = -Math.abs(ent.vx); }
+          const flapCycle = Math.sin(now * 0.0085);
+          ent.vy = flapCycle > 0 ? -3.6 * flapCycle : 1.8 * (-flapCycle);
           ent.wing += 0.26;
-          const targetY = (gY - 68) + Math.sin(now * 0.004 + ent.phase) * 14;
+          const targetY = (gY - 72) + Math.sin(now * 0.004) * 14;
           ent.y += (targetY - ent.y) * 0.1;
         } else if (ent.kind === 'walk') {
           ent.x += ent.vx;
-          if (ent.x < 34) { ent.x = 34; ent.vx = Math.abs(ent.vx); }
-          if (ent.x > W - 34) { ent.x = W - 34; ent.vx = -Math.abs(ent.vx); }
+          if (ent.x < 36) { ent.x = 36; ent.vx = Math.abs(ent.vx); }
+          if (ent.x > W - 36) { ent.x = W - 36; ent.vx = -Math.abs(ent.vx); }
           ent.wing += 0.22;
           ent.vy = 0;
-          ent.y = (gY - 15) - Math.abs(Math.sin(now * 0.012 + ent.phase)) * 3.5;
+          ent.y = (gY - 16) - Math.abs(Math.sin(now * 0.012)) * 3.5;
         } else if (ent.kind === 'hop') {
           ent.x += ent.vx;
-          if (ent.x < 34) { ent.x = 34; ent.vx = Math.abs(ent.vx); }
-          if (ent.x > W - 34) { ent.x = W - 34; ent.vx = -Math.abs(ent.vx); }
+          if (ent.x < 36) { ent.x = 36; ent.vx = Math.abs(ent.vx); }
+          if (ent.x > W - 36) { ent.x = W - 36; ent.vx = -Math.abs(ent.vx); }
           ent.vy += 0.24;
           ent.y += ent.vy;
-          if (ent.y >= gY - 15) {
-            ent.y = gY - 15;
-            ent.vy = -3.8 - Math.random() * 1.2;
+          if (ent.y >= gY - 16) {
+            ent.y = gY - 16;
+            ent.vy = -4.0;
           }
         }
       }
     }
 
+    const prevState = state, prevVy = player.vy, prevRot = player.rot, prevTail = dodocoTail;
+    state = 'playing';
     dodocoTail = [];
     player.vy = ent.vy;
     player.rot = 0;
-    charSleepState = houseSleeping;
+    charSleepState = false;
     charBlinkState = ent.blinkTimer <= 0;
 
     hc.save();
     hc.translate(ent.x, ent.y);
     if (ent.vx < 0) hc.scale(-1, 1);
-    drawCharacter(hc, ent.id, 0, 0, 16, ent.wing, false);
+    drawCharacter(hc, ent.id, 0, 0, 18, ent.wing, false);
     hc.restore();
+
+    charBlinkState = false;
+    state = prevState; player.vy = prevVy; player.rot = prevRot; dodocoTail = prevTail;
 
     if (ent.quoteTimer > 0) {
       ent.quoteTimer--;
-      hc.font = 'bold 11px sans-serif';
-      const tw = hc.measureText(ent.quote).width + 12;
-      const bx = Math.min(Math.max(ent.x - tw / 2, 14), W - tw - 14);
-      const by = ent.y - 38;
+      hc.font = 'bold 12px sans-serif';
+      const tw = hc.measureText(ent.quote).width + 14;
+      const bx = Math.min(Math.max(ent.x - tw / 2, 16), W - tw - 16);
+      const by = ent.y - 42;
       hc.fillStyle = 'rgba(20, 15, 32, 0.88)';
-      hc.beginPath(); hc.roundRect(bx, by, tw, 20, 8); hc.fill();
+      hc.beginPath(); hc.roundRect(bx, by, tw, 22, 9); hc.fill();
       hc.fillStyle = '#ffd97d'; hc.textAlign = 'center'; hc.textBaseline = 'middle';
-      hc.fillText(ent.quote, bx + tw / 2, by + 10);
+      hc.fillText(ent.quote, bx + tw / 2, by + 11);
     }
-  });
-
-  charSleepState = false; charBlinkState = false;
-  state = prevState; player.vy = prevVy; player.rot = prevRot; dodocoTail = prevTail;
-
-  drawHouseTubFront(hc);
+  }
 
   for (let i = houseEffects.length - 1; i >= 0; i--) {
     const ef = houseEffects[i];
     ef.y += ef.vy; ef.x += Math.sin(now * 0.005 + i) * 0.35; ef.life--;
-    hc.globalAlpha = Math.max(0, ef.life / 60);
-    if (ef.type === 'heart') { hc.font = '15px sans-serif'; hc.fillText('💖', ef.x, ef.y); }
-    else if (ef.type === 'zzz') { hc.font = 'bold 13px sans-serif'; hc.fillStyle = '#90caf9'; hc.fillText('Zzz', ef.x, ef.y); }
-    else if (ef.type === 'bubble') { hc.strokeStyle = '#e0f7fa'; hc.lineWidth = 1.5; hc.beginPath(); hc.arc(ef.x, ef.y, 6, 0, Math.PI * 2); hc.stroke(); }
+    hc.globalAlpha = Math.max(0, ef.life / 55);
+    hc.font = '16px sans-serif';
+    hc.fillText('💖', ef.x, ef.y);
     hc.globalAlpha = 1;
     if (ef.life <= 0) houseEffects.splice(i, 1);
   }
@@ -8048,6 +7975,7 @@ function houseLoop() {
   hc.restore();
   requestAnimationFrame(houseLoop);
 }
+
 
 document.getElementById('open-settings-btn').onclick = () => {
   document.getElementById('menu-screen').classList.add('hidden');
