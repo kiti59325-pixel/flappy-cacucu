@@ -302,6 +302,8 @@ function showQuote(type) {
   quoteBubble.timer = 115;
 }
 let dodocoTail = new Array();
+let charSleepState = false;
+let charBlinkState = false;
 
 function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
   c.save(); c.translate(x, y);
@@ -1380,11 +1382,12 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
 
   } else if (id === 'dodoco') {
     if (dodocoTail.length === 0) {
+      const tailBend = state === 'menu' ? 0 : Math.max(-9, Math.min(9, player.vy * 1.6));
       c.fillStyle = '#fff3d6';
-      c.beginPath(); c.moveTo(-r + 4, -4); c.quadraticCurveTo(-r - 12, -8, -r - 20, 0);
-      c.quadraticCurveTo(-r - 11, 9, -r + 4, 6); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(-r + 4, -4); c.quadraticCurveTo(-r - 12, -8 + tailBend * 0.6, -r - 20, tailBend);
+      c.quadraticCurveTo(-r - 11, 9 + tailBend * 0.6, -r + 4, 6); c.closePath(); c.fill();
       c.fillStyle = '#9c5221';
-      c.beginPath(); c.arc(-r - 16, 0, 5, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(-r - 16, tailBend, 5, 0, Math.PI * 2); c.fill();
     }
     const rx = r - 2.5;
     c.fillStyle = '#fff3d6'; c.strokeStyle = '#c48b5a'; c.lineWidth = 1.5;
@@ -1403,6 +1406,40 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     c.strokeStyle = '#a65e26'; c.lineWidth = 2;
     c.beginPath(); c.moveTo(3.5, 1); c.lineTo(5.2, -1.2); c.lineTo(7, 1); c.stroke();
   }
+    if (charSleepState || charBlinkState) {
+    c.save();
+    c.lineCap = 'round';
+    if (id === 'cacucu') {
+      c.fillStyle = '#f48fb1'; c.beginPath(); c.arc(8, -2.5, 4.0, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#3e2723'; c.lineWidth = 1.8; c.beginPath(); c.arc(8, -2.8, 3.2, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+    } else if (id === 'paimon') {
+      c.fillStyle = '#ffe0bd'; c.beginPath(); c.arc(7, 0.5, 4.0, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#283593'; c.lineWidth = 1.8; c.beginPath(); c.arc(7, 0.2, 3.2, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+    } else if (id === 'aranara') {
+      c.fillStyle = '#e6f2d5'; c.beginPath(); c.arc(6.2, -0.8, 3.9, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#254e12'; c.lineWidth = 1.8; c.beginPath(); c.arc(6.2, -1.0, 3.0, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+    } else if (id === 'dottoresh') {
+      c.fillStyle = '#f5f5f7'; c.beginPath(); c.ellipse(3.2, -1, 6.4, 4.6, -0.08, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#18181d'; c.lineWidth = 2.0; c.beginPath(); c.moveTo(-1.5, -1); c.quadraticCurveTo(3.5, 1.8, 8.2, -1); c.stroke();
+    } else if (id === 'dodoco') {
+      c.fillStyle = '#fff3d6'; c.fillRect(-1, -5.5, 12, 5);
+      c.strokeStyle = '#a65e26'; c.lineWidth = 1.6; c.beginPath();
+      c.arc(1.5, -3.2, 2.2, 0.15 * Math.PI, 0.85 * Math.PI);
+      c.moveTo(6.3, -3.2); c.arc(8.5, -3.2, 2.2, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+    } else if (id === 'ajaw') {
+      c.fillStyle = '#ffee58'; c.fillRect(0, -10.5, 22, 6.5);
+      c.fillStyle = '#111'; c.fillRect(1, -7.5, 8, 2); c.fillRect(13, -7.5, 8, 2);
+    } else if (id === 'owl' || id === 'falcon' || id === 'phoenix') {
+      const skinCol = id === 'owl' ? '#eef3fa' : (id === 'falcon' ? '#fcfaf5' : '#ffd54f');
+      const lineCol = id === 'owl' ? '#232c4a' : (id === 'falcon' ? '#261712' : '#5c1206');
+      [[-1.8, -1.5, 3.4], [8.8, -1.5, 3.3]].forEach(e => {
+        c.fillStyle = skinCol; c.beginPath(); c.arc(e[0], e[1], e[2], 0, Math.PI * 2); c.fill();
+        c.strokeStyle = lineCol; c.lineWidth = 1.7; c.beginPath(); c.arc(e[0], e[1] - 0.3, e[2] * 0.78, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+      });
+    }
+    c.restore();
+  }
+
   if (hasShield) {
     c.strokeStyle = '#00e5ff'; c.lineWidth = 3; c.fillStyle = 'rgba(0, 229, 255, 0.18)';
     c.beginPath(); c.arc(0, 0, r + 9, 0, Math.PI * 2); c.fill(); c.stroke();
@@ -7497,15 +7534,23 @@ let draggedEntity = null;
 let isScrollingHouse = false;
 let lastHouseTouchY = 0;
 let houseTouchMoved = false;
+let houseBall = { x: 140, y: 0, vx: 0, vy: 0 };
 
 const HOUSE_FLOORS = [
-  { id: 'bedroom', name: '4 эт. • Спальня',  wallTop: '#24345c', wallBot: '#16213e', floor: '#4a3228', trim: '#90caf9', stairSide: 'right' },
-  { id: 'living',  name: '3 эт. • Гостиная', wallTop: '#4a355c', wallBot: '#2e203b', floor: '#5c3d2e', trim: '#ffd166', stairSide: 'left' },
-  { id: 'kitchen', name: '2 эт. • Кухня',    wallTop: '#5c4328', wallBot: '#3d2b18', floor: '#6d4c3d', trim: '#ffcc80', stairSide: 'right' },
-  { id: 'bath',    name: '1 эт. • Ванная',   wallTop: '#1f5466', wallBot: '#133745', floor: '#2b586e', trim: '#80deea', stairSide: 'none' }
+  { id: 'bedroom', name: '4 эт. • Спальня',  wallTop: '#24345c', wallBot: '#16213e', floor: '#4a3228', trim: '#90caf9' },
+  { id: 'living',  name: '3 эт. • Гостиная', wallTop: '#4a355c', wallBot: '#2e203b', floor: '#5c3d2e', trim: '#ffd166' },
+  { id: 'kitchen', name: '2 эт. • Кухня',    wallTop: '#5c4328', wallBot: '#3d2b18', floor: '#6d4c3d', trim: '#ffcc80' },
+  { id: 'bath',    name: '1 эт. • Ванная',   wallTop: '#1f5466', wallBot: '#133745', floor: '#2b586e', trim: '#80deea' }
 ];
-const FLOOR_H = 225;
+const FLOOR_H = 235;
 const HOUSE_TOP_PAD = 104;
+
+// Подъездные лестницы между этажами: [откуда, куда, низ X, верх X]
+const HOUSE_STAIRS = [
+  { from: 1, to: 0, botX: () => W - 95, topX: () => W - 36 }, // 3 эт -> 4 эт (справа)
+  { from: 2, to: 1, botX: () => 95,     topX: () => 36 },     // 2 эт -> 3 эт (слева)
+  { from: 3, to: 2, botX: () => W - 95, topX: () => W - 36 }  // 1 эт -> 2 эт (справа)
+];
 
 function resizeHouseCanvas() {
   const hcEl = document.getElementById('house-canvas');
@@ -7520,20 +7565,24 @@ function getFloorGroundY(fIdx) {
 
 function initHouseEntities() {
   resizeHouseCanvas();
+  houseBall = { x: Math.round(W * 0.45), y: getFloorGroundY(1) - 10, vx: 0, vy: 0 };
   const ids = houseShowAll ? saveData.unlocked : [saveData.selected];
   houseEntities = ids.map((id, idx) => {
     const fIdx = idx % 4;
     const gY = getFloorGroundY(fIdx);
     const kind = id === 'dottoresh' ? 'walk' : (id === 'dodoco' ? 'hop' : 'fly');
     const startX = 65 + ((idx * 58) % Math.max(120, W - 130));
-    const startY = (kind === 'walk' || kind === 'hop') ? (gY - 14) : (gY - 68 - (idx % 2) * 26);
+    const startY = (kind === 'walk' || kind === 'hop') ? (gY - 15) : (gY - 72 - (idx % 2) * 24);
     return {
       id, floor: fIdx, x: startX, y: startY,
       vx: (Math.random() < 0.5 ? -1 : 1) * (kind === 'walk' ? 0.65 : kind === 'hop' ? 0.9 : 0.8),
-      vy: 0, phase: idx * 1.3, wing: 0, tail: [],
+      vy: 0, phase: idx * 1.35, wing: 0,
       quote: '', quoteTimer: 0, kind,
-      wanderTimer: 160 + Math.floor(Math.random() * 260),
-      targetFloor: fIdx
+      wanderTimer: 180 + Math.floor(Math.random() * 240),
+      targetFloor: fIdx,
+      stairStep: null,
+      inTub: false,
+      blinkTimer: 60 + Math.floor(Math.random() * 140)
     };
   });
 }
@@ -7543,9 +7592,10 @@ function updateHouseButtonsUI() {
   document.querySelectorAll('.room-tab').forEach(btn => {
     btn.classList.toggle('active', Number(btn.dataset.floor) === activeF);
   });
-  document.getElementById('house-sleep-btn').textContent = houseSleeping ? '☀️ Разбудить всех' : '💤 Уложить спать';
+  document.getElementById('house-sleep-btn').textContent = houseSleeping ? '☀️ Включить свет' : '💤 Выключить свет';
   document.getElementById('house-mode-btn').textContent = houseShowAll ? '👥 Все открытые' : '⭐ Только выбранный';
 }
+
 function openHouseDemo() {
   houseOpen = true; houseSleeping = false; houseBubbles = false; houseEffects = [];
   houseScrollY = 0; houseTargetScrollY = 0; draggedEntity = null;
@@ -7580,10 +7630,11 @@ document.getElementById('house-sleep-btn').onclick = () => {
   playTone(houseSleeping ? 320 : 540, 'sine', 0.18);
   if (houseSleeping) {
     houseTargetScrollY = 0;
-    houseEntities.forEach(ent => { ent.floor = 0; ent.targetFloor = 0; });
+    houseEntities.forEach(ent => { ent.floor = 0; ent.targetFloor = 0; ent.stairStep = null; ent.inTub = false; });
   }
   updateHouseButtonsUI();
 };
+
 const hCanvasEl = document.getElementById('house-canvas');
 hCanvasEl.addEventListener('pointerdown', (e) => {
   const rect = hCanvasEl.getBoundingClientRect();
@@ -7597,6 +7648,8 @@ hCanvasEl.addEventListener('pointerdown', (e) => {
     const ent = houseEntities[i];
     if (Math.hypot(mx - ent.x, worldY - ent.y) < 32) {
       draggedEntity = ent;
+      ent.stairStep = null;
+      ent.inTub = false;
       houseSleeping = false;
       updateHouseButtonsUI();
       playTone(580, 'sine', 0.1);
@@ -7610,7 +7663,7 @@ hCanvasEl.addEventListener('pointermove', (e) => {
   const rect = hCanvasEl.getBoundingClientRect();
   const mx = (e.clientX - rect.left) * (W / rect.width);
   const my = (e.clientY - rect.top) * (H / rect.height);
-  if (Math.abs(my - lastHouseTouchY) > 4) houseTouchMoved = true;
+  if (Math.abs(my - lastHouseTouchY) > 5) houseTouchMoved = true;
 
   if (draggedEntity) {
     draggedEntity.x = Math.max(30, Math.min(W - 30, mx));
@@ -7637,12 +7690,22 @@ hCanvasEl.addEventListener('pointerup', (e) => {
   if (draggedEntity) {
     const ent = draggedEntity;
     draggedEntity = null;
-    const ch = CHARACTERS.find(c => c.id === ent.id);
-    ent.quote = ch ? ch.quotes.portal[0] : 'Опа!';
-    ent.quoteTimer = 85;
-    if (ent.floor === 3 && Math.abs(mx - W / 2) < 90) {
+    const gY = getFloorGroundY(ent.floor);
+    // Если бросили в ванну на 1 этаже — сажаем прямо внутрь ванны с пеной!
+    if (ent.floor === 3 && Math.abs(ent.x - W / 2) < 75) {
+      ent.inTub = true;
+      ent.x = W / 2 + (Math.random() * 40 - 20);
+      ent.y = gY - 32;
       houseBubbles = true;
       playTone(640, 'sine', 0.16);
+    } else if (ent.floor === 2 && Math.abs(ent.x - W / 2) < 75) {
+      // Если бросили на кухне у стола — кушает!
+      ent.y = gY - 46;
+      const ch = CHARACTERS.find(c => c.id === ent.id);
+      ent.quote = ch ? ch.quotes.mora[0] : 'Ням-ням!';
+      ent.quoteTimer = 95;
+      playTone(660, 'triangle', 0.18, 0.09, 880);
+      for (let k = 0; k < 4; k++) houseEffects.push({ x: ent.x + (Math.random() * 20 - 10), y: ent.y - 16, vy: -0.9, life: 50, type: 'heart' });
     }
     return;
   }
@@ -7650,27 +7713,32 @@ hCanvasEl.addEventListener('pointerup', (e) => {
 
   if (!houseTouchMoved) {
     const tappedFloor = Math.floor((worldY - HOUSE_TOP_PAD) / FLOOR_H);
-    if (tappedFloor === 0 && mx > W - 120) {
+    if (tappedFloor === 0 && mx > W - 110) {
       houseSleeping = !houseSleeping;
       playTone(houseSleeping ? 320 : 540, 'sine', 0.18);
       updateHouseButtonsUI();
-    } else if (tappedFloor === 2 && Math.abs(mx - W / 2) < 95) {
+    } else if (tappedFloor === 1 && Math.hypot(mx - houseBall.x, worldY - houseBall.y) < 38) {
+      // Тап по мячику в гостиной — подпрыгивает!
+      houseBall.vy = -5.5;
+      houseBall.vx = (Math.random() < 0.5 ? -1 : 1) * 2.8;
+      playTone(500, 'sine', 0.12, 0.08, 720);
+    } else if (tappedFloor === 2 && Math.abs(mx - W / 2) < 90) {
       playTone(660, 'triangle', 0.2, 0.09, 880);
       houseEntities.filter(e2 => e2.floor === 2).forEach(e2 => {
         const ch = CHARACTERS.find(c => c.id === e2.id);
         e2.quote = ch ? ch.quotes.mora[0] : 'Вкусно!';
-        e2.quoteTimer = 100;
+        e2.quoteTimer = 95;
         for (let k = 0; k < 4; k++) houseEffects.push({ x: e2.x + (Math.random() * 20 - 10), y: e2.y - 16, vy: -0.9, life: 50, type: 'heart' });
       });
-    } else if (tappedFloor === 3 && Math.abs(mx - W / 2) < 110) {
+    } else if (tappedFloor === 3 && Math.abs(mx - W / 2) < 105) {
       houseBubbles = !houseBubbles;
       playTone(620, 'sine', 0.16);
     } else {
       houseEntities.forEach(ent => {
-        if (Math.hypot(mx - ent.x, worldY - ent.y) < 34) {
+        if (Math.hypot(mx - ent.x, worldY - ent.y) < 32) {
           const ch = CHARACTERS.find(c => c.id === ent.id);
           ent.quote = ch ? ch.quotes.mora[Math.floor(Math.random() * ch.quotes.mora.length)] : 'Привет!';
-          ent.quoteTimer = 100;
+          ent.quoteTimer = 95;
           if (ent.kind === 'hop') ent.vy = -4.6;
           playTone(620, 'sine', 0.12, 0.08, 840);
           for (let k = 0; k < 4; k++) houseEffects.push({ x: ent.x + (Math.random() * 20 - 10), y: ent.y - 16, vy: -0.9, life: 48, type: 'heart' });
@@ -7679,6 +7747,24 @@ hCanvasEl.addEventListener('pointerup', (e) => {
     }
   }
 });
+
+function drawHouseWindow(hc, wx, wy, ww, wh) {
+  hc.fillStyle = houseSleeping ? '#0d1636' : '#81d4fa';
+  hc.fillRect(wx, wy, ww, wh);
+  if (houseSleeping) {
+    hc.fillStyle = '#fff59d';
+    hc.beginPath(); hc.arc(wx + ww * 0.72, wy + wh * 0.32, 9, 0, Math.PI * 2); hc.fill();
+    hc.fillStyle = '#ffffff';
+    hc.beginPath(); hc.arc(wx + ww * 0.28, wy + wh * 0.28, 1.5, 0, Math.PI * 2); hc.arc(wx + ww * 0.45, wy + wh * 0.62, 1.3, 0, Math.PI * 2); hc.fill();
+  } else {
+    hc.fillStyle = 'rgba(255,255,255,0.85)';
+    hc.beginPath(); hc.arc(wx + ww * 0.35, wy + wh * 0.36, 9, 0, Math.PI * 2); hc.arc(wx + ww * 0.50, wy + wh * 0.34, 11, 0, Math.PI * 2); hc.fill();
+  }
+  hc.strokeStyle = '#3e2723'; hc.lineWidth = 3;
+  hc.strokeRect(wx, wy, ww, wh);
+  hc.beginPath(); hc.moveTo(wx + ww / 2, wy); hc.lineTo(wx + ww / 2, wy + wh); hc.moveTo(wx, wy + wh / 2); hc.lineTo(wx + ww, wy + wh / 2); hc.stroke();
+}
+
 function drawHouseFloor(hc, fIdx, now) {
   const cfg = HOUSE_FLOORS[fIdx];
   const topY = HOUSE_TOP_PAD + fIdx * FLOOR_H;
@@ -7697,37 +7783,33 @@ function drawHouseFloor(hc, fIdx, now) {
   hc.fillText(cfg.name, 26, topY + 18);
 
   if (cfg.id === 'bedroom') {
-    hc.fillStyle = '#0d1636'; hc.fillRect(W - 118, topY + 34, 82, 64);
-    hc.strokeStyle = '#90caf9'; hc.lineWidth = 2.5; hc.strokeRect(W - 118, topY + 34, 82, 64);
-    hc.fillStyle = '#fff59d'; hc.beginPath(); hc.arc(W - 62, topY + 54, 10, 0, Math.PI * 2); hc.fill();
-
-    [26, 150].forEach((bx, bi) => {
-      if (bx + 105 > W - 55) return;
-      hc.fillStyle = '#4e342e'; hc.fillRect(bx, gY - 46, 10, 46); hc.fillRect(bx + 94, gY - 32, 10, 32);
+    drawHouseWindow(hc, W - 122, topY + 34, 80, 62);
+    [24, 134].forEach((bx, bi) => {
+      if (bx + 96 > W - 64) return;
+      hc.fillStyle = '#4e342e'; hc.fillRect(bx, gY - 46, 10, 46); hc.fillRect(bx + 86, gY - 32, 10, 32);
       hc.fillStyle = bi === 0 ? '#5c6bc0' : '#8e24aa';
-      hc.beginPath(); hc.roundRect(bx + 8, gY - 26, 88, 26, 7); hc.fill();
-      hc.fillStyle = '#ffffff'; hc.beginPath(); hc.roundRect(bx + 12, gY - 33, 26, 11, 5); hc.fill();
+      hc.beginPath(); hc.roundRect(bx + 8, gY - 26, 80, 26, 7); hc.fill();
+      hc.fillStyle = '#ffffff'; hc.beginPath(); hc.roundRect(bx + 12, gY - 33, 24, 11, 5); hc.fill();
     });
-
-    hc.fillStyle = '#5d4037'; hc.fillRect(W - 62, gY - 34, 28, 34);
+    hc.fillStyle = '#5d4037'; hc.fillRect(W - 60, gY - 34, 28, 34);
     hc.fillStyle = houseSleeping ? '#37474f' : '#ffe082';
-    hc.beginPath(); hc.moveTo(W - 56, gY - 42); hc.lineTo(W - 40, gY - 42); hc.lineTo(W - 44, gY - 54); hc.lineTo(W - 52, gY - 54); hc.closePath(); hc.fill();
-    if (houseSleeping) {
-      hc.fillStyle = 'rgba(10, 14, 34, 0.48)';
-      hc.fillRect(10, topY, W - 20, gY - topY + 18);
-    }
+    hc.beginPath(); hc.moveTo(W - 54, gY - 42); hc.lineTo(W - 38, gY - 42); hc.lineTo(W - 42, gY - 54); hc.lineTo(W - 50, gY - 54); hc.closePath(); hc.fill();
   } else if (cfg.id === 'living') {
-    hc.fillStyle = '#81d4fa'; hc.fillRect(W - 112, topY + 36, 76, 62);
-    hc.strokeStyle = '#3e2723'; hc.lineWidth = 3; hc.strokeRect(W - 112, topY + 36, 76, 62);
-    hc.fillStyle = '#4e342e'; hc.fillRect(W - 116, gY - 82, 84, 82);
-    hc.fillStyle = '#1a0e0b'; hc.beginPath(); hc.arc(W - 74, gY, 22, Math.PI, Math.PI * 2); hc.fill();
+    drawHouseWindow(hc, 34, topY + 36, 76, 60);
+    hc.fillStyle = '#5d4037'; hc.fillRect(W - 122, gY - 82, 82, 82);
+    hc.fillStyle = '#3e2723'; hc.fillRect(W - 128, gY - 88, 94, 8);
+    hc.fillStyle = '#1a0e0b'; hc.beginPath(); hc.arc(W - 81, gY, 22, Math.PI, Math.PI * 2); hc.fill();
     const fl = Math.sin(now * 0.015) * 3;
-    hc.fillStyle = '#ff6d00'; hc.beginPath(); hc.arc(W - 74, gY - 8, 12 + fl * 0.3, 0, Math.PI * 2); hc.fill();
-    hc.fillStyle = '#fff59d'; hc.beginPath(); hc.arc(W - 74, gY - 6, 6 - fl * 0.2, 0, Math.PI * 2); hc.fill();
+    hc.fillStyle = '#ff6d00'; hc.beginPath(); hc.arc(W - 81, gY - 8, 12 + fl * 0.3, 0, Math.PI * 2); hc.fill();
+    hc.fillStyle = '#fff59d'; hc.beginPath(); hc.arc(W - 81, gY - 6, 6 - fl * 0.2, 0, Math.PI * 2); hc.fill();
 
-    hc.fillStyle = '#ad1457'; hc.beginPath(); hc.roundRect(68, gY - 36, 112, 36, 10); hc.fill();
-    hc.fillStyle = '#f48fb1'; hc.beginPath(); hc.roundRect(76, gY - 26, 96, 16, 6); hc.fill();
+    hc.fillStyle = '#ad1457'; hc.beginPath(); hc.roundRect(42, gY - 36, 112, 36, 10); hc.fill();
+    hc.fillStyle = '#f48fb1'; hc.beginPath(); hc.roundRect(50, gY - 26, 96, 16, 6); hc.fill();
+
+    hc.fillStyle = '#ffca28'; hc.strokeStyle = '#e65100'; hc.lineWidth = 1.5;
+    hc.beginPath(); hc.arc(houseBall.x, houseBall.y, 10, 0, Math.PI * 2); hc.fill(); hc.stroke();
   } else if (cfg.id === 'kitchen') {
+    drawHouseWindow(hc, W - 114, topY + 36, 74, 58);
     hc.fillStyle = '#4e342e'; hc.fillRect(28, topY + 56, 115, 7);
     hc.fillStyle = '#ff7043'; hc.beginPath(); hc.arc(52, topY + 49, 7, 0, Math.PI * 2); hc.fill();
     hc.fillStyle = '#ffd54f'; hc.beginPath(); hc.arc(84, topY + 49, 7, 0, Math.PI * 2); hc.fill();
@@ -7741,30 +7823,63 @@ function drawHouseFloor(hc, fIdx, now) {
   } else if (cfg.id === 'bath') {
     hc.strokeStyle = 'rgba(255,255,255,0.12)'; hc.lineWidth = 1;
     for (let gx = 10; gx < W - 10; gx += 34) { hc.beginPath(); hc.moveTo(gx, topY); hc.lineTo(gx, gY); hc.stroke(); }
-    const shX = W / 2 + 68;
+    const shX = W / 2 + 72;
     hc.strokeStyle = '#cfd8dc'; hc.lineWidth = 4;
     hc.beginPath(); hc.moveTo(shX, gY); hc.lineTo(shX, topY + 44); hc.quadraticCurveTo(shX, topY + 30, shX - 24, topY + 36); hc.stroke();
-
-    const tubW = 140, tubX = (W - tubW) / 2;
-    hc.fillStyle = '#ffffff'; hc.beginPath();
-    hc.moveTo(tubX, gY - 40); hc.lineTo(tubX + tubW, gY - 40);
-    hc.quadraticCurveTo(tubX + tubW - 8, gY, W / 2, gY);
-    hc.quadraticCurveTo(tubX + 8, gY, tubX, gY - 40); hc.fill();
   }
 
-  if (cfg.stairSide !== 'none') {
-    const sx = cfg.stairSide === 'right' ? (W - 46) : 22;
-    const nextGY = getFloorGroundY(fIdx + 1);
-    hc.strokeStyle = '#d7ccc8'; hc.lineWidth = 3;
-    hc.beginPath();
-    hc.moveTo(sx, gY - 4); hc.lineTo(sx, nextGY);
-    hc.moveTo(sx + 22, gY - 4); hc.lineTo(sx + 22, nextGY);
-    for (let ry = gY + 14; ry < nextGY; ry += 20) {
-      hc.moveTo(sx, ry); hc.lineTo(sx + 22, ry);
-    }
-    hc.stroke();
+  if (houseSleeping) {
+    hc.fillStyle = 'rgba(10, 14, 34, 0.45)';
+    hc.fillRect(10, topY, W - 20, gY - topY + 18);
   }
 }
+function drawHouseStairsAndTub(hc) {
+  HOUSE_STAIRS.forEach(st => {
+    const x1 = st.botX(), y1 = getFloorGroundY(st.from);
+    const x2 = st.topX(), y2 = getFloorGroundY(st.to);
+    hc.save();
+    hc.strokeStyle = '#8d6e63'; hc.lineWidth = 4;
+    hc.beginPath(); hc.moveTo(x1, y1); hc.lineTo(x2, y2); hc.stroke();
+    hc.strokeStyle = '#d7ccc8'; hc.lineWidth = 2;
+    hc.beginPath(); hc.moveTo(x1, y1 - 24); hc.lineTo(x2, y2 - 24);
+    hc.moveTo(x1, y1); hc.lineTo(x1, y1 - 24); hc.moveTo(x2, y2); hc.lineTo(x2, y2 - 24);
+    hc.stroke();
+    const steps = 9;
+    hc.fillStyle = '#bcaaa4';
+    for (let s = 1; s < steps; s++) {
+      const p = s / steps;
+      const sx = x1 + (x2 - x1) * p;
+      const sy = y1 + (y2 - y1) * p;
+      hc.fillRect(sx - 9, sy - 2, 18, 4);
+    }
+    hc.restore();
+  });
+}
+
+function drawHouseTubFront(hc) {
+  const gY = getFloorGroundY(3);
+  const tubW = 148, tubX = (W - tubW) / 2;
+  hc.save();
+  hc.fillStyle = '#ffb300';
+  hc.fillRect(tubX + 18, gY - 8, 8, 8);
+  hc.fillRect(tubX + tubW - 26, gY - 8, 8, 8);
+  hc.fillStyle = '#f5f9fc'; hc.strokeStyle = '#90a4ae'; hc.lineWidth = 2;
+  hc.beginPath();
+  hc.moveTo(tubX, gY - 40); hc.lineTo(tubX + tubW, gY - 40);
+  hc.quadraticCurveTo(tubX + tubW - 8, gY - 4, W / 2, gY - 4);
+  hc.quadraticCurveTo(tubX + 8, gY - 4, tubX, gY - 40);
+  hc.fill(); hc.stroke();
+  hc.fillStyle = '#ffffff';
+  hc.beginPath(); hc.roundRect(tubX - 5, gY - 44, tubW + 10, 7, 4); hc.fill(); hc.stroke();
+  if (houseBubbles || houseEntities.some(e => e.inTub)) {
+    hc.fillStyle = 'rgba(255,255,255,0.92)';
+    for (let bx = tubX + 14; bx <= tubX + tubW - 14; bx += 18) {
+      hc.beginPath(); hc.arc(bx, gY - 43, 10, 0, Math.PI * 2); hc.fill();
+    }
+  }
+  hc.restore();
+}
+
 function houseLoop() {
   if (!houseOpen) return;
   const hCanvas = document.getElementById('house-canvas');
@@ -7774,76 +7889,99 @@ function houseLoop() {
 
   houseScrollY += (houseTargetScrollY - houseScrollY) * 0.16;
 
+  const livGY = getFloorGroundY(1);
+  houseBall.x += houseBall.vx;
+  houseBall.vy += 0.25;
+  houseBall.y += houseBall.vy;
+  if (houseBall.y >= livGY - 10) { houseBall.y = livGY - 10; houseBall.vy = Math.abs(houseBall.vy) > 1.2 ? -houseBall.vy * 0.55 : 0; houseBall.vx *= 0.92; }
+  if (houseBall.x < 30) { houseBall.x = 30; houseBall.vx = Math.abs(houseBall.vx); }
+  if (houseBall.x > W - 30) { houseBall.x = W - 30; houseBall.vx = -Math.abs(houseBall.vx); }
+
   hc.fillStyle = '#141020';
   hc.fillRect(0, 0, W, H);
-
   hc.save();
   hc.translate(0, -houseScrollY);
 
   hc.fillStyle = '#5d2a1e';
-  hc.beginPath();
-  hc.moveTo(4, HOUSE_TOP_PAD);
-  hc.lineTo(W / 2, HOUSE_TOP_PAD - 52);
-  hc.lineTo(W - 4, HOUSE_TOP_PAD);
-  hc.closePath();
-  hc.fill();
+  hc.beginPath(); hc.moveTo(4, HOUSE_TOP_PAD); hc.lineTo(W / 2, HOUSE_TOP_PAD - 52); hc.lineTo(W - 4, HOUSE_TOP_PAD); hc.closePath(); hc.fill();
 
   for (let f = 0; f < 4; f++) drawHouseFloor(hc, f, now);
+  drawHouseStairsAndTub(hc);
 
   if (houseBubbles && Math.random() < 0.45) {
     const bGY = getFloorGroundY(3);
-    houseEffects.push({ x: W / 2 - 60 + Math.random() * 120, y: bGY - 35 - Math.random() * 80, vy: -0.7 - Math.random() * 0.6, life: 75, type: 'bubble' });
+    houseEffects.push({ x: W / 2 - 55 + Math.random() * 110, y: bGY - 42 - Math.random() * 65, vy: -0.7 - Math.random() * 0.6, life: 75, type: 'bubble' });
   }
 
   const prevState = state, prevVy = player.vy, prevRot = player.rot, prevTail = dodocoTail;
   state = 'playing';
-
   houseEntities.forEach((ent, idx) => {
     const gY = getFloorGroundY(ent.floor);
     const isDragged = draggedEntity === ent;
 
+    ent.blinkTimer--;
+    if (ent.blinkTimer <= -8) ent.blinkTimer = 85 + Math.floor(Math.random() * 160);
+
     if (!isDragged) {
       if (houseSleeping) {
-        ent.floor = 0;
-        const bedX = 48 + (idx % 4) * 24 + (idx >= 4 ? 105 : 0);
+        ent.floor = 0; ent.stairStep = null; ent.inTub = false;
+        const bedX = 44 + (idx % 4) * 20 + (idx >= 4 ? 110 : 0);
         const bedY = getFloorGroundY(0) - 32;
         ent.x += (bedX - ent.x) * 0.06;
         ent.y += (bedY - ent.y) * 0.06;
         ent.vy = 0;
         if (Math.random() < 0.025) houseEffects.push({ x: ent.x + 8, y: ent.y - 18, vy: -0.45, life: 60, type: 'zzz' });
-      } else {
-        ent.wanderTimer--;
-        if (ent.wanderTimer <= 0 && ent.targetFloor === ent.floor) {
-          ent.targetFloor = Math.floor(Math.random() * 4);
-          ent.wanderTimer = 240 + Math.floor(Math.random() * 320);
-        }
-
-        if (ent.targetFloor !== ent.floor) {
-          const stepDir = ent.targetFloor > ent.floor ? 1 : -1;
-          const stairFloor = stepDir === 1 ? ent.floor : (ent.floor - 1);
-          const side = HOUSE_FLOORS[stairFloor].stairSide;
-          const stairX = side === 'right' ? (W - 35) : 33;
-          if (Math.abs(ent.x - stairX) > 8) {
-            ent.vx = ent.x < stairX ? 1.1 : -1.1;
+      } else if (ent.inTub) {
+        ent.y = getFloorGroundY(3) - 38 + Math.sin(now * 0.005 + ent.phase) * 2;
+        ent.vy = 0;
+      } else if (ent.stairStep) {
+        const st = ent.stairStep;
+        if (!st.atStart) {
+          if (Math.abs(ent.x - st.startX) > 5) {
+            ent.vx = ent.x < st.startX ? 1.2 : -1.2;
             ent.x += ent.vx;
           } else {
-            const nextGY = getFloorGroundY(ent.floor + stepDir);
-            const targetY = (ent.kind === 'fly') ? (nextGY - 58) : (nextGY - 15);
-            ent.y += stepDir * 1.6;
-            ent.vy = stepDir * 1.6;
-            if ((stepDir === 1 && ent.y >= targetY) || (stepDir === -1 && ent.y <= targetY)) {
-              ent.floor += stepDir;
-              ent.y = targetY;
-            }
+            st.atStart = true;
           }
-        } else if (ent.kind === 'fly') {
+        } else {
+          const dx = st.toX - ent.x, dy = st.toY - ent.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 4) {
+            ent.x = st.toX; ent.y = st.toY;
+            ent.floor = st.toFloor;
+            ent.stairStep = null;
+          } else {
+            ent.vx = (dx / dist) * 1.4;
+            ent.vy = (dy / dist) * 1.4;
+            ent.x += ent.vx;
+            ent.y += ent.vy;
+            ent.wing += 0.25;
+          }
+        }
+      } else {
+        ent.wanderTimer--;
+        if (ent.wanderTimer <= 0) {
+          ent.wanderTimer = 220 + Math.floor(Math.random() * 280);
+          const dir = ent.floor === 0 ? 1 : (ent.floor === 3 ? -1 : (Math.random() < 0.5 ? 1 : -1));
+          const nextF = ent.floor + dir;
+          const st = HOUSE_STAIRS.find(s => (s.from === ent.floor && s.to === nextF) || (s.to === ent.floor && s.from === nextF));
+          if (st) {
+            const goingUp = st.to === nextF;
+            const startX = goingUp ? st.botX() : st.topX();
+            const endX = goingUp ? st.topX() : st.botX();
+            const offY = ent.kind === 'fly' ? -45 : -15;
+            ent.stairStep = { toFloor: nextF, startX, toX: endX, toY: getFloorGroundY(nextF) + offY, atStart: false };
+          }
+        }
+
+        if (ent.kind === 'fly') {
           ent.x += ent.vx;
           if (ent.x < 34) { ent.x = 34; ent.vx = Math.abs(ent.vx); }
           if (ent.x > W - 34) { ent.x = W - 34; ent.vx = -Math.abs(ent.vx); }
-          const wave = Math.sin(now * 0.0055 + ent.phase);
-          ent.vy = Math.cos(now * 0.0055 + ent.phase) * 3.8;
-          ent.wing += 0.24;
-          const targetY = (gY - 64) + wave * 16;
+          const flapCycle = Math.sin(now * 0.008 + ent.phase);
+          ent.vy = flapCycle > 0 ? -3.4 * flapCycle : 1.8 * (-flapCycle);
+          ent.wing += 0.26;
+          const targetY = (gY - 68) + Math.sin(now * 0.004 + ent.phase) * 14;
           ent.y += (targetY - ent.y) * 0.1;
         } else if (ent.kind === 'walk') {
           ent.x += ent.vx;
@@ -7866,35 +8004,16 @@ function houseLoop() {
       }
     }
 
-    if (ent.id === 'dodoco') {
-      ent.tail.unshift({ x: ent.x - (ent.vx >= 0 ? 11 : -11), y: ent.y + 2 });
-      if (ent.tail.length > 8) ent.tail.pop();
-      for (let t = ent.tail.length - 1; t >= 0; t--) {
-        const tp = ent.tail[t];
-        const rad = Math.max(2.5, 7.5 - t * 0.6);
-        hc.fillStyle = t >= 5 ? '#9c5221' : '#fff3d6';
-        hc.beginPath(); hc.arc(tp.x, tp.y, rad, 0, Math.PI * 2); hc.fill();
-      }
-      dodocoTail = ent.tail;
-    } else {
-      dodocoTail = [];
-    }
-
+    dodocoTail = [];
     player.vy = ent.vy;
     player.rot = 0;
+    charSleepState = houseSleeping;
+    charBlinkState = ent.blinkTimer <= 0;
 
     hc.save();
     hc.translate(ent.x, ent.y);
     if (ent.vx < 0) hc.scale(-1, 1);
     drawCharacter(hc, ent.id, 0, 0, 16, ent.wing, false);
-    if (houseSleeping) {
-      hc.strokeStyle = '#2b1b17';
-      hc.lineWidth = 2.0;
-      hc.lineCap = 'round';
-      hc.beginPath();
-      hc.arc(6, -1.5, 3.6, 0.15 * Math.PI, 0.85 * Math.PI);
-      hc.stroke();
-    }
     hc.restore();
 
     if (ent.quoteTimer > 0) {
@@ -7910,7 +8029,10 @@ function houseLoop() {
     }
   });
 
+  charSleepState = false; charBlinkState = false;
   state = prevState; player.vy = prevVy; player.rot = prevRot; dodocoTail = prevTail;
+
+  drawHouseTubFront(hc);
 
   for (let i = houseEffects.length - 1; i >= 0; i--) {
     const ef = houseEffects[i];
@@ -7926,7 +8048,6 @@ function houseLoop() {
   hc.restore();
   requestAnimationFrame(houseLoop);
 }
-
 
 document.getElementById('open-settings-btn').onclick = () => {
   document.getElementById('menu-screen').classList.add('hidden');
