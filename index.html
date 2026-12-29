@@ -197,6 +197,12 @@ try { saveData = JSON.parse(localStorage.getItem('cacucu_flappy_v2')); } catch (
 if (!saveData) {
   saveData = { mora: 0, best: { easy: 0, normal: 0, hard: 0 }, unlocked: new Array('cacucu'), selected: 'cacucu' };
 }
+  if (saveData.unlocked && saveData.unlocked.includes('aranara')) {
+  saveData.unlocked = saveData.unlocked.filter(id => id !== 'aranara');
+  saveData.mora = (saveData.mora || 0) + 30;
+  if (saveData.selected === 'aranara') saveData.selected = 'cacucu';
+  try { localStorage.setItem('cacucu_flappy_v2', JSON.stringify(saveData)); } catch (e) {}
+}
 function save() {
   try { localStorage.setItem('cacucu_flappy_v2', JSON.stringify(saveData)); } catch (e) {}
   updateCounters();
@@ -230,8 +236,6 @@ const CHARACTERS = new Array(
     quotes: { mora: new Array('Кент! Блестящая мора!', 'Опа, монетка!'), shield: new Array('Кент под защитой!', 'Броня есть!'), portal: new Array('Куда летим, кент?!', 'Новый мир!'), hit: new Array('Кент! Больно же!', 'Ай-ай, крылышки!') } },
   { id: 'paimon', name: 'Паймон', price: 15, desc: 'Лучший компаньон! Звёздная пыль.', trailColor: '#ffe875', trailShape: 'star',
     quotes: { mora: new Array('Ого, мора! Хватит на пир!', 'Сокровище для Паймон!'), shield: new Array('Паймон в безопасности!', 'Ура, защитный пузырь!'), portal: new Array('У Паймон голова кружится!', 'Куда нас занесло?!'), hit: new Array('Паймон не консерва!', 'Ой-ой, шишка!') } },
-  { id: 'aranara', name: 'Аранара', price: 30, desc: 'Лесной дух Сумеру. Зелёные листочки.', trailColor: '#52e37d', trailShape: 'leaf',
-    quotes: { mora: new Array('Золотой кругляш для Нары!', 'Хорошая находка!'), shield: new Array('Лес защищает Аранару!', 'Крепкий орешек!'), portal: new Array('Сон меняет краски...', 'Новая тропинка!'), hit: new Array('Ой, злая деревяшка!', 'Аранара ударился...') } },
   { id: 'dodoco', name: 'Додоко', price: 45, desc: 'Пушистый друг Кли. Красные искры.', trailColor: '#ff5252', trailShape: 'spark',
     quotes: { mora: new Array('Монетка для Кли!', 'Прыг-скок!'), shield: new Array('Бум-бум защита!', 'Додоко не боится!'), portal: new Array('Новое приключение!', 'Уииии!'), hit: new Array('Ой, пушистый бочок!', 'Додоко упал!') } },
   { id: 'ajaw', name: 'Ахав', price: 60, desc: 'Всемогущий Владыка Драконов. 8-бит шлейф.', trailColor: '#76ff03', trailShape: 'pixel',
@@ -495,174 +499,6 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
         c.arc(8.1, -0.7, 1.4, 0, Math.PI * 2);
         c.arc(6.1, 1.5, 0.65, 0, Math.PI * 2);
         c.fill();
-
-        c.restore();
-
-      } else if (id === 'aranara') {
-        c.save();
-        const outline = '#1b3d0a';
-        const airDrag = state === 'menu' ? 0 : Math.max(-0.45, Math.min(0.55, player.vy * 0.08));
-
-        c.translate(0, 5);
-
-        // Мягкое лесное сияние
-        const aura = c.createRadialGradient(0, 0, r * 0.5, 0, 0, r + 12);
-        aura.addColorStop(0, 'rgba(255, 249, 196, 0.36)');
-        aura.addColorStop(1, 'rgba(255, 249, 196, 0)');
-        c.fillStyle = aura;
-        c.beginPath();
-        c.arc(0, 0, r + 12, 0, Math.PI * 2);
-        c.fill();
-
-        // 1. Крошечные ножки-корешки сзади снизу
-        c.save();
-        c.translate(-5.5, r - 4.5);
-        c.rotate(state === 'menu' ? 0.15 : (0.45 + airDrag * 0.4 + Math.sin(wingAngle * 0.6) * 0.08));
-        c.fillStyle = '#dcedc8';
-        c.strokeStyle = outline;
-        c.lineWidth = 1.25;
-        [-2.0, 2.5].forEach((offY, idx) => {
-          c.beginPath();
-          c.ellipse(-4.2 - idx * 1.1, offY, 4.4, 2.2, -0.15, 0, Math.PI * 2);
-          c.fill();
-          c.stroke();
-        });
-        c.restore();
-
-        // 2. Светлое круглое личико-тельце Аранары
-        const headGrad = c.createRadialGradient(3.5, -2.5, 2, 0, 0, r + 1);
-        headGrad.addColorStop(0, '#f9fbe7');
-        headGrad.addColorStop(0.75, '#e6f4d7');
-        headGrad.addColorStop(1, '#c5e1a5');
-        c.fillStyle = headGrad;
-        c.strokeStyle = outline;
-        c.lineWidth = 1.35;
-        c.beginPath();
-        c.arc(0, 0, r, 0, Math.PI * 2);
-        c.fill();
-        c.stroke();
-
-        // Открытое пухлое ушко слева (полностью на виду!)
-        c.fillStyle = '#e6f4d7';
-        c.beginPath();
-        c.ellipse(-r - 1.2, 0.5, 4.8, 3.4, -0.2, 0, Math.PI * 2);
-        c.fill();
-        c.stroke();
-
-        // Аккуратный зелёный воротничок-листочки внизу (делает силуэт законченным и нарядным)
-        c.fillStyle = '#7cb342';
-        c.strokeStyle = outline;
-        c.lineWidth = 1.15;
-        [-4.5, 1.5, 7.5].forEach((lx, idx) => {
-          c.beginPath();
-          c.ellipse(lx, r - 1.5, 4.2, 2.2, (idx - 1) * 0.25, 0, Math.PI * 2);
-          c.fill();
-          c.stroke();
-        });
-
-        // 3. Лёгкий, аккуратный листик-беретик на самой макушке (не закрывает лицо и глаза!)
-        const leafFlutter = state === 'menu' ? 0 : (Math.sin(wingAngle * 0.8) * 1.2 + airDrag * 2.0);
-        c.fillStyle = '#4a8526';
-        c.strokeStyle = outline;
-        c.lineWidth = 1.3;
-
-        // Задняя часть листика уходит назад за затылок
-        c.beginPath();
-        c.moveTo(3.5, -r - 0.6);
-        c.quadraticCurveTo(-r * 0.72, -r - 1.2, -r - 4.8, -3.5 - leafFlutter);
-        c.quadraticCurveTo(-r * 0.78, -2.0 - leafFlutter, -r * 0.45, -5.8);
-        c.quadraticCurveTo(-r * 0.12, -r + 2.0, 3.5, -r + 1.2);
-        c.closePath();
-        c.fill();
-        c.stroke();
-
-        // Передний козырёк листика (аккуратно лежит только по верхней кромке лба)
-        c.beginPath();
-        c.moveTo(3.5, -r - 0.6);
-        c.quadraticCurveTo(r * 0.85, -r - 0.5, r * 0.92, -5.2 - leafFlutter * 0.4);
-        c.quadraticCurveTo(r * 0.65, -4.4 - leafFlutter * 0.4, r * 0.48, -6.8);
-        c.quadraticCurveTo(r * 0.45, -r + 1.8, 3.5, -r + 1.2);
-        c.closePath();
-        c.fill();
-        c.stroke();
-
-        // Салатовые прожилки на листике
-        c.strokeStyle = '#aed581';
-        c.lineWidth = 1.35;
-        c.lineCap = 'round';
-        c.beginPath();
-        c.moveTo(1.2, -r + 0.5);
-        c.quadraticCurveTo(-r * 0.55, -r + 1.2, -r - 2.6, -4.0 - leafFlutter * 0.7);
-        c.moveTo(-4.0, -r + 1.2);
-        c.lineTo(-8.2, -r + 2.8);
-        c.stroke();
-
-        // Светло-салатовый листик-блик сверху у черенка
-        c.fillStyle = '#aed581';
-        c.beginPath();
-        c.moveTo(3.5, -r - 0.8);
-        c.lineTo(1.4, -r + 1.6);
-        c.lineTo(3.5, -r + 3.0);
-        c.lineTo(5.4, -r + 1.6);
-        c.closePath();
-        c.fill();
-
-        // 4. Широко расставленные милые ромбовидные глазки ♦ ♦, румянец и мягкая улыбка
-        const drawDiamondEye = (ex, ey, wScale) => {
-          c.fillStyle = '#254e12';
-          c.beginPath();
-          c.moveTo(ex, ey - 3.2);
-          c.lineTo(ex + 2.5 * wScale, ey);
-          c.lineTo(ex, ey + 3.2);
-          c.lineTo(ex - 2.5 * wScale, ey);
-          c.closePath();
-          c.fill();
-        };
-        drawDiamondEye(-1.4, -0.5, 1.0);
-        drawDiamondEye(8.6, -0.5, 0.85);
-
-        // Нежный румянец под глазками
-        c.fillStyle = 'rgba(255, 138, 128, 0.48)';
-        c.beginPath();
-        c.ellipse(-3.2, 2.8, 2.4, 1.3, 0, 0, Math.PI * 2);
-        c.ellipse(10.2, 2.8, 1.9, 1.15, 0, 0, Math.PI * 2);
-        c.fill();
-
-        // Мягкая, плавная улыбка-дуга
-        c.strokeStyle = '#2e5714';
-        c.lineWidth = 1.6;
-        c.lineCap = 'round';
-        c.beginPath();
-        c.arc(3.8, 1.4, 4.2, 0.18 * Math.PI, 0.82 * Math.PI);
-        c.stroke();
-
-        // 5. Стебель-петелька и острый золотой цветок на макушке
-        c.save();
-        c.translate(2.5, -r - 0.4);
-        const flowerTilt = state === 'menu' ? -0.08 : (-0.22 - airDrag * 0.35 + Math.sin(wingAngle * 0.6) * 0.12);
-        c.rotate(flowerTilt);
-
-        c.strokeStyle = '#2e5714';
-        c.lineWidth = 1.8;
-        c.beginPath();
-        c.ellipse(0, -3.2, 2.1, 3.2, 0, 0, Math.PI * 2);
-        c.stroke();
-
-        c.translate(0, -6.4);
-        c.fillStyle = '#fdd835';
-        c.strokeStyle = '#795500';
-        c.lineWidth = 1.05;
-        c.beginPath();
-        c.moveTo(0, 0);
-        c.lineTo(-8.2, -7.0);
-        c.quadraticCurveTo(-2.6, -5.0, 0, -1.8);
-        c.lineTo(0, -9.8);
-        c.quadraticCurveTo(2.6, -5.0, 0, -1.8);
-        c.lineTo(8.2, -7.0);
-        c.quadraticCurveTo(5.0, -2.0, 0, 0);
-        c.fill();
-        c.stroke();
-        c.restore();
 
         c.restore();
 
@@ -1464,11 +1300,6 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
     } else if (id === 'paimon') {
       c.fillStyle = '#ffe0bd'; c.beginPath(); c.arc(7, 0.5, 4.3, 0, Math.PI * 2); c.fill();
       c.strokeStyle = '#283593'; c.lineWidth = 1.8; c.beginPath(); c.arc(7, 0.2, 3.2, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
-    } else if (id === 'aranara') {
-      c.fillStyle = '#e6f4d7';
-      c.beginPath(); c.arc(1.6, 1.5, 2.6, 0, Math.PI * 2); c.arc(7.8, 1.5, 2.3, 0, Math.PI * 2); c.fill();
-      c.strokeStyle = '#254e12'; c.lineWidth = 1.4;
-      c.beginPath(); c.moveTo(0.0, 1.5); c.lineTo(3.2, 1.5); c.moveTo(6.3, 1.5); c.lineTo(9.3, 1.5); c.stroke();
     } else if (id === 'dottoresh') {
       // Никакого белого овала — закрываем чёрным мехом и рисуем аккуратную дугу века!
       c.fillStyle = '#18181d'; c.beginPath(); c.ellipse(3.2, -1, 8.6, 6.8, -0.08, 0, Math.PI * 2); c.fill();
@@ -7601,7 +7432,6 @@ const HOUSE_STAIRS = [
 const HOUSE_QUOTES = {
   cacucu:    ['Уютно тут, кент!', 'Крылышки размял!', 'Отличное гнездо, кент!'],
   paimon:    ['Паймон нравится этот домик!', 'Где тут спрятана вкусняшка?', 'Полёт по комнатам!'],
-  aranara:   ['Светлый дом для Нары!', 'Хорошо и спокойно...', 'Цветочек радуется!'],
   dodoco:    ['Прыг-скок по доскам!', 'Мягко и весело!', 'Додоко тут нравится!'],
   ajaw:      ['ЭТО МОЙ ДВОРЕЦ!', 'Поклонитесь Владыке!', 'Неплохие покои!'],
   dottoresh: ['Любопытная планировка...', 'Проверяю акустику комнат.', 'Весьма комфортно.'],
