@@ -529,7 +529,7 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
         });
         c.restore();
 
-        // 2. Светлое круглое личико-тельце Аранары (без фасолин на пузе!)
+        // 2. Светлое круглое личико-тельце Аранары
         const headGrad = c.createRadialGradient(3.5, -2.5, 2, 0, 0, r + 1);
         headGrad.addColorStop(0, '#f9fbe7');
         headGrad.addColorStop(0.75, '#e6f4d7');
@@ -542,126 +542,124 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
         c.fill();
         c.stroke();
 
-        // Открытое пухлое ушко сбоку слева
+        // Открытое пухлое ушко слева (полностью на виду!)
         c.fillStyle = '#e6f4d7';
         c.beginPath();
-        c.ellipse(-r - 0.8, 0.2, 4.6, 3.2, -0.2, 0, Math.PI * 2);
+        c.ellipse(-r - 1.2, 0.5, 4.8, 3.4, -0.2, 0, Math.PI * 2);
         c.fill();
         c.stroke();
 
-        // Фирменный зелёный узор-капелька внизу пузика
-        c.strokeStyle = '#7cb342';
-        c.lineWidth = 1.4;
-        c.beginPath();
-        c.ellipse(2.6, r - 4.2, 2.1, 2.5, 0.1, 0, Math.PI * 2);
-        c.stroke();
+        // Аккуратный зелёный воротничок-листочки внизу (делает силуэт законченным и нарядным)
+        c.fillStyle = '#7cb342';
+        c.strokeStyle = outline;
+        c.lineWidth = 1.15;
+        [-4.5, 1.5, 7.5].forEach((lx, idx) => {
+          c.beginPath();
+          c.ellipse(lx, r - 1.5, 4.2, 2.2, (idx - 1) * 0.25, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+        });
 
-        // 3. Поднятая, изящная двухстворчатая шапочка-лист (больше не давит на глаза!)
+        // 3. Лёгкий, аккуратный листик-беретик на самой макушке (не закрывает лицо и глаза!)
         const leafFlutter = state === 'menu' ? 0 : (Math.sin(wingAngle * 0.8) * 1.2 + airDrag * 2.0);
         c.fillStyle = '#4a8526';
         c.strokeStyle = outline;
         c.lineWidth = 1.3;
 
-        // Задняя створка листа (огибает верх и затылок, оставляя ушко открытым)
+        // Задняя часть листика уходит назад за затылок
         c.beginPath();
-        c.moveTo(3.8, -r - 0.4);
-        c.quadraticCurveTo(-r * 0.78, -r - 0.2, -r - 4.2, 1.2 - leafFlutter);
-        c.quadraticCurveTo(-r * 0.78, 3.0 - leafFlutter, -r * 0.45, -1.6);
-        c.quadraticCurveTo(-r * 0.12, -7.2, 3.8, -9.2);
+        c.moveTo(3.5, -r - 0.6);
+        c.quadraticCurveTo(-r * 0.72, -r - 1.2, -r - 4.8, -3.5 - leafFlutter);
+        c.quadraticCurveTo(-r * 0.78, -2.0 - leafFlutter, -r * 0.45, -5.8);
+        c.quadraticCurveTo(-r * 0.12, -r + 2.0, 3.5, -r + 1.2);
         c.closePath();
         c.fill();
         c.stroke();
 
-        // Передняя створка листа справа у лба
+        // Передний козырёк листика (аккуратно лежит только по верхней кромке лба)
         c.beginPath();
-        c.moveTo(3.8, -r - 0.4);
-        c.quadraticCurveTo(r * 0.92, -r + 0.2, r + 2.0, -0.5 - leafFlutter * 0.5);
-        c.quadraticCurveTo(r * 0.76, 1.0 - leafFlutter * 0.5, r * 0.54, -2.6);
-        c.quadraticCurveTo(r * 0.52, -7.2, 3.8, -9.2);
+        c.moveTo(3.5, -r - 0.6);
+        c.quadraticCurveTo(r * 0.85, -r - 0.5, r * 0.92, -5.2 - leafFlutter * 0.4);
+        c.quadraticCurveTo(r * 0.65, -4.4 - leafFlutter * 0.4, r * 0.48, -6.8);
+        c.quadraticCurveTo(r * 0.45, -r + 1.8, 3.5, -r + 1.2);
         c.closePath();
         c.fill();
         c.stroke();
 
-        // Салатовые прожилки на шапочке
+        // Салатовые прожилки на листике
         c.strokeStyle = '#aed581';
-        c.lineWidth = 1.4;
+        c.lineWidth = 1.35;
         c.lineCap = 'round';
         c.beginPath();
-        c.moveTo(1.2, -r + 1.8);
-        c.quadraticCurveTo(-r * 0.62, -5.2, -r - 2.0, 0.2 - leafFlutter * 0.7);
-        c.moveTo(-3.6, -8.8);
-        c.lineTo(-8.0, -6.8);
-        c.moveTo(-6.2, -5.0);
-        c.lineTo(-10.4, -3.0);
+        c.moveTo(1.2, -r + 0.5);
+        c.quadraticCurveTo(-r * 0.55, -r + 1.2, -r - 2.6, -4.0 - leafFlutter * 0.7);
+        c.moveTo(-4.0, -r + 1.2);
+        c.lineTo(-8.2, -r + 2.8);
         c.stroke();
 
-        // Светло-салатовый треугольник на лбу
+        // Светло-салатовый листик-блик сверху у черенка
         c.fillStyle = '#aed581';
         c.beginPath();
-        c.moveTo(3.8, -9.4);
-        c.lineTo(1.6, -6.8);
-        c.lineTo(3.8, -5.0);
-        c.lineTo(5.8, -6.8);
+        c.moveTo(3.5, -r - 0.8);
+        c.lineTo(1.4, -r + 1.6);
+        c.lineTo(3.5, -r + 3.0);
+        c.lineTo(5.4, -r + 1.6);
         c.closePath();
         c.fill();
 
-        // 4. Крупные ромбовидные глазки ♦ ♦ ближе к центру лица, румянец и широкая улыбка
+        // 4. Широко расставленные милые ромбовидные глазки ♦ ♦, румянец и мягкая улыбка
         const drawDiamondEye = (ex, ey, wScale) => {
           c.fillStyle = '#254e12';
           c.beginPath();
-          c.moveTo(ex, ey - 3.1);
-          c.lineTo(ex + 2.4 * wScale, ey);
-          c.lineTo(ex, ey + 3.1);
-          c.lineTo(ex - 2.4 * wScale, ey);
+          c.moveTo(ex, ey - 3.2);
+          c.lineTo(ex + 2.5 * wScale, ey);
+          c.lineTo(ex, ey + 3.2);
+          c.lineTo(ex - 2.5 * wScale, ey);
           c.closePath();
           c.fill();
         };
-        drawDiamondEye(0.2, -0.2, 1.0);
-        drawDiamondEye(7.8, -0.2, 0.84);
+        drawDiamondEye(-1.4, -0.5, 1.0);
+        drawDiamondEye(8.6, -0.5, 0.85);
 
-        // Нежный румянец
+        // Нежный румянец под глазками
         c.fillStyle = 'rgba(255, 138, 128, 0.48)';
         c.beginPath();
-        c.ellipse(-1.8, 3.0, 2.3, 1.3, 0, 0, Math.PI * 2);
-        c.ellipse(9.6, 3.0, 1.8, 1.15, 0, 0, Math.PI * 2);
+        c.ellipse(-3.2, 2.8, 2.4, 1.3, 0, 0, Math.PI * 2);
+        c.ellipse(10.2, 2.8, 1.9, 1.15, 0, 0, Math.PI * 2);
         c.fill();
 
-        // Широкая улыбка-скобочка
+        // Мягкая, плавная улыбка-дуга
         c.strokeStyle = '#2e5714';
-        c.lineWidth = 1.55;
+        c.lineWidth = 1.6;
         c.lineCap = 'round';
-        c.lineJoin = 'round';
         c.beginPath();
-        c.moveTo(-1.0, 3.0);
-        c.lineTo(0.3, 4.6);
-        c.lineTo(7.5, 4.6);
-        c.lineTo(8.7, 3.0);
+        c.arc(3.8, 1.4, 4.2, 0.18 * Math.PI, 0.82 * Math.PI);
         c.stroke();
 
         // 5. Стебель-петелька и острый золотой цветок на макушке
         c.save();
-        c.translate(2.5, -r + 0.2);
+        c.translate(2.5, -r - 0.4);
         const flowerTilt = state === 'menu' ? -0.08 : (-0.22 - airDrag * 0.35 + Math.sin(wingAngle * 0.6) * 0.12);
         c.rotate(flowerTilt);
 
         c.strokeStyle = '#2e5714';
         c.lineWidth = 1.8;
         c.beginPath();
-        c.ellipse(0, -3.4, 2.2, 3.4, 0, 0, Math.PI * 2);
+        c.ellipse(0, -3.2, 2.1, 3.2, 0, 0, Math.PI * 2);
         c.stroke();
 
-        c.translate(0, -6.8);
+        c.translate(0, -6.4);
         c.fillStyle = '#fdd835';
         c.strokeStyle = '#795500';
         c.lineWidth = 1.05;
         c.beginPath();
         c.moveTo(0, 0);
-        c.lineTo(-8.4, -7.2);
-        c.quadraticCurveTo(-2.8, -5.2, 0, -2.0);
-        c.lineTo(0, -10.2);
-        c.quadraticCurveTo(2.8, -5.2, 0, -2.0);
-        c.lineTo(8.4, -7.2);
-        c.quadraticCurveTo(5.2, -2.2, 0, 0);
+        c.lineTo(-8.2, -7.0);
+        c.quadraticCurveTo(-2.6, -5.0, 0, -1.8);
+        c.lineTo(0, -9.8);
+        c.quadraticCurveTo(2.6, -5.0, 0, -1.8);
+        c.lineTo(8.2, -7.0);
+        c.quadraticCurveTo(5.0, -2.0, 0, 0);
         c.fill();
         c.stroke();
         c.restore();
