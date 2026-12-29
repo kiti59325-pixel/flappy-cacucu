@@ -399,13 +399,13 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
       c.fillStyle = '#ffee58'; c.fillRect(fx + 1, fistY + 1, 5, 5);
     });
 
-   } else if (id === 'paimon') {
+      } else if (id === 'paimon') {
         c.save();
         const outline = '#7a5c43';
         const airDrag = state === 'menu' ? 0 : Math.max(-0.4, Math.min(0.5, player.vy * 0.08));
         const clothWave = state === 'menu' ? 0 : Math.sin(wingAngle * 0.55) * 1.1;
 
-        c.translate(0, 4);
+        c.translate(0, 3);
 
         // Мягкое тёплое сияние
         const aura = c.createRadialGradient(0, 0, r * 0.4, 0, 0, r + 12);
@@ -416,9 +416,9 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
         c.arc(0, 0, r + 12, 0, Math.PI * 2);
         c.fill();
 
-        // 1. Аккуратный звёздный плащ сзади
+        // 1. Звёздный плащ сзади
         c.save();
-        c.translate(-r + 5, 4);
+        c.translate(-r + 4, 4);
         c.rotate(airDrag * 0.35 + Math.sin(wingAngle * 0.4) * 0.06);
         c.fillStyle = '#283266';
         c.strokeStyle = outline;
@@ -439,68 +439,61 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
         c.fill();
         c.restore();
 
-        // 2. Пухлое чиби-личико со щёчками (как на стикере, без эффекта "пельменя"!)
+        // 2. Нормальное круглое чиби-личико (полноценная высота, НЕ жмыхнутый блин!)
         c.fillStyle = '#fff2e4';
         c.strokeStyle = outline;
         c.lineWidth = 1.65;
         c.beginPath();
-        c.moveTo(-r + 4, -3);
-        c.quadraticCurveTo(-r + 2, 7.5, -3.5, 9.5);
-        c.quadraticCurveTo(2.0, 10.6, 7.5, 9.0);
-        c.quadraticCurveTo(r - 0.5, 6.5, r - 2.0, -3.0);
-        c.quadraticCurveTo(1.5, -10.5, -r + 4, -3);
-        c.closePath();
+        c.arc(1.0, 0.5, r * 0.90, 0, Math.PI * 2);
         c.fill();
         c.stroke();
 
-        // 3. Воздушная стикерная причёска с подкрученными кончиками и вихорками (1 в 1 по стикеру!)
+        // 3. Аккуратная круглая причёска каре (высокая макушка, поднятая чёлка, равные боковые пряди!)
         c.fillStyle = '#ffffff';
         c.strokeStyle = outline;
         c.lineWidth = 1.65;
         c.lineJoin = 'round';
         c.lineCap = 'round';
         c.beginPath();
-        // Левый вихор и купол макушки
-        c.moveTo(-r + 2.8, -5.0);
-        c.lineTo(-r - 1.5, -7.2);
-        c.quadraticCurveTo(-r + 1.5, -9.8, -r + 4.8, -9.2);
-        c.quadraticCurveTo(-1.0, -r - 2.5, 5.2, -9.5);
+        // Левый вихор и высокий округлый купол макушки
+        c.moveTo(-r + 1.5, -7.5);
+        c.lineTo(-r - 2.0, -9.8);
+        c.quadraticCurveTo(-r + 1.2, -r + 2.5, -r + 4.5, -r + 2.0);
+        c.quadraticCurveTo(1.0, -r - 4.5, r - 2.5, -r + 2.5);
         // Правый вихор
-        c.lineTo(r + 0.5, -10.2);
-        c.lineTo(r - 0.5, -7.2);
-        // Правая пышная прядь каре с острым подкрученным кончиком к подбородку
-        c.quadraticCurveTo(r + 4.2, 2.0, r + 0.8, 9.8 + clothWave * 0.25);
-        c.quadraticCurveTo(r - 2.6, 11.8, r - 5.2, 10.2);
-        c.quadraticCurveTo(r - 2.0, 8.2, r - 2.2, 1.0);
-        // 3 мягкие пряди чёлки (освобождают лицо!)
-        c.lineTo(r - 3.5, -3.5);
-        c.lineTo(5.8, -1.2);
-        c.lineTo(4.2, -5.5);
-        c.lineTo(1.5, -1.5);
-        c.lineTo(-0.8, -5.5);
-        c.lineTo(-3.2, -1.2);
-        c.lineTo(-4.8, -4.8);
-        // Левая прядь каре с острым подкрученным внутрь кончиком (как на стикере!)
-        c.quadraticCurveTo(-6.2, 5.2, -2.5, 9.8);
-        c.quadraticCurveTo(-5.8, 11.6, -r + 0.5, 9.2 + clothWave * 0.3);
-        c.quadraticCurveTo(-r - 3.2, 2.5, -r + 2.8, -5.0);
+        c.lineTo(r + 2.2, -r + 2.0);
+        c.lineTo(r + 0.5, -8.5);
+        // Правая аккуратная прядь каре с подкрученным кончиком
+        c.quadraticCurveTo(r + 3.5, 1.5, r + 0.2, 10.5 + clothWave * 0.25);
+        c.quadraticCurveTo(r - 2.8, 12.2, r - 5.2, 10.2);
+        c.quadraticCurveTo(r - 2.4, 7.5, r - 2.6, -1.0);
+        // Поднятая чёлка над лбом (теперь не лезет на глаза!)
+        c.lineTo(6.5, -7.2);
+        c.lineTo(4.6, -4.4);
+        c.lineTo(1.8, -8.2);
+        c.lineTo(-0.6, -4.4);
+        c.lineTo(-3.6, -7.6);
+        // Левая аккуратная прядь каре (такой же толщины, как правая!)
+        c.quadraticCurveTo(-5.2, 6.8, -2.5, 10.2);
+        c.quadraticCurveTo(-5.4, 12.2, -r + 0.2, 10.2 + clothWave * 0.3);
+        c.quadraticCurveTo(-r - 2.8, 1.5, -r + 1.5, -7.5);
         c.closePath();
         c.fill();
         c.stroke();
 
-        // 4. Серо-синяя заколка-звёздочка СПРАВА у виска (строго как на твоём стикере!)
+        // 4. Серо-синяя заколка-звёздочка справа у виска
         c.save();
-        c.translate(r - 1.5, -4.5);
+        c.translate(r - 1.2, -6.5);
         c.rotate(0.12);
         c.fillStyle = '#536e96';
         c.strokeStyle = outline;
-        c.lineWidth = 1.3;
+        c.lineWidth = 1.25;
         c.beginPath();
-        c.moveTo(0, -4.6);
-        c.quadraticCurveTo(1.2, -1.2, 4.6, 0);
-        c.quadraticCurveTo(1.2, 1.2, 0, 4.6);
-        c.quadraticCurveTo(-1.2, 1.2, -4.6, 0);
-        c.quadraticCurveTo(-1.2, -1.2, 0, -4.6);
+        c.moveTo(0, -4.4);
+        c.quadraticCurveTo(1.1, -1.1, 4.4, 0);
+        c.quadraticCurveTo(1.1, 1.1, 0, 4.4);
+        c.quadraticCurveTo(-1.1, 1.1, -4.4, 0);
+        c.quadraticCurveTo(-1.1, -1.1, 0, -4.4);
         c.closePath();
         c.fill();
         c.stroke();
@@ -509,24 +502,24 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
         // 5. Нежные румяные щёчки
         c.fillStyle = 'rgba(255, 171, 145, 0.45)';
         c.beginPath();
-        c.ellipse(-3.6, 4.4, 2.3, 1.4, 0, 0, Math.PI * 2);
-        c.ellipse(8.2, 4.2, 1.9, 1.2, 0, 0, Math.PI * 2);
+        c.ellipse(-3.6, 4.2, 2.2, 1.3, 0, 0, Math.PI * 2);
+        c.ellipse(8.2, 4.0, 1.8, 1.15, 0, 0, Math.PI * 2);
         c.fill();
 
-        // 6. Выразительные глазки (а при ударе — точь-в-точь зажмуренные > < со стикера!)
+        // 6. Выразительные глазки по центру высокого круглого лица (и > < при ударе!)
         if (state === 'dying' || state === 'gameover') {
           c.strokeStyle = outline;
           c.lineWidth = 1.8;
           c.lineCap = 'round';
           c.lineJoin = 'round';
           c.beginPath();
-          c.moveTo(-4.0, 0.2); c.lineTo(-0.8, 1.8); c.lineTo(-4.0, 3.4);
-          c.moveTo(8.8, 0.2); c.lineTo(5.8, 1.8); c.lineTo(8.8, 3.4);
+          c.moveTo(-4.0, -0.5); c.lineTo(-0.8, 1.2); c.lineTo(-4.0, 2.9);
+          c.moveTo(8.8, -0.5); c.lineTo(5.8, 1.2); c.lineTo(8.8, 2.9);
           c.stroke();
         } else {
           [
-            { ex: -2.0, ey: 1.6, rx: 2.7, ry: 2.9 },
-            { ex: 6.8,  ey: 1.6, rx: 2.4, ry: 2.8 }
+            { ex: -1.8, ey: 1.0, rx: 2.8, ry: 3.1 },
+            { ex: 6.8,  ey: 1.0, rx: 2.5, ry: 3.0 }
           ].forEach(eye => {
             c.fillStyle = '#28325c';
             c.beginPath();
@@ -535,65 +528,64 @@ function drawCharacter(c, id, x, y, r, wingAngle, hasShield) {
 
             c.fillStyle = '#ffffff';
             c.beginPath();
-            c.arc(eye.ex + 0.7, eye.ey - 0.9, 1.15, 0, Math.PI * 2);
+            c.arc(eye.ex + 0.7, eye.ey - 1.0, 1.2, 0, Math.PI * 2);
             c.fill();
           });
         }
 
-        // 7. Милый открытый стикерный ротик НИЖЕ глаз (больше не сидит между глазами!)
+        // 7. Милый открытый ротик ниже глаз
         c.fillStyle = '#f2a185';
         c.strokeStyle = outline;
-        c.lineWidth = 1.45;
+        c.lineWidth = 1.4;
         c.lineJoin = 'round';
         c.beginPath();
-        c.moveTo(0.4, 4.6);
-        c.lineTo(4.6, 4.5);
-        c.quadraticCurveTo(4.5, 7.6, 2.5, 7.6);
-        c.quadraticCurveTo(0.5, 7.6, 0.4, 4.6);
+        c.moveTo(0.4, 5.2);
+        c.lineTo(4.6, 5.1);
+        c.quadraticCurveTo(4.5, 8.2, 2.5, 8.2);
+        c.quadraticCurveTo(0.5, 8.2, 0.4, 5.2);
         c.closePath();
         c.fill();
         c.stroke();
 
-        // 8. Золотисто-бежевая корона-нимб с узорным шпилем (как на стикере!)
+        // 8. Золотисто-бежевая корона-нимб с узорным шпилем над высокой головой
         c.save();
-        c.translate(1.2, -r - 3.6 + Math.sin(wingAngle * 0.5) * 0.7);
-        c.rotate(-0.08);
+        c.translate(1.0, -r - 4.8 + Math.sin(wingAngle * 0.5) * 0.7);
+        c.rotate(-0.06);
         c.strokeStyle = outline;
-        c.lineWidth = 4.2;
+        c.lineWidth = 4.0;
         c.beginPath();
-        c.ellipse(0, 0, 9.2, 2.5, 0, 0, Math.PI * 2);
+        c.ellipse(0, 0, 9.0, 2.4, 0, 0, Math.PI * 2);
         c.stroke();
 
         c.strokeStyle = '#e3be88';
-        c.lineWidth = 2.0;
+        c.lineWidth = 1.9;
         c.beginPath();
-        c.ellipse(0, 0, 9.2, 2.5, 0, 0, Math.PI * 2);
+        c.ellipse(0, 0, 9.0, 2.4, 0, 0, Math.PI * 2);
         c.stroke();
 
-        // Узорный шпиль короны
         c.fillStyle = '#ebd09e';
         c.strokeStyle = outline;
-        c.lineWidth = 1.3;
+        c.lineWidth = 1.25;
         c.beginPath();
-        c.moveTo(0, -6.8);
-        c.lineTo(1.8, -3.6);
-        c.lineTo(3.6, -3.2);
-        c.lineTo(1.5, -1.8);
-        c.lineTo(3.8, -1.2);
-        c.lineTo(1.5, 0.2);
-        c.lineTo(0, 2.2);
-        c.lineTo(-1.5, 0.2);
-        c.lineTo(-3.8, -1.2);
-        c.lineTo(-1.5, -1.8);
-        c.lineTo(-3.6, -3.2);
-        c.lineTo(-1.8, -3.6);
+        c.moveTo(0, -6.4);
+        c.lineTo(1.7, -3.4);
+        c.lineTo(3.4, -3.0);
+        c.lineTo(1.4, -1.7);
+        c.lineTo(3.6, -1.1);
+        c.lineTo(1.4, 0.2);
+        c.lineTo(0, 2.0);
+        c.lineTo(-1.4, 0.2);
+        c.lineTo(-3.6, -1.1);
+        c.lineTo(-1.4, -1.7);
+        c.lineTo(-3.4, -3.0);
+        c.lineTo(-1.7, -3.4);
         c.closePath();
         c.fill();
         c.stroke();
         c.restore();
 
         c.restore();
-
+    
    } else if (id === 'dottoresh') {
     c.save();
     const legSwing = Math.sin(wingAngle * 1.15);
